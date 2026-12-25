@@ -1,0 +1,847 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-conc" viewBox="0 0 160 120"><path d="M12 45h60v60q0 10 -8 10h-44q-8 0 -8 -10Z" class="f-c3"/><path d="M12 18v86q0 10 8 10h44q8 0 8 -10v-86" fill="none" class="k-ink" stroke-width="4"/><path d="M88 45h60v60q0 10 -8 10h-44q-8 0 -8 -10Z" class="f-c1"/><path d="M88 18v86q0 10 8 10h44q8 0 8 -10v-86" fill="none" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-mol" viewBox="0 0 160 120"><path d="M71.0 28.0V47.2A34 34 0 0 0 59.6 107.2H100.4A34 34 0 0 0 89.0 47.2V28.0Z" class="f-c2"/><path d="M71.0 6V47.2A34 34 0 0 0 59.6 107.2H100.4A34 34 0 0 0 89.0 47.2V6" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M64.0 28h32" class="k-ink" stroke-width="3"/><circle cx="66" cy="76" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="84" cy="70" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="96" cy="86" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="74" cy="94" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="60" cy="92" r="5" class="f-solu k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-hyd" viewBox="0 0 160 120"><rect x="46" y="82" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="70" y="82" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="94" y="82" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="58" y="58" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="82" y="58" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><circle cx="36" cy="52" r="6" class="f-o k-ink" stroke-width="3"/><circle cx="28" cy="46" r="4" class="f-h k-ink" stroke-width="3"/><circle cx="44" cy="46" r="4" class="f-h k-ink" stroke-width="3"/><circle cx="124" cy="70" r="6" class="f-o k-ink" stroke-width="3"/><circle cx="116" cy="64" r="4" class="f-h k-ink" stroke-width="3"/><circle cx="132" cy="64" r="4" class="f-h k-ink" stroke-width="3"/><circle cx="118" cy="38" r="6" class="f-o k-ink" stroke-width="3"/><circle cx="110" cy="32" r="4" class="f-h k-ink" stroke-width="3"/><circle cx="126" cy="32" r="4" class="f-h k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-vf" viewBox="0 0 160 120"><path d="M71.0 28.0V47.2A34 34 0 0 0 59.6 107.2H100.4A34 34 0 0 0 89.0 47.2V28.0Z" class="f-solv"/><path d="M71.0 6V47.2A34 34 0 0 0 59.6 107.2H100.4A34 34 0 0 0 89.0 47.2V6" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M64.0 28h32" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-men" viewBox="0 0 160 120"><path d="M56 62Q80 86 104 62V114H56Z" class="f-solv"/><path d="M56 6V114M104 6V114" class="k-ink" stroke-width="5"/><path d="M44 74H116" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-stock" viewBox="0 0 160 120"><rect x="62" y="4" width="36" height="14" rx="3" class="f-rub"/><path d="M42 56h76v46q0 10 -10 10h-56q-10 0 -10 -10Z" class="f-c3"/><path d="M68 18v12q-26 4 -26 22v50q0 10 10 10h56q10 0 10 -10v-50q0 -18 -26 -22v-12" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/></symbol>
+<symbol id="ic-dil" viewBox="0 0 160 120"><path d="M6 71h44v37q0 6 -8 6h-28q-8 0 -8 -6Z" class="f-c3"/><path d="M6 54v54q0 6 8 6h28q8 0 8 -6v-54" fill="none" class="k-ink" stroke-width="4"/><path d="M92 42h62v62q0 10 -8 10h-46q-8 0 -8 -10Z" class="f-c1"/><path d="M92 14v90q0 10 8 10h46q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><path d="M58 74h22" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M76 66l10 8-10 8Z" class="f-ink"/></symbol>
+<symbol id="ic-std" viewBox="0 0 160 120"><path d="M57.0 28.0V47.2A34 34 0 0 0 45.6 107.2H86.4A34 34 0 0 0 75.0 47.2V28.0Z" class="f-c1"/><path d="M57.0 6V47.2A34 34 0 0 0 45.6 107.2H86.4A34 34 0 0 0 75.0 47.2V6" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M50.0 28h32" class="k-ink" stroke-width="3"/><path d="M112 56l12 12 22-26" fill="none" class="k-acc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-m1" viewBox="0 0 160 120"><path d="M47.0 28.0V47.2A34 34 0 0 0 35.6 107.2H76.4A34 34 0 0 0 65.0 47.2V28.0Z" class="f-c2"/><path d="M47.0 6V47.2A34 34 0 0 0 35.6 107.2H76.4A34 34 0 0 0 65.0 47.2V6" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M40.0 28h32" class="k-ink" stroke-width="3"/><path d="M100 104h52l-6 10h-40Z" class="f-card2 k-ink" stroke-width="3" stroke-linejoin="round"/><rect x="112" y="92" width="12" height="12" class="f-solu k-ink" stroke-width="2"/><rect x="124" y="92" width="12" height="12" class="f-solu k-ink" stroke-width="2"/><rect x="136" y="92" width="12" height="12" class="f-solu k-ink" stroke-width="2"/><rect x="118" y="80" width="12" height="12" class="f-solu k-ink" stroke-width="2"/><rect x="130" y="80" width="12" height="12" class="f-solu k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-m2" viewBox="0 0 160 120"><path d="M71.0 28.0V47.2A34 34 0 0 0 59.6 107.2H100.4A34 34 0 0 0 89.0 47.2V28.0Z" class="f-c3"/><path d="M71.0 6V47.2A34 34 0 0 0 59.6 107.2H100.4A34 34 0 0 0 89.0 47.2V6" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M64.0 28h32" class="k-ink" stroke-width="3"/><circle cx="68" cy="80" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="90" cy="74" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="94" cy="92" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="72" cy="96" r="5" class="f-solu k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-m3" viewBox="0 0 160 120"><path d="M87.0 62.0V71.8A24 24 0 0 0 81.6 113.2H110.4A24 24 0 0 0 105.0 71.8V62.0Z" class="f-c1"/><path d="M87.0 44V71.8A24 24 0 0 0 81.6 113.2H110.4A24 24 0 0 0 105.0 71.8V44" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M80.0 62h32" class="k-ink" stroke-width="3"/><circle cx="96" cy="7" r="7" class="f-rub"/><path d="M93.5 13V21M98.5 13V21" class="k-ink" stroke-width="2.5"/><ellipse cx="96" cy="30" rx="6" ry="9" class="f-card2 k-ink" stroke-width="2.5"/><path d="M93.5 39V46L96 54L98.5 46V39" class="f-card2 k-ink" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Molarity and dilution" data-sec="Lesson 8.6" data-ref="Reading §8.6">
+  <h2>Molarity and dilution</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>How do you make a&nbsp;solution whose concentration you know exactly?<br>How do you dilute it to the level you need?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The page's full question, one sentence of 22 words: "How do you make a solution whose concentration you know exactly, and how do you dilute it down to the level you need?" The slides split it into two questions. Slide 3 asks it after its prediction; the exit ticket (slide 24) argues it. <b>Order.</b> Unit 8: 8.1 water as a solvent; 8.2 which solutions conduct; 8.3 how much dissolves; 8.4 how fast it dissolves; 8.5 which solids form; 8.6 how much is dissolved, as a number. This is the last lesson of Unit 8. <b>Periods.</b> Period 1 (slides 1 to 13): molarity from moles and from grams, the mass to weigh, a hydrate, the volumetric flask and the kilogram of water (8.6.1 and 8.6.2). Period 2 (slides 14 to 26): the molarity of each ion, dilution, the serial dilution to a fluoride standard, acid into water, practice, the checkpoints and the exit ticket (8.6.3 and 8.6.4). <b>What comes first.</b> Unit 7 (the mole, molar mass), Unit 5 (hydrates), Lesson 1.4 (the meniscus), Lesson 8.1 (volumes do not simply add), Lesson 8.2 (ions in water). <b>Models.</b> Every particle picture is a sketch, and every tinted solution is colorless in life: the captions say so. <b>Safety for the whole deck.</b> Nothing in the laboratory is tasted. Potassium nitrate is an oxidizer: goggles. A concentrated acid is diluted only on paper and in the dilution-bench simulation, always acid into water. Fluoride standards and sodium fluoride are lab reagents, never tasted. <b>Honors.</b> The page's Honors box ("Parts per million and mg/L") is in slide 18's notes only: never on screen, never assessed. <b>Sources.</b> OpenStax Chemistry 2e 3.3, 3.4; USGS OFR 03-345; TWDB 2011; BEG for TCEQ 2020; 40 CFR 141.62; EPA SW-846 Method 9214; USGS Bulletin 1421-C; University of Illinois Division of Research Safety. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the two questions on the card aloud; students copy them. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="One capful each" data-sec="Hook" data-ref="Reading §8.6 (an everyday model)">
+  <h2>One capful each</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="pail" aria-label="A small bucket and a big bucket of water on the floor, a cap of dyed plant food over each. One capful pours into each: the small bucket turns dark, the big bucket pale. Then the small bucket is poured into an empty big bucket, and water is added to the same level as the first big bucket: the two big buckets are the same pale color."></div>
+    <div class="card band fband" id="s02-band"><div class="stack">
+      <p class="line" id="s02-l0">One capful of plant food for a&nbsp;small bucket. One for a&nbsp;big bucket.</p>
+      <p class="line" id="s02-l1" data-label="predict">Which bucket will be darker? Why?</p>
+      <p class="line" id="s02-l2" data-label="two buckets">The small bucket is dark. The big bucket is pale.</p>
+      <p class="line" id="s02-l3" data-label="pour">Pour the small bucket into an empty big bucket.</p>
+      <p class="line" id="s02-l4" data-label="predict">Add water to the same level. How dark will it be?</p>
+      <p class="line" id="s02-l5" data-label="topped up">The same pale color as the first big bucket.</p>
+      <p class="line" id="s02-l6" data-label="prompt">What decides how dark the mix is?</p>
+    </div>
+    <p class="simcap lbl" id="s02-band-m0" data-cap="s02-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+  </div>
+  <aside class="notes">No chemistry yet: the deck's own everyday model (plan call 4), and no word "molarity" or "dilution". Collect answers: listen for "how much plant food in how much water". Do not sum up: slide 6 does. The model's limits: a capful is not a count of particles, the dye is only there to show the mix, and a real KCl solution is colorless. Plant food is not for drinking, and nothing in the laboratory is tasted.</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:two/still",focus:"s02-sim",t:0.25,note:"One capful of plant food for a small bucket, one for a big bucket. The caps are the same size."},
+    {show:"s02-l1",hide:"s02-l0",t:0.5,note:"Prediction: which bucket will be darker? Why? Hands up for the small bucket, then the big bucket. Collect two reasons; do not judge."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:two",t:0.25,note:"One capful into each. The small bucket is dark; the big bucket is pale. The same capful is spread through more water."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:top/still",t:0.25,note:"Now pour the small bucket into an empty big bucket. Nothing is added or lost: the same capful, the same water."},
+    {show:"s02-l4",hide:"s02-l3",t:0.5,note:"Prediction: add water to the same level as the first big bucket. How dark will it be? Collect two answers; do not judge."},
+    {show:"s02-l5",hide:"s02-l4",stage:"s02-sim:top",t:0.25,note:"The same pale color as the first big bucket: one capful in the same amount of water."},
+    {show:"s02-l6",hide:"s02-l5",t:0.25,note:"Ask: what decides how dark the mix is? Take answers (\"how much plant food in how much water\") and do not sum up; slide 6 does."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Fluoride in High Plains wells" data-sec="Launch" data-ref="Reading §8.6 opener">
+  <h2>Fluoride in High Plains wells</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="wells" aria-label="Forty-eight well icons in rows, sixteen of them marked: the wells sampled in 2001 with 4 milligrams per liter of fluoride or more. Then a lab bench: three volumetric flasks of standards, 1.00, 2.00 and 4.00 milligrams per liter, filled to the mark, deeper tint for more concentrated."></div>
+    <div class="card band fband" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0">In 2001, 48&nbsp;wells in Texas and New Mexico were sampled. 16 had 4&nbsp;mg/L of fluoride or more.</p>
+      <p class="line" id="s03-l1" data-label="the lab">A&nbsp;lab compares each sample with standards of known concentration.</p>
+    </div>
+    <p class="simcap lbl" id="s03-band-m0" data-cap="s03-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="card reg" id="s03-tp" data-label="U.S. Geological Survey"><p class="tag">U.S. Geological Survey, 2001</p><p>Most were private household wells.</p><p>4&nbsp;mg/L is the federal standard for public drinking water.</p></div>
+    <div class="qrow" id="s03-pr" data-label="predict, write 60 s"><div class="card"><p class="big">A&nbsp;standard must be exact, such as 1.00&nbsp;mg/L. How could a&nbsp;lab make one?</p><ol class="frames"><li>I&nbsp;think the lab could <span class="gap"></span> because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">weigh</span> <span class="term">dissolve</span> <span class="term">measure</span> <span class="term">water</span> <span class="term">flask</span></p></div><div class="timer"></div></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>How do you make a&nbsp;solution whose concentration you know exactly?<br>How do you dilute it to the level you need?</p></div>
+  </div>
+  <aside class="notes">The page's opener: "On the Texas High Plains, wells draw water from the southern High Plains aquifer. Most of it is the Ogallala. In 2001 the U.S. Geological Survey sampled 48 wells in the southern High Plains of Texas and eastern New Mexico. Most were private household wells. 16 of them had 4 mg/L of fluoride or more. 4 mg/L is the federal drinking-water standard for public water systems." The icons show the count, not the places. The fluoride occurs naturally in the groundwater (Texas Water Development Board, 2011). The standard applies to public water systems (BEG for TCEQ, 2020; 40 CFR 141.62). The page names no policy, and the deck does not discuss adding fluoride to city water. mg/L, milligrams per liter, is the unit of a water report. Listen for "add a little" (no number) and "1 mg in 1 L of water" (Misconception 1 (the blueprint): "A 1.00 M solution is 1 mol of solute added to 1.00 L of water." Its correction: 58.44 g of NaCl in 1.000 kg of water makes about 1.02 L of solution, so its molarity is below 1.00 M; fill the flask to the mark after the solid dissolves.) The driving question as the page writes it: "How do you make a solution whose concentration you know exactly, and how do you dilute it down to the level you need?" The slide splits it into two questions.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:sample",focus:"s03-sim",t:0.4,note:"In 2001, the U.S. Geological Survey sampled 48 wells in the southern High Plains of Texas and eastern New Mexico. 16 had 4 mg/L of fluoride or more. Each icon is one well, not its place."},
+    {show:"s03-tp",hide:["s03-sim", "s03-band"],t:0.6,note:"Most were private household wells. 4 mg/L is the federal drinking-water standard for public water systems. The fluoride occurs naturally (TWDB, 2011)."},
+    {show:["s03-l1", "s03-sim", "s03-band"],hide:["s03-tp", "s03-l0"],stage:"s03-sim:lab",focus:"s03-sim",t:0.5,note:"A lab compares each sample with standards: solutions whose concentration is known exactly, such as 1.00, 2.00 and 4.00 mg/L. The tint is only a code; fluoride solutions are colorless."},
+    {show:"s03-pr",hide:["s03-sim", "s03-band"],timer:60,t:1.25,note:"Prediction with the starter and the bank: a standard must be exact, such as 1.00 mg/L. How could a lab make one? Sixty seconds of writing. Collect two answers; do not correct."},
+    {show:"s03-dq",hide:"s03-pr",t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page. Do not answer it yet: slides 11, 12 and 17 to 19 do, and the exit ticket (slide 24) argues it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §8.6 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl"><span>A&nbsp;=&nbsp;1 finger</span><span>B&nbsp;=&nbsp;2 fingers</span><span>C&nbsp;=&nbsp;3 fingers</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">1.00&nbsp;mol of salt dissolves in 1.00&nbsp;L of water. Does that make a&nbsp;1.00&nbsp;M solution?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes, exactly 1.00&nbsp;M</span></li><li class="opt"><b>B</b><span>No, a&nbsp;little less than 1.00&nbsp;M</span></li><li class="opt"><b>C</b><span>No, a&nbsp;little more than 1.00&nbsp;M</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">A&nbsp;solution is 0.25&nbsp;M Na<sub>2</sub>SO<sub>4</sub>. What is the molarity of its sodium ions?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>0.50&nbsp;M</span></li><li class="opt"><b>B</b><span>0.25&nbsp;M</span></li><li class="opt"><b>C</b><span>0.75&nbsp;M</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Dilution math uses M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub>. Which volume is V<sub>2</sub>?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>The volume of water added</span></li><li class="opt"><b>B</b><span>The volume of stock taken</span></li><li class="opt"><b>C</b><span>The final volume of the solution</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The questions are the page's anticipation guide statements ag1, ag2 and ag4 as A, B or C; the options are the deck's own (the guide has statements only). ag3 ("Adding water to a solution leaves the moles of solute the same.") is slide 17; ag5 (the order of mixing an acid) is slide 18. Read question 3 aloud as "M one V one equals M two V two": the symbols are taught on slide 17, and an anticipation guide asks before the reading.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.6,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"yes, exactly\" (misconception 1)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.7,note:"Count hands. Listen for \"0.25 M, the same as the compound\"."},
+    {show:"s04-q3",hide:"s04-q2",t:0.7,note:"Read it aloud: \"M one V one equals M two V two\". Count hands. Listen for \"the water added\" (misconception 4). Keep the three counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §8.6 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets, period 1"><p class="tag">I&nbsp;can: period 1</p><ul class="ican">
+        <li><b>8.6.1</b><span>find a&nbsp;molarity from moles or from grams.</span></li>
+        <li><b>8.6.1</b><span>find the mass to weigh, for a&nbsp;hydrate too.</span></li>
+        <li><b>8.6.2</b><span>make a&nbsp;solution in a&nbsp;volumetric flask.</span></li></ul></div>
+      <div class="card" id="s05-ican2" data-label="targets, period 2"><p class="tag">I&nbsp;can: period 2</p><ul class="ican">
+        <li><b>8.6.3</b><span>find the molarity of each ion.</span></li>
+        <li><b>8.6.4</b><span>use M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub> for a&nbsp;dilution.</span></li>
+        <li><b>8.6.4</b><span>plan a&nbsp;serial dilution, and add acid to water.</span></li></ul></div>
+      <div class="words w2" id="s05-wa" data-label="words 1 and 2">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two beakers of one solution, one deeply tinted and one pale"><use href="#ic-conc"/></svg><p class="t">concentration</p><p class="es">concentración</p><p class="m">how much solute is in an amount of solution</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a volumetric flask filled to its mark, with solute particles in it"><use href="#ic-mol"/></svg><p class="t">molarity</p><p class="es">molaridad</p><p class="m">moles of solute per liter of solution, written M</p></div>
+      </div>
+      <div class="words w2" id="s05-wb" data-label="words 3 and 4">
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: crystals as squares with water molecules beside them"><use href="#ic-hyd"/></svg><p class="t">hydrate</p><p class="es">hidrato</p><p class="m">a&nbsp;solid with water in its crystals, in a&nbsp;fixed ratio</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a volumetric flask filled to the mark on its neck"><use href="#ic-vf"/></svg><p class="t">volumetric flask</p><p class="es">matraz aforado</p><p class="m">a&nbsp;flask with one mark that holds one exact volume</p></div>
+      </div>
+      <div class="words w2" id="s05-wc" data-label="words 5 and 6">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a narrow tube with the liquid's surface curving down to the mark"><use href="#ic-men"/></svg><p class="t">meniscus</p><p class="es">menisco</p><p class="m">the curved surface of a&nbsp;liquid in a&nbsp;narrow tube</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a capped bottle of deeply tinted solution"><use href="#ic-stock"/></svg><p class="t">stock solution</p><p class="es">solución madre</p><p class="m">a&nbsp;concentrated solution, made ahead and diluted as needed</p></div>
+      </div>
+      <div class="words w2" id="s05-wd" data-label="words 7 and 8">
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a small beaker of deep tint, an arrow, and a larger beaker of pale tint"><use href="#ic-dil"/></svg><p class="t">dilution</p><p class="es">dilución</p><p class="m">adding solvent to make a&nbsp;solution less concentrated</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a volumetric flask filled to the mark, with a check mark"><use href="#ic-std"/></svg><p class="t">standard solution</p><p class="es">solución patrón</p><p class="m">a&nbsp;solution whose concentration is known exactly</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span class="lg">Amounts</span><span><i class="i-e">M</i>concentration (M, mg/L)</span><span><i class="i-mol">mol</i>moles (mol)</span><span><i class="i-m">g</i>mass (g)</span><span><i class="i-v">mL</i>volume (mL, L)</span><span class="lg">Ions</span><span><i class="i-cat">+</i>positive ion</span><span><i class="i-an">−</i>negative ion</span><span class="lg">Liquids</span><span class="lsw f8-solv">water</span><span><svg class="sw" viewBox="0 0 138 46" aria-hidden="true"><rect x="3" y="3" width="44" height="40" rx="6" class="f-c1 k-ink" stroke-width="3"/><rect x="47" y="3" width="44" height="40" class="f-c2 k-ink" stroke-width="3"/><rect x="91" y="3" width="44" height="40" rx="6" class="f-c3 k-ink" stroke-width="3"/></svg>a&nbsp;deeper tint: more concentrated (a&nbsp;code)</span></div>
+  </div>
+  <aside class="notes">The color code: Unit 8's, as Lesson 8.1 set it, with four amounts. A concentration in M or mg/L is violet (--e), moles in mol teal (--accent, 8.2's use), a mass in grams brown (--warm), a volume in mL or L ink. Each always carries its unit, so the color is never the only sign. Positive ions are red-orange and negative ions blue, with the charge in the label (8.2). Water is a pale blue fill. A solution's tint is a code for its concentration, deeper for more concentrated: every tinted solution in this deck is colorless in life, and its caption says so. The eight words are the glossary's, each meaning cut to 14 words or fewer, with the Spanish cognates. Mole and molar mass keep Unit 7's wording. Said, not carded: calibration (calibración); parts per million (partes por millón, Honors).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.4,note:"Read the three targets of period 1. Students copy 8.6.1 and 8.6.2. They rate themselves on slide 25."},
+    {show:"s05-ican2",hide:"s05-ican",t:0.4,note:"Read the targets of period 2: 8.6.3 and 8.6.4. Read the equation aloud: \"M one V one equals M two V two\"."},
+    {show:"s05-wa",hide:"s05-ican2",t:0.45,note:"Choral reading: English term, then the Spanish cognate. Concentration: how much solute is in an amount of solution. Molarity: moles of solute per liter of solution, written M and read \"molar\"."},
+    {show:"s05-wb",hide:"s05-wa",t:0.45,note:"Hydrate: a solid with water in its crystals, in a fixed ratio (Unit 5). Volumetric flask: a flask with one mark that holds one exact volume."},
+    {show:"s05-wc",hide:"s05-wb",t:0.45,note:"Meniscus: the curved surface of a liquid in a narrow tube (Lesson 1.4). Stock solution: a concentrated solution, made ahead and diluted as needed."},
+    {show:"s05-wd",hide:"s05-wc",t:0.45,note:"Dilution: adding solvent to make a solution less concentrated. Standard solution: a solution whose concentration is known exactly. Say calibration once: an instrument is checked against standards."},
+    {show:"s05-leg",t:0.4,note:"Color code: concentration violet, moles teal, grams brown, volume ink, each with its unit. Ions red-orange and blue, with the charge. Water pale blue; a deeper tint is a code for more concentrated."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="How much is dissolved?" data-sec="Concentration" data-ref="Reading §8.6.1">
+  <h2>How much is dissolved?</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="bench" aria-label="Two 250.0 milliliter volumetric flasks of one solution on a bench, one deeply tinted and one pale. Then a 1 liter flask holding 1.00 mol of solute, 1.00 M. Then a half-liter flask holding 0.500 mol in 0.5000 liter: still 1.00 M."></div>
+    <div class="ptrow rows b21" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="two solutions">Two solutions of one solute. Which is dilute? Which is concentrated?</p>
+      <p class="caprow" id="s06-p1" data-label="one liter">A&nbsp;1.00&nbsp;M solution: 1.00&nbsp;mol of solute in each liter of&nbsp;solution.</p>
+      <p class="caprow" id="s06-p2" data-label="a smaller flask">A&nbsp;smaller flask: 0.500&nbsp;mol in 0.5000&nbsp;L of&nbsp;solution.</p>
+      <p class="caprow" id="s06-p3" data-label="predict">What is the smaller flask's molarity?</p>
+      <p class="caprow" id="s06-p4" data-label="half the volume">Half the volume and half the moles: still 1.00&nbsp;M.</p>
+    </div><p class="simcap lbl" id="s06-row-m0" data-cap="s06-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s06-cv" data-label="card">      <div class="card" id="s06-c1" data-label="no number"><p class="tag">No number</p><p>Dilute and concentrated compare solutions. They give no number.</p></div></div>
+    <div class="pcover" id="s06-cv2" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Concentration is how much solute is in an amount of&nbsp;solution.</p></div></div>
+    <div class="pcover" id="s06-cv3" data-label="rule"><div class="card rule reg" id="s06-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">Molarity is moles of solute per liter of&nbsp;solution.</p><p class="big">M = mol&nbsp;÷&nbsp;L. Read 1.00&nbsp;M as "1.00 molar".</p></div></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">What does the label 0.50&nbsp;M glucose mean?</p>
+        <ol class="opts col1" id="s06-opts" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="M means moles per liter. Grams per liter is a&nbsp;different unit."><b>A</b><span>0.50&nbsp;g in each liter of solution</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. M means moles per liter of&nbsp;solution."><b>B</b><span>0.50&nbsp;mol in each liter of solution</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="Molarity counts liters of solution, not liters of water poured in."><b>C</b><span>0.50&nbsp;mol added to each liter of water</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. M means moles per liter of&nbsp;solution.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.1, "How much is dissolved: concentration" and "Molarity": ""Dilute" and "concentrated" compare solutions. But they give no number. The concentration of a solution says how much solute is in a given amount of solution. A water report gives milligrams per liter. A lab that runs reactions wants a count of particles. So it uses moles." "Molarity is moles of solute per liter of solution. OpenStax defines it as the number of moles of solute in exactly 1 liter of the solution. Its unit is mol/L. It is written M and read "molar"." A mole counts particles (Unit 7). Two flasks can hold the same mass of two solutes and very different numbers of particles, because their molar masses differ: compare concentrations only in the same units. The volume counted is the whole solution's, not the water poured in (slides 11 and 12). mg/L to mol/L is the Honors box (slide 18's notes). The page's molarity solver asks: the same mass in a flask twice as large? Half the molarity. Misconception 1 (the blueprint): "A 1.00 M solution is 1 mol of solute added to 1.00 L of water." Its correction: 58.44 g of NaCl in 1.000 kg of water makes about 1.02 L of solution, so its molarity is below 1.00 M; fill the flask to the mark after the solid dissolves. The check is u86-r1; the bank's fourth option, said: "0.50% glucose by its total mass", a different unit (mass percent is not taught here).</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:words",focus:"s06-sim",t:0.25,note:"Two solutions of one solute, in two equal flasks. Ask: which is dilute? Which is concentrated? The tint is a code: a deeper tint, more concentrated. Take answers."},
+    {show:["s06-c1", "s06-cv"],hide:["s06-sim", "s06-row"],t:0.25,note:"Back to the buckets of slide 2: dilute and concentrated compare solutions, but they give no number. A lab needs a number."},
+    {show:["s06-rule", "s06-cv2"],hide:"s06-cv",t:1.0,note:"Students copy the rule card: concentration is how much solute is in an amount of solution. A water report gives mg/L; a lab counts particles, so it uses moles."},
+    {show:["s06-rule2", "s06-cv3"],hide:"s06-cv2",t:1.0,note:"Students copy the rule card: molarity is moles of solute per liter of solution. M = mol ÷ L. Read 1.00 M as \"1.00 molar\"."},
+    {show:["s06-p1", "s06-sim", "s06-row"],hide:["s06-cv3", "s06-p0"],stage:"s06-sim:liter",focus:"s06-sim",t:0.25,note:"A 1.00 M solution: 1.00 mol of solute in each liter of solution. The liter is the whole solution's."},
+    {show:"s06-p2",hide:["s06-p1"],stage:"s06-sim:half/still",t:0.25,note:"A smaller flask: 0.500 mol of solute in 0.5000 L of solution."},
+    {show:"s06-p3",hide:["s06-p2"],t:0.25,note:"Prediction: what is its molarity? Hands up for 0.500 M, then 1.00 M. Count; do not judge."},
+    {show:"s06-p4",hide:["s06-p3"],stage:"s06-sim:half",t:0.25,note:"Half the volume and half the moles: 0.500 mol ÷ 0.5000 L = 1.00 M, still. Molarity is per liter: a smaller flask of the same solution has the same molarity."},
+    {show:["s06-check", "s06-cq"],hide:["s06-sim", "s06-row"],t:0.5,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: M means moles per liter of solution: each liter of the solution holds 0.50 mol of glucose. A (0.50 g in each liter): M means moles per liter; grams per liter is a different unit. C (0.50 mol added to each liter of water): molarity counts liters of solution, not liters of water poured in (misconception 1)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Molarity from moles" data-sec="Molarity" data-ref="Reading §8.6.1">
+  <h2>Molarity from moles</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="bench" aria-label="A 500.0 milliliter volumetric flask on a bench, filled to the mark, beside a chip: 0.250 mol of KCl. Then the working: 500.0 milliliters is 0.5000 liter, and 0.250 mol divided by 0.5000 liter is 0.500 M."></div>
+    <div class="ptrow rows b10" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="I do">0.250&nbsp;mol of KCl is made up to 500.0&nbsp;mL of&nbsp;solution.</p>
+      <p class="caprow" id="s07-p1" data-label="predict">What is the solution's molarity?</p>
+      <p class="caprow" id="s07-p2" data-label="the working">500.0&nbsp;mL&nbsp;=&nbsp;0.5000&nbsp;L. 0.250&nbsp;mol&nbsp;÷&nbsp;0.5000&nbsp;L&nbsp;=&nbsp;0.500&nbsp;M.</p>
+    </div></div>
+    <div class="pcover" id="s07-cv" data-label="card">      <div class="card" id="s07-c1" data-label="made up to"><p class="tag">Made up to</p><p>Made up to 500.0&nbsp;mL: water is added until there is 500.0&nbsp;mL of&nbsp;solution.</p></div></div>
+    <div class="pcover" id="s07-cv2" data-label="card">      <div class="card" id="s07-c2" data-label="check the answer"><p class="tag">Check</p><p>Check: half a&nbsp;liter holds 0.250&nbsp;mol. A&nbsp;whole liter would hold 0.500&nbsp;mol.</p></div></div>
+    <div class="pcover" id="s07-cv3" data-label="we do"><div class="card wedo" id="s07-wd" data-label="we do"><p class="tag">We do</p><p class="big">0.0420&nbsp;mol of sucrose is made up to 300.0&nbsp;mL. What is its molarity?</p><p class="big wa" id="s07-wd-a" data-label="we do: answer"><span class="nw">0.0420&nbsp;mol&nbsp;÷&nbsp;0.3000&nbsp;L =</span> <span class="nw">0.140&nbsp;M</span></p></div></div>
+    <div class="pcover pchk" id="s07-cq" data-label="check">      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">0.400&nbsp;mol of solute is made up to 2.00&nbsp;L of&nbsp;solution. What is the molarity?</p>
+        <ol class="opts" id="s07-opts" data-lay="row"><li class="opt" id="s07-a" data-ok="1" data-fb="Right. 0.400&nbsp;mol&nbsp;÷&nbsp;2.00&nbsp;L&nbsp;=&nbsp;0.200&nbsp;M."><b>A</b><span>0.200&nbsp;M</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="That multiplies. Molarity divides moles by liters."><b>B</b><span>0.800&nbsp;M</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="That divides liters by moles, the ratio upside down."><b>C</b><span>5.00&nbsp;M</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. 0.400&nbsp;mol&nbsp;÷&nbsp;2.00&nbsp;L&nbsp;=&nbsp;0.200&nbsp;M.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.1, "Molarity": "molarity (M) = moles of solute ÷ liters of solution". "Two conversions come first. Change grams to moles with the molar mass. Change milliliters to liters: 250.0 mL is 0.2500 L." I do is the page's we1 (Watch): 0.250 mol of KCl made up to 500.0 mL; 500.0 mL = 0.5000 L; 0.250 mol ÷ 0.5000 L = 0.500 M KCl. Its check: "Half a liter holds the 0.250 mol, so a whole liter would hold twice as much: 0.500 mol." "Made up to" means water to the mark of a volumetric flask (slide 11). We do is the page's we2: 0.0420 mol of sucrose made up to 300.0 mL is 0.140 M. Its hint: "Moles on top, liters below." Its wrong numbers: 0.000140 (the mL kept) and 7.14 (the ratio upside down). we3 is the warm-up of slide 14. The check is u86-s1; the bank's fourth option, said: 0.400 M leaves out the volume.</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-p0", "s07-sim", "s07-row"],stage:"s07-sim:m1/still",focus:"s07-sim",t:0.25,note:"I do: 0.250 mol of KCl is made up to 500.0 mL of solution. Point to the flask: filled to the mark."},
+    {show:["s07-c1", "s07-cv"],hide:["s07-sim", "s07-row"],t:0.25,note:"Made up to 500.0 mL: water is added until there is 500.0 mL of solution, not 500.0 mL of water (slide 11 shows how)."},
+    {show:["s07-p1", "s07-sim", "s07-row"],hide:["s07-cv", "s07-p0"],t:0.5,note:"Prediction: what is its molarity? Students write a number. Collect two; do not judge."},
+    {show:"s07-p2",hide:["s07-p1"],stage:"s07-sim:m1",t:0.5,note:"Think aloud: first mL to L, 500.0 mL = 0.5000 L. Then moles ÷ liters: 0.250 mol ÷ 0.5000 L = 0.500 M."},
+    {show:["s07-c2", "s07-cv2"],hide:["s07-sim", "s07-row"],t:0.25,note:"Check the answer: half a liter holds the 0.250 mol, so a whole liter would hold twice as much, 0.500 mol."},
+    {show:["s07-wd", "s07-cv3"],hide:"s07-cv2",t:0.75,note:"We do: 0.0420 mol of sucrose made up to 300.0 mL. Students say each step before the press: 300.0 mL is 0.3000 L; moles on top, liters below."},
+    {show:"s07-wd-a",t:0.5,note:"0.0420 mol ÷ 0.3000 L = 0.140 M. Wrong numbers to listen for: 0.000140 (the mL kept) and 7.14 (upside down)."},
+    {show:["s07-check", "s07-cq"],hide:"s07-cv3",t:0.5,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-a": "right", "s07-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: 0.400 mol ÷ 2.00 L = 0.200 M. B (0.800 M): that multiplies; molarity divides moles by liters. C (5.00 M): that divides liters by moles, the ratio upside down."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Molarity from grams" data-sec="Molarity" data-ref="Reading §8.6.1">
+  <h2>Molarity from grams</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="bench" aria-label="A balance reading 7.46 grams of KCl beside a 250.0 milliliter volumetric flask filled to the mark. Then two arrows: 7.46 grams divided by 74.55 grams per mole is 0.1001 mol; divided by 0.2500 liter is 0.400 M."></div>
+    <div class="ptrow rows b11" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="I do">7.46&nbsp;g of KCl (74.55&nbsp;g/mol) is made up to 250.0&nbsp;mL.</p>
+      <p class="caprow" id="s08-p1" data-label="predict">Can you just divide 7.46 by 250.0? Why or why not?</p>
+      <p class="caprow" id="s08-p2" data-label="the working">7.46&nbsp;g&nbsp;÷&nbsp;74.55&nbsp;g/mol&nbsp;=&nbsp;0.1001&nbsp;mol. Then&nbsp;÷&nbsp;0.2500&nbsp;L&nbsp;=&nbsp;0.400&nbsp;M.</p>
+    </div><p class="simcap lbl" id="s08-row-m0" data-cap="s08-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Change grams to moles first, with the molar mass. Change mL to L.</p></div></div>
+    <div class="pcover" id="s08-cv2" data-label="card">      <div class="card" id="s08-c1" data-label="convert both"><p class="tag">Convert both</p><p>Grams ÷ milliliters gives neither moles nor liters. Convert both first.</p></div></div>
+    <div class="pcover" id="s08-cv3" data-label="we do"><div class="card wedo" id="s08-wd" data-label="we do"><p class="tag">We do</p><p class="big">9.01&nbsp;g of glucose (180.16&nbsp;g/mol) is made up to 250.0&nbsp;mL. What is its molarity?</p><p class="big wa" id="s08-wd-a" data-label="we do: answer"><span class="nw">9.01&nbsp;g&nbsp;÷&nbsp;180.16&nbsp;g/mol =</span> <span class="nw">0.05001&nbsp;mol</span> <span class="nw">÷ 0.2500&nbsp;L =</span> <span class="nw">0.200&nbsp;M</span></p></div></div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">2.98&nbsp;g of KCl (74.55&nbsp;g/mol) is made up to 200.0&nbsp;mL. What is its molarity?</p>
+        <ol class="opts" id="s08-opts" data-lay="row"><li class="opt" id="s08-a" data-ok="0" data-fb="That divides grams by liters. Change the grams to moles first."><b>A</b><span>14.9&nbsp;M</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="0.0400 is the moles. Divide by the liters of solution, 0.2000&nbsp;L."><b>B</b><span>0.0400&nbsp;M</span></li><li class="opt" id="s08-c" data-ok="1" data-fb="Right. 2.98&nbsp;÷&nbsp;74.55&nbsp;=&nbsp;0.0400&nbsp;mol. 0.0400&nbsp;mol&nbsp;÷&nbsp;0.2000&nbsp;L&nbsp;=&nbsp;0.200&nbsp;M."><b>C</b><span>0.200&nbsp;M</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">C. 2.98&nbsp;÷&nbsp;74.55&nbsp;=&nbsp;0.0400&nbsp;mol. 0.0400&nbsp;mol&nbsp;÷&nbsp;0.2000&nbsp;L&nbsp;=&nbsp;0.200&nbsp;M.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.1, "Molarity": "Two conversions come first. Change grams to moles with the molar mass. Change milliliters to liters." I do is the page's we4 (Watch): 7.46 g of KCl (74.55 g/mol) made up to 250.0 mL; 7.46 g ÷ 74.55 g/mol = 0.1001 mol; ÷ 0.2500 L = 0.400 M KCl. Its check: "Grams ÷ milliliters (7.46 ÷ 250.0) gives neither moles nor liters: convert both first." Misconception 2 (the blueprint): "Molarity can be found from grams and milliliters directly." Its correction: Convert grams to moles with the molar mass and milliliters to liters first. We do is the page's we5: 9.01 g of glucose, C₆H₁₂O₆ (180.16 g/mol), made up to 250.0 mL is 0.200 M. Its hint: "How many liters is 250.0 mL?" Its wrong numbers: 36.0 (grams), 0.000200 (mL kept), 0.0500 (no volume). For fast finishers, we6: 3.55 g of Na₂SO₄ (142.04 g/mol) in 100.0 mL is 0.250 M. The check is u86-r2; the bank's fourth option, said: 0.000200 M divides by 200.0 as if it were liters.</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-p0", "s08-sim", "s08-row"],stage:"s08-sim:m4/still",focus:"s08-sim",t:0.25,note:"I do: 7.46 g of KCl, molar mass 74.55 g/mol, is made up to 250.0 mL. The balance reads 7.46 g."},
+    {show:"s08-p1",hide:["s08-p0"],t:0.5,note:"Prediction: can you just divide 7.46 by 250.0? Why or why not? Hands up for yes, then no; ask one student for a reason. Listen for misconception 2."},
+    {show:["s08-rule", "s08-cv"],hide:["s08-sim", "s08-row"],t:1.0,note:"Students copy the rule card: change grams to moles first, with the molar mass. Change mL to L."},
+    {show:["s08-p2", "s08-sim", "s08-row"],hide:["s08-cv", "s08-p1"],stage:"s08-sim:m4",focus:"s08-sim",t:0.25,note:"7.46 g ÷ 74.55 g/mol = 0.1001 mol. 250.0 mL is 0.2500 L. Then 0.1001 mol ÷ 0.2500 L = 0.400 M."},
+    {show:["s08-c1", "s08-cv2"],hide:["s08-sim", "s08-row"],t:0.25,note:"Grams ÷ milliliters, 7.46 ÷ 250.0, gives neither moles nor liters. Convert both first."},
+    {show:["s08-wd", "s08-cv3"],hide:"s08-cv2",t:0.5,note:"We do: 9.01 g of glucose, 180.16 g/mol, made up to 250.0 mL. Students say each step: grams to moles, mL to L, then divide. Hint: how many liters is 250.0 mL?"},
+    {show:"s08-wd-a",t:0.25,note:"9.01 g ÷ 180.16 g/mol = 0.05001 mol; ÷ 0.2500 L = 0.200 M. Wrong numbers: 36.0 (grams), 0.000200 (mL kept), 0.0500 (no volume)."},
+    {show:["s08-check", "s08-cq"],hide:"s08-cv3",t:0.6,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s08-ans",hide:"s08-q",cls:{"s08-c": "right", "s08-check": "done"},t:0.4,note:"The question steps back for the answer line. C is right: 2.98 ÷ 74.55 = 0.0400 mol; 0.0400 mol ÷ 0.2000 L = 0.200 M. A (14.9 M): that divides grams by liters; change the grams to moles first. B (0.0400 M): 0.0400 is the moles; divide by the liters of solution, 0.2000 L."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="The mass to weigh" data-sec="Molarity" data-ref="Reading §8.6.1">
+  <h2>The mass to weigh</h2>
+  <div class="body">
+    <div class="pcover" id="s09-cv" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Turn it around: mol&nbsp;=&nbsp;M × L.</p><p class="big">Then grams = mol × molar mass.</p></div></div>
+    <div class="sim" id="s09-sim" data-sim="bench" aria-label="An empty 250.0 milliliter volumetric flask with a goal tag, 0.150 M KNO3, beside a balance reading 0.00 grams. Then the working: 0.150 mol per liter times 0.2500 liter is 0.0375 mol, times 101.10 grams per mole is 3.79 grams, and the balance reads 3.79 grams."></div>
+    <div class="ptrow rows b11" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="the task">The task: 250.0&nbsp;mL of 0.150&nbsp;M KNO<sub>3</sub> (101.10&nbsp;g/mol).</p>
+      <p class="caprow" id="s09-p1" data-label="predict">What mass of KNO<sub>3</sub> goes on the balance?</p>
+      <p class="caprow" id="s09-p2" data-label="the working"><span class="nw">0.150&nbsp;mol/L&nbsp;×&nbsp;0.2500&nbsp;L =</span> <span class="nw">0.0375&nbsp;mol.&nbsp;×&nbsp;101.10&nbsp;g/mol =</span> <span class="nw">3.79&nbsp;g.</span></p>
+    </div><p class="simcap lbl" id="s09-row-m0" data-cap="s09-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s09-cv2" data-label="card">      <div class="card" id="s09-c1" data-label="check the units"><p class="tag">Check the units</p><p>Check the units: mol/L&nbsp;×&nbsp;L × g/mol leaves g.</p></div></div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">What mass of KCl (74.55&nbsp;g/mol) makes 100.0&nbsp;mL of 0.500&nbsp;M solution?</p>
+        <ol class="opts" id="s09-opts" data-lay="row"><li class="opt" id="s09-a" data-ok="1" data-fb="Right. 0.500&nbsp;mol/L&nbsp;×&nbsp;0.1000&nbsp;L&nbsp;=&nbsp;0.0500&nbsp;mol.&nbsp;×&nbsp;74.55&nbsp;g/mol&nbsp;=&nbsp;3.73&nbsp;g."><b>A</b><span>3.73&nbsp;g</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="That uses 1.000&nbsp;L. 100.0&nbsp;mL is 0.1000&nbsp;L."><b>B</b><span>37.3&nbsp;g</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="0.0500 is the moles. Multiply by the molar mass."><b>C</b><span>0.0500&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. <span class="nw">0.500&nbsp;mol/L&nbsp;×&nbsp;0.1000&nbsp;L =</span> <span class="nw">0.0500&nbsp;mol.&nbsp;×&nbsp;74.55&nbsp;g/mol =</span> <span class="nw">3.73&nbsp;g.</span></p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.1, "Molarity": "The same equation, turned around, gives the moles in a volume: mol = M × L. Then the mass to weigh is mol × molar mass." I do is the page's we7 (Watch): the mass of KNO₃ (101.10 g/mol) for 250.0 mL of 0.150 M; 0.150 mol/L × 0.2500 L = 0.0375 mol; × 101.10 g/mol = 3.79 g. Its check: "The units cancel: mol/L × L × g/mol leaves g." The empty flask carries a goal tag, not a molarity, and the balance reads 0.00 g before weighing (plan call 18). Safety: potassium nitrate is an oxidizer; goggles. The check is u86-s2; the bank's fourth option, said: 3728 g multiplies by 100.0 as if it were liters.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-rule", "s09-cv"],t:1.0,note:"The rule first, a method. Students copy it: turn it around, mol = M × L. Then grams = mol × molar mass."},
+    {show:["s09-p0", "s09-sim", "s09-row"],hide:"s09-cv",stage:"s09-sim:m7/still",focus:"s09-sim",t:0.5,note:"The task: 250.0 mL of 0.150 M KNO₃, molar mass 101.10 g/mol. The flask is empty: its tag gives the goal. The balance reads 0.00 g."},
+    {show:"s09-p1",hide:["s09-p0"],t:0.5,note:"Prediction: what mass of KNO₃ goes on the balance? Students write a number with its unit. Collect two; do not judge."},
+    {show:"s09-p2",hide:["s09-p1"],stage:"s09-sim:m7",t:0.25,note:"0.150 mol/L × 0.2500 L = 0.0375 mol. Then 0.0375 mol × 101.10 g/mol = 3.79 g. The balance now reads 3.79 g."},
+    {show:["s09-c1", "s09-cv2"],hide:["s09-sim", "s09-row"],t:0.25,note:"Check the units: mol/L × L × g/mol leaves g. Liters cancel, moles cancel. Potassium nitrate is an oxidizer: goggles."},
+    {show:["s09-check", "s09-cq"],hide:"s09-cv2",t:0.6,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-a": "right", "s09-check": "done"},t:0.4,note:"The question steps back for the answer line. A is right: 0.500 mol/L × 0.1000 L = 0.0500 mol; × 74.55 g/mol = 3.73 g. B (37.3 g): that uses 1.000 L; 100.0 mL is 0.1000 L. C (0.0500 g): 0.0500 is the moles; multiply by the molar mass."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Weighing a hydrate" data-sec="Molarity" data-ref="Reading §8.6.1">
+  <h2>Weighing a hydrate</h2>
+  <div class="body">
+    <div class="pcover" id="s10-cv" data-label="card">      <div class="card" id="s10-c1" data-label="hydrates"><p class="tag">Hydrates</p><p>A&nbsp;hydrate holds water in its crystals, in a&nbsp;fixed ratio (Unit 5).</p></div></div>
+    <div class="sim" id="s10-sim" data-sim="bench" aria-label="An empty 250.0 milliliter volumetric flask with a goal tag, 0.0500 M MgSO4, beside a balance reading 0.00 grams and crystals of MgSO4 with seven waters. Then the working: 0.01250 mol times 246.47 grams per mole is 3.08 grams of crystals, and the balance reads 3.08 grams."></div>
+    <div class="ptrow rows b21" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="the task">250.0&nbsp;mL of 0.0500&nbsp;M MgSO<sub>4</sub>, from crystals of MgSO<sub>4</sub>·7H<sub>2</sub>O.</p>
+      <p class="caprow" id="s10-p1" data-label="we do">0.01250&nbsp;mol is needed. Which molar mass goes with the crystals: 246.47 or 120.36&nbsp;g/mol?</p>
+      <p class="caprow" id="s10-p2" data-label="the crystals"><span class="nw">0.01250&nbsp;mol&nbsp;×&nbsp;246.47&nbsp;g/mol =</span> <span class="nw">3.08&nbsp;g of crystals.</span></p>
+    </div><p class="simcap lbl" id="s10-row-m0" data-cap="s10-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s10-cv2" data-label="rule"><div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Weigh a&nbsp;hydrate with the hydrate's molar mass, water included.</p></div></div>
+    <div class="pcover" id="s10-cv3" data-label="card">      <div class="card" id="s10-c2" data-label="without the water"><p class="tag">Without the water</p><p>MgSO<sub>4</sub> alone would be 1.50&nbsp;g. The solution would come out too dilute.</p></div></div>
+    <div class="pcover" id="s10-cv4" data-label="card">      <div class="card" id="s10-c3" data-label="once dissolved"><p class="tag">Once dissolved</p><p>Once dissolved, the crystals' water joins the solvent.</p></div></div>
+    <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">0.0100&nbsp;mol of FeSO<sub>4</sub>·7H<sub>2</sub>O has more mass than 0.0100&nbsp;mol of FeSO<sub>4</sub>. Why?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="Packing changes a&nbsp;solid&#x27;s volume, not the mass of a&nbsp;mole."><b>A</b><span>Its crystals pack more tightly.</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="Each gives one Fe²⁺ per formula unit. The extra mass is water."><b>B</b><span>It gives more Fe<sup>2+</sup>&nbsp;ions.</span></li><li class="opt" id="s10-c" data-ok="1" data-fb="Right. The hydrate&#x27;s molar mass includes 7&nbsp;×&nbsp;18.02&nbsp;g/mol of water."><b>C</b><span>Each formula unit carries seven water molecules.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">C. The hydrate's molar mass includes 7&nbsp;×&nbsp;18.02&nbsp;g/mol of water.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.1, "Molarity": "Some solids are hydrates. Their crystals hold water in a fixed ratio (Unit 5). The crystals you weigh carry that water. So the mass needed uses the hydrate's molar mass. When the crystals dissolve, their water simply joins the solvent." We do is the page's we8: MgSO₄·7H₂O (246.47 g/mol) for 250.0 mL of 0.0500 M MgSO₄; 0.0500 mol/L × 0.2500 L = 0.01250 mol; "each mole of crystals gives one mole of MgSO₄"; × 246.47 g/mol = 3.08 g. "Without the water, MgSO₄ alone (120.36 g/mol) would be only 1.50 g, and the solution would come out too dilute." Its hint: "Which molar mass goes with the crystals on the balance?" For fast finishers, we9: FeSO₄·7H₂O (278.01 g/mol) for 50.0 mL of 0.100 M FeSO₄, 0.00500 mol × 278.01 g/mol = 1.39 g. Copper(II) sulfate from its blue crystals is a mission case (Molarity): not worked here. The check is u86-r3; the bank's fourth option, said: "The hydrate has absorbed some water from the air when weighed."</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-c1", "s10-cv"],t:0.25,note:"A hydrate holds water in its crystals, in a fixed ratio (Unit 5). The water is part of the formula: MgSO₄·7H₂O, seven waters for each MgSO₄."},
+    {show:["s10-p0", "s10-sim", "s10-row"],hide:"s10-cv",stage:"s10-sim:hyd/still",focus:"s10-sim",t:0.25,note:"The task: 250.0 mL of 0.0500 M MgSO₄, made from crystals of MgSO₄·7H₂O. The flask is empty; the balance reads 0.00 g."},
+    {show:"s10-p1",hide:["s10-p0"],t:0.75,note:"We do: 0.0500 mol/L × 0.2500 L = 0.01250 mol is needed. Which molar mass goes with the crystals on the balance: 246.47 or 120.36 g/mol? Students say which, and why."},
+    {show:"s10-p2",hide:["s10-p1"],stage:"s10-sim:hyd",t:0.25,note:"The crystals carry their water: 0.01250 mol × 246.47 g/mol = 3.08 g of crystals. The balance reads 3.08 g. Each mole of crystals gives one mole of MgSO₄."},
+    {show:["s10-rule", "s10-cv2"],hide:["s10-sim", "s10-row"],t:1.0,note:"Students copy the rule card: weigh a hydrate with the hydrate's molar mass, water included."},
+    {show:["s10-c2", "s10-cv3"],hide:"s10-cv2",t:0.25,note:"MgSO₄ alone, 120.36 g/mol, would be 1.50 g of crystals: too little MgSO₄, so the solution would come out too dilute."},
+    {show:["s10-c3", "s10-cv4"],hide:"s10-cv3",t:0.25,note:"Once dissolved, the crystals' water joins the solvent. The flask is still filled to the mark."},
+    {show:["s10-check", "s10-cq"],hide:"s10-cv4",t:0.6,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-c": "right", "s10-check": "done"},t:0.4,note:"The question steps back for the answer line. C is right: each formula unit of the crystals carries seven water molecules: the hydrate's molar mass includes 7 × 18.02 g/mol of water. A (its crystals pack more tightly): packing changes a solid's volume, not the mass of a mole. B (it gives more Fe²⁺ ions): each gives one Fe²⁺ per formula unit; the extra mass is water."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="A volumetric flask, step by step" data-sec="Making a solution" data-ref="Reading §8.6.2">
+  <h2>A volumetric flask, step by step</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="flask" aria-label="A 250.0 milliliter volumetric flask on a bench, its round bulb, long neck and one mark labelled. Then a balance with 7.46 grams of KCl; the solid in the flask with about half the water; the flask swirled until the solid has dissolved; water to just below the mark, with a close view of the curved surface, the meniscus; a dropper adding the last water to the mark; the flask stoppered and turned over to mix."></div>
+    <div class="ptrow rows b11" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="the flask">A&nbsp;volumetric flask: a&nbsp;round bulb, a&nbsp;long neck and one mark.</p>
+      <p class="caprow" id="s11-p1" data-label="weigh">Weigh the solid: 7.46&nbsp;g of KCl.</p>
+      <p class="caprow" id="s11-p2" data-label="about half">Put it in the flask with about half the water.</p>
+      <p class="caprow" id="s11-p3" data-label="swirl">Swirl until all of the solid has dissolved.</p>
+      <p class="caprow" id="s11-p4" data-label="near the mark">Add water to just below the&nbsp;mark. The curved surface is the meniscus.</p>
+      <p class="caprow" id="s11-p5" data-label="to the mark">Add the last water drop by drop, to the&nbsp;mark.</p>
+      <p class="caprow" id="s11-p6" data-label="mix">Stopper it. Turn it over several times to&nbsp;mix.</p>
+    </div><p class="simcap lbl" id="s11-row-m0" data-cap="s11-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s11-cv" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Filled to the mark, the flask holds one exact volume, such as 250.0&nbsp;mL.</p></div></div>
+    <div class="sidecol col acc" id="s11-side">
+      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">A&nbsp;flask is filled to the&nbsp;mark. Where is the level read?</p>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="0" data-fb="Water&#x27;s surface curves down in the middle. Read the bottom of the curve."><b>A</b><span>At the top edge of the meniscus</span></li><li class="opt" id="s11-b" data-ok="1" data-fb="Right. For water the surface curves down. Its lowest point sits on the&nbsp;mark."><b>B</b><span>At the bottom of the meniscus</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="The volume is exact only with the meniscus bottom on the&nbsp;mark."><b>C</b><span>Anywhere close to the mark</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">B. For water the surface curves down. Its lowest point sits on the&nbsp;mark.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <p class="simcap lbl" id="s11-side-m0" data-cap="s11-sim" data-k="0" data-label="model caption" data-zoom="caption"></p>
+    </div>
+    <div class="pcover pchk" id="s11-cv4" data-label="check">      <div class="card check" id="s11k-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11k-q">Making a&nbsp;solution in a&nbsp;volumetric flask: which step comes last?</p>
+        <ol class="opts col1" id="s11k-opts" data-lay="col"><li class="opt" id="s11k-a" data-ok="0" data-fb="Dissolving comes before the flask is filled to the&nbsp;mark."><b>A</b><span>Swirl until the solid dissolves.</span></li><li class="opt" id="s11k-b" data-ok="0" data-fb="Then the flask is stoppered and turned over to&nbsp;mix."><b>B</b><span>Add the last water drop by drop.</span></li><li class="opt" id="s11k-c" data-ok="1" data-fb="Right. Mixing comes after the flask is filled to the&nbsp;mark."><b>C</b><span>Stopper the flask and turn it over.</span></li></ol>
+        <div class="af"><p class="ans" id="s11k-ans" data-label="answer">C. Mixing comes after the flask is filled to the&nbsp;mark.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.2, "Making a solution in a volumetric flask": "A volumetric flask has a round bulb, a long narrow neck and one line, the mark. Filled to the mark, it holds one exact volume, such as 250.0 mL. A beaker's lines are only a rough guide." "To make a solution of known molarity, weigh the solid. Put it in the flask with about half its volume of distilled water. Swirl until it has all dissolved. Then add water to just below the mark. Add the last water drop by drop, until the bottom of the meniscus sits on the mark. Stopper the flask and turn it over several times to mix." The water is distilled. The meniscus is Lesson 1.4's, read at eye level. Fill near room temperature: a liquid's volume changes a little as it warms or cools. Show a real volumetric flask if one is at hand. This flask makes we4's 0.400 M KCl (slide 8). Process 1(D): tools. The checks are u86-s3 (beside the near stage) and u86-s4 (a recall of the order, the picture hidden). The bank's fourth options, said: s3 "at the shoulder of the bulb" (the flask has one mark, on its neck); s4 "weigh the solid on a balance", which comes first.</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-p0", "s11-sim", "s11-row"],stage:"s11-sim:parts",focus:"s11-sim",t:0.5,note:"A volumetric flask: a round bulb, a long narrow neck and one line, the mark. Point to each part. A beaker's lines are only a rough guide."},
+    {show:["s11-rule", "s11-cv"],hide:["s11-sim", "s11-row"],t:1.0,note:"Students copy the rule card: filled to the mark, the flask holds one exact volume, such as 250.0 mL."},
+    {show:["s11-p1", "s11-sim", "s11-row"],hide:["s11-cv", "s11-p0"],stage:"s11-sim:weigh",focus:"s11-sim",t:0.25,note:"Step 1: weigh the solid. 7.46 g of KCl on the balance (slide 8's solution, 0.400 M)."},
+    {show:"s11-p2",hide:["s11-p1"],stage:"s11-sim:half",t:0.25,note:"Step 2: put the solid in the flask with about half its volume of distilled water."},
+    {show:"s11-p3",hide:["s11-p2"],stage:"s11-sim:swirl",t:0.25,note:"Step 3: swirl until all of the solid has dissolved. No grains are left."},
+    {show:"s11-p4",hide:["s11-p3"],stage:"s11-sim:near",t:0.5,note:"Step 4: add water to just below the mark. The close view: the curved surface of the water is the meniscus (Lesson 1.4)."},
+    {show:["s11-check", "s11-side"],hide:"s11-row",t:0.5,note:"Hands up for A, B or C. The flask and its close view stay beside the check."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-b": "right", "s11-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: at the bottom of the meniscus: for water the surface curves down, and its lowest point sits on the mark, read at eye level. A (the top edge): water's surface curves down in the middle; read the bottom of the curve. C (anywhere close): the volume is exact only with the bottom of the meniscus on the mark."},
+    {show:["s11-p5", "s11-row"],hide:["s11-side", "s11-p4"],stage:"s11-sim:mark",t:0.5,note:"Step 5: add the last water drop by drop, until the bottom of the meniscus sits on the mark."},
+    {show:"s11-p6",hide:["s11-p5"],stage:"s11-sim:mix",t:0.5,note:"Step 6: stopper the flask and turn it over several times to mix."},
+    {show:["s11k-check", "s11-cv4"],hide:["s11-sim", "s11-row"],t:0.5,note:"A recall check: the picture steps back. Hands up for A, B or C."},
+    {show:"s11k-ans",hide:"s11k-q",cls:{"s11k-c": "right", "s11k-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: stopper the flask and turn it over: mixing comes after the flask is filled to the mark. A (swirl until the solid dissolves): dissolving comes before the flask is filled to the mark. B (add the last water drop by drop): then the flask is stoppered and turned over to mix."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="One mole in a kilogram of water" data-sec="Making a solution" data-ref="Reading §8.6.2">
+  <h2>One mole in a kilogram of water</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="flask" aria-label="A balance with 58.44 grams of sodium chloride, 1.000 mol, beside a beaker of 1.000 kilogram of water. Then the salt is stirred in: the solution has a mass of 1058.44 grams, divided by 1.03621 grams per milliliter at 25 degrees Celsius is 1021 milliliters, so 1.000 mol divided by 1.021 liters is 0.979 M. Then a 1 liter volumetric flask filled to the mark: 1.00 M."></div>
+    <div class="ptrow rows b21" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="the salt and the water">1.000&nbsp;mol of sodium chloride, NaCl (58.44&nbsp;g), and 1.000&nbsp;kg of water.</p>
+      <p class="caprow" id="s12-p1" data-label="predict">Stir it in. Is the solution 1.00&nbsp;M?</p>
+      <p class="caprow" id="s12-p2" data-label="stirred in">The solution has a&nbsp;mass of 1058.44&nbsp;g. At 25&nbsp;°C that is 1021&nbsp;mL.</p>
+      <p class="caprow" id="s12-p3" data-label="the flask">Dissolve the 58.44&nbsp;g. Then fill a&nbsp;1&nbsp;L flask to the mark: 1.00&nbsp;M.</p>
+    </div><p class="simcap lbl" id="s12-row-m0" data-cap="s12-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s12-cv" data-label="card">      <div class="card" id="s12-c1" data-label="the volume"><p class="tag">The volume</p><p>1.000&nbsp;mol&nbsp;÷&nbsp;1.021&nbsp;L&nbsp;=&nbsp;0.979&nbsp;M, about&nbsp;0.98&nbsp;M. The mass adds up. The volume does not.</p></div></div>
+    <div class="pcover" id="s12-cv2" data-label="the table"><table class="tbl fill sd" id="s12-tbl">
+        <thead><tr><th>1.000&nbsp;mol NaCl with</th><th>Volume of solution</th><th>Molarity</th></tr></thead>
+        <tbody>
+          <tr><td>1.000&nbsp;kg of water, stirred in</td><td>1021&nbsp;mL</td><td>0.979&nbsp;M</td></tr>
+          <tr><td>water to the mark of a&nbsp;1&nbsp;L flask</td><td>1.000&nbsp;L</td><td>1.00&nbsp;M</td></tr>
+        </tbody></table></div>
+    <div class="pcover pchk" id="s12-cq" data-label="check">      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s12-q">Why fill to the mark only after the solid dissolves?</p>
+        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="0" data-fb="A&nbsp;nearly full flask is harder to swirl. The order is about the volume."><b>A</b><span>The solid dissolves faster that way.</span></li><li class="opt" id="s12-b" data-ok="1" data-fb="Right. Dissolving can change the volume. Molarity counts liters of&nbsp;solution."><b>B</b><span>The mark must measure the finished solution.</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="Water has mass either way. The order is about the volume of the solution."><b>C</b><span>Water added later has no mass.</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">B. Dissolving can change the volume. Molarity counts liters of&nbsp;solution.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s12-cv3" data-label="card">      <div class="card" id="s12-c2" data-label="standards"><p class="tag">Standards</p><p>A&nbsp;standard solution is made this way. Its concentration is known exactly.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.2, "Liters of solution, not liters of water" (a neutral title here: the reading's answers Predict now question 1; plan call 5): "Suppose 58.44 g of sodium chloride, 1.000 mol, is stirred into 1.000 kg of water. The solution has a mass of 1058.44 g. At 25 °C its density is 1.03621 g/cm³ (USGS Bulletin 1421-C, 1977). So its volume is 1058.44 g ÷ 1.03621 g/mL = 1021 mL, about 1.02 L." "So its molarity is 1.000 mol ÷ 1.021 L = 0.979 M. That is about 0.98 M, not 1.00 M. The mass adds up exactly. The volume does not simply add, here or in Lesson 8.1's alcohol and water. To make 1.00 M sodium chloride, dissolve the 58.44 g. Then fill a 1 L volumetric flask to the mark." The density is in g/cm³, which is g/mL; Table 1 of the bulletin. Predict now question 1 is answered here (B). The bank's u86-r5 (0.979 M) is said: 1.000 mol ÷ 1.021 L. Misconception 1 (the blueprint): "A 1.00 M solution is 1 mol of solute added to 1.00 L of water." Its correction: 58.44 g of NaCl in 1.000 kg of water makes about 1.02 L of solution, so its molarity is below 1.00 M; fill the flask to the mark after the solid dissolves. "A standard solution is one whose concentration is known accurately. Labs make standards this way, by mass and in a volumetric flask, or by diluting such a solution. They use them for calibration. An instrument is checked against them before it measures unknown samples, such as well water." The check is u86-r4; the bank's fourth option, said: "The solid would not dissolve at all in a flask full of water."</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-p0", "s12-sim", "s12-row"],stage:"s12-sim:kg/still",focus:"s12-sim",t:0.25,note:"1.000 mol of sodium chloride, NaCl: 58.44 g on the balance. Beside it, 1.000 kg of water in a beaker, about 1 L."},
+    {show:"s12-p1",hide:["s12-p0"],t:0.5,note:"Prediction: stir it in. Is the solution 1.00 M? Hands up for yes, then no. Compare with Predict now question 1. Listen for \"1 mol in 1 L of water\" (misconception 1)."},
+    {show:"s12-p2",hide:["s12-p1"],stage:"s12-sim:kg",t:0.5,note:"The salt dissolves. The solution has a mass of 1058.44 g. At 25 °C its density is 1.03621 g/mL, so 1058.44 g ÷ 1.03621 g/mL = 1021 mL."},
+    {show:["s12-c1", "s12-cv"],hide:["s12-sim", "s12-row"],t:0.5,note:"1.000 mol ÷ 1.021 L = 0.979 M, about 0.98 M, not 1.00 M. The mass adds up exactly. The volume does not simply add (Lesson 8.1's alcohol and water)."},
+    {show:["s12-p3", "s12-sim", "s12-row"],hide:["s12-cv", "s12-p2"],stage:"s12-sim:flask1",focus:"s12-sim",t:0.25,note:"To make 1.00 M: dissolve the 58.44 g, then fill a 1 L volumetric flask to the mark. The flask measures the solution itself."},
+    {show:"s12-cv2",hide:["s12-sim", "s12-row"],t:0.75,note:"The reading's table: the same 1.000 mol of NaCl, stirred into 1.000 kg of water, 1021 mL, 0.979 M; with water to the mark of a 1 L flask, 1.000 L, 1.00 M. Students copy it."},
+    {show:["s12-check", "s12-cq"],hide:"s12-cv2",t:0.6,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s12-ans",hide:"s12-q",cls:{"s12-b": "right", "s12-check": "done"},t:0.4,note:"The question steps back for the answer line. B is right: the mark must measure the volume of the finished solution: dissolving can change the volume, and molarity counts liters of solution. A (it dissolves faster): a nearly full flask is harder to swirl; the order is about the volume. C (water added later has no mass): water has mass either way; the order is about the volume of the solution."},
+    {show:["s12-c2", "s12-cv3"],hide:"s12-cq",t:0.25,note:"A standard solution is made this way, by mass in a volumetric flask, or by diluting one. Labs use standards for calibration: an instrument is checked against them before it measures well water (slide 3)."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: making a solution" data-sec="Summary" data-ref="Reading §8.6.1, §8.6.2">
+  <h2>One picture: making a solution</h2>
+  <div class="body">
+    <div class="pcol" id="s13-pc"><div class="sim" id="s13-sim" data-sim="flask" aria-label="A 250.0 milliliter volumetric flask, filled to the mark, stoppered and turned over to mix."></div><p class="simcap lbl" id="s13-pc-m0" data-cap="s13-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="s13r">
+      <table class="tbl rvt" id="s13-tbl" data-label="the chain">
+        <tbody>
+          <tr><td><span class="rv" id="s13-r1" data-label="step 1"><span class="rn">1</span><span class="rx">Molarity is moles of solute per liter of&nbsp;solution.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r2" data-label="step 2"><span class="rn">2</span><span class="rx">Change grams to moles, and mL to L.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r3" data-label="step 3"><span class="rn">3</span><span class="rx">The mass to weigh is M&nbsp;×&nbsp;L × molar mass.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r4" data-label="step 4"><span class="rn">4</span><span class="rx">For a&nbsp;hydrate, use the hydrate's molar mass.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r5" data-label="step 5"><span class="rn">5</span><span class="rx">Dissolve first. Then fill the flask to the&nbsp;mark.</span></span></td></tr>
+        </tbody>
+      </table>
+      <div class="card s13wc" id="s13-w" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Molarity is moles of solute per <span class="gap"></span> of&nbsp;solution.</li><li>To weigh a&nbsp;hydrate, use the <span class="gap"></span> molar mass.</li><li>Fill the flask to the mark <span class="gap"></span> the solid dissolves.</li></ol><p class="bank"><b>Word bank:</b> <span class="term">liter</span> <span class="term">kilogram</span> <span class="term">hydrate's</span> <span class="term">water's</span> <span class="term">after</span> <span class="term">before</span></p><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: a solution of known molarity, made in a volumetric flask. The page's review lines: "8.6.1 Molarity is moles of solute per liter of solution. The mass to weigh is M × L × molar mass; for a hydrate, use the hydrate's molar mass." "8.6.2 Dissolve the solid in part of the water, then fill a volumetric flask to the mark. 1 mol of NaCl in 1.000 kg of water makes about 1.02 L, so about 0.98 M." The thread: molarity counts moles in the whole solution. The write step's answers: liter; hydrate's; after ("kilogram", "water's" and "before" are the misconceptions' words). Period 1 ends here: collect three notebooks.</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-tbl", "s13-r1"],stage:"s13-sim:mix",focus:"s13-sim",t:0.35,note:"Step 1: molarity is moles of solute per liter of solution (slide 6)."},
+    {show:"s13-r2",t:0.35,note:"Step 2: change grams to moles with the molar mass, and mL to L (slides 7 and 8)."},
+    {show:"s13-r3",t:0.35,note:"Step 3: the mass to weigh is M × L × molar mass (slide 9)."},
+    {show:"s13-r4",t:0.35,note:"Step 4: for a hydrate, use the hydrate's molar mass, water included (slide 10)."},
+    {show:"s13-r5",t:0.35,note:"Step 5: dissolve first, then fill the flask to the mark (slides 11 and 12). Point to the flask: filled to the mark, stoppered, mixed."},
+    {show:"s13-w",hide:"s13-tbl",timer:90,t:1.75,note:"Ninety seconds of writing with the frames and the bank; the chain steps back. Answers: liter; hydrate's; after. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §8.6.1, §8.6.2">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>2.00&nbsp;mol of solute in each <span class="gap"></span> of <span class="gapk"><span class="gap"></span>.</span></li><li><span class="gap"></span> mol ÷ <span class="gap"></span> L = <span class="gap"></span> M</li><li>No. It makes about <span class="gap"></span> L, so about <span class="gap"></span> M.</li></ol><p class="bank"><b>Word bank:</b> <span class="term">liter</span> <span class="term">solution</span> <span class="term">water</span> <span class="term">0.0150</span> <span class="term">0.0750</span> <span class="term">0.200</span> <span class="term">1.02</span> <span class="term">0.98</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>What does 2.00&nbsp;M mean?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">2.00&nbsp;mol of solute in each liter of&nbsp;solution.</span></td></tr>
+        <tr><td>0.0150&nbsp;mol is made up to 75.0&nbsp;mL. What is the molarity?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2"><span class="nw">0.0150&nbsp;mol&nbsp;÷&nbsp;0.0750&nbsp;L =</span> <span class="nw">0.200&nbsp;M</span></span></td></tr>
+        <tr><td>1&nbsp;mol of NaCl stirred into 1&nbsp;kg of water: is it 1.00&nbsp;M?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">No. It makes about&nbsp;1.02&nbsp;L, so about&nbsp;0.98&nbsp;M.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: the meaning of M (slide 6), the page's we3 (0.0150 mol of KNO₃ made up to 75.0 mL: 0.200 M) and the kilogram of water (slide 12). The frames and the bank support the written answers.</aside>
+  <script>Deck.frames('s14',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s14-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s14-a1",t:0.25,note:"2.00 mol of solute in each liter of solution: not each liter of water (misconception 1)."},
+    {show:"s14-a2",t:0.25,note:"75.0 mL is 0.0750 L. 0.0150 mol ÷ 0.0750 L = 0.200 M (the page's we3)."},
+    {show:"s14-a3",t:0.25,note:"No. 1 mol of NaCl in 1 kg of water makes about 1.02 L of solution, so about 0.98 M (slide 12)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="The molarity of each ion" data-sec="Ions" data-ref="Reading §8.6.3">
+  <h2>The molarity of each ion</h2>
+  <div class="body">
+    <div class="pcover" id="s15-cv" data-label="rule"><div class="card rule reg" id="s15-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A&nbsp;soluble ionic compound splits into its ions in water (Lesson 8.2).</p></div></div>
+    <div class="sim" id="s15-sim" data-sim="ions" aria-label="A column chart of molarity from 0 to 0.80 M under the equation Na2SO4 gives 2 Na plus and SO4 2 minus. A violet column for Na2SO4 at 0.25 M; dashed empty columns for Na plus and SO4 2 minus. Then Na plus fills with two blocks of 0.25 M each, 0.50 M, and sulfate with one block, 0.25 M. Then the three ion blocks stand together in an all-ions column, 0.75 M."></div>
+    <div class="ptrow rows b11" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0" data-label="the compound">0.25&nbsp;M Na<sub>2</sub>SO<sub>4</sub>. Each formula unit gives two Na<sup>+</sup> and one SO<sub>4</sub><sup>2−</sup>.</p>
+      <p class="caprow" id="s15-p1" data-label="predict">What is the molarity of the sodium ions?</p>
+      <p class="caprow" id="s15-p2" data-label="each ion">[Na<sup>+</sup>]&nbsp;=&nbsp;2 × 0.25&nbsp;M&nbsp;=&nbsp;0.50&nbsp;M. [SO<sub>4</sub><sup>2−</sup>]&nbsp;=&nbsp;0.25&nbsp;M.</p>
+      <p class="caprow" id="s15-p3" data-label="all the ions">0.50&nbsp;M&nbsp;+&nbsp;0.25&nbsp;M&nbsp;=&nbsp;0.75&nbsp;M of ions in all.</p>
+    </div><p class="simcap lbl" id="s15-row-m0" data-cap="s15-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s15-cv2" data-label="rule"><div class="card rule reg" id="s15-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">Each ion: the compound's molarity times its subscript.</p><p class="big">Square brackets mean "the molarity of".</p></div></div>
+    <div class="pcover" id="s15-cv3" data-label="card">      <div class="card" id="s15-c1" data-label="sulfate"><p class="tag">Sulfate</p><p>Sulfate stays whole: one ion. Its charge, 2−, is not a&nbsp;count.</p></div></div>
+    <div class="pcover pchk" id="s15-cq" data-label="check">      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s15-q">What is [K<sup>+</sup>] in 0.30&nbsp;M K<sub>2</sub>SO<sub>4</sub>?</p>
+        <ol class="opts" id="s15-opts" data-lay="row"><li class="opt" id="s15-a" data-ok="1" data-fb="Right. Two K⁺ for each K₂SO₄: 2&nbsp;×&nbsp;0.30&nbsp;M&nbsp;=&nbsp;0.60&nbsp;M."><b>A</b><span>0.60&nbsp;M</span></li><li class="opt" id="s15-b" data-ok="0" data-fb="Each K₂SO₄ gives two K⁺. Multiply by the subscript."><b>B</b><span>0.30&nbsp;M</span></li><li class="opt" id="s15-c" data-ok="0" data-fb="That is all the ions. The question asks about K⁺ only."><b>C</b><span>0.90&nbsp;M</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">A. Two K<sup>+</sup> for each K<sub>2</sub>SO<sub>4</sub>: 2&nbsp;×&nbsp;0.30&nbsp;M&nbsp;=&nbsp;0.60&nbsp;M.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.3, "The molarity of each ion": "A soluble ionic compound comes apart into its ions in water (Lesson 8.2). The molarity of the compound tells how many formula units dissolved in each liter. The formula tells how many of each ion every formula unit gives. <span class="nw">Na₂SO₄(s) →</span> <span class="nw">2Na⁺(aq) + SO₄²⁻(aq)</span>." "So multiply the compound's molarity by each ion's subscript. A polyatomic ion such as sulfate stays whole. It counts as one ion. The ion's charge is not a count." I do is the page's we10 (Watch): [Na⁺] = 2 × 0.25 M = 0.50 M, [SO₄²⁻] = 0.25 M, 0.75 M of ions in all. Its check line, said and not drawn (8.2 drew charge sums): "0.50 × (+1) + 0.25 × (−2) = 0." Lesson 8.2 counted the moles of ions of one formula unit (0.200 mol of Na₂SO₄ gives 0.400 mol of Na⁺); here the same ratio gives molarities. Each ion's charge is in its name: Na⁺, SO₄²⁻. Predict now question 2 is answered here (A). Misconception 3 (the blueprint): "In 0.10 M CaCl₂, the chloride concentration is 0.10 M." Its correction: Each formula unit gives two Cl⁻, so [Cl⁻] = 0.20 M (a mission's case: said here in words only, never worked). The check is u86-s5; the bank's fourth option, said: 0.15 M divides by the subscript.</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-rule", "s15-cv"],t:1.0,note:"The rule first. Students copy it: a soluble ionic compound comes apart into its ions in water (Lesson 8.2)."},
+    {show:["s15-p0", "s15-sim", "s15-row"],hide:"s15-cv",stage:"s15-sim:na2so4/still",focus:"s15-sim",t:0.25,note:"0.25 M Na₂SO₄, the violet column. Read the equation: each formula unit gives two Na⁺ and one SO₄²⁻. The ion columns are empty."},
+    {show:"s15-p1",hide:["s15-p0"],t:0.5,note:"Prediction: what is the molarity of the sodium ions? Hands up for 0.25 M, then 0.50 M. Compare with Predict now question 2."},
+    {show:["s15-rule2", "s15-cv2"],hide:["s15-sim", "s15-row"],t:1.0,note:"Students copy the rule card: multiply the compound's molarity by each ion's subscript. Square brackets mean \"the molarity of\"."},
+    {show:["s15-p2", "s15-sim", "s15-row"],hide:["s15-cv2", "s15-p1"],stage:"s15-sim:na2so4",focus:"s15-sim",t:0.5,note:"Two blocks of 0.25 M for Na⁺: [Na⁺] = 2 × 0.25 M = 0.50 M. One block for sulfate: [SO₄²⁻] = 0.25 M. Each block is the compound's molarity."},
+    {show:"s15-p3",hide:["s15-p2"],stage:"s15-sim:all",t:0.25,note:"All the ions together: 0.50 M + 0.25 M = 0.75 M of ions in all."},
+    {show:["s15-c1", "s15-cv3"],hide:["s15-sim", "s15-row"],t:0.25,note:"Sulfate stays whole: one ion, not one S and four O. Its charge, 2−, is not a count."},
+    {show:["s15-check", "s15-cq"],hide:"s15-cv3",t:0.5,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s15-ans",hide:"s15-q",cls:{"s15-a": "right", "s15-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: two K⁺ for each K₂SO₄: 2 × 0.30 M = 0.60 M. B (0.30 M): each K₂SO₄ gives two K⁺; multiply by the subscript. C (0.90 M): that is all the ions; the question asks about K⁺ only."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Adding up the ions" data-sec="Ions" data-ref="Reading §8.6.3">
+  <h2>Adding up the ions</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="ions" aria-label="A column chart of molarity from 0 to 0.80 M under the equation AlCl3 gives Al 3 plus and 3 Cl minus: a column for AlCl3 at 0.150 M; then the Cl minus column fills with three blocks, 0.450 M. Then a column chart for ammonium sulfate at 0.120 M: two ammonium blocks, one sulfate block, and an all-ions column of three blocks, 0.360 M."></div>
+    <div class="ptrow rows b11" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="we do">0.150&nbsp;M AlCl<sub>3</sub> gives Al<sup>3+</sup> and 3Cl<sup>−</sup>. What is [Cl<sup>−</sup>]?</p>
+      <p class="caprow" id="s16-p1" data-label="three Cl⁻">Three Cl<sup>−</sup> for each AlCl<sub>3</sub>: 3&nbsp;×&nbsp;0.150&nbsp;M&nbsp;=&nbsp;0.450&nbsp;M.</p>
+      <p class="caprow" id="s16-p2" data-label="ammonium sulfate">0.120&nbsp;M (NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub>. Ammonium, like sulfate, stays whole.</p>
+      <p class="caprow" id="s16-p3" data-label="predict">What is the total molarity of its ions?</p>
+      <p class="caprow" id="s16-p4" data-label="all the ions">Each formula unit gives three ions: 0.360&nbsp;M in all.</p>
+    </div><p class="simcap lbl" id="s16-row-m0" data-cap="s16-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s16-cv" data-label="rule"><div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Add every ion to get the total molarity of ions. Use it to compare particles.</p></div></div>
+    <div class="pcover pchk" id="s16-cq" data-label="check">      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s16-q">Which solution has the same total molarity of ions as 0.30&nbsp;M KNO<sub>3</sub>?</p>
+        <ol class="opts col1" id="s16-opts" data-lay="col"><li class="opt" id="s16-a" data-ok="0" data-fb="Three ions each: 0.90&nbsp;M, more than 0.60&nbsp;M."><b>A</b><span>0.30&nbsp;M Na<sub>2</sub>SO<sub>4</sub></span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Four ions each: 0.40&nbsp;M, less than 0.60&nbsp;M."><b>B</b><span>0.10&nbsp;M K<sub>3</sub>PO<sub>4</sub></span></li><li class="opt" id="s16-c" data-ok="1" data-fb="Right. KNO₃: 2&nbsp;×&nbsp;0.30&nbsp;=&nbsp;0.60&nbsp;M. Na₂SO₄: 3&nbsp;×&nbsp;0.20&nbsp;=&nbsp;0.60&nbsp;M."><b>C</b><span>0.20&nbsp;M Na<sub>2</sub>SO<sub>4</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">C. KNO<sub>3</sub>: 2&nbsp;×&nbsp;0.30&nbsp;=&nbsp;0.60&nbsp;M. Na<sub>2</sub>SO<sub>4</sub>: 3&nbsp;×&nbsp;0.20&nbsp;=&nbsp;0.60&nbsp;M.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.3: "Add every ion to get the total molarity of ions. That matters when you compare how many particles two solutions hold." We do is the page's we11: <span class="nw">AlCl₃(s) →</span> <span class="nw">Al³⁺(aq) + 3Cl⁻(aq)</span>; [Cl⁻] = 3 × 0.150 M = 0.450 M. Its hint: "How many Cl⁻ does one AlCl₃ give?" The total stage is the page's we12, predicted first: <span class="nw">(NH₄)₂SO₄ →</span> <span class="nw">2NH₄⁺ + SO₄²⁻</span>, three ions, 3 × 0.120 M = 0.360 M. Said, not shown: the bank's u86-r7, 0.050 M K₃PO₄ gives 0.20 M of ions (four ions; phosphate stays whole). u86-r6 is checkpoint 2 (slide 22). The check is u86-s6; the bank's fourth option, said: 0.60 M glucose dissolves as whole molecules and gives no ions (Lesson 8.2).</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-p0", "s16-sim", "s16-row"],stage:"s16-sim:alcl3/still",focus:"s16-sim",t:0.5,note:"We do: 0.150 M AlCl₃ gives Al³⁺ and 3Cl⁻. What is [Cl⁻]? Hint: how many Cl⁻ does one AlCl₃ give? Students say it before the press."},
+    {show:"s16-p1",hide:["s16-p0"],stage:"s16-sim:alcl3",t:0.25,note:"Three Cl⁻ for each AlCl₃: three blocks, 3 × 0.150 M = 0.450 M."},
+    {show:["s16-rule", "s16-cv"],hide:["s16-sim", "s16-row"],t:1.0,note:"Students copy the rule card: add every ion to get the total molarity of ions. Use it to compare how many particles two solutions hold."},
+    {show:["s16-p2", "s16-sim", "s16-row"],hide:["s16-cv", "s16-p1"],stage:"s16-sim:total/still",focus:"s16-sim",t:0.25,note:"0.120 M ammonium sulfate, (NH₄)₂SO₄. Ammonium, NH₄⁺, like sulfate, stays whole: one ion."},
+    {show:"s16-p3",hide:["s16-p2"],t:0.5,note:"Prediction: what is the total molarity of its ions? Students write a number. Collect two; do not judge."},
+    {show:"s16-p4",hide:["s16-p3"],stage:"s16-sim:total",t:0.25,note:"Two NH₄⁺ and one SO₄²⁻: three ions for each formula unit, 3 × 0.120 M = 0.360 M in all (the page's we12)."},
+    {show:["s16-check", "s16-cq"],hide:["s16-sim", "s16-row"],t:0.75,note:"Hands up for A, B or C. The check stands alone. Hint: count the ions in each formula first."},
+    {show:"s16-ans",hide:"s16-q",cls:{"s16-c": "right", "s16-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: KNO₃ gives two ions, 2 × 0.30 = 0.60 M; Na₂SO₄ gives three, 3 × 0.20 = 0.60 M. A (0.30 M Na₂SO₄): three ions each: 0.90 M, more than 0.60 M. B (0.10 M K₃PO₄): four ions each: 0.40 M, less than 0.60 M."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Adding water to a solution" data-sec="Dilution" data-ref="Reading §8.6.4">
+  <h2>Adding water to a solution</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="dil" aria-label="A sketch: a square of 100 milliliters with 8 solute particles, and three dashed empty squares beside it. Then water fills the four squares: still 8 particles, 2 in each 100 milliliters. Then a pipette with its filler delivers 25.00 milliliters of 2.00 M KCl into an empty 500.0 milliliter volumetric flask, which is then filled to the mark: 0.100 M."></div>
+    <div class="ptrow rows b11" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="the sketch">8&nbsp;particles of solute in 100&nbsp;mL of&nbsp;solution.</p>
+      <p class="caprow" id="s17-p1" data-label="predict">Add water up to 400&nbsp;mL. What happens to the 8&nbsp;particles?</p>
+      <p class="caprow" id="s17-p2" data-label="the same particles">Still 8&nbsp;particles, now in 400&nbsp;mL. Each 100&nbsp;mL holds 2.</p>
+      <p class="caprow" id="s17-p3" data-label="the pipette">A&nbsp;pipette delivers 25.00&nbsp;mL of 2.00&nbsp;M KCl into a&nbsp;500.0&nbsp;mL flask.</p>
+      <p class="caprow" id="s17-p4" data-label="predict">Fill the flask to the&nbsp;mark. What is the new molarity?</p>
+      <p class="caprow" id="s17-p5" data-label="filled to the mark"><span class="nw">2.00&nbsp;M&nbsp;×&nbsp;25.00&nbsp;mL&nbsp;÷&nbsp;500.0&nbsp;mL =</span> <span class="nw">0.100&nbsp;M.</span></p>
+    </div><p class="simcap lbl" id="s17-row-m0" data-cap="s17-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s17-cv" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Dilution adds solvent, but no solute. The moles stay the same.</p><p class="big">Moles are M&nbsp;×&nbsp;L. So M<sub>1</sub>V<sub>1</sub> before equals M<sub>2</sub>V<sub>2</sub> after.</p></div></div>
+    <div class="pcover" id="s17-cv2" data-label="card">      <div class="card" id="s17-c1" data-label="V2"><p class="tag">V<sub>2</sub></p><p>V<sub>2</sub> is the whole solution, 500.0&nbsp;mL. It is not the water added.</p></div></div>
+    <div class="pcover" id="s17-cv3" data-label="card">      <div class="card" id="s17-c2" data-label="20 times"><p class="tag">20&nbsp;times</p><p>The volume grew 20&nbsp;times. So the molarity fell 20&nbsp;times.</p></div></div>
+    <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17-q">What volume of 6.00&nbsp;M stock makes 300.0&nbsp;mL of 0.500&nbsp;M solution?</p>
+        <ol class="opts" id="s17-opts" data-lay="row"><li class="opt" id="s17-a" data-ok="1" data-fb="Right. 0.500&nbsp;M&nbsp;×&nbsp;300.0&nbsp;mL&nbsp;÷&nbsp;6.00&nbsp;M&nbsp;=&nbsp;25.0&nbsp;mL, made up to 300.0&nbsp;mL."><b>A</b><span>25.0&nbsp;mL</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="That is about the water to add. The question asks for the stock."><b>B</b><span>275&nbsp;mL</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="That turns the ratio upside down. V₁ must be smaller than V₂."><b>C</b><span>3600&nbsp;mL</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. 0.500&nbsp;M&nbsp;×&nbsp;300.0&nbsp;mL&nbsp;÷&nbsp;6.00&nbsp;M&nbsp;=&nbsp;25.0&nbsp;mL, made up to 300.0&nbsp;mL.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.4, "Dilution: the moles stay the same" (a neutral title here; plan call 5): "Dilution is adding solvent to make a solution less concentrated. Labs keep a concentrated stock solution. They dilute a measured portion of it as needed. Adding water adds no solute and removes none. The moles of solute are the same before and after." "Moles are molarity times liters. So M₁V₁ before equals M₂V₂ after." "V₂ is the volume of the whole diluted solution. It is not the water added. A pipette delivers V₁ of the stock into a volumetric flask. Then the flask is filled to the mark. V₂ is the flask's volume. V₁ and V₂ only need the same unit. So milliliters can stay milliliters here." A pipette is always filled with a pipette filler, never by mouth. I do is the page's we13 (Watch): 2.00 M × 25.00 mL ÷ 500.0 mL = 0.100 M KCl; its check: "The volume grew 20 times, so the molarity fell 20 times: 2.00 ÷ 20 = 0.100." About 475 mL of water went in ("about": volumes do not simply add). The bank's u86-r8, said: four times the volume, the moles stay the same, the molarity falls to a quarter. The sketch is a model: 8 generic solute particles, and real solutions hold far more. The anticipation guide's ag3 (agree) and Predict now question 3 (C) are answered here. Misconception 4 (the blueprint): "In M₁V₁ = M₂V₂, V₂ is the water added." Its correction: V₂ is the final volume; 10.0 mL to 100.0 mL adds about 90 mL of water and divides the molarity by ten. Misconception 5 (the blueprint): "Diluting a solution removes some of the solute." Its correction: The moles stay the same; only the volume grows (the same particles spread through more water). The check is u86-s7; the bank's fourth option, said: 0.0250 mL (0.0250 L is 25.0 mL).</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:same/still",focus:"s17-sim",t:0.25,note:"A sketch: 8 particles of solute in 100 mL of solution. The dashed squares are empty: 100 mL each."},
+    {show:"s17-p1",hide:["s17-p0"],t:0.5,note:"Prediction: add water up to 400 mL. What happens to the 8 particles? Hands up: fewer, the same, more. Listen for \"some are removed\" (misconception 5)."},
+    {show:"s17-p2",hide:["s17-p1"],stage:"s17-sim:same",t:0.5,note:"Still 8 particles, now in 400 mL: each 100 mL holds 2. The particles spread out; none leave and none are added."},
+    {show:["s17-rule", "s17-cv"],hide:["s17-sim", "s17-row"],t:1.0,note:"Students copy the rule card: dilution adds solvent, but no solute. The moles stay the same. Moles are M × L, so M₁V₁ before equals M₂V₂ after. Read it aloud."},
+    {show:["s17-p3", "s17-sim", "s17-row"],hide:["s17-cv", "s17-p2"],stage:"s17-sim:pipette",focus:"s17-sim",t:0.25,note:"A pipette, filled with its filler and never by mouth, delivers 25.00 mL of 2.00 M KCl into an empty 500.0 mL volumetric flask."},
+    {show:"s17-p4",hide:["s17-p3"],t:0.5,note:"Prediction: fill the flask to the mark. What is the new molarity? Students write a number. Collect two; do not judge."},
+    {show:"s17-p5",hide:["s17-p4"],stage:"s17-sim:fill",t:0.5,note:"M₂ = M₁V₁ ÷ V₂ = 2.00 M × 25.00 mL ÷ 500.0 mL = 0.100 M. mL can stay mL: both volumes use the same unit."},
+    {show:["s17-c1", "s17-cv2"],hide:["s17-sim", "s17-row"],t:0.25,note:"V₂ is the whole solution, 500.0 mL. It is not the water added: about 475 mL went in. Predict now question 3: C (misconception 4)."},
+    {show:["s17-c2", "s17-cv3"],hide:"s17-cv2",t:0.25,note:"The check: the volume grew 20 times, 25.00 mL to 500.0 mL, so the molarity fell 20 times, 2.00 ÷ 20 = 0.100 M."},
+    {show:["s17-check", "s17-cq"],hide:"s17-cv3",t:0.6,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s17-ans",hide:"s17-q",cls:{"s17-a": "right", "s17-check": "done"},t:0.4,note:"The question steps back for the answer line. A is right: V₁ = M₂V₂ ÷ M₁ = 0.500 M × 300.0 mL ÷ 6.00 M = 25.0 mL of stock, made up to 300.0 mL. B (275 mL): that is about the water to add; the question asks for the stock. C (3600 mL): that turns the ratio upside down; V₁ must be smaller than V₂."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="Down to a fluoride standard" data-sec="Dilution" data-ref="Reading §8.6.4">
+  <h2>Down to a fluoride standard</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="serial" aria-label="A volumetric flask of stock, 1,000 milligrams per liter of fluoride, deepest tint. Then a pipette with its filler carries 10.0 milliliters into a second 100 milliliter flask: 100 milligrams per liter. Then three arrows of 1.00, 2.00 and 4.00 milliliters to three more flasks: 1.00, 2.00 and 4.00 milligrams per liter. Then each flask is labelled with its factor. Then a pipette with its filler over a flask of water: a concentrated acid, added slowly into the water."></div>
+    <div class="ptrow rows b12" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="the stock">A&nbsp;stock: 1,000&nbsp;mg/L of fluoride, made from sodium fluoride.</p>
+      <p class="caprow" id="s18-p1" data-label="step 1">10.0&nbsp;mL of stock, made up to 100&nbsp;mL: 100&nbsp;mg/L. The factor is 10.</p>
+      <p class="caprow" id="s18-p2" data-label="step 2">Then 1.00, 2.00 or 4.00&nbsp;mL of that, each made up to 100.0&nbsp;mL.</p>
+      <p class="caprow" id="s18-p3" data-label="predict">How many times more dilute than the stock is the 1.00&nbsp;mg/L standard?</p>
+      <p class="caprow" id="s18-p4" data-label="the factors">10&nbsp;times, then 100&nbsp;times: 1,000&nbsp;times in all.</p>
+      <p class="caprow" id="s18-p5" data-label="acid into water">Add the acid slowly to the water.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s18-row-m0" data-cap="s18-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s18-row-m1" data-cap="s18-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s18-cv" data-label="card">      <div class="card" id="s18-c1" data-label="a tiny mass"><p class="tag">A&nbsp;tiny mass</p><p>A&nbsp;few mg/L would need a&nbsp;tiny mass of solid. That is hard to weigh.</p></div></div>
+    <div class="pcover" id="s18-cv2" data-label="rule"><div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p class="big">In a&nbsp;serial dilution, each step divides again. The factors multiply.</p></div></div>
+    <div class="pcover pchk" id="s18-cq" data-label="check">      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s18-q">A&nbsp;stock is diluted by a&nbsp;factor of 10, then 5. How many times more dilute than the stock is it?</p>
+        <ol class="opts" id="s18-opts" data-lay="row"><li class="opt" id="s18-a" data-ok="0" data-fb="The factors multiply, they do not add."><b>A</b><span>15&nbsp;times</span></li><li class="opt" id="s18-b" data-ok="1" data-fb="Right. The factors multiply: 10&nbsp;×&nbsp;5 = 50."><b>B</b><span>50&nbsp;times</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="That is the second step only. Each step divides again."><b>C</b><span>5&nbsp;times</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">B. The factors multiply: 10&nbsp;×&nbsp;5 = 50.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s18-cv3" data-label="predict"><div class="card prompt" id="s18-pa" data-label="predict"><p class="tag">Predict</p><p class="big">Diluting a&nbsp;concentrated acid: acid into water, or water into acid? Does the order matter?</p></div></div>
+    <div class="pcover" id="s18-cv4" data-label="rule"><div class="card rule reg" id="s18-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">Always add acid to water. Never add water to acid.</p><p class="big">Water poured into a&nbsp;concentrated acid may boil violently and splash.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §8.6.4, "A serial dilution down to a standard": "A fluoride standard of a few milligrams per liter would need a tiny mass of solid. That is hard to weigh. So labs make a concentrated stock. Then they dilute it in steps. This is a serial dilution." The U.S. EPA's Method 9214 measures fluoride in water samples, drinking water and groundwater among them. Its step 5.8 makes the 1,000 mg/L stock from dried sodium fluoride (dried first: said, not on the slide); step 5.9 dilutes 10.0 mL of it to 100 mL, 100 mg/L. M₁V₁ = M₂V₂ works in mg/L as in mol/L, as long as both sides use the same unit. The course's standards, 1.00, 2.00 and 4.00 mg/L, reach up to 4 mg/L, the federal standard (slide 3). A sample is measured between standards; one above the highest is diluted by a known factor first, then the result is multiplied back. The mass of NaF for the stock is a mission (Make the standard): not given. <b>Honors, notes only, never assessed: "Parts per million and mg/L".</b> ppm by mass = mass of solute ÷ mass of solution × 10⁶ (OpenStax). A liter of dilute water is about 1 kg, which is 10⁶ mg, so 1 mg/L is about 1 ppm: fluoride's 4.0 mg/L (40 CFR 141.62) is about 4 ppm. This holds only for dilute solutions (about 1 M NaCl, 1.036 g/mL, differs by a few percent). 4.00 mg/L of fluoride is 0.00400 g/L ÷ 18.998 g/mol = 2.11 × 10⁻⁴ M. The reading's "Acid into water": "The University of Illinois Division of Research Safety says to always add acid to water, never water to acid. Adding water to a concentrated acid may make the solution boil violently and splash." Its words: "Always dilute by adding acid to water and not water to acid." The acid is unnamed and has no numbers (acids are Unit 9). In this course a concentrated acid is diluted only on paper and in the dilution-bench simulation; nothing in the laboratory is tasted. The anticipation guide's ag5 is answered here. The check is u86-s8; the bank's fourth option, said: 2 times divides the factors.</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-p0", "s18-sim", "s18-row"],stage:"s18-sim:stock",focus:"s18-sim",t:0.25,note:"A stock: 1,000 mg/L of fluoride, made from sodium fluoride (EPA Method 9214, step 5.8). The tint is a code: fluoride solutions are colorless."},
+    {show:["s18-c1", "s18-cv"],hide:["s18-sim", "s18-row"],t:0.25,note:"Why not weigh the solid for each standard? A few mg/L would need a tiny mass of solid, hard to weigh. So labs dilute in steps."},
+    {show:["s18-p1", "s18-sim", "s18-row"],hide:["s18-cv", "s18-p0"],stage:"s18-sim:step1",focus:"s18-sim",t:0.25,note:"Step 1 (step 5.9): a pipette with its filler takes 10.0 mL of stock; made up to 100 mL, it is 100 mg/L. 1,000 mg/L × 10.0 ÷ 100 = 100 mg/L. Its dilution factor is 10."},
+    {show:"s18-p2",hide:["s18-p1"],stage:"s18-sim:step2",t:0.25,note:"Step 2: 1.00, 2.00 or 4.00 mL of the 100 mg/L solution, each made up to 100.0 mL: 1.00, 2.00 and 4.00 mg/L, the course's standards."},
+    {show:"s18-p3",hide:["s18-p2"],t:0.5,note:"Prediction: how many times more dilute than the stock is the 1.00 mg/L standard? Students write a number. Collect two; listen for \"110\" (the factors added)."},
+    {show:["s18-rule", "s18-cv2"],hide:["s18-sim", "s18-row"],t:1.0,note:"Students copy the rule card: in a serial dilution, each step divides again. The factors multiply."},
+    {show:["s18-p4", "s18-sim", "s18-row"],hide:["s18-cv2", "s18-p3"],stage:"s18-sim:times",focus:"s18-sim",t:0.25,note:"10 times, then 100 times: 1,000 times in all for the 1.00 mg/L standard. The 2.00 and 4.00 mg/L standards: 10 × 50 = 500 and 10 × 25 = 250 times."},
+    {show:["s18-check", "s18-cq"],hide:["s18-sim", "s18-row"],t:0.5,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s18-ans",hide:"s18-q",cls:{"s18-b": "right", "s18-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: the factors multiply: 10 × 5 = 50 times. A (15 times): the factors multiply, they do not add. C (5 times): that is the second step only; each step divides again."},
+    {show:["s18-pa", "s18-cv3"],hide:"s18-cq",t:0.25,note:"Prediction (the anticipation guide's ag5): diluting a concentrated acid, acid into water or water into acid? Does the order matter? Hands up for each; do not judge."},
+    {show:["s18-rule2", "s18-cv4"],hide:"s18-cv3",t:1.0,note:"Students copy the rule card: always add acid to water, never water to acid (University of Illinois Division of Research Safety). Water poured into a concentrated acid may boil violently and splash."},
+    {show:["s18-p5", "s18-sim", "s18-row"],hide:["s18-cv4", "s18-p4"],stage:"s18-sim:acid",focus:"s18-sim",t:0.25,note:"Add the acid slowly to the water already in the flask; then fill to the mark. M₁V₁ = M₂V₂ gives the volume of acid to measure. In this course, a concentrated acid is diluted only on paper."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="Dilutions: I do, we do, you do" data-sec="Practice" data-ref="Reading §8.6.4">
+  <h2>Dilutions: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s19-sim" data-sim="serial" aria-label="A bottle of stock, 1.50 M KNO3, beside an empty 250.0 milliliter volumetric flask with a goal tag, 0.300 M KNO3, and a pipette with its filler: question mark milliliters. Then a bottle of 1.00 M stock, an arrow of 10.00 milliliters to a 100.0 milliliter flask, and an arrow of 10.00 milliliters from it to a 250.0 milliliter flask, each with question mark M."></div>
+    </div></div>
+    <div class="col acc" id="s19-col">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Write M<sub>1</sub>, V<sub>1</sub>, M<sub>2</sub> and V<sub>2</sub>. Mark the one you need.</span></li>
+        <li><span class="k">2.</span><span>Solve M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub> for it.</span></li>
+        <li><span class="k">3.</span><span>Check: V<sub>2</sub> is larger than V<sub>1</sub>, and M<sub>2</sub> smaller than M<sub>1</sub>.</span></li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I&nbsp;do</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: question">What volume of 1.50&nbsp;M KNO<sub>3</sub> stock makes 250.0&nbsp;mL of 0.300&nbsp;M KNO<sub>3</sub>?</li>
+        <li id="s19-i2" data-label="I do: answer"><span class="nw">V<sub>1</sub> =</span> <span class="nw">0.300&nbsp;M&nbsp;×&nbsp;250.0&nbsp;mL&nbsp;÷&nbsp;1.50&nbsp;M =</span> <span class="nw">50.0&nbsp;mL</span></li></ol></div>
+      <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
+        <li id="s19-w1" data-label="we do: question">10.00&nbsp;mL of 1.00&nbsp;M stock is made up to 100.0&nbsp;mL. Then 10.00&nbsp;mL of that is made up to 250.0&nbsp;mL. What is the final molarity?</li>
+        <li id="s19-w2" data-label="we do: answer">Step 1: 0.100&nbsp;M. Step 2: <span class="nw">0.100&nbsp;M&nbsp;×&nbsp;10.00&nbsp;mL&nbsp;÷&nbsp;250.0&nbsp;mL =</span> <span class="nw">0.00400&nbsp;M</span></li></ol></div>
+      <div class="ydw" id="s19-yd" data-label="you do">
+        <div class="qrow" id="s19-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
+        <table class="tbl compact yd ydstack" id="s19-ydt" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. 50.0&nbsp;mL of 0.600&nbsp;M KCl is diluted to 200.0&nbsp;mL. What is the new molarity?</span><span class="yfa"><span class="yf" id="s19-f1"><span class="gap"></span> M × <span class="gap"></span> mL ÷ <span class="gap"></span> mL = <span class="gap"></span> M</span><span class="slot ya" data-b="s19-a1" data-label="answer 1"><span class="nw">0.600&nbsp;M&nbsp;×&nbsp;50.0&nbsp;mL&nbsp;÷&nbsp;200.0&nbsp;mL =</span> <span class="nw">0.150&nbsp;M</span></span></span></td></tr>
+        <tr><td><span class="yq">2. 3.00&nbsp;mL of 100&nbsp;mg/L fluoride is made up to 100.0&nbsp;mL. What concentration?</span><span class="yfa"><span class="yf" id="s19-f2"><span class="gap"></span> mg/L × <span class="gap"></span> mL ÷ <span class="gap"></span> mL = <span class="gap"></span> mg/L</span><span class="slot ya" data-b="s19-a2" data-label="answer 2"><span class="nw">100&nbsp;mg/L&nbsp;×&nbsp;3.00&nbsp;mL&nbsp;÷&nbsp;100.0&nbsp;mL =</span> <span class="nw">3.00&nbsp;mg/L</span></span></span></td></tr>
+        <tr><td><span class="yq">3. What volume of 0.500&nbsp;M stock makes 250.0&nbsp;mL of 0.0200&nbsp;M solution?</span><span class="yfa"><span class="yf" id="s19-f3"><span class="gap"></span> M × <span class="gap"></span> mL ÷ <span class="gap"></span> M = <span class="gap"></span> mL</span><span class="slot ya" data-b="s19-a3" data-label="answer 3"><span class="nw">0.0200&nbsp;M&nbsp;×&nbsp;250.0&nbsp;mL&nbsp;÷&nbsp;0.500&nbsp;M =</span> <span class="nw">10.0&nbsp;mL</span></span></span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the deck's own, from the reading's §8.6.4: write the four quantities, solve M₁V₁ = M₂V₂ for the one you need, check that a dilution makes V₂ larger and M₂ smaller. I do: the page's we14, V₁ = 0.300 M × 250.0 mL ÷ 1.50 M = 50.0 mL of stock, made up to 250.0 mL. "Less stock than final volume, as a dilution must be." Its hint: "Should V₁ be smaller or larger than V₂?" We do: the page's we15, 10.00 mL of 1.00 M to 100.0 mL is 0.100 M; then 0.100 M × 10.00 mL ÷ 250.0 mL = 0.00400 M. You do: row 1 is the bank's u86-r9 (0.150 M; its wrong number 0.200 M divides by the water added, 150 mL). Row 2 is u86-r10 (3.00 mg/L; its wrong number 3.09 mg/L divides by 97.0 mL, the water added). Row 3 is computed: 0.0200 M × 250.0 mL ÷ 0.500 M = 10.0 mL. For fast finishers: the bank's u86-r12, which holds the most moles? 500.0 mL of 0.300 M, 0.150 mol (250.0 mL of 0.400 M holds 0.100 mol; 1.000 L of 0.120 M, 0.120 mol; 100.0 mL of 1.25 M, 0.125 mol).</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:ex/ido",focus:"s19-steps",t:0.3,note:"The three steps: write M₁, V₁, M₂ and V₂ and mark the one you need; solve M₁V₁ = M₂V₂ for it; check that V₂ is larger than V₁ and M₂ smaller than M₁."},
+    {show:["s19-i", "s19-i1"],stage:"s19-sim:ex/ido",focus:"s19-sim",t:0.4,note:"I do. Think aloud: M₁ = 1.50 M, V₁ is the one we need, M₂ = 0.300 M, V₂ = 250.0 mL. The flask carries its goal tag."},
+    {show:"s19-i2",stage:"s19-sim:ex/ido",t:0.4,note:"V₁ = M₂V₂ ÷ M₁ = 0.300 M × 250.0 mL ÷ 1.50 M = 50.0 mL of stock, made up to 250.0 mL. Check: less stock than the final volume."},
+    {show:["s19-w", "s19-w1"],stage:"s19-sim:ex/wedo",t:0.4,note:"We do: two steps. Students say each step before the press: step 1, then step 2 from step 1's molarity."},
+    {show:"s19-w2",t:0.4,note:"Step 1: 1.00 M × 10.00 mL ÷ 100.0 mL = 0.100 M. Step 2: 0.100 M × 10.00 mL ÷ 250.0 mL = 0.00400 M. Check: each step makes M smaller."},
+    {show:["s19-yd", "s19-yq", "s19-ydt", "s19-f1", "s19-f2", "s19-f3"],hide:["s19-sim", "s19-steps", "s19-i", "s19-w"],cls:{"s19": "yd"},focus:"s19-ydt",t:0.35,note:"You do: three tasks in the notebook, one per row. Each row has a frame. Read the three rows aloud."},
+    {timer:240,label:"timer 4 min",t:4.0,note:"Four minutes of silent work. Circulate and read the units. Hints: should V₁ be smaller or larger than V₂? V₂ is the final volume, not the water added."},
+    {show:"s19-a1",hide:"s19-f1",t:0.25,note:"0.600 M × 50.0 mL ÷ 200.0 mL = 0.150 M (u86-r9). Listen for 0.200 M: it divides by 150 mL, the water added."},
+    {show:"s19-a2",hide:"s19-f2",t:0.25,note:"100 mg/L × 3.00 mL ÷ 100.0 mL = 3.00 mg/L (u86-r10). Listen for 3.09 mg/L: it divides by 97.0 mL."},
+    {show:"s19-a3",hide:"s19-f3",t:0.25,note:"0.0200 M × 250.0 mL ÷ 0.500 M = 10.0 mL of stock, made up to 250.0 mL."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 8.6.1 to 8.6.4">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each criterion; give each number its unit</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as Lesson 8.3. The self-check adds: "Did you give each number its unit?"</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you give each number its unit?"},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 8.6.2">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s21-pr"><p>You have 3.79&nbsp;g of KNO<sub>3</sub> and a&nbsp;250.0&nbsp;mL volumetric flask. How do you make 0.150&nbsp;M KNO<sub>3</sub>?</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. In what order do the steps go?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Dissolve the solid in about <span class="gap"></span> the water.</li><li>Fill to just below the <span class="gapk"><span class="gap"></span>,</span> then drop by drop.</li><li>Stopper the flask and <span class="gapk"><span class="gap"></span>.</span></li><li>The mark measures the volume of the <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">half</span> <span class="term">mark</span> <span class="term">top</span> <span class="term">turn it over to mix</span> <span class="term">solution</span> <span class="term">water</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>about half the water first?</li><li>the last water drop by drop?</li><li>stoppered and mixed?</li><li>the mark measures the solution?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Dissolve the solid in about half the water. Fill to just below the mark, then drop by drop. Stopper the flask and turn it over to&nbsp;mix. The mark measures the volume of the solution.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: what did the flask show on slide 11? (3.79 g is slide 9's mass.)"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"add 250 mL of water\" (Misconception 1 (the blueprint): \"A 1.00 M solution is 1 mol of solute added to 1.00 L of water.\" Its correction: 58.44 g of NaCl in 1.000 kg of water makes about 1.02 L of solution, so its molarity is below 1.00 M; fill the flask to the mark after the solid dissolves.)"},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they give each number its unit?"},
+    {show:"s21-sample",hide:"s21-pr",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The reading: \"The order matters. The solid dissolves first. The flask is filled to the mark afterward. So the mark measures the volume of the solution.\" (slides 11 and 12). Potassium nitrate is an oxidizer: goggles."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 8.6.3">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>A&nbsp;student says 0.20&nbsp;M Al(NO<sub>3</sub>)<sub>3</sub> has 2.4&nbsp;M of nitrate. What went wrong?</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What does nitrate, NO<sub>3</sub><sup>−</sup>, do in water?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Nitrate, NO<sub>3</sub><sup>−</sup>, stays <span class="gapk"><span class="gap"></span>.</span></li><li>Each Al(NO<sub>3</sub>)<sub>3</sub> gives <span class="gap"></span> Al<sup>3+</sup> and <span class="gap"></span> NO<sub>3</sub><sup>−</sup>.</li><li>So [NO<sub>3</sub><sup>−</sup>] = <span class="gap"></span> × 0.20&nbsp;M = <span class="gap"></span> M.</li></ol><p class="bank"><b>Word bank:</b> <span class="term">whole</span> <span class="term">apart</span> <span class="term">1</span> <span class="term">3</span> <span class="term">12</span> <span class="term">0.60</span> <span class="term">2.4</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>nitrate staying whole?</li><li>one Al<sup>3+</sup> and three NO<sub>3</sub><sup>−</sup>?</li><li>0.60&nbsp;M of nitrate?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Nitrate, NO<sub>3</sub><sup>−</sup>, stays whole. Each Al(NO<sub>3</sub>)<sub>3</sub> gives 1 Al<sup>3+</sup> and 3 NO<sub>3</sub><sup>−</sup>. So [NO<sub>3</sub><sup>−</sup>]&nbsp;=&nbsp;3 × 0.20&nbsp;M&nbsp;=&nbsp;0.60&nbsp;M.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: what did sulfate do on slide 15?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: nitrate split into atoms (12 × 0.20 = 2.4 M), the compound's molarity kept (0.20 M), all ions counted (0.80 M)"},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they give each number its unit?"},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The bank's u86-r6: [NO₃⁻] = 3 × 0.20 M = 0.60 M; 2.4 M splits nitrate into atoms, 12 × 0.20 M (slides 15 and 16)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 8.6.4">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s23-pr"><p>A&nbsp;written plan says to pour water into a&nbsp;concentrated acid. What should the plan say? Why?</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. Which goes into which?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Always add <span class="gap"></span> to <span class="gapk"><span class="gap"></span>.</span></li><li>Water poured into a&nbsp;concentrated acid may <span class="gapk"><span class="gap"></span>.</span></li><li>M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub> gives the volume of <span class="gap"></span> to measure.</li></ol><p class="bank"><b>Word bank:</b> <span class="term">acid</span> <span class="term">water</span> <span class="term">boil violently and splash</span> <span class="term">cool down</span> <span class="term">salt</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>acid into water?</li><li>the reason, boiling and splashing?</li><li>the volume of acid from M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub>?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Always add acid to water, never water to acid. Water poured into a&nbsp;concentrated acid may boil violently and splash. M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub> gives the volume of acid to measure.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: what did the rule card on slide 18 say?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the order does not matter\" (the anticipation guide's ag5)"},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they give each number its unit?"},
+    {show:"s23-sample",hide:"s23-pr",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The bank's u86-r11; the University of Illinois Division of Research Safety: \"Always dilute by adding acid to water and not water to acid.\" In this course, on paper only; nothing is tasted (slide 18)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 8.6.1 to 8.6.4">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">1.00&nbsp;mol of salt dissolves in 1.00&nbsp;L of water. Does that make a&nbsp;1.00&nbsp;M solution?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No, a&nbsp;little less than 1.00&nbsp;M</span></li></ol><p class="reason">1.000&nbsp;mol NaCl in 1.000&nbsp;kg of water makes 1021&nbsp;mL: 0.979&nbsp;M.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">A&nbsp;solution is 0.25&nbsp;M Na<sub>2</sub>SO<sub>4</sub>. What is the molarity of its sodium ions?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>0.50&nbsp;M</span></li></ol><p class="reason">Two Na<sup>+</sup> for each Na<sub>2</sub>SO<sub>4</sub>: [Na<sup>+</sup>]&nbsp;=&nbsp;0.50&nbsp;M.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Dilution math uses M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub>. Which volume is V<sub>2</sub>?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>The final volume of the solution</span></li></ol><p class="reason">V<sub>2</sub> is the final volume of the whole solution.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted&nbsp;this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>How do you make a&nbsp;solution whose concentration you know exactly?<br>How do you dilute it to the level you need?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">To make it, weigh the solute, dissolve it, then <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f2">To dilute it, pipette some stock into a&nbsp;flask, then <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f3" data-label="evidence">7.46&nbsp;g of KCl made up to 250.0&nbsp;mL is <span class="gap"></span> M.</li>
+              <li id="s24-f4">10.0&nbsp;mL of 1,000&nbsp;mg/L made up to 100&nbsp;mL is <span class="gap"></span> mg/L.</li>
+              <li id="s24-f5" data-label="reasoning">Molarity counts liters of <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f6">A&nbsp;dilution keeps the <span class="gapk"><span class="gap"></span>,</span> so M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub>.</li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span class="term">fill to the mark</span> <span class="term">0.400</span> <span class="term">100</span> <span class="term">solution</span> <span class="term">water</span> <span class="term">moles</span> <span class="term">volume</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">both questions answered</span></span><span class="chip"><span class="line">two numbers with units</span></span><span class="chip"><span class="line">liters of solution</span></span><span class="chip"><span class="line">the moles stay the same</span></span></p></div>
+            <div class="card reg" id="s24-sample" data-label="sample, claim"><p class="tag">Sample: claim</p><p>To make it, weigh the solute, dissolve it, then fill to the&nbsp;mark. To dilute it, pipette some stock into a&nbsp;flask, then fill to the&nbsp;mark.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample, evidence"><p class="tag">Sample: evidence</p><p>7.46&nbsp;g of KCl made up to 250.0&nbsp;mL is 0.400&nbsp;M. 10.0&nbsp;mL of 1,000&nbsp;mg/L made up to 100&nbsp;mL is 100&nbsp;mg/L.</p></div>
+            <div class="card reg" id="s24-sample3" data-label="sample, reasoning"><p class="tag">Sample: reasoning</p><p>Molarity counts liters of&nbsp;solution. A&nbsp;dilution keeps the moles, so M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub>.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The reasons are the anticipation guide's own feedback, cut: ag1 "1.000 mol of NaCl in 1.000 kg of water makes about 1.02 L of solution, so about 0.98 M"; ag2 "[Na⁺] = 0.50 M"; ag4 "V₂ is the final volume of the whole diluted solution". 1.000 kg of water is about 1 L. Then the exit ticket on the driving question, whose two questions stay on screen throughout: claim, evidence, reasoning, from the reading's Summarize starters, cut to the deck's frames. The evidence is slides 8 and 18; the reasoning, slides 12 and 17. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.4,note:"Question 1 again: 1.00 mol of salt in 1.00 L of water, a 1.00 M solution? Answer 1: B, a little less: 1.000 mol of NaCl in 1.000 kg of water makes 1021 mL, 0.979 M (slide 12). 1.000 kg of water is about 1 L. Hands up if you predicted it."},
+    {show:"s24-p2",hide:"s24-p1",t:0.4,note:"Question 2 again: 0.25 M Na₂SO₄, the molarity of its sodium ions? Answer 2: A, 0.50 M: two Na⁺ for each Na₂SO₄ (slide 15)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.4,note:"Question 3 again: which volume is V₂? Answer 3: C, the final volume of the whole solution (slide 17)."},
+    {show:["s24-B", "s24-fr", "s24-f1", "s24-f2"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.25,note:"Exit ticket on the driving question. Claim first, one line for each question: how to make it, how to dilute it."},
+    {show:["s24-f3", "s24-f4"],cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: two numbers with units, the KCl flask of slide 8 and the fluoride step of slide 18."},
+    {show:["s24-f5", "s24-f6"],cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3.0,note:"Reasoning: molarity counts liters of solution (slide 12), and a dilution keeps the moles (slide 17). Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.3,note:"Self-check with the four chips: both questions answered; two numbers with units; liters of solution; the moles stay the same."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.2,note:"Compare the claim with the sample."},
+    {show:"s24-sample2",hide:["s24-fr", "s24-check", "s24-sample"],t:0.15,note:"Compare the evidence with the sample; this card replaces the claim."},
+    {show:"s24-sample3",hide:"s24-sample2",t:0.15,note:"Compare the reasoning with the sample. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I&nbsp;can teach it</span></div>
+    <p class="tag">I&nbsp;can</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">8.6.1</b> find a&nbsp;molarity, and the mass to weigh.</span><span class="rev small">Review: slides 6 to 10</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">8.6.2</b> make a&nbsp;solution in a&nbsp;volumetric flask.</span><span class="rev small">Review: slides 11, 12</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">8.6.3</b> find the molarity of each ion.</span><span class="rev small">Review: slides 15, 16</span></li>
+        <li id="s25-t4"><span><b class="mono lbl">8.6.4</b> plan a&nbsp;serial dilution, and add acid to water.</span><span class="rev small">Review: slides 17, 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.25,note:"Fingers for target 8.6.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.25,note:"Fingers for target 8.6.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.25,note:"Fingers for target 8.6.3. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "", "s25-t4": "now"},label:"target 4",t:0.25,note:"Fingers for target 8.6.4. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 8.6">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a volumetric flask filled to the mark, beside a weighing tray of grains"><use href="#ic-m1"/></svg><b>Make the standard</b><span>6 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a volumetric flask of deep tint with solute particles"><use href="#ic-m2"/></svg><b>Molarity</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a pipette with its filler over a volumetric flask of pale tint"><use href="#ic-m3"/></svg><b>Dilutions</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">This is the last lesson of Unit 8.</p><p class="big">Next: the case file, Scale at the desalination plant.</p><p class="big">Then Unit 9: Acids and Bases.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 8.6: Make the standard (6 cases), Molarity (4 cases), Dilutions (4 cases). The page's Next: "Missions for Lesson 8.6: Make the standard, Molarity, and Dilutions. This is the last lesson of Unit 8." The unit's case file, "Scale at the desalination plant": its Files 1, 3 and 6 use molarity and dilution on the El Paso plant's brine (File 6 dilutes a brine sample, 10.00 mL to 250.0 mL). Then Unit 9, Acids and Bases (C.12).</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the three missions. This is the last lesson of Unit 8. Next: the case file, Scale at the desalination plant; then Unit 9, Acids and Bases."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+/* ===== Lesson 8.6 deck only (inserted into the shared head at build time); rules copied from parts/lessons/8-3/css.css (css-83) where
+   marked, ids adapted; the rest new for 8.6 ===== */
+/* Unit 8 tokens (docs/handoff-8-1.md, the Unit 8 color code), css-81 lines 6 and 7 byte for byte, as css-83 copies them: fills, never
+   text colors, always with a word: the solvent and the solute. The dark theme's --e as css-81 (a concentration: M and mg/L in 8.6) */
+:root{--solvent:#d6eaf6;--solute:#f6e3c0;--npliq:#ecebe4;--ethanol:#e6dcf3;--oil:#efcf5a;--mud:#a9805a;--rock:#c9c4b6}
+:root[data-theme="dark"]{--solvent:#1d3f52;--solute:#54431f;--npliq:#34382f;--ethanol:#40345a;--oil:#8f7420;--mud:#5e442c;--rock:#46463f;--e:#cc99ff}
+/* 8.3's --temp, copied (only "at 25 °C" on slide 12); new in 8.6 (plan 8-6 section 3), two fills and no text color: --conc, a solution's
+   tint mixed from --solvent toward it (deeper for more concentrated; its hue within 3° of --e's, 4.41 : 1 on --solvent at full strength),
+   used only where solutions are compared, never the only sign; --dye, the hook's dyed plant food (hue 101° light, 102° dark: 53° or more
+   from every code hue and from --solvent). At full strength each is 4.2 : 1 or more on --slide and --card in both themes
+   (docs/handoff-8-6.md, the contrast table) */
+:root{--temp:#b05500;--conc:#8848cc;--dye:#3f8a1c}
+:root[data-theme="dark"]{--temp:#ff9a52;--conc:#b98af0;--dye:#7fd65a}
+/* wide concept slides (css-83): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption (34 px)
+   under them. b<C><M>: C caption-row lines and M model-caption lines */
+.t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}.t-concept.wide .ptrow.b11{height:106px}
+.t-concept.wide .ptrow.b12{height:150px}.t-concept.wide .ptrow.b21{height:168px}.t-concept.wide .ptrow.b22{height:210px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack,.ptrow>.capgrp>.stack{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow .caprow.c40{font-size:40px}
+.ptrow sup{top:-.35em}
+.ptrow>.simcap.blk:not(.on),.capgrp>.simcap.blk:not(.on){display:none}.ptrow>.capgrp{display:flex;flex-direction:column;gap:2px}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+.sidecol .simcap{text-align:left}
+.sidecol .check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}.sidecol .check .q{font-size:40px}
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w58.yd>.body{grid-template-columns:minmax(0,1fr)}.t-example.w58.yd .leftcol{display:none}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+#s13>.body,.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}
+.t-hook .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}
+/* ===== the deck's other slides: rules copied from parts/lessons/8-3/css.css (css-83, itself from css-66) where marked, ids adapted; the
+   rest new for 8.6 ===== */
+/* a check that stands alone on a wide slide fills the picture area (css-83) */
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+/* a card over the picture area at 52 px, so it reads across the room it covers (css-83) */
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-83) */
+.check .opts:not(.col1){margin-top:28px}
+/* checks in an accumulating column and in the side column (css-83) */
+.acc .check .opts.col1 .opt{font-size:40px}.acc .check .q{font-size:40px}
+.acc>.card.check{padding-left:22px;padding-right:22px}.acc .check .opts:not(.col1) .opt{font-size:36px}
+.sidecol.acc .check .opts.col1 .opt{font-size:36px}.sidecol.acc .check .af>p{font-size:36px}
+/* Predict now (slide 4, pick mode): the picked option filled solid --accent with --slide text, its letter badge inverted; the others
+   drop to 0.4; no ✓ or ✗; the layout does not move (css-83) */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+/* slide 4: each question card fills the row below the prompt (css-83) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep); a working breaks only after its "=" (eqline), an
+   equation only after its arrow (EQ) (css-83) */
+.gapk{white-space:nowrap}
+.nw{white-space:nowrap}
+/* a wrapping block that holds a subscript or a superscript keeps its lines apart (css-83) */
+.card p:has(sub),.card p:has(sup),.isteps li:has(sup),.tbl td:has(sup),.frames li:has(sup),.check .q:has(sup),.opt:has(sup),.ans:has(sup),.caprow:has(sup),.ican li:has(sup){line-height:1.15}
+/* the prose wraps pretty, the caption rows, model captions and rule lines balanced (css-82's text-wrap rules) */
+.slide{text-wrap-style:pretty}.slide .caprow,.slide .simcap,.slide .card.rule p.big{text-wrap-style:balance}
+/* slide 3 (t-launch): once the driving question is up it fills the room, at 56 px (plan slide 3); the write row's timer at 64 px (css-83) */
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
+#s03-dq.on{display:flex}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}
+#s03-dq>p{font-size:56px;line-height:1.15}
+/* slide 3: the prediction with its timer and the U.S. Geological Survey card each fill the room on their frame (css-83) */
+#s03-pr.on{flex:1 1 auto;align-items:stretch}#s03-pr>.card{display:flex;flex-direction:column;justify-content:center;gap:24px;padding:28px 48px}
+#s03-pr .big{font-size:60px;line-height:1.15;margin:0}#s03-pr .frames{margin:0}#s03-pr .frames li{font-size:48px;line-height:1.2}#s03-pr>.timer{align-self:center}
+#s03-pr .bank{margin:0}
+#s03-tp.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:28px 48px}#s03-tp>p:not(.tag){font-size:60px;line-height:1.15;margin:0}
+/* the lesson's drawing colors: water and solute as Unit 8's fills (docs/handoff-8-1.md), water's atoms as 8.3's; new in 8.6: the
+   concentration tint at three strengths, mixed from --solvent toward --conc (f-c1 pale to f-c3 deep, as the animations mix it), the
+   pipette filler's rubber */
+.f-o{fill:#e3332a}.f-h{fill:#f4f4f4}.f-solv{fill:var(--solvent)}.f-solu{fill:var(--solute)}
+.f-c1{fill:color-mix(in srgb,var(--conc) 25%,var(--solvent))}.f-c2{fill:color-mix(in srgb,var(--conc) 55%,var(--solvent))}.f-c3{fill:var(--conc)}
+.f-rub{fill:var(--muted)}
+/* slide 5: the target cards; eight word cards in four frames of two, one under the other (css-83) */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.t-words .words.w2{grid-template-columns:minmax(0,1fr)}
+.t-words .wcard{grid-template-columns:190px minmax(0,1fr);padding:10px 26px;align-content:center}.t-words .wcard svg{width:190px;height:142px;grid-row:1/4}
+.t-words .wcard>p{margin:0}.t-words .wcard .es{color:var(--muted)}
+.t-words .wcard .t{font-size:52px}.t-words .wcard .es{font-size:40px}.t-words .wcard .m{font-size:44px}
+.t-words .stack>.card.on{display:flex;flex-direction:column;justify-content:center;gap:12px}.t-words .ican{gap:18px}.t-words .ican li{padding:14px 26px}
+/* slide 5: the legend: the four amounts as badges, each with its unit (--e M, --accent mol, --warm g, --ink mL), the ions as 8.2's
+   badges, water as its fill, the tint's three strengths; the label words of each group (css-83, the badges new in 8.6) */
+.legend .sw{height:46px;width:auto;flex:none}.legend i.i-m{background:var(--warm);color:var(--slide)}
+.legend>.lsw{padding:0 18px;border:3px solid var(--ink);border-radius:12px;color:var(--ink)}.f8-solv{background:var(--solvent)}
+.legend i.i-e{background:var(--e);color:var(--slide);padding:0 10px}.legend i.i-mol{background:var(--accent);color:var(--slide);padding:0 10px}
+.legend i.i-v{background:var(--ink);color:var(--slide);padding:0 10px}
+.legend>.lg{font-weight:700;color:var(--muted)}
+/* slides 7 and 8: a we-do card over the picture area, the prompt then its working (new in 8.6) */
+.pcover>.card.wedo{gap:18px}.wedo .big{margin:0;line-height:1.15}.wedo .wa{font-size:56px}
+/* slide 12: the kilogram table over the picture area, its rows filling the room (css-83's three-kinds table) */
+.pcover>.tbl.sd{height:100%;border-spacing:0 12px}.tbl.sd td,.tbl.sd th{font-size:44px;line-height:1.15;padding:10px 26px}.tbl.sd th{font-size:36px}
+/* slide 13 (t-summary tfill): the chain in the 540 px column right of the picture; the write card takes its place (css-83) */
+#s13 .pcol>.simcap{text-align:center}
+.s13r{display:flex;flex-direction:column;min-width:0;min-height:0}.s13r>.blk:not(.on){display:none}
+.tbl.rvt{border-spacing:0 8px;height:100%}.tbl.rvt td{font-size:38px;line-height:1.15;padding:6px 16px;font-weight:600;vertical-align:middle}
+.tbl.rvt .rv{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:baseline}.tbl.rvt .rn{font-family:var(--mono);color:var(--accent);font-weight:700}
+#s13-w.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px 24px}
+#s13-w .frames{margin:0;gap:8px}#s13-w .frames li{font-size:38px;line-height:1.15}#s13-w .gap{width:2.2em}
+#s13-w .bank{margin:0;gap:8px}#s13-w .bank span{font-size:34px;padding:0 12px}#s13-w>.timer{align-self:flex-start;font-size:48px;padding:2px 12px 6px}
+/* slide 14: the warm-up table at 36 px; in the re-flowed copy of a zoomed row, the question over its answer; the three write frames in
+   the card, one line each, the blanks shorter (css-83) */
+.tbl.wu td{font-size:36px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:52%}#s14 .tbl.wu{border-spacing:0 6px}#s14 .tbl.wu td{padding:2px 18px}
+.zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
+#s14 .qrow .card{padding:8px 22px}#s14 .qrow .card>p:first-child{font-size:38px;margin:0}#s14 .qrow .frames{margin:2px 0}
+#s14 .qrow .frames li{font-size:38px;line-height:1.2}#s14 .qrow .gap{width:3.4em}#s14 .qrow .bank span{font-size:34px;padding:0 12px}#s14 .qrow .bank{gap:8px;margin-top:6px}
+#s14>.body>.qrow.blk:not(.on){display:none}#s14>.body>.qrow{grid-row:1}#s14>.body>.tbl{grid-row:2}
+/* an answer's working breaks only after its "=" (eqline) (css-83) */
+.check .ans .nw{display:inline}
+/* slide 19 (t-example): on the you do the picture steps back and the table takes the whole width; each step one paragraph, its number
+   first; the I do and we do lines; the you-do rows stacked, the question over its frame and its answer (css-83) */
+.t-example.w58 .stepscard .steps li{display:block;font-size:36px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+.ido .isteps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}.ido .isteps>.blk:not(.on){display:none}.ido .isteps li{font-size:38px;line-height:1.15}
+.tbl.compact td{padding:4px 18px}.tbl.yd td{font-size:34px;line-height:1.1;padding:2px 14px}
+.tbl.ydstack td{display:block;width:auto!important;border-radius:18px!important;border:2px solid var(--line)!important;padding:6px 16px;line-height:1.05}
+.tbl.ydstack td>span{display:block;max-width:none}.tbl.ydstack .yq{font-weight:700}.tbl.ydstack .ya{color:var(--ok);font-weight:700;margin-top:2px}.tbl.ydstack{border-spacing:0 6px}
+.tbl.ydstack .yf{margin-top:4px}
+.zflow .tbl.ydstack td{max-width:1400px;line-height:1.2}
+#s19 .tbl.ydstack{border-spacing:0 10px}#s19 .tbl.ydstack td{padding:8px 26px;line-height:1.18;font-size:40px}#s19 .tbl.ydstack .ya{margin-top:6px}#s19 .yf .gap{width:2.4em}
+.ydw{display:flex;flex-direction:column;gap:10px;min-height:0}.ydw.blk:not(.on){display:none}
+#s19 .qrow{gap:16px;align-items:center}#s19 .qrow .card{padding:8px 20px}#s19 .qrow .card p{font-size:40px;margin:0}
+#s19 .yfa{display:grid}#s19 .yfa>span{grid-area:1/1;display:block}
+#s19 .timer{font-size:52px;padding:2px 14px 6px}
+/* slide 20: five rows (css-83) */
+#s20 .steprows{gap:8px}
+/* the checkpoints (slides 21 to 23): a frame's blanks and its words on one line; the bank's chips at 34 px (css-83) */
+#s21 .frames li,#s22 .frames li,#s23 .frames li{font-size:40px}#s21 .gap,#s22 .gap,#s23 .gap{width:3.6em}#s21 .bank span,#s22 .bank span,#s23 .bank span{font-size:34px;padding:0 14px}
+/* checkpoint 1: four frames, one of them long, and a six-word bank, each on its line beside the timer (new in 8.6) */
+#s21 .frames li{font-size:36px}#s21 .bank span{font-size:34px;padding:0 10px}#s21 .bank{gap:6px}
+/* slide 24: the driving question stays on screen while students write; the exit ticket tighter (css-83) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+/* slide 26: three mission cards (css-83); the three next lines in one card (new in 8.6) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
+#s26>.body>.card>p.big{margin:0;font-size:44px;line-height:1.2}
