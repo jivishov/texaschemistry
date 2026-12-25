@@ -1,6 +1,6 @@
-turn: teacher
-step: gate (1.2): deck 1.2 built and accepted by review 01b (6a59b26f, md5 246e4ac5…); the GATE MESSAGE below
-waiting_for: the teacher's reply (the managing session); then the final step 02 and, on the teacher's word, the merge
+turn: orchestrator
+step: 02 (1.2): the teacher said go (23:26 UTC); main 233f5eac merged into the branch as 35fef010 (34 decks byte-identical); brief 02 (final step); the implementer runs it; then review 02, FINAL.md, merge prep, and the merge into main on the teacher's word
+waiting_for: the implementer (in-session agent, step 02)
 
 ## Handoff to a new orchestrator session
 
@@ -13,6 +13,8 @@ waiting_for: the teacher's reply (the managing session); then the final step 02 
 **Update, step 01b started:** step 01a fixed the seven items (d0537381; deck md5 e9ac2d9967868865b2498aede20dc71f; suite 22 of 23, xcheck only on the old blueprint lines). Review `workshop/reviews/01a-fix-1-2.md` accepted all seven and found, in the zoomed states, a chip alone on the last row of four word banks (13.9, 14.1 to 14.4, 21.3 to 21.5, 23.3 to 23.5) and slide 25's zoomed row 1.2.3 broken one word per line; the cover's zoomed controls (every deck) are left for the teacher. Fix brief `workshop/briefs/01b-fix-1-2.md` (the slide at rest unchanged); progress in `workshop/artifacts/01b/progress.md`. After 01b: review 01b, then the GATE MESSAGE below.
 
 **Update, gate:** step 01b fixed the zoomed banks and rows (6a59b26f; deck md5 246e4ac5673ff6e13181698c3f071418; suite 22 of 23, xcheck only on the old blueprint lines; every frame at rest pixel-identical to 01a). Review `workshop/reviews/01b-fix-1-2.md` accepted it. The GATE MESSAGE is below; the turn is the teacher's. On the reply: write brief 02 (the final step, as the gate message's open item 1 lists it), and merge only when the reply says so.
+
+**Update, step 02 started:** the managing session replied at 23:26 UTC: "go. Run the final step. No changes to the deck beyond the stale CSS comment of open item 1." Judgment calls 1 to 9 stand. The handoff says the rust box is not a formula. Open items 2 and 3 go into handoff-1-2.md for the kit's owner, with no change to the kit, `parts/shared` or deck 1.1. The final suite runs with `--theme both --matrix --strict-gaps --small-screens-warn`. The merge into main needs no further gate if the final suite passes and review 02 accepts it: fetch main, merge it into the branch, rebuild every deck, then `--no-ff`. Main 233f5eac was merged into the branch first (35fef010: registry 34 entries, each once; every log line kept; 34 decks byte-identical). Brief `workshop/briefs/02-final-1-2.md`; references in `workshop/artifacts/02/ref/`; progress in `workshop/artifacts/02/progress.md`. If this session stops, a new orchestrator starts an implementer on brief 02 from that progress file.
 
 To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 1.2 lines at the end), then `lessons/1-2.md` and `plan/1-2.md` if they exist, and continue at the step named above.
 
