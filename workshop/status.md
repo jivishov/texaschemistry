@@ -1,6 +1,6 @@
 turn: orchestrator
-step: merge (review 02 accepted the final step at 424a5d37: deck 80317d1e unchanged, final suite 23 of 23 in both themes with the matrix, no small-screen waiver; merge prep and the merge into main by the teacher's merge steps)
-waiting_for: nothing (main is free for 9.1 since 11.1's merge at dea4eb5)
+step: merge (merge prep: FINAL.md written, workshop/artifacts removed, kept in history at 5e10b2dc; next the merge into main with --no-ff)
+waiting_for: nothing
 
 ## Handoff to a new orchestrator session
 
