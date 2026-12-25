@@ -6,9 +6,11 @@ waiting_for: workshop/reports/01-deck-9-1.md
 
 **Current, 2026-12-24, step 00 setup:** workshop unit 9, lesson 9.1 (in-session, lean; base `blueprint/unit9`; branch `claude/workshop-unit9-9-1`; main 0861055 merged at a281738; no pull request). Lesson-page fix committed alone (4ba678e: lesson-9-4.html case m-3 "Both are 0.010 M." → "Both are 0.050 M."). Blueprint `l91` checked against unit9/lesson-9-1.html: no difference, no edit. No rejected deck exists (unit9/slides-9-1.html absent). ASSIGNMENT.md, lessons/9-1.md, plan/9-1.md revision 1 written. The twenty registered decks rebuild byte-identical with `build.py --out` (below). Next: the plan's fidelity review (revision 2, reviews/00-plan-9-1.md), brief 01, the implementer.
 
+**Current, 2026-12-25 04:14 UTC, step 01:** plan revision 2 reviewed; brief 01 issued; the implementer's checkpoints 4e9d401 (unit9 form, hook, registry entry built:false) and 31e2b28 (bench, 44 stages); gen_slides.py slides 1 to 10 checkpointed by the orchestrator (5088c9f) after a second usage-limit stop. main d4edd1f (decks 2.2, 7.5, 7.6, 8.1, 8.2, 8.3) merged into the branch: registry 27 entries each once (9.1 built:false), log keeps both sides, this branch's own ASSIGNMENT.md and status.md kept (main's are 8.2's, at d4edd1f); 26 built decks byte-identical (table). The implementer resumes slides 11 to 26.
+
 The teacher gate: a "GATE MESSAGE" section at the end of this file, committed and pushed; then stop until the teacher's reply is pasted.
 
-### Reference md5s (must stay; verified 2026-12-24 after the merge of main)
+### Reference md5s (must stay; verified 2026-12-25 after the second merge of main, d4edd1f: 26 built decks)
 
 | deck | md5 |
 |---|---|
@@ -32,3 +34,9 @@ The teacher gate: a "GATE MESSAGE" section at the end of this file, committed an
 | 7.2 | 150d619dead870595509d0059b792b80 |
 | 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
 | 7.4 | 9acd0f50167c1a662c060628022ab23a |
+| 2.2 | aecc460e5d5383ed31a5e8ee85fe8108 |
+| 7.5 | e9fea0b8700cb8a59d2344d22d318b84 |
+| 7.6 | c0ae62169b880bb80a89c7ba9aa79f77 |
+| 8.1 | 7ccd1888dba3ba83c9701b7324a06627 |
+| 8.2 | 7e523e22767aa6b6101fd5a4452e458a |
+| 8.3 | 27d7f5a58bda9ee656e469aee07c72a5 |

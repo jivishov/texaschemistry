@@ -1,101 +1,101 @@
-# FINAL: Unit 7, Lesson 7.4 deck (Charles's and Gay-Lussac's laws)
+# FINAL: Unit 8, Lesson 8.2 deck (Electrolytes and nonelectrolytes)
 
 **The workshop**
-- Branch `claude/workshop-unit7-7-4`, based on `main` at `c7cb138`.
-- Run per `workshop/ORCHESTRATOR.md`, in-session lean mode; every step ran in this session.
+- Branch `claude/workshop-unit8-8-2`, based on `main` at `ec33533`.
+- Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. The orchestrator wrote the lesson sheet, the plan and its fidelity review, the brief, the reviews and the final step; one implementer agent built the bench and the deck and ran fix round 01a.
 - Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
-- The 7.2 and 7.3 workshops ran side by side on their own branches. 7.1 was the reference, already merged.
+- Built side by side with 8.3 to 8.6 on their own branches; 8.2's hooks, examples and checks repeat neither theirs nor 8.1's.
 
-**Status:** merged into `main` on 2026-12-24, merge commit **`97297194`** (`--no-ff`). It was done on the managing session's word at the deck gate (2026-12-24, `8a28a0c`): step 02 released, "Then merge without a further gate". No pull request. The merge record is at the end of this file.
+**Status:** merged into `main` on 2026-12-25, merge commit **`26e65da3`** (`--no-ff`). The managing session authorized it at gate 01 (2026-12-25 02:41 UTC): "After step 02, merge without a further gate". No pull request. The merge record is at the end of this file.
 
 ## What is on the branch
 
-- **The deck, `unit7/slides-7-4.html`.** It replaces the pre-rebuild deck.
-  - 25 slides and 179 frames, with 7 animations and 35 stages.
-  - 8 graded checks on slides 6, 7, 9 to 12, 16 and 17, answers B, C, A, B, C, A, C, B.
-  - 3 Predict-now questions on slide 4 (C, A, B), revisited on slide 23.
-  - Periods: slides 1 to 14 (43.75 min) and slides 15 to 25 (37.5 min).
-  - Checkpoints on 19 to 22, predictions revisited and the CER exit ticket on 23, the self-rating on 24, and "Next" on 25.
-  - Built by `python3 tools/slides-kit/build.py 7 4`, never hand-edited.
-  - **md5 `9acd0f50167c1a662c060628022ab23a`** (337,862 bytes, 2,945 lines), reproduced by the orchestrator's own rebuild.
+- **The deck, `unit8/slides-8-2.html`.** New; there was no earlier 8.2 deck.
+  - 26 slides and 180 frames, with 7 animations and 42 stages.
+  - 11 graded checks on slides 6 to 12 and 15 to 18, answers B, C, A, B, C, B, A, C, B, A, C.
+  - 3 Predict-now questions on slide 4 (B, A, B), revisited on slide 24.
+  - Periods: slides 1 to 13 (46.5 min) and slides 14 to 26 (46.5 min).
+  - Checkpoints on 20 to 23, predictions revisited and the CER exit ticket on 24, the self-rating on 25, and "Next" on 26 (Lesson 8.3).
+  - Built by `python3 tools/slides-kit/build.py 8 2`, never hand-edited.
+  - **md5 `7e523e22767aa6b6101fd5a4452e458a`** (308,458 bytes, 2,611 lines), reproduced by the orchestrator's own rebuild.
   - Deck history:
 
     | Step | md5 | Change |
     |---|---|---|
-    | 01 | `a548ed58…` | first build |
-    | 01a | `f4644ee1…` | the cover title break; slide 14's one piston label; slide 16's sealed chip bag; slide 18's we-do steps accumulate; "Ask first" kept; the bag at 600 × 444 |
-    | 02 | `9acd0f50…` | R1: slide 18's I-do night filled at the exact threshold, so its 6 AM badge reads "gauge: 26.25 psi"; slide 22's zoomed prompt wraps inside the screen |
-- **The rejected pre-rebuild deck** (md5 `4b0d2067d7b66bc566679dcc65112e52`) was moved unread to `unit7/old-slides/slides-7-4.html`, with one line in `unit7/old-slides/README.md`. Nothing from it is used.
-- **The lesson parts, `tools/slides-kit/parts/lessons/7-4/`.**
-  - `sims.html` holds seven animations: `bottle`, `norther`, `heat`, `bath`, `plot`, `soft` and `tire`. The `pbox` engine is copied byte for byte from 7.1 between `/*PBOX-BEGIN*/` and `/*PBOX-END*/`; nothing moved to `parts/shared`.
-  - `gen_slides.py` is the generator, and writes `slides.html`.
-  - `css.css` (`css-74`) uses 7.1's Unit 7 color code, with no new legend entry.
-  - `chem.js` (207 checks, light and dark) with `facts.js` (recomputed from `unit7/reading-7-4.html`, and checked against the reading's own `U2.bathSim` and `tireAt`), `zoomchecks.js` and `budget.json`.
-  - The bench is `gen_scratch.py` with `scratch-check.js` (396 assertions).
-- **`unit7/blueprint.html`:** the 7.4 numbers only, eight edits on eight lines, md5 `90f0d02cbf502135a97c9a442f91d49b` (LF).
-  - The objectives' Slides cells: 6, 7; 8 to 11; 12, 13, 16, 17.
-  - The `l74` deck line: "Deck: 25 slides. Checkpoint 19 to 22, predictions revisited 23, CER exit ticket 23, self-rating 24."
-  - The matrix rows C.10(A) "Deck 7.4, slides 6, 7" and C.10(B) "Deck 7.4, slides 6 to 13, 16, 17".
-  - The "Teach" line "(26 in Lesson 7.1, 25 in Lesson 7.4)" and the checkpoint paragraph "(slide 4 in decks 7.1 and 7.4) … (slide 24 in deck 7.1, slide 23 in deck 7.4)".
-- **Kit records.**
-  - `tools/slides-kit/registry.json` has the 7.4 entry, built, with `blueprint.form` `"unit6"`.
-  - `tools/slides-kit/audits/xcheck.js` is unchanged.
-  - `tools/slides-kit/README.md` lists 7.4 after 7.1 in seven places, as additions only: the deck list, the handoff sentence, the docs row, the `gen_scratch.py` row, the build example, the markers, and the xcheck dry run.
-  - `tools/slides-kit/docs/handoff-7-4.md` is for Lesson 7.5. It covers the engine copy, the heat box's push ratios and why it prints no pressure, the bath, plot and tire models, the color code with its contrast ratios, and the limitations.
-- **Unit 7 pages:** the 7.4 Slides links are switched on, on `unit7/index.html` (the tile) and on `unit7/lesson-7-4.html` (the top bar). They take 7.1's forms: one line each, LF kept. A click on each opens `unit7/slides-7-4.html`, 25 slides.
-- **Unchanged:** the shared parts, the 7.1 parts, every audit, `build.py` and `suite.py`; the readings, missions and other decks. The 16 reference decks are byte-identical.
+    | 01 | `0c30474f…` | first build |
+    | 01a | `7e523e22…` | review 01's R1 to R7: one-word last lines (text-wrap and no-break spaces, never smaller type), slide 8's axis title clear of "0.01" and its limit line, slide 10's pure water as eight molecules with gaps, slide 24's "is calculated to read", curly quotes on slide 23, the word bank's gap; accepted at gate 01 |
+    | 02 | `7e523e22…` | unchanged |
+- **The lesson parts, `tools/slides-kit/parts/lessons/8-2/`.**
+  - `sims.html` holds the `sim82` wrapper (8.1's `sim81` renamed) over `D.canvasSim` and seven animations: `hook`, `meter`, `scale`, `cell`, `dissoc`, `acid` and `bars`. Every stage change is one tween of 500 to 1,000 ms.
+  - `gen_slides.py` writes `slides.html`, with 8.1's helpers copied in.
+  - The checks: `chem.js` (336 checks), `facts.js` (the page's numbers recomputed from its `COND`), `zoomchecks.js` (19), the bench `gen_scratch.py` and `scratch-check.js` (278 assertions).
+  - Nothing in `parts/shared`, another lesson's parts or the audits changed.
+- **The registry** has one new entry, 8.2 (`"form": "unit6"`). It is a pure insertion.
+- **The blueprint `unit8/blueprint.html`:** `l82`'s Slides column and deck line, the C.11(B) electrolytes row's Slides cell, and 8.2 added to the Teach line and the note under the matrix.
+- **`tools/slides-kit/README.md`** has additions only. **`tools/slides-kit/docs/handoff-8-2.md`** is new.
+- **The Slides links** are switched on: the Unit 8 page's 8.2 tile, the lesson page's top-bar button, and the `"8.2"` entry in the slides map of `mockups/ui2/units/8/unit.json`.
 
-## Suites (final deck)
+## Verification (step 02, before the merge)
+- **Final suite:** `suite.py 8 2 --theme both --matrix` passes 23 of 23.
+  - The zoom matrix passes 3,072 states a theme (12 cells of 256) with 0 fails.
+  - Layout has 0 overlaps and 0 clipped text in both themes.
+  - xcheck passes 111 of 111 on the repo blueprint; 8.1's still passes 107 of 107. chem 336 checks.
+- **Teacher's small-screen rule:** nothing is waived. The matrix has no phone cell, and its tablet cell, 1024 × 768, passes.
+- **Teacher gate 01:** accepted, with the data on both contact sheets confirmed against the sources and the seven judgment calls kept.
+  - **R1:** slide 15's keyed option is C, "0.20 mol"; its feedback, the answer line, the press note and the lesson sheet's `u82-s5` agree. Confirmed in Chromium, no change.
+  - Open items: the teacher notes keep their straight double quotes, as 8.1's do; the shared δ+ color (4.4965:1), 8.1's O and Na label colors (large text) and the bench's extras check by hand stay as they are.
 
-- `suite.py 7 4 --theme both --matrix`: 23 of 23 pass (2,477.9 s).
-  - Zoom matrix: 12 cells and 2,700 states per theme, 0 fails in each.
-  - Layout: 0 overlaps and 0 clipped text in both themes, no baseline.
-  - xcheck: 103 of 103.
-  - chem: 207 checks in each theme.
-- Readability: every frame at 35 words or fewer.
-- Contrast (`reports/02-final-7-4.md`): lowest text 5.07 (light) and 6.96 (dark); every stroke 3 : 1 or more.
+## Record
+- **Lesson sheet and plan:** `workshop/lessons/8-2.md` and `workshop/plan/8-2.md` (revision 2, with its fidelity review in section 6a).
+- **Brief:** `workshop/briefs/01-deck-8-2.md`.
+- **Reports:** `workshop/reports/01-deck-8-2.md` (with its "Fix round 01a" section) and `02-final-8-2.md`.
+- **Review:** `workshop/reviews/01-deck-8-2.md` (R1 to R7, accepted after fix round 01a).
+- **Artifacts:** `workshop/artifacts/01` and `02` hold the contact and zoom sheets, the bench sheets, logs and the run sheet. They were removed at merge prep and are kept in history at `e29d2d3d`.
 
-## The teacher's decisions (through the managing session)
-
-- **Deck gate:** deck accepted, with every number recomputed. The six judgment calls stand, among them 25 slides, the period split, and the heat box printing no pressure.
-- **R1:** slide 18's I-do night must show one value. Its badge reads "gauge: 26.25 psi", as the worked answer says.
-- Step 02 released, then the merge into `main` with no further gate.
-
-## Records
-
-- `workshop/ASSIGNMENT.md`, `lessons/7-4.md` and `plan/7-4.md` (revision 2), with the fidelity review `reviews/00-plan-7-4.md`.
-- Briefs 01, 01a and 02; reports 01, 01a and 02; reviews 01, 01a and 02; `status.md` and `log.md`.
-- The artifacts (sheets, bench, logs, contrast, xcheck dry runs) were removed in the merge-prep commit. They stay in the branch history at `cde78288`.
+## Open items
+- **Teacher notes** keep straight double quotes in 8.1 and 8.2 alike (the teacher's call, 2026-12-25).
+- **Bench extras:** the extras audit cannot run on a bench deck, since `extras_cfg` names deck ids; 8.2's was checked by hand. A kit question, left.
+- **Zoom-only line ends:** a blank and one word end a line only at zoom in slide 14's warm-up and slide 24's claim card, where the blank is the student's writing place; kept.
 
 ## Merge record
+1. **Merge prep on the branch:**
+   - `2a2d8800`: the 8.2 Slides links were switched on (the Unit 8 page's tile, the lesson page's top bar); both open `slides-8-2.html` in Chromium. The handoff gained "Blueprint lines".
+   - `a577124d`: the `"8.2"` entry in the Unit 8 slides map, with the blueprint and README lines of step 02.
+   - `63717d24`: `workshop/artifacts` was removed (kept in history at `e29d2d3d`), and FINAL.md was written.
+2. **Main merged into the branch first, twice**, since deck 8.3 landed on main while the first round's checks ran:
+   - `b9de3c14`: main at `25c63220` (decks 7.5 and 7.6, the 7.5 tube fix). Registry 25 entries, README lines of both sides, the Unit 8 slides map with 8.1 and 8.2. Checks: `build.py --all` 25 decks byte-identical; walk and xcheck 8.1 107/107, 8.2 111/111.
+   - `8cd42d89`: main at `1949b132` (deck 8.3). The registry has 26 entries: main's 25 unchanged, plus 8.2 added once, after 8.3. The blueprint keeps the 8.2 and 8.3 cells on adjacent matrix rows, and the Teach line and the matrix note name Lessons 8.1, 8.2 and 8.3. The README keeps every line of both sides. The slides map holds 8.1, 8.2 and 8.3. ASSIGNMENT, FINAL and status are ours; the log is interleaved by commit time.
+3. **Checks on the merged branch:**
+   - `build.py --all`: all 26 decks are byte-identical to the tree; main's 25 equal main's files.
+   - Walk and xcheck pass on every Unit 8 deck: 8.1 107/107, 8.2 111/111, 8.3 106/106.
+4. **Merge:** `26e65da3`, `git merge --no-ff claude/workshop-unit8-8-2` onto `main` at `1949b132`. Pushed.
+5. **Rebuild on the merged `main`:** `build.py --all` exits 0, and the tree stays clean. The 26 md5s:
 
-- **Step 02** (`cde78288`): R1, the blueprint numbers, the dark theme, the zoom matrix, the final suites, the README and the handoff; review 02 accepted.
-- **Merge prep** (`b52faead`):
-  - the 7.4 Slides links switched on, in `unit7/index.html` and `unit7/lesson-7-4.html`; a click on each opens `unit7/slides-7-4.html` (25 slides);
-  - `workshop/artifacts/` removed (history at `cde78288`);
-  - this file written.
-- **Main merged into the branch** (`13a9fce2`). `main` was at `138a7ca2`, with workshops 1.1, 2.1, 3.1, 7.1, 7.3 (`f7d81b90`) and 7.2 (`f1cbf953`) already merged.
-  - Conflicts were resolved as the managing session directed:
-    - `registry.json` keeps every entry exactly once: main's 19 entries byte for byte, in main's order (… 7.1, 3.1, 7.3, 7.2), then 7.4's. The parsed JSON equals the union of both sides; 20 decks.
-    - The README keeps every line of 7.2, 7.3 and 3.1 and adds 7.4's. The deck list and the `gen_scratch.py` row name 7.4 beside them; the handoff line, the docs row, the build example, the markers line and the xcheck dry run for 7.4 come after 7.3's.
-    - `unit7/blueprint.html`: every deck's entries are kept and only 7.4's are touched. The "Teach" line reads "(26 in Lesson 7.1, 23 in Lesson 7.2, 25 in Lesson 7.4)". The C.10(A) row reads "Deck 7.2, slides 6 to 8; Deck 7.3, slide 6; Deck 7.4, slides 6, 7". The other C.10(B) rows are main's, and the temperature row is 7.4's. The checkpoint paragraph reads "(slide 4 in decks 7.1, 7.2, 7.3 and 7.4) … (slide 24 in deck 7.1, slide 21 in decks 7.2 and 7.3, slide 23 in deck 7.4)". Against `main`, the blueprint differs only in 7.4's numbers.
-    - `unit7/old-slides/README.md`: the active decks list names 7.1 to 7.4; "The 7.5 and 7.6 decks … are still the earlier versions"; 7.3's line and 7.4's line both kept.
-    - `ASSIGNMENT.md`, `FINAL.md` and `status.md` are ours. `log.md` keeps every line, main's first, then 7.4's, in merge order.
-    - `unit7/index.html` merged cleanly: the Slides links of 7.1, 7.2, 7.3 and 7.4 are on; 7.5 and 7.6 stay unavailable.
-  - Outside `workshop/`, the merged tree differs from `main` only in 7.4's 20 files.
-- **On the merged branch:**
-  - `build.py --all` gives 20 decks, each byte-identical to `main`'s records, and 7.4 at `9acd0f50…`:
-    - 3.1 `fc71d7c2…`, 7.2 `150d619d…`, 7.3 `dc327a29…`;
-    - 1.1, 2.1, 4.1 to 6.6 and 7.1 at the 16 reference md5s.
-  - xcheck on the merged blueprint (`main`'s `xcheck.js`, md5 `9a350620…`): 7.4 103 of 103, 7.1 127 of 127, 7.2 95 of 95, 7.3 104 of 104.
-- **Merge into `main`:** `git merge --no-ff claude/workshop-unit7-7-4` gave **`97297194`** on top of `138a7ca2`. Its tree equals the branch's.
-  - It was pushed (`138a7ca2..97297194`) and the push was not rejected.
-  - On `main` after the merge, `build.py --all` gives all 20 md5s unchanged and the tree is clean. `unit7/blueprint.html` md5 `8170ff2f8e2f0ad6f8e040f50fd27ff2`.
-  - The rejected deck `unit7/old-slides/slides-7-4.html` was not opened at any point.
-
-## Open after the merge
-
-- None blocking.
-- Kit notes for the managing session; no kit change was made here:
-  1. The zoom audit catches clipped text, but not text that runs past the screen in the re-flowed clone. Slide 22's prompt passed every audit and was found by eye. Decks whose equations `nb_text` joins with no-break spaces may have the same blind spot.
-  2. A dark-only `suite.py` run fails xcheck with ENOENT because it writes no light walk file (7.1 met the same). The both-theme run passes.
+| Deck | File | md5 |
+|---|---|---|
+| 1.1 | `unit1/slides-1-1.html` | `d14ff7e50b65f6c48fafa9e6b369e2a5` |
+| 2.1 | `unit2/slides-2-1.html` | `3e47e582a69e0e44e89ef4b2a9e762f8` |
+| 4.1 | `unit4/slides-4-1.html` | `ebd342f1ee0e11c47157141cf3b2a59b` |
+| 4.2 | `unit4/slides-4-2.html` | `c3fa219a806963f9a66c3baf643153f4` |
+| 5.1 | `unit5/slides-5-1.html` | `f5bdd830591d8d23583af5409ad4dc98` |
+| 5.2 | `unit5/slides-5-2.html` | `6e65af0fa5ac3dd4cd087b23cb0120f8` |
+| 5.3 | `unit5/slides-5-3.html` | `44876806ce72dfde1cc9639f00d621d2` |
+| 5.4 | `unit5/slides-5-4.html` | `adb1eab7fade3e6f2f0b30fe42d89e43` |
+| 5.5 | `unit5/slides-5-5.html` | `4c00c2f2362c353084281678d3145498` |
+| 6.1 | `unit6/slides-6-1.html` | `be282a45170bddce53d8933fc9af9d36` |
+| 6.2 | `unit6/slides-6-2.html` | `d6bab391e43f70dd5f4ff86cb0fa5896` |
+| 6.3 | `unit6/slides-6-3.html` | `5a2509cce625d89cd171bbe7ccbf23be` |
+| 6.4 | `unit6/slides-6-4.html` | `6304c51deec914c3d57f4e020f518264` |
+| 6.5 | `unit6/slides-6-5.html` | `c447f0ac53818b335719ec7ec65df645` |
+| 6.6 | `unit6/slides-6-6.html` | `0b10674de0ee21a70fd5026821398223` |
+| 7.1 | `unit7/slides-7-1.html` | `5cce4e8e802a15ef79aaeb615c79b0d4` |
+| 3.1 | `unit3/slides-3-1.html` | `fc71d7c28273a4482df585531946a64c` |
+| 2.2 | `unit2/slides-2-2.html` | `aecc460e5d5383ed31a5e8ee85fe8108` |
+| 7.3 | `unit7/slides-7-3.html` | `dc327a29a4d8611327a7ff659e15eb22` |
+| 7.2 | `unit7/slides-7-2.html` | `150d619dead870595509d0059b792b80` |
+| 7.4 | `unit7/slides-7-4.html` | `9acd0f50167c1a662c060628022ab23a` |
+| 8.1 | `unit8/slides-8-1.html` | `7ccd1888dba3ba83c9701b7324a06627` |
+| 7.5 | `unit7/slides-7-5.html` | `e9fea0b8700cb8a59d2344d22d318b84` |
+| 7.6 | `unit7/slides-7-6.html` | `c0ae62169b880bb80a89c7ba9aa79f77` |
+| 8.3 | `unit8/slides-8-3.html` | `27d7f5a58bda9ee656e469aee07c72a5` |
+| 8.2 | `unit8/slides-8-2.html` | `7e523e22767aa6b6101fd5a4452e458a` |

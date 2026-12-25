@@ -1,0 +1,160 @@
+/* ===== Lesson 2.2 deck only (inserted into the shared head at build time); rules copied from parts/lessons/2-1/css.css (css-21) and
+   adapted; only what the slides and the bench need ===== */
+/* lesson tokens (plan section 3): the neutron's gray (--neu, the reading's own), the detector's flash (--glow, 2.1's token) */
+:root{--neu:#6b7176;--glow:#6f8f00}
+:root[data-theme="dark"]{--neu:#9ba49f;--glow:#d4f542}
+:root[data-theme="dark"]{--e:#cc99ff}
+/* wide concept slides (css-21): a band under the picture (.ptrow) with the frame's caption lines; d1 two 44 px lines. d0 one 40 px line,
+   48 px high, for the frames whose picture is a drawn atom of 600 px (plan section 4: the cloud's radius 300 px or more, so the picture
+   needs 636 px of the 687). A one-row check stands in its own band under the picture (the stem in one paragraph); it takes its
+   content's height, and the picture takes the rest */
+.t-concept.wide .ptrow.d1{height:124px}
+.t-concept.wide .ptrow.d0{height:48px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow.d0 .caprow{font-size:40px;line-height:1.1;padding-bottom:0;white-space:nowrap}
+/* the zoomed copy of a one-line caption row (.zflow, the re-flow zoom) wraps at the zoom's measure */
+.zflow .ptrow.d0 .caprow{white-space:normal}
+.t-concept.wide .ptrow.ck{height:auto;display:block;padding:10px 0 0}
+.ptrow.ck>.checkrow{padding:10px 24px 8px;border:2px solid var(--line);border-radius:22px;background:var(--card)}
+.ptrow.ck .checkrow .q{font-size:40px;text-align:center;margin:0}
+.ptrow.ck .checkrow .q .tag{font-size:34px;margin-right:10px}
+.ptrow.ck .checkrow .opts{margin-top:30px}
+.ptrow.ck .checkrow .ans,.ptrow.ck .checkrow .fb{font-size:36px;text-align:center}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* isotope notation written in HTML (slide 10's check): the mass number over the atomic number, both left of the symbol */
+.iso{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.iso>.az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.62em;line-height:1;font-weight:700;color:var(--e)}
+.iso>.sy{font-weight:700}
+/* slide 10's options drawn large: the symbol 92 px (90 or more), A and Z 0.54 em (49.7 px, 48 or more), still one row */
+.ptrow.ck .checkrow .opts .opt .iso{font-size:92px;line-height:1}.ptrow.ck .checkrow .opts .opt .iso>.az{font-size:.54em}
+/* slide 2 (t-hook): the band's lines at 44 px, the band tighter (css-21) */
+.t-hook .band{padding:6px 30px;min-height:0}
+.t-hook .band .line{font-size:44px;line-height:1.15}
+/* slide 2's band holds one line per frame but keeps the bench's two-line height, so the picture keeps its proven 1472 x 552 room */
+#s02-row{min-height:117px;align-content:center}
+/* slide 3 (t-launch): the field above its caption band (css-21) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:10px 30px;align-items:center;min-height:0}
+.t-launch .band .line{font-size:48px}
+/* slides 9 and 15 (t-example): the picture 67%, the column 33% (the drawn atom and its readouts need 964 px) */
+.t-example.w67>.body{grid-template-columns:minmax(0,67fr) minmax(0,33fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 13 (t-summary): the drawn atom with its callouts left, the thread card right */
+.t-summary.s13>.body{grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:minmax(0,1fr);align-content:stretch}
+.s13 .thread{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 36px}
+.s13 .thread>p:not(.tag){font-size:48px;line-height:1.15;margin:0}
+/* ===== the deck's other slides (gen_slides.py): rules copied from parts/lessons/2-1/css.css (css-21), ids adapted ===== */
+/* Unit 2 color code (2.1's legend): grams --warm, counts --e, the legend's atom oxygen in its CPK red (#e3332a) with a white symbol */
+.i-g{background:var(--warm)}.i-n{background:var(--e)}.i-atom{background:#e3332a;color:#ffffff!important}
+.f-warm{fill:var(--warm)}.k-warm{stroke:var(--warm)}.f-neu{fill:var(--neu)}
+.legend .larr{width:64px;height:30px;flex:none}
+.legend .lcap{flex-basis:100%;margin:0;font-size:34px;font-weight:600;color:var(--muted)}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep) */
+.gapk{white-space:nowrap}
+/* a card, a prediction with no picture or a check covers the picture area, one at a time (css-21) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+.pchk .check .af>p{font-size:44px}
+.pchk .check .opts:not(.col1) .opt{font-size:48px}.pchk .check .opts.g22 .opt{font-size:44px}.pchk .check .opts.g22{gap:16px 24px;margin-top:28px}
+/* slides 9 and 15: the you do's check covers the picture and the column */
+#s09>.body,#s15>.body{position:relative}
+/* a cover with its timer under the card (slide 2's think) */
+.pcover.ptime>.timer{align-self:center;flex:none}
+/* a rule card's formula line, --e, under its lines */
+.card.rule .fml{font-family:var(--mono);font-weight:700;color:var(--e);font-size:56px;margin:14px 0 0;text-align:center}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-21) */
+.check .opts:not(.col1){margin-top:28px}
+.check>.blk:not(.on){display:none}
+/* a check in the 691 px side column beside its picture (slide 12): the stem at 40 px, the options and the answer line at 36 px */
+.sidecol>.card.check{justify-content:center;flex:1}
+.sidecol .check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}.sidecol .check .q{font-size:40px}
+.sidecol .check .af>p{font-size:36px}
+/* slide 6: the cards beside helium and the collision, at 44 px */
+.sidecol>.card.side1.on{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.sidecol>.card.side1>p:not(.tag){font-size:48px;line-height:1.2;margin:0}
+/* d0's one caption line, 38 px where 40 px would not fit (slide 7's carbon-12 line) */
+.ptrow.d0 .caprow.sm{font-size:38px}
+/* slide 2 (t-hook): the cards cover the body before and after the pictures */
+#s02>.body{position:relative}
+/* slide 3 (t-launch): once the driving question is up it fills the room, at 56 px; the write row's timer at 64 px */
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
+#s03-dq.on{display:flex}
+#s03-dq>p{font-size:56px;line-height:1.15}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}
+#s03-st .frames li{font-size:44px}
+/* slide 4: each question card fills the row below the prompt (css-21) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+.pn .check .q{font-size:52px}.pn .check .opts.col1 .opt{font-size:48px}
+/* Predict now (pick mode): the picked option filled solid --accent with --slide text, its letter badge inverted; the others drop to
+   0.4; no ✓ or ✗; the layout does not move (css-21) */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+/* slide 5: word cards in two groups, each replacing the last (a group of three with the third card across the second row, a group of
+   two in one column; css-21) */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr))}
+.words.w2{grid-template-columns:minmax(0,1fr)}
+.words>.wcard:nth-child(3):last-child{grid-column:1/-1}
+.t-words .wcard{grid-template-columns:120px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:120px;height:120px}
+.t-words .wcard .t{font-size:44px}.wcard .es{font-size:36px;font-weight:600}.t-words .wcard .m{font-size:40px}
+.stack>.card:has(>.ican){align-self:start}
+.stack>.card.ican-c{align-self:stretch;display:flex;flex-direction:column}.ican-c>.ican{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin:0}
+/* the five targets in two cards (two, then three): the class (not the id) sets their size, so the zoom's re-flowed clone keeps it */
+.ican.tg{gap:12px}.ican.tg li{font-size:44px;line-height:1.15;padding:8px 22px}
+/* slide 6: the reading's particle table, each row opening with its particle's disc (proton --cat "+", neutron --neu, electron --an "−",
+   the signs in the fixed --on-ion ink), masses --warm, charges in their colors, 44 px */
+.mtw{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.mtw>.tlab{font-size:40px;font-weight:600;color:var(--muted);margin:0}
+.tbl.ptab th{font-size:36px;padding:14px 24px}.tbl.ptab td{font-size:44px;line-height:1.15;padding:34px 24px;vertical-align:middle}
+.tbl.ptab td:first-child{display:flex;align-items:center;gap:22px}
+.pd{flex:none;display:inline-grid;place-items:center;width:60px;height:60px;border-radius:50%;font-weight:700;font-size:44px;line-height:1;color:var(--on-ion)}
+.pd-p{background:var(--cat)}.pd-n{background:var(--neu)}.pd-e{background:var(--an)}
+.tbl.ptab td.gram{color:var(--warm);font-weight:700}
+.tbl.ptab td.chg{font-weight:700}.c-cat{color:var(--cat)}.c-neu{color:var(--neu)}.c-an{color:var(--an)}
+/* slides 9 and 15 (t-example): the counting column; a row shrinks to its question line once the next row starts (2.1 slide 20's
+   column) */
+.cnt{gap:10px}.cnt>.card{padding:6px 18px 8px}.cnt>.card>.tag{margin:0}
+.cnt .head>p:not(.tag){font-size:34px;line-height:1.15;margin:2px 0 0;font-weight:600}
+.cnt .crow>p:not(.tag){font-size:36px;line-height:1.15;margin:4px 0 0}.cnt .crow>.ev{font-weight:700}
+.cnt .crow>.st{color:var(--ink);font-variant-numeric:tabular-nums}
+.cnt .crow>.blk:not(.on){display:none}
+.cnt>.card.reg:not(.head)>p:not(.tag){font-size:40px;line-height:1.2;margin:6px 0 0}
+/* slide 14 (t-turn two): the warm-up, the notebook card over the questions and answers (css-21's warm-up table) */
+#s14>.body{grid-template-rows:minmax(0,1fr)}
+.s14s{min-height:0}.s14s>*{min-height:0}
+#s14-A{display:flex;flex-direction:column;gap:16px;min-height:0}
+#s14-A>.qrow.blk:not(.on){display:none}#s14-A>.tbl{flex:1 1 auto}
+.tbl.wu td{font-size:40px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:50%}
+.zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
+#s14 .qrow .card{padding:10px 22px}#s14 .qrow .card>p:first-child{font-size:38px;margin:0}#s14 .qrow .frames{margin:2px 0}
+#s14 .qrow .frames li{font-size:38px;line-height:1.2}#s14 .qrow .gap{width:3.4em}#s14 .qrow .bank span{font-size:34px;padding:0 12px}#s14 .qrow .bank{gap:8px;margin-top:6px}
+#s14 .timer{font-size:64px;padding:6px 18px 10px}
+/* the checkpoints (slides 17 to 19): a frame's blanks and its words on one line; the bank's chips at 34 px (css-21) */
+#s17 .frames li,#s18 .frames li,#s19 .frames li{font-size:40px}#s17 .gap,#s18 .gap,#s19 .gap{width:3.6em}#s17 .bank span,#s18 .bank span,#s19 .bank span{font-size:34px;padding:0 14px}
+#s17 .phase .frames,#s18 .phase .frames,#s19 .phase .frames{gap:2px}#s17 .phase,#s18 .phase,#s19 .phase{padding-top:10px;padding-bottom:10px}
+/* slide 20: the driving question stays on screen while students write; the exit ticket tighter (css-21) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+#s20>.body>.stack{min-height:0}
+#s20 .phaseA .check{padding:24px 36px}#s20 .phaseA .check .q{font-size:52px}#s20 .phaseA .opt{font-size:48px}#s20 .phaseA .reason{font-size:44px;margin-top:16px}
+#s20 .frames li{font-size:36px;line-height:1.15}#s20 .bank span{font-size:34px;padding:0 10px}
+#s20 .acc>.card.reg{padding:12px 24px}#s20 .acc>.card.reg>p:not(.tag){font-size:36px;line-height:1.2;margin:0}
+/* slide 21: two frames of targets */
+.rate>.blk:not(.on){display:none}
+/* slide 22: three mission cards (css-21) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
