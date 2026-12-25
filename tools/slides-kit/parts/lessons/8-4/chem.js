@@ -172,6 +172,49 @@ const REG=JSON.parse(fs.readFileSync(path.join(__dirname,'../../../registry.json
   const hue=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let H=0;if(d){H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360}return H};
   for(const k of TINT){const d=['cat','an','dplus','dminus','temp','warm','e','accent','muted','solute'].map(o=>{let x=Math.abs(hue(C[k])-hue(C[o]));return [o,Math.min(x,360-x)]}).sort((a,b)=>a[1]-b[1])[0];
     ok(`${theme}: --${k} is not the hue of a code token (nearest --${d[0]}, ${d[1].toFixed(0)}°, 15° or more)`,d[1]>=15,C)}
+  /* 9. the text on screen at full size, every frame, after it settles (review 01, fixes 1 and 3; the audits stay as they are):
+     (a) a .stack shows at most one visible line (opacity product over 0.05, not display:none, not visibility:hidden);
+     (b) no two visible text blocks that are not nested overlap by more than 4 × 4 canvas px (each element with its own text, by its line
+         boxes; superscripts and subscripts are left out, supgap covers them, and so are list markers: .k, an option's letter, ::marker);
+     (c) no line box starts with a bare unit, ends with "per", or ends with a blank whose unit starts the next line. */
+  await page.evaluate(()=>{window.__guard84=()=>{
+    const S=document.querySelector('.slide.current'),k=document.getElementById('stage').getBoundingClientRect().width/1600,res={stack:[],ov:[],brk:[],n:{stack:0,blocks:0,lines:0}};
+    const op=e=>{let o=1;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.display==='none')return 0;o*=+cs.opacity}return o};
+    const shown=e=>e.isConnected&&!e.closest('.notes,script,style,svg,.zoomed')&&getComputedStyle(e).visibility==='visible'&&op(e)>.05;
+    const own=e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+    const name=e=>(e.id||(e.closest('[id]')||{}).id||'')+'>'+e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/)[0]:'')+' "'+e.textContent.replace(/\s+/g,' ').trim().slice(0,44)+'"';
+    const MARK='sup,sub,.k,.opt>b';
+    /* (a) */
+    for(const s of S.querySelectorAll('.stack')){if(!shown(s))continue;res.n.stack++;
+      const on=[...s.children].filter(c=>!c.matches('.sim')&&shown(c)&&c.textContent.trim()&&c.getClientRects().length);if(on.length>1)res.stack.push(name(s)+': '+on.map(name).join(' + '))}
+    /* (b) */
+    const dsp=e=>getComputedStyle(e).display,TB=new Set();
+    for(const e of S.querySelectorAll('*')){if(!own(e)||e.matches(MARK)||e.closest('sup,sub')||!shown(e))continue;let b=e;while(b!==S&&/^(inline|contents)$/.test(dsp(b)))b=b.parentElement;if(!b.matches(MARK))TB.add(b)}
+    const B=[];for(const e of TB){const R=[...e.getClientRects()].filter(r=>r.width>1&&r.height>1);if(R.length)B.push({e,R})}
+    res.n.blocks=B.length;
+    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a.e.contains(b.e)||b.e.contains(a.e))continue;
+      for(const r of a.R)for(const q of b.R){const ix=(Math.min(r.right,q.right)-Math.max(r.left,q.left))/k,iy=(Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top))/k;
+        if(ix>4&&iy>4){res.ov.push(name(a.e)+' ∩ '+name(b.e)+' ('+Math.round(ix)+' × '+Math.round(iy)+' px)');break}}}
+    /* (c) each block's line boxes, from its words and its inline blocks (a blank is "____") */
+    const UNIT=/^(g|mg|kg|cm|mm|mL|L|mg\/L|g\/mL|°C|min)[.,;:?!)]*$/;
+    for(const e of S.querySelectorAll('*')){if(/^(inline|contents|none)$/.test(dsp(e))||e.matches('sup,sub,.gap,svg,canvas')||!shown(e))continue;
+      const T=[];const walk=n=>{for(const c of n.childNodes){if(c.nodeType===3){const re=/\S+/g;let m;while((m=re.exec(c.textContent))){const g=document.createRange();g.setStart(c,m.index);g.setEnd(c,m.index+m[0].length);const q=[...g.getClientRects()].filter(r=>r.width>0);if(q.length)T.push({w:m[0],r:q[0]})}}
+        else if(c.nodeType===1){if(c.matches('sup,sub,script,style,svg,.notes')||!shown(c))continue;const d=dsp(c);if(d==='inline'||d==='contents')walk(c);else if(/^inline-/.test(d)){const r=c.getBoundingClientRect();if(r.width>0)T.push({w:c.matches('.gap')?'____':c.textContent.replace(/\s+/g,' ').trim().replace(/\s/g,'_')||'____',r})}}}};
+      walk(e);if(T.length<2)continue;const lines=[];/* a block of one word (a unit badge such as the legend's "g") has no line break */
+      T.forEach(t=>{const l=lines.find(L=>Math.min(L.b,t.r.bottom)-Math.max(L.t,t.r.top)>.5*Math.min(L.b-L.t,t.r.height));if(l){l.w.push(t);l.t=Math.min(l.t,t.r.top);l.b=Math.max(l.b,t.r.bottom)}else lines.push({t:t.r.top,b:t.r.bottom,w:[t]})});
+      lines.sort((a,b)=>a.t-b.t);lines.forEach(l=>l.w.sort((a,b)=>a.r.left-b.r.left));res.n.lines+=lines.length;
+      lines.forEach((l,i)=>{const f=l.w[0].w,z=l.w[l.w.length-1].w,nx=lines[i+1];
+        if(UNIT.test(f))res.brk.push(name(e)+': a line starts with the bare unit "'+f+'"');
+        if(/^per$/.test(z))res.brk.push(name(e)+': a line ends with "per"');
+        if(/^_+$/.test(z)&&nx&&UNIT.test(nx.w[0].w))res.brk.push(name(e)+': a line ends with a blank whose unit "'+nx.w[0].w+'" starts the next line')})}
+    return res}});
+  const GU={stack:[],ov:[],brk:[]},GN={frames:0,stack:0,blocks:0,lines:0};
+  for(let s=0;s<ns.length;s++)for(let f=0;f<ns[s].nf;f++){await page.evaluate(([s,f])=>Deck.go(s,f),[s,f]);await L.wait(page,120);const r=await page.evaluate(()=>window.__guard84());GN.frames++;
+    for(const k of ['stack','blocks','lines'])GN[k]+=r.n[k];for(const k of ['stack','ov','brk'])r[k].forEach(x=>GU[k].push(`${ns[s].id} f${f}: ${x}`))}
+  if(process.env.GUARD)fs.writeFileSync(process.env.GUARD,JSON.stringify({n:GN,flags:GU},null,1));
+  ok(`every .stack shows at most one visible line (${GN.stack} stack-frames on ${GN.frames} frames)`,!GU.stack.length,GU.stack);
+  ok(`no two visible text blocks that are not nested overlap by more than 4 × 4 px (${GN.blocks} block-frames; sub, sup and list markers left out)`,!GU.ov.length,GU.ov);
+  ok(`no line box starts with a bare unit, ends with "per", or ends with a blank whose unit starts the next line (${GN.lines} line boxes)`,!GU.brk.length,GU.brk);
   ok('no console errors',!errors.length,errors);
   L.save('chem.json',res);const n=res.filter(r=>!r.pass).length;res.forEach(r=>{if(!r.pass||process.env.VERBOSE)console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`)});
   console.log(`chem: ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks, ${hf} host-frames, ${FR.length} frames`);

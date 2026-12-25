@@ -2,7 +2,7 @@
 // surface 7, pieces 3, cube 8, trace 12, fair 6). With reduced motion: every stage in the room the bench gives it (labels 36 px, shapes
 // 60 px, a zoom sub-unit, no text cut, the 12 px panel margin, the layout inside its room, the caption line in its band, no label
 // reached by a trace, reference line, leader, arrow or motion line), the geometry of facts.js GEO on every frame (towels on the line,
-// tea and sugar inside the vessels, the crystal's particles apart, the cube's pieces apart and drawn back to front, every trace point
+// tea and sugar inside the vessels, the ice floating (its top above the surface by 5% to 15% of its height, its bottom below it), the crystal's particles apart, the cube's pieces apart and drawn back to front, every trace point
 // the model's output and inside its plot, the rods over the rims, the stopwatches outside the beakers, the trial marks on one line),
 // and the facts of facts.js STAGES (the values, and the outcomes kept off the stages a prediction stands on); the trace tints and the
 // area tint 4.5 : 1 or more on --slide and --card in both themes. With motion on, in real time: every stage at rest 150 ms, 1.1 s and

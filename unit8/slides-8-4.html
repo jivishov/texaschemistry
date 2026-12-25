@@ -1512,7 +1512,7 @@ sim84('towel',['wet','later','dry'],{wet:{wo:1,wf:1,sun:1,chip:1},later:{wo:0,wf
    facts:s=>({wet:{open:{wet:1,later:0,dry:0}[s],folded:{wet:1,later:.8,dry:0}[s]}})});
 
 /* ---------- tea (slide 3): the launch ----------
-   A mug of hot tea (its handle outside the wall, steam above the rim) and a pitcher of iced tea (ice cubes in the top of the liquid, a
+   A mug of hot tea (its handle outside the wall, steam above the rim) and a pitcher of iced tea (ice cubes floating, a tenth of each above the surface, a
    spout at the rim), both --tea over the water, on a table. pour: a heap of sugar grains on each bottom; the labels "hot tea" and "iced
    tea". later (1,000 ms): the mug's grains gone; the pitcher's grains still on its bottom, three of them smaller. */
 sim84('tea',['pour','later'],{pour:{m:1,q:1},later:{m:0,q:.7}},
@@ -1536,8 +1536,8 @@ sim84('tea',['pour','later'],{pour:{m:1,q:1},later:{m:0,q:.7}},
     /* the spout: the rim drawn out into a lip at the top of the left wall */
     c.save();c.beginPath();c.moveTo(px,py+44);c.quadraticCurveTo(px-6,py+10,px-34,py-8);c.lineTo(px+30,py);c.lineWidth=4;c.strokeStyle=ink;c.lineJoin='round';c.lineCap='round';c.stroke();c.restore();
     geo('pitcher',{wall:[px,px+pw],rim:py,floor:P.inner.floor,top:ptop,handle:{x0:px+pw,x1:px+pw+86+8},spout:[px-34,py-8]});
-    /* ice cubes in the top band of the liquid (60 px), floating at its surface */
-    [[.1,0],[.39,10],[.68,3]].forEach(([u,dy])=>{const s=60,x=px+pw*u,y=ptop+4+dy;g.rrect(x,y,s,s,9,D.mix(g.c('card'),g.c('solvent'),.5),ink,3);geoP('ice',rb(x,y,s,s))});
+    /* ice cubes (60 px) floating: each top a tenth of its height (6 px) above the liquid's surface, the rest below it (review 01, fix 2) */
+    [.1,.39,.68].forEach(u=>{const s=60,x=px+pw*u,y=ptop-s*.1;g.rrect(x,y,s,s,9,D.mix(g.c('card'),g.c('solvent'),.5),ink,3);geoP('ice',rb(x,y,s,s))});
     st.add(60);
     /* the pitcher's grains: three of the top ones smaller on later */
     const gp=grains(g,px+pw/2,P.inner.floor,q,N,(r,i)=>r>=2||r===1&&i===0?p.q:1);geo('pitcherGrains',gp);st.add(q*4);
@@ -1779,7 +1779,8 @@ function jarText(g,k,ex){const S=SAMP[k],T=g.c('temp'),W=g.c('warm'),K=g.c('ink'
   return [[[gT(S.sugar,0),W],[' of sugar',K]],[['in ',K],[gT(S.water,0),W]],[['of water,',K]],[[dC(S.T),T],[', stirred',K]]]}
 /* a tea glass: x, y its top left, w, h; ice (iced), steam (hot), a lump (an isometric cube) on its floor scaled by lump */
 function glass(g,x,y,w,h,kind,lump,st){const ink=g.c('ink'),c=g.ctx,V=vessel(g,x,y,w,h,.8,g.c('tea'),Math.max(8,w*.12),st,false);
-  if(kind==='iced'){const s=w*.22;[[.18,0],[.56,.04]].forEach(([u,dy])=>g.rrect(x+w*u,V.inner.top+4+h*dy,s,s,Math.max(3,s/6),D.mix(g.c('card'),g.c('solvent'),.5),ink,2))}
+  /* the ice floats: each cube's top a tenth of its height above the surface, the rest below it (review 01, fix 2) */
+  if(kind==='iced'){const s=w*.22;V.ice=[.18,.56].map(u=>{const bx=x+w*u,by=V.inner.top-s*.1;g.rrect(bx,by,s,s,Math.max(3,s/6),D.mix(g.c('card'),g.c('solvent'),.5),ink,2);return rb(bx,by,s,s)})}
   if(kind==='hot')[.3,.55,.8].forEach(u=>{const sx=x+w*u,y0=y-h*.06,y1=y-h*.3;c.save();c.beginPath();c.moveTo(sx,y0);c.bezierCurveTo(sx+w*.08,y0-h*.08,sx-w*.08,y1+h*.1,sx,y1);c.lineWidth=Math.max(3,w*.02);c.strokeStyle=g.c('muted');c.lineCap='round';c.stroke();c.restore()});
   if(lump>.01){const e=w*.2*lump;sugarCube(g,x+w/2,V.inner.floor,e)}
   return V}
@@ -1798,7 +1799,7 @@ sim84('trace',TST,TPAR,
       kinds.forEach((k,i)=>{const big={x:R.x0+R.W*[.15,.5,.85][i]-120,y:R.y0+130,w:240,h:Math.min(290,R.H-210)},ic={x:R.x0+8,y:P.y0+P.H*[1/6,3/6,5/6][i]-40,w:62,h:80};
         const q={x:lerp(big.x,ic.x,e),y:lerp(big.y,ic.y,e),w:lerp(big.w,ic.w,e),h:lerp(big.h,ic.h,e)};
         const r=run(k,0),lumpS=p.lump>=1?1:clamp(1-(1-p.lump)*A.xmax/r.tEnd,0,1);
-        const V=glass(g,q.x,q.y,q.w,q.h,k,lumpS,st);geoP('glasses',{k,inner:V.inner,lump:lumpS});
+        const V=glass(g,q.x,q.y,q.w,q.h,k,lumpS,st);geoP('glasses',{k,inner:V.inner,lump:lumpS,ice:V.ice||[]});
         fade(g,vis(1-p.ch),()=>{const b=pline(g,nameOf(g,k)[0],q.x+q.w/2,q.y+q.h+40,'center');labels.push(b)});
         fade(g,vis(p.ch),()=>{const b=pline(g,nameOf(g,k)[0],ic.x+ic.w+16,ic.y+ic.h/2,'left');labels.push(b)})});
       fade(g,vis(1-p.ch),()=>labels.push(chipC(g,[[['each: ',ink],[gT(5,0),g.c('warm')],[' of sugar in ',ink],[gT(100,0),g.c('warm')],[' of water',ink]]],R.x0+R.W/2,R.y0+14,g.c('muted'),{px:36})));
@@ -2006,7 +2007,7 @@ window.__data84={T10,SUCROSE,DIS,cs,SAMP,run:(k,s)=>{const r=run(k,s);return {g:
   <script>Deck.frames('s03',[
     {show:"s03-l0",stage:"s03-sim:pour",focus:"s03-sim",t:0.25,note:"Sugar goes into a mug of hot tea and a pitcher of iced tea. Point to the steam and to the ice."},
     {show:"s03-pr",hide:["s03-sim", "s03-band"],timer:60,t:1.25,note:"Prediction with the starter: a little later, which tea still shows grains? Why? Sixty seconds of writing. Collect two answers; do not correct."},
-    {show:["s03-band", "s03-l1", "s03-sim"],hide:"s03-pr",stage:"s03-sim:later",focus:"s03-sim",t:0.25,note:"Hot tea: the sugar is gone. Iced tea: grains swirl on the bottom. Ask: why would the iced tea keep its grains?"},
+    {show:["s03-band", "s03-l1", "s03-sim"],hide:["s03-pr", "s03-l0"],stage:"s03-sim:later",focus:"s03-sim",t:0.25,note:"Hot tea: the sugar is gone. Iced tea: grains swirl on the bottom. Ask: why would the iced tea keep its grains?"},
     {show:"s03-tp",hide:["s03-sim", "s03-band"],t:0.5,note:"CK-12: tea usually has to be stirred for a while to get all the sugar dissolved. Ask: stirred for a while, or would the iced tea never take it all?"},
     {show:"s03-tq",hide:"s03-tp",t:0.5,note:"Two questions hide here: how much can the tea hold, and how fast does sugar dissolve? This lesson keeps them apart."},
     {show:"s03-dq",hide:"s03-tq",t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page. Do not answer it yet: slides 15 and 16 do, and the exit ticket (slide 24) argues it."}
@@ -2330,7 +2331,7 @@ window.__data84={T10,SUCROSE,DIS,cs,SAMP,run:(k,s)=>{const r=run(k,s);return {g:
   <h2>Warm-up</h2>
   <div class="body">
     <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
-      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>At its <span class="gapk"><span class="gap"></span>,</span> where <span class="gap"></span> strike it.</li><li>It brings <span class="gap"></span> water to the solid's <span class="gapk"><span class="gap"></span>.</span></li><li><span class="gap"></span> cubes × <span class="gap"></span> cm<sup>2</sup> = <span class="gap"></span> cm<sup>2</sup></li></ol><p class="bank"><b>Word bank:</b> <span class="term">surface</span> <span class="term">center</span> <span class="term">water molecules</span> <span class="term">fresh</span> <span class="term">27</span> <span class="term">6</span> <span class="term">162</span></p></div>
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>At its <span class="gapk"><span class="gap"></span>,</span> where <span class="gap"></span> strike it.</li><li>It brings <span class="gap"></span> water to the solid's <span class="gapk"><span class="gap"></span>.</span></li><li><span class="gap"></span> cubes × <span class="nw"><span class="gap"></span> cm<sup>2</sup></span> = <span class="nw"><span class="gap"></span> cm<sup>2</sup></span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">surface</span> <span class="term">center</span> <span class="term">water molecules</span> <span class="term">fresh</span> <span class="term">27</span> <span class="term">6</span> <span class="term">162</span></p></div>
       <div class="timer"></div>
     </div>
     <table class="tbl fill wu" id="s14-tbl">
@@ -2520,19 +2521,19 @@ window.__data84={T10,SUCROSE,DIS,cs,SAMP,run:(k,s)=>{const r=run(k,s);return {g:
         <li><span class="k">3.</span><span>Above it, the extra stays solid: added minus what the water holds.</span></li></ol></div>
       <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
         <li id="s19-i1" data-label="I do: question">300&nbsp;g of sugar goes into 150&nbsp;g of water at 20&nbsp;°C. Can it all dissolve?</li>
-        <li id="s19-i2" data-label="I do: scale"><span class="nw">300&nbsp;g&nbsp;×&nbsp;100&nbsp;g&nbsp;÷&nbsp;150&nbsp;g =</span> <span class="nw">200&nbsp;g</span> per 100&nbsp;g</li>
+        <li id="s19-i2" data-label="I do: scale"><span class="nw">300&nbsp;g&nbsp;×&nbsp;100&nbsp;g&nbsp;÷&nbsp;150&nbsp;g</span> <span class="nw">= <span class="nw">200&nbsp;g per 100&nbsp;g</span></span></li>
         <li id="s19-i3" data-label="I do: compare">Below 203.9&nbsp;g: yes, all of it, though slowly.</li></ol></div>
       <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
         <li id="s19-w1" data-label="we do: question">90&nbsp;g of sugar goes into 40&nbsp;g of water at 30&nbsp;°C. How much stays solid?</li>
-        <li id="s19-w2" data-label="we do: scale"><span class="nw">90&nbsp;g&nbsp;×&nbsp;100&nbsp;g&nbsp;÷&nbsp;40&nbsp;g =</span> <span class="nw">225&nbsp;g</span> per 100&nbsp;g. Above 219.5&nbsp;g.</li>
+        <li id="s19-w2" data-label="we do: scale"><span class="nw">90&nbsp;g&nbsp;×&nbsp;100&nbsp;g&nbsp;÷&nbsp;40&nbsp;g</span> <span class="nw">= <span class="nw">225&nbsp;g per 100&nbsp;g</span>. Above 219.5&nbsp;g.</span></li>
         <li id="s19-w3" data-label="we do: what it holds">40&nbsp;g of water holds <span class="nw">219.5&nbsp;g&nbsp;×&nbsp;40&nbsp;÷&nbsp;100 =</span> <span class="nw">87.8&nbsp;g</span>.</li>
         <li id="s19-w4" data-label="we do: solid"><span class="nw">90&nbsp;g&nbsp;−&nbsp;87.8&nbsp;g =</span> <span class="nw">2.2&nbsp;g</span> stays solid.</li></ol></div>
       <div class="ydw" id="s19-yd" data-label="you do">
         <div class="qrow" id="s19-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
         <table class="tbl compact yd ydstack" id="s19-ydt" data-label="you do table"><tbody>
-        <tr><td><span class="yq">1. 220&nbsp;g of sugar in 100&nbsp;g of water at 20&nbsp;°C (203.9&nbsp;g per 100&nbsp;g). How much stays solid?</span><span class="yfa"><span class="yf" id="s19-f1"><span class="gap"></span> g − <span class="gap"></span> g = <span class="gap"></span> g stays solid.</span><span class="slot ya" data-b="s19-a1" data-label="answer 1"><span class="nw">220&nbsp;g&nbsp;−&nbsp;203.9&nbsp;g =</span> <span class="nw">16.1&nbsp;g</span> stays solid.</span></span></td></tr>
-        <tr><td><span class="yq">2. 200&nbsp;g of sugar in 80&nbsp;g of water at 50&nbsp;°C (260.4&nbsp;g per 100&nbsp;g). Can it all dissolve?</span><span class="yfa"><span class="yf" id="s19-f2"><span class="gap"></span> g&nbsp;×&nbsp;100&nbsp;g ÷ <span class="gap"></span> g = <span class="gap"></span> g per 100&nbsp;g. <span class="gap"></span> <span class="gap"></span> g: <span class="gapk"><span class="gap"></span>.</span></span><span class="slot ya" data-b="s19-a2" data-label="answer 2"><span class="nw">200&nbsp;g&nbsp;×&nbsp;100&nbsp;g&nbsp;÷&nbsp;80&nbsp;g =</span> <span class="nw">250&nbsp;g per 100&nbsp;g</span>. Below 260.4&nbsp;g: yes, given time.</span></span></td></tr>
-        <tr><td><span class="yq">3. 300&nbsp;g of sugar in 120&nbsp;g of water at 30&nbsp;°C (219.5&nbsp;g per 100&nbsp;g). How much stays solid?</span><span class="yfa"><span class="yf" id="s19-f3"><span class="gap"></span> g of water holds <span class="gap"></span> g × <span class="gap"></span> ÷ 100 = <span class="gap"></span> g. <span class="gap"></span> g − <span class="gap"></span> g <span class="nw">= <span class="gap"></span> g.</span></span><span class="slot ya" data-b="s19-a3" data-label="answer 3">120&nbsp;g of water holds <span class="nw">219.5&nbsp;g&nbsp;×&nbsp;120&nbsp;÷&nbsp;100 =</span> <span class="nw">263.4&nbsp;g</span>. <span class="nw">300&nbsp;g&nbsp;−&nbsp;263.4&nbsp;g =</span> <span class="nw">36.6&nbsp;g</span>.</span></span></td></tr>
+        <tr><td><span class="yq">1. 220&nbsp;g of sugar in 100&nbsp;g of water at 20&nbsp;°C (<span class="nw">203.9&nbsp;g per 100&nbsp;g</span>). How much stays solid?</span><span class="yfa"><span class="yf" id="s19-f1"><span class="nw"><span class="gap"></span> g</span> − <span class="nw"><span class="gap"></span> g</span> = <span class="nw"><span class="gap"></span> g</span> stays solid.</span><span class="slot ya" data-b="s19-a1" data-label="answer 1"><span class="nw">220&nbsp;g&nbsp;−&nbsp;203.9&nbsp;g =</span> <span class="nw">16.1&nbsp;g</span> stays solid.</span></span></td></tr>
+        <tr><td><span class="yq">2. 200&nbsp;g of sugar in 80&nbsp;g of water at 50&nbsp;°C (<span class="nw">260.4&nbsp;g per 100&nbsp;g</span>). Can it all dissolve?</span><span class="yfa"><span class="yf" id="s19-f2"><span class="nw"><span class="gap"></span> g</span>&nbsp;×&nbsp;100&nbsp;g ÷ <span class="nw"><span class="gap"></span> g</span> = <span class="nw"><span class="nw"><span class="gap"></span> g</span> per 100&nbsp;g</span>. <span class="gap"></span> <span class="nw"><span class="gap"></span> g:</span> <span class="gapk"><span class="gap"></span>.</span></span><span class="slot ya" data-b="s19-a2" data-label="answer 2"><span class="nw">200&nbsp;g&nbsp;×&nbsp;100&nbsp;g&nbsp;÷&nbsp;80&nbsp;g =</span> <span class="nw"><span class="nw">250&nbsp;g per 100&nbsp;g</span></span>. Below 260.4&nbsp;g: yes, given time.</span></span></td></tr>
+        <tr><td><span class="yq">3. 300&nbsp;g of sugar in 120&nbsp;g of water at 30&nbsp;°C (<span class="nw">219.5&nbsp;g per 100&nbsp;g</span>). How much stays solid?</span><span class="yfa"><span class="yf" id="s19-f3"><span class="nw"><span class="gap"></span> g</span> of water holds <span class="nw"><span class="gap"></span> g</span> × <span class="gap"></span> ÷ 100 = <span class="nw"><span class="gap"></span> g.</span><br><span class="nw"><span class="gap"></span> g</span> − <span class="nw"><span class="gap"></span> g</span> <span class="nw">= <span class="nw"><span class="gap"></span> g.</span></span></span><span class="slot ya" data-b="s19-a3" data-label="answer 3">120&nbsp;g of water holds <span class="nw">219.5&nbsp;g&nbsp;×&nbsp;120&nbsp;÷&nbsp;100 =</span> <span class="nw">263.4&nbsp;g</span>. <span class="nw">300&nbsp;g&nbsp;−&nbsp;263.4&nbsp;g =</span> <span class="nw">36.6&nbsp;g</span>.</span></span></td></tr>
         </tbody></table>
       </div>
     </div>
@@ -2684,7 +2685,7 @@ window.__data84={T10,SUCROSE,DIS,cs,SAMP,run:(k,s)=>{const r=run(k,s);return {g:
           <div class="acc">
             <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
               <li id="s24-f1">The iced tea is not full. The sugar only <span class="gapk"><span class="gap"></span>.</span></li>
-              <li id="s24-f2" data-label="evidence">Water at 0&nbsp;°C holds <span class="gap"></span> g of sugar per 100&nbsp;g. The model tea has <span class="nw">only <span class="gap"></span> g.</span></li>
+              <li id="s24-f2" data-label="evidence">Water at 0&nbsp;°C holds <span class="nw"><span class="gap"></span> g</span> of sugar per 100&nbsp;g. The model tea has <span class="nw">only <span class="nw"><span class="gap"></span> g.</span></span></li>
               <li id="s24-f3" data-label="reasoning">Cold water molecules have less <span class="gapk"><span class="gap"></span>.</span> They hit the sugar <span class="gapk"><span class="gap"></span>.</span></li>
               <li id="s24-f4">Stirring would bring <span class="gap"></span> to the sugar.</li>
             </ol>

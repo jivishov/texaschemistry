@@ -81,9 +81,20 @@ def gapkeep(h):
 def eqline(s):
     parts = s.split(' = ')
     return ' '.join(f'<span class="nw">{p}{" =" if k < len(parts) - 1 else ""}</span>' for k, p in enumerate(parts))
+# slide 19's scaling lines: two no-wrap steps, the line breaking only between them (review 01, fix 3)
+def steps2(a, b):
+    return f'<span class="nw">{a}</span> <span class="nw">{b}</span>'
+# a blank keeps its unit on its line ("____ g", "____ cm²"; review 01, fix 3): the blank, the unit and its punctuation one no-wrap span
+def unitkeep(h):
+    return re.sub(r'<span class="gap"></span> ((?:cm|mm)<sup>2</sup>|mg/L|°C|g)(?![\w/])([.,;:?!]?)', r'<span class="nw"><span class="gap"></span> \1\2</span>', h)
+# on slide 19 a value and "per 100 g" stay whole ("225 g per 100 g", "____ g per 100 g"; review 01, fix 3)
+def perkeep(h):
+    return re.sub(r'((?:\d[\d.,]*&nbsp;g)|(?:<span class="gap"></span> g)) per 100&nbsp;g', r'<span class="nw">\1 per 100&nbsp;g</span>', h)
 def slide(sid, cls, title, sec, ref, body, notes, fr):
     per = '1' if int(sid[1:]) <= 13 else '2'
     body = gapkeep(nb_html(body))
+    if sid == 's19': body = perkeep(body)
+    body = unitkeep(body)
     NOTES_ALL.setdefault(sid, []).append(notes)
     return f'''<section class="slide {cls}" id="{sid}" data-period="{per}" data-title="{title}" data-sec="{sec}" data-ref="{ref}">
   <h2>{title}</h2>
@@ -249,7 +260,7 @@ S.append(slide('s03','t-launch','Sugar in hot tea and iced tea','Launch','Readin
  + SAFE + ' The driving question as the page writes it: ' + DQPAGE + ' The slide splits it into three sentences.',
  [dict(show='s03-l0',stage='s03-sim:pour',focus='s03-sim',note='Sugar goes into a mug of hot tea and a pitcher of iced tea. Point to the steam and to the ice.'),
   dict(hide=['s03-sim','s03-band'],show='s03-pr',timer=60,note='Prediction with the starter: a little later, which tea still shows grains? Why? Sixty seconds of writing. Collect two answers; do not correct.'),
-  dict(hide='s03-pr',show=['s03-sim','s03-band','s03-l1'],stage='s03-sim:later',focus='s03-sim',note='Hot tea: the sugar is gone. Iced tea: grains swirl on the bottom. Ask: why would the iced tea keep its grains?'),
+  dict(hide=['s03-pr','s03-l0'],show=['s03-sim','s03-band','s03-l1'],stage='s03-sim:later',focus='s03-sim',note='Hot tea: the sugar is gone. Iced tea: grains swirl on the bottom. Ask: why would the iced tea keep its grains?'),
   dict(hide=['s03-sim','s03-band'],show='s03-tp',note='CK-12: tea usually has to be stirred for a while to get all the sugar dissolved. Ask: stirred for a while, or would the iced tea never take it all?'),
   dict(hide='s03-tp',show='s03-tq',note='Two questions hide here: how much can the tea hold, and how fast does sugar dissolve? This lesson keeps them apart.'),
   dict(hide='s03-tq',show='s03-dq',note='Read the driving question. Students copy it at the top of the notebook page. Do not answer it yet: slides 15 and 16 do, and the exit ticket (slide 24) argues it.')]))
@@ -629,7 +640,7 @@ YD = [('1. 220 g of sugar in 100 g of water at 20 °C (203.9 g per 100 g). How m
       ('2. 200 g of sugar in 80 g of water at 50 °C (260.4 g per 100 g). Can it all dissolve?',
        f'{GAP} g × 100 g ÷ {GAP} g = {GAP} g per 100 g. {GAP} {GAP} g: {GAP}.', eqline('200 g × 100 g ÷ 80 g = 250 g per 100 g') + '. Below 260.4 g: yes, given time.'),
       ('3. 300 g of sugar in 120 g of water at 30 °C (219.5 g per 100 g). How much stays solid?',
-       f'{GAP} g of water holds {GAP} g × {GAP} ÷ 100 = {GAP} g. {GAP} g − {GAP} g <span class="nw">= {GAP} g.</span>', '120 g of water holds ' + eqline('219.5 g × 120 ÷ 100 = 263.4 g') + '. ' + eqline('300 g − 263.4 g = 36.6 g') + '.')]
+       f'{GAP} g of water holds {GAP} g × {GAP} ÷ 100 = {GAP} g.<br>{GAP} g − {GAP} g <span class="nw">= {GAP} g.</span>', '120 g of water holds ' + eqline('219.5 g × 120 ÷ 100 = 263.4 g') + '. ' + eqline('300 g − 263.4 g = 36.6 g') + '.')]
 ydr = '\n'.join(f'        <tr><td><span class="yq">{q}</span><span class="yfa"><span class="yf" id="s19-f{k+1}">{f}</span><span class="slot ya" data-b="s19-a{k+1}" data-label="answer {k+1}">{a}</span></span></td></tr>' for k, (q, f, a) in enumerate(YD))
 S.append(slide('s19','t-example w58','Checking a recipe: I do, we do, you do','Practice','Reading §8.4.3',f'''    <div class="leftcol"><div class="stack">
       {sim('s19-sim','trace','A chart from 0 to 250 grams per 100 grams of water against time from 0 to 400 model units. A stirred jar of 300 grams of sugar in 150 grams of water at 20 degrees Celsius, 200 grams per 100 grams, levels off at 200 grams, below the solubility of 203.9 grams. Then a stirred jar of 90 grams of sugar in 40 grams of water at 30 degrees, 225 grams per 100 grams, levels off at the solubility, 219.5 grams.')}
@@ -639,11 +650,11 @@ S.append(slide('s19','t-example w58','Checking a recipe: I do, we do, you do','P
 ''' + '\n'.join(f'        <li><span class="k">{k+1}.</span><span>{b}</span></li>' for k, b in enumerate(STEPS3)) + f'''</ol></div>
       <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
         <li id="s19-i1" data-label="I do: question">300 g of sugar goes into 150 g of water at 20 °C. Can it all dissolve?</li>
-        <li id="s19-i2" data-label="I do: scale">{eqline('300 g × 100 g ÷ 150 g = 200 g')} per 100 g</li>
+        <li id="s19-i2" data-label="I do: scale">{steps2('300 g × 100 g ÷ 150 g', '= 200 g per 100 g')}</li>
         <li id="s19-i3" data-label="I do: compare">Below 203.9 g: yes, all of it, though slowly.</li></ol></div>
       <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
         <li id="s19-w1" data-label="we do: question">90 g of sugar goes into 40 g of water at 30 °C. How much stays solid?</li>
-        <li id="s19-w2" data-label="we do: scale">{eqline('90 g × 100 g ÷ 40 g = 225 g')} per 100 g. Above 219.5 g.</li>
+        <li id="s19-w2" data-label="we do: scale">{steps2('90 g × 100 g ÷ 40 g', '= 225 g per 100 g. Above 219.5 g.')}</li>
         <li id="s19-w3" data-label="we do: what it holds">40 g of water holds {eqline('219.5 g × 40 ÷ 100 = 87.8 g')}.</li>
         <li id="s19-w4" data-label="we do: solid">{eqline('90 g − 87.8 g = 2.2 g')} stays solid.</li></ol></div>
       <div class="ydw" id="s19-yd" data-label="you do">

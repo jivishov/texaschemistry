@@ -320,7 +320,7 @@ sim84('towel',['wet','later','dry'],{wet:{wo:1,wf:1,sun:1,chip:1},later:{wo:0,wf
    facts:s=>({wet:{open:{wet:1,later:0,dry:0}[s],folded:{wet:1,later:.8,dry:0}[s]}})});
 
 /* ---------- tea (slide 3): the launch ----------
-   A mug of hot tea (its handle outside the wall, steam above the rim) and a pitcher of iced tea (ice cubes in the top of the liquid, a
+   A mug of hot tea (its handle outside the wall, steam above the rim) and a pitcher of iced tea (ice cubes floating, a tenth of each above the surface, a
    spout at the rim), both --tea over the water, on a table. pour: a heap of sugar grains on each bottom; the labels "hot tea" and "iced
    tea". later (1,000 ms): the mug's grains gone; the pitcher's grains still on its bottom, three of them smaller. */
 sim84('tea',['pour','later'],{pour:{m:1,q:1},later:{m:0,q:.7}},
@@ -344,8 +344,8 @@ sim84('tea',['pour','later'],{pour:{m:1,q:1},later:{m:0,q:.7}},
     /* the spout: the rim drawn out into a lip at the top of the left wall */
     c.save();c.beginPath();c.moveTo(px,py+44);c.quadraticCurveTo(px-6,py+10,px-34,py-8);c.lineTo(px+30,py);c.lineWidth=4;c.strokeStyle=ink;c.lineJoin='round';c.lineCap='round';c.stroke();c.restore();
     geo('pitcher',{wall:[px,px+pw],rim:py,floor:P.inner.floor,top:ptop,handle:{x0:px+pw,x1:px+pw+86+8},spout:[px-34,py-8]});
-    /* ice cubes in the top band of the liquid (60 px), floating at its surface */
-    [[.1,0],[.39,10],[.68,3]].forEach(([u,dy])=>{const s=60,x=px+pw*u,y=ptop+4+dy;g.rrect(x,y,s,s,9,D.mix(g.c('card'),g.c('solvent'),.5),ink,3);geoP('ice',rb(x,y,s,s))});
+    /* ice cubes (60 px) floating: each top a tenth of its height (6 px) above the liquid's surface, the rest below it (review 01, fix 2) */
+    [.1,.39,.68].forEach(u=>{const s=60,x=px+pw*u,y=ptop-s*.1;g.rrect(x,y,s,s,9,D.mix(g.c('card'),g.c('solvent'),.5),ink,3);geoP('ice',rb(x,y,s,s))});
     st.add(60);
     /* the pitcher's grains: three of the top ones smaller on later */
     const gp=grains(g,px+pw/2,P.inner.floor,q,N,(r,i)=>r>=2||r===1&&i===0?p.q:1);geo('pitcherGrains',gp);st.add(q*4);
@@ -587,7 +587,8 @@ function jarText(g,k,ex){const S=SAMP[k],T=g.c('temp'),W=g.c('warm'),K=g.c('ink'
   return [[[gT(S.sugar,0),W],[' of sugar',K]],[['in ',K],[gT(S.water,0),W]],[['of water,',K]],[[dC(S.T),T],[', stirred',K]]]}
 /* a tea glass: x, y its top left, w, h; ice (iced), steam (hot), a lump (an isometric cube) on its floor scaled by lump */
 function glass(g,x,y,w,h,kind,lump,st){const ink=g.c('ink'),c=g.ctx,V=vessel(g,x,y,w,h,.8,g.c('tea'),Math.max(8,w*.12),st,false);
-  if(kind==='iced'){const s=w*.22;[[.18,0],[.56,.04]].forEach(([u,dy])=>g.rrect(x+w*u,V.inner.top+4+h*dy,s,s,Math.max(3,s/6),D.mix(g.c('card'),g.c('solvent'),.5),ink,2))}
+  /* the ice floats: each cube's top a tenth of its height above the surface, the rest below it (review 01, fix 2) */
+  if(kind==='iced'){const s=w*.22;V.ice=[.18,.56].map(u=>{const bx=x+w*u,by=V.inner.top-s*.1;g.rrect(bx,by,s,s,Math.max(3,s/6),D.mix(g.c('card'),g.c('solvent'),.5),ink,2);return rb(bx,by,s,s)})}
   if(kind==='hot')[.3,.55,.8].forEach(u=>{const sx=x+w*u,y0=y-h*.06,y1=y-h*.3;c.save();c.beginPath();c.moveTo(sx,y0);c.bezierCurveTo(sx+w*.08,y0-h*.08,sx-w*.08,y1+h*.1,sx,y1);c.lineWidth=Math.max(3,w*.02);c.strokeStyle=g.c('muted');c.lineCap='round';c.stroke();c.restore()});
   if(lump>.01){const e=w*.2*lump;sugarCube(g,x+w/2,V.inner.floor,e)}
   return V}
@@ -606,7 +607,7 @@ sim84('trace',TST,TPAR,
       kinds.forEach((k,i)=>{const big={x:R.x0+R.W*[.15,.5,.85][i]-120,y:R.y0+130,w:240,h:Math.min(290,R.H-210)},ic={x:R.x0+8,y:P.y0+P.H*[1/6,3/6,5/6][i]-40,w:62,h:80};
         const q={x:lerp(big.x,ic.x,e),y:lerp(big.y,ic.y,e),w:lerp(big.w,ic.w,e),h:lerp(big.h,ic.h,e)};
         const r=run(k,0),lumpS=p.lump>=1?1:clamp(1-(1-p.lump)*A.xmax/r.tEnd,0,1);
-        const V=glass(g,q.x,q.y,q.w,q.h,k,lumpS,st);geoP('glasses',{k,inner:V.inner,lump:lumpS});
+        const V=glass(g,q.x,q.y,q.w,q.h,k,lumpS,st);geoP('glasses',{k,inner:V.inner,lump:lumpS,ice:V.ice||[]});
         fade(g,vis(1-p.ch),()=>{const b=pline(g,nameOf(g,k)[0],q.x+q.w/2,q.y+q.h+40,'center');labels.push(b)});
         fade(g,vis(p.ch),()=>{const b=pline(g,nameOf(g,k)[0],ic.x+ic.w+16,ic.y+ic.h/2,'left');labels.push(b)})});
       fade(g,vis(1-p.ch),()=>labels.push(chipC(g,[[['each: ',ink],[gT(5,0),g.c('warm')],[' of sugar in ',ink],[gT(100,0),g.c('warm')],[' of water',ink]]],R.x0+R.W/2,R.y0+14,g.c('muted'),{px:36})));

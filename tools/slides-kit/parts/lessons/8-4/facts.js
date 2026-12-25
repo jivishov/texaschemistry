@@ -161,6 +161,8 @@ S('fair','end','next day, no solid in either',m=>fa(m)&&m.differ===1&&has(m,'nex
 S('fair','time','a new trial, timed; nothing of the spread (the prediction stands on it)',m=>fa(m)&&m.measured==='time until all dissolved'&&has(m,'a new trial','time until all dissolved')&&none(m,/spread/));
 S('fair','repeat','three trials each on one time line, a spread each',m=>fa(m)&&m.trials===3&&has(m,'spread','time')&&m.caption===CAP.fair);
 /* ---------- geometry, every frame (meta().cur.geo, .traces, .labels) ---------- */
+/* an ice cube floats (review 01, fix 2): its top above the liquid's surface y by 5% to 15% of its height, its bottom below it */
+const floats=(b,y)=>{const h=b.y1-b.y0,up=y-b.y0;return h>0&&up>=.05*h-1e-9&&up<=.15*h+1e-9&&b.y1>y};
 const ov=(a,b,m)=>a.x0<b.x1-(m||0)&&b.x0<a.x1-(m||0)&&a.y0<b.y1-(m||0)&&b.y0<a.y1-(m||0);
 const inside=(b,o,m)=>b.x0>=o.x0+(m||0)-.5&&b.x1<=o.x1-(m||0)+.5&&b.y0>=o.y0+(m||0)-.5&&b.y1<=o.y1-(m||0)+.5;
 const dbox=([x,y,r])=>({x0:x-r,y0:y-r,x1:x+r,y1:y+r});
@@ -181,7 +183,8 @@ G('towel',(g,m,ok)=>{const L=g.line,o=g.open,f=g.folded;
 G('tea',(g,m,ok)=>{const V=[['mug',g.mug,g.mugGrains],['pitcher',g.pitcher,g.pitcherGrains]];
   V.forEach(([n,v,gr])=>{ok(n+': grains inside the walls, on the floor, under the liquid\'s top',gr.every(b=>b.x0>=v.wall[0]+2&&b.x1<=v.wall[1]-2&&b.y0>v.top&&b.y1<=v.floor+.5)&&(!gr.length||Math.abs(Math.max(...gr.map(b=>b.y1))-v.floor)<=.5),{v,gr});
     ok(n+': the handle outside the wall',v.handle.x0>=v.wall[1],v.handle)});
-  const P=g.pitcher;ok('the ice inside the liquid\'s top band and the walls',g.ice.length===3&&g.ice.every(b=>b.y0>=P.top&&b.y1<=P.top+.35*(P.floor-P.top)&&b.x0>=P.wall[0]+2&&b.x1<=P.wall[1]-2)&&g.ice.every((b,i)=>g.ice.every((c,j)=>i===j||!ov(b,c))),g.ice);
+  const P=g.pitcher;ok('the ice floats: each top above the surface by 5% to 15% of its height (6 px or more), its bottom below it; under the rim and the spout, inside the walls, the cubes apart',
+    g.ice.length===3&&g.ice.every(b=>floats(b,P.top)&&P.top-b.y0>=6-1e-9&&b.y0>P.rim&&b.y0>P.spout[1]&&b.x0>=P.wall[0]+2&&b.x1<=P.wall[1]-2)&&g.ice.every((b,i)=>g.ice.every((c,j)=>i===j||!ov(b,c))),{ice:g.ice,top:P.top});
   ok('the steam above the mug\'s rim, over the mug',g.steam.length===3&&g.steam.every(s=>s.y0<g.mug.rim&&s.y1<s.y0&&s.x>g.mug.wall[0]&&s.x<g.mug.wall[1]),g.steam)});
 /* the particles of the crystal: no two touch (atoms of one water excepted), none crosses the block, all inside the water */
 const parts=(waters,discs,sq,water,ok,tag)=>{const P=[];waters.forEach((w,i)=>w.forEach(d=>P.push({d,o:'w'+i})));discs.forEach((d,i)=>P.push({d,o:'d'+i}));const bad=[];
@@ -220,7 +223,10 @@ G('trace',(g,m,ok)=>{const c=m.cur,P=c.plot;(c.traces||[]).forEach(t=>{const pts
   ok('every name and chip placed clear of the lines',!(g.miss||[]).length,g.miss);
   (g.jars||[]).forEach(j=>{const v=j.inner;ok(`jar ${j.k}: the solid on its inner floor, inside the walls`,j.grains.every(b=>b.x0>=v.x0&&b.x1<=v.x1&&b.y1<=v.floor+.5),j);
     if(j.rod){const R=j.rod,yr=v.y0,t=(yr-R.y0)/(R.y1-R.y0),xr=R.x0+(R.x1-R.x0)*t;ok(`jar ${j.k}: the rod enters over the rim, its tip inside the walls above the floor`,R.y0<yr&&xr>v.x0+7&&xr<v.x1-7&&R.x1>v.x0+7&&R.x1<v.x1-7&&R.y1+7<v.floor,{R,v})}});
-  (g.glasses||[]).forEach(q=>ok(`glass ${q.k}: inside its walls`,q.inner.x1>q.inner.x0))});
+  (g.glasses||[]).forEach(q=>{ok(`glass ${q.k}: inside its walls`,q.inner.x1>q.inner.x0);const I=q.ice||[],v=q.inner;
+    if(q.k==='iced')ok('glass iced: the ice floats, each top above the surface by 5% to 15% of its height, its bottom below it; under the rim, inside the walls, the cubes apart',
+      I.length===2&&I.every(b=>floats(b,v.top)&&b.y0>v.y0&&b.x0>=v.x0&&b.x1<=v.x1)&&I.every((b,i)=>I.every((c,j)=>i===j||!ov(b,c))),{ice:I,top:v.top});
+    else ok(`glass ${q.k}: no ice`,!I.length,I)})});
 G('fair',(g,m,ok)=>{const F=g.fair;['A','B'].forEach(n=>{const b=F.beakers[n],v=b.inner;
     ok(`${n}: the sugar on the inner floor, inside the walls`,b.grains.every(q=>q.x0>=v.x0&&q.x1<=v.x1)&&(!b.grains.length||Math.abs(Math.max(...b.grains.map(q=>q.y1))-v.floor)<.5),b.grains);
     if(b.rod){const R=b.rod,t=(b.rim-R.y0)/(R.y1-R.y0),xr=R.x0+(R.x1-R.x0)*t;ok(`${n}: the rod enters over the rim, its tip inside the walls above the floor`,R.y0<b.rim&&xr>b.wall[0]+9&&xr<b.wall[1]-9&&R.x1>b.wall[0]+9&&R.x1<b.wall[1]-9&&R.y1+7<v.floor,{R,b:b.wall})}
