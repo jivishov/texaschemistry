@@ -8,7 +8,13 @@ self-rating), per-slide minutes in `parts/lessons/3-2/budget.json` (period 1: 0.
 3.5; period 2: 2.5, 4.5, 4.5, 4.25, 5.25, 7, 1, 3.25, 3.25, 3.25, 5.5, 1.5, 0.5). Built by `python3 build.py 3 2` from
 `parts/shared/` and `parts/lessons/3-2/` (markers `01-head-32`, `css-32`, `02-runtime`, `02b-shared`, `sims-32`, `slides-32`);
 audited by `python3 suite.py 3 2 --theme both --strict-gaps --small-screens-warn` (add `--matrix` once per workshop).
-{{FINALSUITE}}
+Step 02's final run (`--theme both --matrix --strict-gaps --small-screens-warn`, 2,358 s) on this md5: **23 of 23 audits pass**: walk
+169 states in each theme, at rest 169 of 169, 0 at the 6 s ceiling; back 169/169 in each theme; fonts; keys 48; readability; print (25
+slides, 169 frame lines, 16 pages); render3d; extras; chem 183 assertions (183 again in the dark theme, run alone); timing 42 / 46.25
+min; supgap 14; zoom 692 zoomed states per theme (re-flow 326, transform 366), min fill 61%, bare text 0 out of 1,922 re-flowed states,
+and the matrix 12 of 12 cells per theme (1024 × 768 tablet, 1366 × 768 and 1536 × 864 laptop, 1920 × 1080 projector, each at ×1, ×1.25
+and ×1.5), 202 zoomed states a cell, 2,424 per theme, 0 fails, 0 gap warnings; click 52 assertions; layout overlap 0 and clipped 0 in each
+theme; xcheck 102 of 102; the contact and zoom sheets (`workshop/reports/02-final-3-2.md`). No small-screen finding to waive.
 The rejected older deck is `unit3/old-slides/slides-3-2.html` (md5 9e32de26…, 247,506 bytes) and was never read. 3.2 is the second
 Unit 3 deck: it starts from `docs/handoff-3-1.md` (the table, the Unit 3 color code, the bench) and the earlier handoffs that one names.
 
@@ -234,4 +240,7 @@ scratch blueprint (`workshop/artifacts/02/blueprint-diff.txt`): in section `l32`
 3.2.3 "14 to 16", 3.2.4 "17"; the deck line "Deck: 25 slides. Checkpoints 19 to 22, predictions revisited 23, CER exit ticket 23,
 self-rating 24."; in section `matrix` "Deck 3.2, slides 6 to 11, 17" (C.5(C) atomic radius) and "Deck 3.2, slides 14 to 17; Deck 3.3,
 slides 9 to 13" (C.5(C) ionization energy). The two C.5(C) rows read together: their 3.2 slides are the union of the four objectives'
-slides. The dry run for `l32` is the README's 3.2 example.
+slides. The dry run for `l32` is the README's 3.2 example. xcheck makes one assertion for every slide an objective cell or a matrix row names, so its count
+follows the lines: on the old lines it ran 111 (102 pass, 9 fail); the new lines name 9 slides fewer (objective cells 14 → 10,
+matrix rows 16 → 11), so it runs 102, all pass (step 01's scratch blueprint
+gave the same 102 of 102).
