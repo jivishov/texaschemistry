@@ -15,5 +15,10 @@ Started 20:49 UTC. Time box 1 h (to about 21:49 UTC).
 - Frames at rest: `fcmp.py f01a f01b`: 192 of 193 identical; s13-f9 1 px (1631, 897), the timer border pixel; a reshoot of 13.9
   of both decks is identical, and two shots of the 01a deck differ by that pixel: shot noise. Log `frames-at-rest.txt`.
 - rebuild27: 27 of 27 ok. Zoom shots in `zoom/` (8), looked at full size: nothing printed over, cut or past a box.
-- 21:15 checkpoint commit; suite running to `<scratch>/suite` (started about 21:13). Next: xc12 on its walk, orphan12x, nowrap12,
+- 21:35 the first suite (`<scratch>/suite`) failed zoom light: slide 19's bank is a zoom unit of its own and 2 + 2 filled 39 %
+  (< 60 %). Suite stopped. Fixes: slide 19 keeps the flex row of four under the label (with slide 22); slide 24's 7-chip exit bank
+  runs 2 + 2 + 3 (a 6-track grid, chips span 3 or 2; 4 + 3 had dropped its zoom from 2.10 to 1.23); zoomed chips nowrap.
+  Final deck 246e4ac5673ff6e13181698c3f071418. `<scratch>/run2.sh` (frames, zorph light and dark, suite2, orphan12x, nowrap12)
+  started about 21:44; its log `<scratch>/run2.txt`. Then `arts.sh sheets` (point it at suite2), xc12 on suite2, report.
+- (earlier) 21:15 checkpoint commit; suite running to `<scratch>/suite` (started about 21:13). Next: xc12 on its walk, orphan12x, nowrap12,
   `arts.sh sheets`, report.
