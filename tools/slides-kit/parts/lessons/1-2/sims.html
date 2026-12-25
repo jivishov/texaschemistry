@@ -554,7 +554,8 @@ const LKS=['clear','guess','dried'],LK_DEPTH=8;
 D.sim('look',function(host){return sim12(host,{S:LKS,PLAY:{dried:'guess'},PMS:{dried:2000},
   plan(g,s,R,I,st){const parts=[],units=[],P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
     const capT=CAP.look,cap=capLines(g,capT,R.W),capY=R.y1-capH(cap),s0=Math.min(5,(R.W-80)/(2*(2*DISH.R+2*DISH.glass)+20)),dw=(2*DISH.R+2*DISH.glass)*s0,gap=Math.max(60,(R.W-2*dw)/3);
-    const dh=(DISH.wall+DISH.base)*s0,L={s:s0,dw,dh,rimY:R.y0+150,floorY:R.y0+150+dh},xs=[R.x0+gap,R.x0+2*gap+dw],benchY=L.floorY,tagY=benchY+18+28,chipY=tagY+56+20;
+    /* the dishes, their tags and the guess chip stand as one block centered in the room above the caption (150 px from the top at least) */
+    const dh=(DISH.wall+DISH.base)*s0,top=Math.max(150,54+(capY-R.y0-(dh+250))/2),L={s:s0,dw,dh,rimY:R.y0+top,floorY:R.y0+top+dh},xs=[R.x0+gap,R.x0+2*gap+dw],benchY=L.floorY,tagY=benchY+18+28,chipY=tagY+56+20;
     const k=I.playing?easeS(I.k):1,dry=s==='dried';
     P('bench',()=>{g.ctx.fillStyle=D.mix(g.c('line'),g.c('card'),.3);g.ctx.fillRect(R.x0,benchY,R.W,18);g.line(R.x0,benchY,R.x1,benchY,g.c('ink'),3)});
     xs.forEach((x,i)=>{P('lab'+i,()=>say(g,'Dish '+(i+1),x+dw/2,L.rimY-36,36,{align:'center'}));
@@ -786,7 +787,8 @@ function planLay(g,R,s){const S=PLAN[s],ex=R.H>520,top=R.y0,mixW=tw(g,S.mix,36),
   const IH=ex?240:150,bench=top+rowH+24+IH,jh=ex?92:64,jw=ex?74:64,jy=bench+(ex?34:22),labY=jy+jh+30;
   /* the columns: fixed by index, so a step added later never moves the earlier ones */
   const kinds=['beaker'].concat(S.m),cols=[];let x=R.x0;kinds.forEach((k,i)=>{const w=PCOL[k];cols.push({k,x0:x,x1:x+w,cx:x+w/2});x+=w+PGAP});
-  const dy=ex?Math.max(0,Math.min(60,(R.y1-(labY+18)-20)/2)):0;return {S,ex,top:top+dy,mixW,gz,rowH,IH,bench:bench+dy,jh,jw,jy:jy+dy,labY:labY+dy,cols,right:x-PGAP}}
+  /* in the tall room the chain stands centered in the room's height */
+  const dy=ex?Math.max(0,(R.y1-(labY+18)-20)/2):0;return {S,ex,top:top+dy,mixW,gz,rowH,IH,bench:bench+dy,jh,jw,jy:jy+dy,labY:labY+dy,cols,right:x-PGAP}}
 D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
   plan(g,s,R,I,st){const parts=[],units=[],P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));const L=planLay(g,R,s),S=L.S,ink=g.c('ink'),b=L.bench,ex=L.ex;
     const labs=[],chips=[],geo={},lab2=(t,x,y,al)=>{const w=tw(g,t,36),x0=al==='center'?x-w/2:x;labs.push({t,x0,x1:x0+w,y0:y-18,y1:y+18});P('lab:'+t+':'+x,()=>say(g,t,x,y,36,{align:al||'left'}))};
