@@ -1,0 +1,48 @@
+suite.py 8 3 --theme light (matrix off), repo deck unit8/slides-8-3.html md5 27d7f5a58bda9ee656e469aee07c72a5, fix 01a
+(xcheck fails as at 01: the repo's unit8/blueprint.html has no 8.3 lines yet, so its range() reads an absent Slides cell; on the scratch blueprint copy with the full run's walk: xcheck: 106 of 106 pass)
+== 8.3: unit8/slides-8-3.html
+   out /tmp/claude-0/s/399459348189/scratchpad/full3/8-3, theme light, matrix off
+  PASS  walk light          208.1 s  walk light: 174 states, max empty 33% (s16f1), PASS
+  PASS  back light           85.9 s  back: 174 forward, 174 back, PASS
+  PASS  fonts light          51.4 s  fonts: PASS
+  PASS  keys                 37.3 s  keys: PASS 48 checks
+  PASS  readability           3.0 s  readability: PASS
+  PASS  print                 1.8 s  print: PASS stage hidden=true, 26 slides, 174 frame lines, 17 PDF page(s)
+  PASS  render3d              2.0 s  render3d: PASS
+  PASS  extras                4.9 s  extras: PASS
+  PASS  chem                  3.2 s  chem: PASS 386 checks, 69 host-frames, 174 frames
+  PASS  timing                1.1 s  timing: period 1 46 min, period 2 46.5 min, PASS
+  PASS  supgap                4.4 s  supgap: 17 symbol+charge pairs checked, PASS
+  PASS  zoom light          248.4 s  zoom light: 645 zoomed states over 174 frames (re-flow 371, transform 274), prompt 29, r800 1, animation 69, part 205, card 80, scale 8, check 28, wcard 8, legend 1, caprow 51, caption 22, rule 12, row 48, rail 30, li 50, handsup 3; min fill 61%; Back tests 17; PASS
+  PASS  click                31.9 s  click: 11 graded checks, 3 Predict-now questions, 55 assertions, PASS
+  PASS  layout light         24.9 s  layout light: 174 frames, 28 visible option lists (stacked 22, row 6), max empty 33% (s16f1), gate 33%, clipped or ellipsized text: 0, overlap: 0 intersections on 0 frames, no baseline (3825 boxes (2115 DOM boxes, 745 canvas labels, 965 canvas shapes), 0 covered canvas labels, 0 spheres scenes (live moments included), 15 of 15 canvas animations instrumented), live: 0 frames at two moments, PASS
+  FAIL  xcheck                0.9 s  Node.js v22.24.0
+  PASS  contact light         3.4 s  contact sheets light: contact-light-1.png (94 shots, 3495 px tall), contact-light-2.png (80 shots, 3065 px tall)
+  PASS  zoomsheet light       3.0 s  zoom sheet light: zoomsheet-light-1.png (102 shots, 3710 px tall), zoomsheet-light-2.png (12 shots, 1000 px tall)
+== 8.3: 16 of 17 pass, 1 fail, 715.5 s
+exit 1
+
+===== xcheck.log
+
+--- stderr ---
+/home/user/texaschemistry/tools/slides-kit/audits/xcheck.js:32
+const range=t=>t.split(',').flatMap(p=>{const m=p.trim().match(/^(\d+)(?: to (\d+))?$/);if(!m)throw new Error('bad range '+t);const a=+m[1],b=m[2]?+m[2]:a;return Array.from({length:b-a+1},(_,k)=>a+k)});
+                 ^
+
+TypeError: Cannot read properties of undefined (reading 'split')
+    at range (/home/user/texaschemistry/tools/slides-kit/audits/xcheck.js:32:18)
+    at /home/user/texaschemistry/tools/slides-kit/audits/xcheck.js:136:89
+
+Node.js v22.24.0
+
+===== the bench (scratch deck)
+scratch-check: PASS 460 checks
+exit 0
+== 8.3 (scratch deck): /tmp/claude-0/s/399459348189/scratchpad/bench3/scratch83.html
+   out /tmp/claude-0/s/399459348189/scratchpad/bench3/suite/8-3, theme light, matrix off
+   scratch deck: EMPTY_MAX=1 for walk and layout (emptiness gate off); every other gate unchanged
+  PASS  walk light           61.5 s  walk light: 49 states, max empty 31% (s14f0), PASS
+  PASS  layout light          8.5 s  layout light: 49 frames, 0 visible option lists (), max empty 31% (s14f0), gate 100%, clipped or ellipsized text: 0, overlap: 0 intersections on 0 frames, no baseline (1544 boxes (286 DOM boxes, 538 canvas labels, 720 canvas shapes), 0 covered canvas labels, 0 spheres scenes (live moments included), 46 of 46 canvas animations instrumented), live: 0 frames at two moments, PASS
+  PASS  contact light         1.5 s  contact sheets light: contact-light-1.png (49 shots, 1990 px tall)
+== 8.3: 3 of 3 pass, 0 fail, 71.5 s
+exit 0

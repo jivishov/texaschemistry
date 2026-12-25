@@ -595,12 +595,16 @@ function lay(g,s,R){const key=s+'|'+Math.round(R.W)+'x'+Math.round(R.H)+'|'+D.to
         t.forEach((s,k)=>lab(g,s,tx0,y0+22+k*42,{align:'left',color:g.c('ink')}));
         if(solid)chipAt(g,[[['about ',g.c('ink')],[gT((60-read('KCl',50))*50/100),g.c('warm')],[' of solid',g.c('ink')]]],rx0,y0+Math.max(bh+20,t.length*42)+8,g.c('ink'),{px:36})});
       RB.push([rb(rx0-4,y0-4,rw+8,h+8),solid?'solid at the bottom':'no solid']);y+=h+28})}
-  if(S.right==='beaker'){const bw=230,bh=Math.min(260,R.H-220),x=rx0+(rw-bw)/2,y=R.y0+100;
+  /* the cooling beaker: on cool, the label "crystals" stands left of the beaker at the crystals' height, with a short --ink leader to the
+     first crystal, apart from the caption under the beaker (review 01: the two read as one phrase when stacked); the beaker and the
+     label are centred together in the column, on cool/still too, so nothing moves on the slide */
+  if(S.right==='beaker'){const bw=230,bh=Math.min(260,R.H-220),LW=tw(g,'crystals',36),GAP=40,x=rx0+(rw-(LW+GAP+bw+12))/2+LW+GAP,y=R.y0+100;
     add('cb:'+Math.round(rx0),(g,st,rev,p,cur,M)=>{vessel(g,x,y,bw,bh,.78,g.c('solvent'),26,st);const T=Tof(p,cur,M),f=clamp((COOL.T1-T)/(COOL.T1-COOL.T2),0,1);
       for(let n=0;n<6;n++){const a=clamp(f*6-n,0,1);if(a>.01)crystal(g,x+36+n*32,y+bh-22-(n%2)*14,26*a+2)}
       lab(g,'100'+NB+'g of water',x+bw/2,y+bh+40,{color:g.c('ink')})});
     add('ct:'+(S.cool?COOL.T2:COOL.T1),g=>{const L=[[[dC(S.cool?COOL.T2:COOL.T1),g.c('temp')]]],z=chipSize(g,L);chipAt(g,L,x+(bw-z.w)/2,y-80,g.c('temp'))});
-    if(S.cool)add('cbl',g=>lab(g,'crystals',x+bw/2,y+bh+84,{color:g.c('ink')}));
+    if(S.cool)add('cbl',g=>{const yc=y+bh-22,L=[[x+20,yc],[x-GAP+6,yc]];g.line(L[0][0],L[0][1],L[1][0],L[1][1],g.c('ink'),3);recP(L,3,'leader');
+      lab(g,'crystals',x-GAP,yc,{align:'right',color:g.c('ink')})});
     RB.push([rb(rx0,y-90,rw,bh+200),'the beaker'])}
   /* zoom units: the graph, each curve with its formula, each chip with its point, each inset */
   const U=[[rb(R.x0,R.y0,P.x1-R.x0+30,R.H),'the graph']];
