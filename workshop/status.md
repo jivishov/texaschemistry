@@ -1,7 +1,7 @@
-turn: implementer
-step: 02 (final; brief briefs/02-final-8-5.md); gate accepted by the managing session (36c7a41d), merge without a further gate
-waiting_for: the in-session implementer (high effort) to finish step 02 and write reports/02-final-8-5.md; then the orchestrator reviews, does merge prep (links, unit.json, FINAL.md), merges main again if it moved, rebuilds every deck and merges with --no-ff
-resume: branch claude/workshop-unit8-8-5. Read workshop/ASSIGNMENT.md (the eight notes), plan/8-5.md (revision 2), reviews/01-deck-8-5.md and reviews/01a-fix-8-5.md, then the GATE MESSAGE below. On the go-ahead, write brief 02 from the gate's open items. No merge or push to main until the managing session says so.
+turn: orchestrator
+step: merge (8.5): review 02 accepted (deck 9c9c536e, final suite 23 of 23); main b94da3e2 (decks 8.4 and 8.6) merged into the branch (c8cdb04e); merge prep done (Slides links, unit.json, FINAL.md, artifacts removed)
+waiting_for: nothing; the orchestrator fetches main again, rebuilds every deck, merges with --no-ff, pushes, and records the merge here on main
+resume: branch claude/workshop-unit8-8-5. If main moved, merge it into the branch again (every registry entry once; every README, blueprint, log and unit.json line), rebuild every deck, then merge with --no-ff and record the merge commit, md5 and final suite under GATE MESSAGE on main.
 
 ## Workshop 8.5 (Solubility rules and precipitates)
 
