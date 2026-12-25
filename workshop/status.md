@@ -1,7 +1,16 @@
-turn: orchestrator
-step: merge (merge prep done)
-waiting_for: nothing
-resume: read workshop/ASSIGNMENT.md, then this file. The teacher accepted at the gate (17:04 UTC, via the managing session) and allowed the merge after step 02 without a further gate. Step 02 is done and review 02 accepts it (final suite 23 of 23, deck 2660c64d). Merge prep done: FINAL.md written; workshop/artifacts removed (kept in history at ebb50a1). Next: fetch main and merge it in if it moved past 1914f85, rebuild every deck and confirm md5s, merge --no-ff into main, push, record the merge here and in FINAL.md.
+turn: teacher
+step: done (merged into main)
+waiting_for: nothing; the workshop is finished
+resume: read workshop/ASSIGNMENT.md, then this file and workshop/FINAL.md. Nothing is pending.
+
+## MERGED
+
+Deck 3.2 is merged into main on 2026-12-25 as merge commit **18418eb** (`--no-ff`, of branch commit 93dae2a), on top of main 1914f85, and pushed.
+- **Deck:** `unit3/slides-3-2.html`, md5 2660c64ddefbbe54c6524b6397f1781d, 301,509 bytes, 25 slides, 169 frames: the deck you accepted at the gate, unchanged.
+- **Final suite:** `suite.py 3 2 --theme both --matrix --strict-gaps --small-screens-warn`: 23 of 23 pass. Matrix: 12 cells per theme, 0 fails and 0 gap warnings in all 24; small screen, waived by the teacher's rule: none. xcheck 102 of 102 on the repo blueprint.
+- **Before the merge:** main had not moved past 1914f85 (merged into the branch at 199af1b); `build.py --all` on the final branch commit: all 32 registered decks byte-identical; the merge's tree equals the branch's.
+- **Changed after the gate** (step 02, no deck change): the blueprint's nine 3.2 numbers; the Slides links (Unit 3 page tile, lesson top bar) and `"3.2": "slides-3-2.html"` in `mockups/ui2/units/3/unit.json`; `tools/slides-kit/docs/handoff-3-2.md`; the kit README lines; FINAL.md; `workshop/artifacts/` removed (kept in history at ebb50a1).
+- **One new open item for you:** 17.9's answer line "C. In period 3, ionization energy rises left to right: 1251, 1012, 496 kJ/mol." lists the values in ranking order (Cl, P, Na) after "left to right". Values correct; left as is because your reply allowed no deck change. Candidate wording in FINAL.md.
 
 ## GATE MESSAGE
 

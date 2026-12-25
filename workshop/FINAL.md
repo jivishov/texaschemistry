@@ -9,7 +9,7 @@
 - **The rejected deck:** the old `unit3/slides-3-2.html` (md5 `9e32de26f55e9b12d431d0464282f617`, 247,506 bytes) was moved unread to `unit3/old-slides/slides-3-2.html` at setup and never opened. `unit3/slides-3-3.html` and `3-4.html` were left alone.
 - **Process slips against the shell rule**, none with any effect beyond what is listed: the build agent once ran `rm -f` on a variable path (it deleted three images it had just made, nothing else); the orchestrator and the step 02 agent each once wrote an empty heredoc in a Bash command (it ran nothing).
 
-**Status:** ready to merge into `main` (`--no-ff`). The teacher's reply to the gate, 2026-12-25, says:
+**Status:** merged into `main` on 2026-12-25 as merge commit **`18418eb`** (`--no-ff`, of branch commit `93dae2a`, on top of main `1914f85`). Deck md5 `2660c64ddefbbe54c6524b6397f1781d`; final suite 23 of 23; all 32 registered decks rebuild byte-identical on the merged tree. After the gate only step 02's files changed (blueprint numbers, Slides links and `unit.json`, handoff, README lines, this file); the deck did not. The teacher's reply to the gate, 2026-12-25, says:
 
 > "Accept. Go ahead with step 02. No changes to the deck (md5 2660c64ddefbbe54c6524b6397f1781d). [...] Judgment calls 1 to 9 stand, including the cover line, the halo on the highlight ring and the gaps kept as gaps. Open items 3, 4 and 5 stay as they are."
 
