@@ -144,7 +144,7 @@ S('baskets','tally',m=>[`baskets tally: the rows ${ROWS.map(r=>'"'+r[0]+'" ('+r[
 S('baskets','avg',m=>{const L=m.numberLine,xv=v=>L.x0+(v-L.from)*(L.x1-L.x0)/(L.to-L.from);
   return [`baskets avg: ${GAME_TOTAL} points in ${GAME_N} baskets = ${GAME_AVG} (worked here from the sheet's 9 and 3), halfway ${GAME_HALF}; the line "${m.line}"; the number line ${L.from} to ${L.to}, ticks every 0.25, the pointer at ${GAME_AVG} (x ${r1(L.pointerX)}, worked ${r1(xv(GAME_AVG))}) and the halfway mark at ${GAME_HALF} (x ${r1(L.halfX)}; within 1 px)`,
     m.total===GAME_TOTAL&&m.baskets===GAME_N&&m.avg===GAME_AVG&&m.half===GAME_HALF&&GAME_TOTAL===+GAME_S[4]&&GAME_N===+GAME_S[5]&&GAME_AVG===+GAME_S[6]&&GAME_HALF===+GAME_S[7]&&m.line===`${GAME_TOTAL} points ÷ ${GAME_N} baskets = ${GAME_AVG}`&&
-    eq(L.ticks,['2','2.25','2.5','2.75','3'])&&Math.abs(L.pointerX-xv(GAME_AVG))<=1&&Math.abs(L.halfX-xv(GAME_HALF))<=1&&has(m,'27 points')&&has(m,'12 baskets')&&has(m,'halfway: 2.5')&&has(m,'average: 2.25 points per basket'),m.numberLine]});
+    eq(L.ticks,['2','2.25','2.5','2.75','3'])&&Math.abs(L.pointerX-xv(GAME_AVG))<=1&&Math.abs(L.halfX-xv(GAME_HALF))<=1&&has(m,'27 points')&&has(m,'12 baskets')&&has(m,'halfway: 2.5')&&L.avgLines.join(' ')==='average: '+GAME_AVG+' points per basket'&&L.avgLines.every(t=>has(m,t)),m.numberLine]});
 S('tile','tile',m=>[`tile tile: chlorine's tile ${m.tile.w} × ${m.tile.h} px (300 or more): "${m.tile.Z}" (--e), "${m.tile.sym}" at ${m.tile.px.sym} px (120 or more), "${m.tile.name}", "${m.tile.mass}" (the reading's tile); no count disc`,
   m.tile.Z===TILE.Z&&m.tile.sym===TILE.sym&&m.tile.name===TILE.name&&m.tile.mass===TILE.mass&&TILE.mass===ISO.Cl.avg&&m.tile.w>=300&&m.tile.h>=300&&m.tile.px.sym>=120&&!m.discs.length,m.tile]);
 S('tile','parts',m=>{const W=ISO.Cl.iso.map(i=>({p:TILE.Z,n:i.a-TILE.Z,A:i.a}));
@@ -152,7 +152,7 @@ S('tile','parts',m=>{const W=ISO.Cl.iso.map(i=>({p:TILE.Z,n:i.a-TILE.Z,A:i.a}));
     m.discs.length===2&&m.discs.every((d,i)=>d.p===W[i].p&&d.n===W[i].n&&d.A===W[i].A&&d.p+d.n===d.A&&Math.abs(d.catDeg-360*W[i].p/W[i].A)<=.2&&d.name===isoName('Cl',i)&&eq(d.chips,[W[i].p+' protons',W[i].n+' neutrons'])&&2*d.r>=60)&&m.caption===NOSCALE,m.discs]});
 const amuCommon=m=>{const A=m.atom,b=m.bar,nucX=A.nucleons.map(q=>q.x),nw=Math.max(...nucX)-Math.min(...nucX)+2*A.rb;
   return {ok:m.p===6&&m.n===6&&m.e===6&&b.segments===12&&Math.abs(b.w-m.atomW)<=4&&Math.abs(b.x0-(A.x-A.Rc))<=4&&Math.abs(b.x1-(A.x+A.Rc))<=4&&b.y0>A.y+A.Rc&&Math.abs(b.segW-60)/60>.15&&nw<.6*b.w&&b.bracket[1]-b.bracket[0]>=b.segW-1&&Math.abs(b.bracket[1]-b.x1)<=1&&
-    has(m,'the whole atom: exactly 12 u')&&has(m,"1 u: one twelfth of the atom's mass")&&has(m,'nucleus (drawn far too large)')&&m.caption===NOSCALE,nw}};
+    has(m,'the whole carbon-12 atom: exactly 12 u')&&has(m,"1 u: one twelfth of the atom's mass")&&has(m,'nucleus (drawn far too large)')&&m.caption===NOSCALE,nw}};
 S('amu','c12',m=>{const c=amuCommon(m);return [`amu c12: carbon-12 (6 protons, 6 neutrons, 6 electrons); the bar of 12 equal segments as wide as the atom (${m.bar.w} and ${m.atomW} px; within 4 px), under it; no segment lines up with a nucleon (a segment ${m.bar.segW} px against a nucleon's 60 px; the nucleus spans ${r1(c.nw)} px of the bar's ${m.bar.w}); the bracket over one segment; the labels and the caption; no particle row`,c.ok&&!m.parts.length,m.bar]});
 S('amu','parts',m=>{const c=amuCommon(m),want=[['proton','about 1 u',MP],['neutron','about 1 u',MN],['electron','almost 0 u',ME]];
   return [`amu parts: the three particles, each a disc then a chip: proton "about 1 u" (${MP} u, within 1%), neutron "about 1 u" (${MN} u), electron "almost 0 u" (${ME} u); the discs 60 px; the bar as on c12`,
@@ -204,5 +204,39 @@ const NO_ANSWER={
 /* words on every stage: no ellipsis, never "Cl-35", arithmetic with ×, ÷ and − (plan section 7) */
 const WORDS=t=>/…|\.\.\./.test(t)||/\b(Cl|Cu|Mg|B)-\d/.test(t)||(/=/.test(t)&&/\d\s*[x*\/]\s*\d|\d\s+-\s+\d/.test(t));
 
+/* ---------- the labels' places, in every room a stage is shown in (review 01-bench: fixes 1 to 4) ---------- */
+/* boxes as [x0, y0, x1, y1]: the clear space between two (negative where they overlap) and their horizontal clear space alone */
+const sepA=(a,b)=>Math.max(a[0]-b[2],b[0]-a[2],a[1]-b[3],b[1]-a[3]);
+const xgap=(a,b)=>Math.max(a[0]-b[2],b[0]-a[2]);
+const LAYOUT={
+  /* fix 2: the hook's two labels side by side at one height, sharing no horizontal extent, neither over the other's mark */
+  'baskets:avg':m=>{const L=m.numberLine;if(!L)return [['the number line and its labels',false]];const A=L.avgBox,H=L.halfBox,ay=L.y;
+    return [[`"${L.avgLines.join(' ')}" (${L.avgLines.length} lines) and "halfway: ${GAME_HALF}" side by side above the number line (both under ${ay}; their tops ${A[1]} and ${H[1]}), sharing no horizontal extent (${A[0]} to ${A[2]} and ${H[0]} to ${H[2]}: ${r1(xgap(A,H))} px apart; 24 or more)`,
+        A[3]<ay&&H[3]<ay&&Math.abs(A[1]-H[1])<=1&&xgap(A,H)>=24&&L.avgLines.join(' ')===`average: ${GAME_AVG} points per basket`,{A,H}],
+      [`neither label crosses the other's mark: the halfway mark (x ${L.halfX}) ${r1(Math.min(Math.abs(L.halfX-A[0]),Math.abs(L.halfX-A[2])))} px outside the average's label, the pointer (x ${L.pointerX}) ${r1(Math.min(Math.abs(L.pointerX-H[0]),Math.abs(L.pointerX-H[2])))} px outside "halfway" (16 or more)`,
+        (L.halfX<A[0]-16||L.halfX>A[2]+16)&&(L.pointerX<H[0]-16||L.pointerX>H[2]+16)],
+      [`each label at its own mark: the pointer (x ${L.pointerX}, from ${L.pointer[0]}) under the average's label (${A[0]} to ${A[2]}, its foot ${A[3]}; 8 px or less above the pointer), the halfway mark's top (${L.mark[0]}) level with "halfway" (${H[1]} to ${H[3]}), the label ${r1(H[0]-L.halfX)} px right of its mark (8 to 24)`,
+        L.pointerX>A[0]&&L.pointerX<A[2]&&L.pointer[0]>=A[3]&&L.pointer[0]-A[3]<=8&&L.mark[0]>=H[1]&&L.mark[0]<=H[3]&&H[0]-L.halfX>=8&&H[0]-L.halfX<=24],
+      [`no tick label hidden or crossed by a pointer: the ${L.tickBoxes.length} tick labels under the line (tops ${L.tickBoxes.map(t=>t[1]).join(', ')}), both marks above it (the pointer ${L.pointer.join(' to ')}, the halfway mark ${L.mark.join(' to ')}), each tick label 16 px or more from both labels`,
+        L.tickBoxes.length===5&&L.tickBoxes.every(t=>t[1]>ay&&sepA(t,A)>=16&&sepA(t,H)>=16)&&L.pointer[1]<=ay&&L.mark[1]<=ay]]},
+  /* fix 3 and 4: the mass line's labels 24 px apart between items; copper's question at the panel's top left, outside the axis */
+  ...Object.fromEntries(['cl-avg','cu-q','cu','sum'].map(st=>['massLine:'+st,m=>{const Lb=m.labels||[];let g=Infinity,w=null;
+    for(let i=0;i<Lb.length;i++)for(let j=i+1;j<Lb.length;j++)if(Lb[i].item!==Lb[j].item){const s=sepA(Lb[i].box,Lb[j].box);if(s<g){g=s;w=Lb[i].item+' and '+Lb[j].item}}
+    const rows=[[`every label 24 px or more from each label of another item (${Lb.length} labels; least ${r1(g)} px, ${w})`,Lb.length>=9&&g>=24,{g,w}]];
+    if(st==='cu-q'){const q=m.qBox,A=m.axis,others=Lb.filter(l=>l.item!=='the question').map(l=>l.box);
+      rows.push([`"average ?" at the panel's top left (${q.join(', ')}; left of and above every other label), outside the axis's span (the axis ${A.x0} to ${A.x1}: ${r1(A.x0-q[2])} px clear; 16 or more), so its place names no value`,
+        !!q&&q[2]<=A.x0-16&&others.every(b=>q[0]<=b[0]+.5&&q[3]<=b[1])])}
+    return rows}])),
+  /* fix 1: the spectrum's average above the axis, inside the plot */
+  ...Object.fromEntries(['cl-avg','mg-avg','b-avg'].map(st=>['spectrum:'+st,m=>{const a=m.avg,A=m.axis;if(!a)return [['the average',false]];const L=a.labelBox;
+    const bars=m.bars.map(b=>[b.cx-b.w/2,b.top,b.cx+b.w/2,A.ya]),pcts=m.bars.map(b=>b.pctBox);
+    const gB=Math.min(...bars.map(b=>sepA(L,b))),gP=Math.min(...pcts.map(p=>sepA(L,p))),gT=Math.min(...m.titles.map(t=>sepA(L,t))),ac=Math.min(...m.bars.map(b=>Math.abs(a.x-b.cx)-b.w/2-12));
+    return [[`the average's arrow above the axis inside the plot (x ${a.x} within ${A.x0} to ${A.x1}), its tip on the axis (${a.tip}; the axis ${A.ya}), ${a.len} px long (100 or more), crossing no bar (its 24 px head ${r1(ac)} px clear of the nearest; 8 or more)`,
+        Math.abs(a.tip-A.ya)<=3&&a.len>=100&&a.top<A.ya-100+.5&&a.top>=A.yt-18&&a.x>A.x0&&a.x<A.x1&&ac>=8],
+      [`"${a.label}" beside the arrow's top (the top ${a.top} within the label's ${L[1]} to ${L[3]}, the label ${a.side} of the arrow by ${r1(a.side==='right'?L[0]-a.x:a.x-L[2])} px), above the axis inside the plot, clear of every bar by ${r1(gB)} px, every percent by ${r1(gP)} px and the axis titles by ${r1(gT)} px (16 or more)`,
+        L[3]<A.ya&&L[1]<=a.top&&L[3]>=a.top&&L[0]>=A.x0&&L[2]<=A.x1&&L[1]>=A.yt-18&&(a.side==='right'?L[0]-a.x:a.x-L[2])>=14&&(a.side==='right'?L[0]-a.x:a.x-L[2])<=24&&gB>=16&&gP>=16&&gT>=16],
+      [`"${a.label}" stands in no column with a percent (where their columns meet, 48 px or more apart in height: ${pcts.map(p=>xgap(L,p)>=16?'apart':r1(Math.max(L[1]-p[3],p[1]-L[3]))+' px').join(', ')})`,
+        pcts.every(p=>xgap(L,p)>=16||Math.max(L[1]-p[3],p[1]-L[3])>=48)]]}]))};
+
 module.exports={ISO,JAR,TILE,MP,MN,ME,SHEET_ISO,SHEET_AVG,SHEET_JAR,GAME,GAME_TOTAL,GAME_N,GAME_AVG,GAME_HALF,COUNTS,JAR_PROD,JAR_SUM,JAR_AVG,JAR_LINES,EL,frac,avgOf,meanOf,isoName,f2,r1,r2,eq,
-  BADGE,NOSCALE,JARCAP,MSCAP,has,hasRe,lumH,contrast,PANEL23,visible,atomGaps,packing,nucleonsR,hoopGeo,specGeo,pathY,onPath,jarGeo,jarPoly,sdRR,noOverlap,STAGES,NO_ANSWER,WORDS,inside,box};
+  BADGE,NOSCALE,JARCAP,MSCAP,has,hasRe,lumH,contrast,PANEL23,visible,atomGaps,packing,nucleonsR,hoopGeo,specGeo,pathY,onPath,jarGeo,jarPoly,sdRR,noOverlap,STAGES,NO_ANSWER,WORDS,LAYOUT,sepA,inside,box};

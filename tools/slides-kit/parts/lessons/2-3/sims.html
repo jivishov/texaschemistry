@@ -358,6 +358,8 @@ const range=(a,b,st)=>{const o=[];for(let v=a;v<=b+1e-9;v+=st)o.push(v);return o
 /* ---------- 2.3's own drawing helpers ---------- */
 const within=(b,R)=>b.x0>=R.x0-.5&&b.y0>=R.y0-.5&&b.x1<=R.x1+.5&&b.y1<=R.y1+.5;
 const meets=(a,b)=>!!(a&&b&&a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1);
+/* the clear space between two boxes (negative where they overlap) */
+const sepB=(a,b)=>Math.max(a.x0-b.x1,b.x0-a.x1,a.y0-b.y1,b.y0-a.y1);
 /* the layout fits its room: every box inside the room and out of a top-right band's corner (R.cut) */
 const fitsR=(R,B)=>{const k=R.cut&&{x0:R.cut.x0-14,y0:-1e9,x1:1e9,y1:R.cut.y1+14};return B.filter(Boolean).every(b=>within(b,R)&&!meets(b,k))};
 const fmtT=v=>String(+v.toFixed(2));
@@ -423,13 +425,19 @@ D.sim('baskets',(host)=>mkSim(host,{stages:BK_ST,dur:DUR(BK_ST,{},700),
       const c1=chip(g,BK_PTS+' points',x,y2,E,{px:36,align:'left'}),d1=say(g,'÷',c1.x1+16,y2,36),c2=chip(g,BK_N+' baskets',d1.x1+16,y2,E,{px:36,align:'left'}),e1=say(g,'= '+fmtT(BK_AVG),c2.x1+16,y2,36);
       const eb={x0:c1.x0-2,y0:c1.y0-2,x1:e1.x1+2,y1:c1.y1+2};B.push(eb);X.unit(eb,'the average');
       /* the number line: 2 to 3 points, ticks every 0.25 */
-      const nb0=R.y0+2*RH+BK.GAPR+10,ay=nb0+124,nx0=rx+30,nx1=R.x1-30,xv=v=>nx0+(v-GAME[0][0])*(nx1-nx0)/(GAME[1][0]-GAME[0][0]);
-      g.line(nx0,ay,nx1,ay,ink,4);const ticks=[];for(let v=GAME[0][0];v<=GAME[1][0]+1e-9;v+=.25){g.line(xv(v),ay,xv(v),ay+12,ink,3);lab(g,fmtT(v),xv(v),ay+36,{align:'center'});ticks.push(fmtT(v))}
-      const hx2=xv(BK_HALF);dash(g,hx2,ay-3,hx2,nb0+84,g.c('muted'),4);const hl=lab(g,'halfway: '+fmtT(BK_HALF),hx2,nb0+62,{align:'center'});
-      const px2=xv(BK_AVG);tri(g,px2,ay-3,-1,ink,13,24);g.line(px2,ay-27,px2,nb0+40,ink,4);const pl=say(g,'average: '+fmtT(BK_AVG)+' points per basket',px2-28,nb0+18,36);
-      const nl={x0:nx0-24,y0:nb0-2,x1:Math.max(nx1+24,pl.x1+2),y1:ay+56};B.push(nl);X.unit(nl,'the number line');
-      if(aA>.5){f.total=BK_PTS;f.baskets=BK_N;f.avg=BK_AVG;f.half=BK_HALF;f.line=BK_PTS+' points ÷ '+BK_N+' baskets = '+fmtT(BK_AVG);
-        f.numberLine={x0:r1(nx0),x1:r1(nx1),from:GAME[0][0],to:GAME[1][0],ticks,y:r1(ay),pointerX:r1(px2),halfX:r1(hx2),pointerV:r1((px2-nx0)/(nx1-nx0)*(GAME[1][0]-GAME[0][0])*100)/100+GAME[0][0]}}});
+      const nb0=R.y0+2*RH+BK.GAPR+10,ay=Math.min(nb0+166,R.y1-58),nx0=rx+30,nx1=R.x1-30,xv=v=>nx0+(v-GAME[0][0])*(nx1-nx0)/(GAME[1][0]-GAME[0][0]);
+      g.line(nx0,ay,nx1,ay,ink,4);const ticks=[],TB=[];for(let v=GAME[0][0];v<=GAME[1][0]+1e-9;v+=.25){g.line(xv(v),ay,xv(v),ay+12,ink,3);TB.push(lab(g,fmtT(v),xv(v),ay+36,{align:'center'}));ticks.push(fmtT(v))}
+      /* the two labels side by side at one height above the line, sharing no horizontal extent: the average's over its pointer (in two
+         lines where one would reach the halfway mark), ending 24 px or more left of the halfway mark; "halfway" right of its mark's top, level with "average: 2.25" */
+      const px2=xv(BK_AVG),hx2=xv(BK_HALF),tA='average: '+fmtT(BK_AVG)+' points per basket',lim=hx2-24;
+      const LA=lineW(g,tA,36)<=lim-rx?[tA]:['average: '+fmtT(BK_AVG),'points per basket'],aw=Math.max(...LA.map(t=>lineW(g,t,36))),acx=clamp(px2,rx+aw/2,lim-aw/2);
+      const AL=LA.map((t,i)=>say(g,t,acx,nb0+18+i*42,36,{align:'center'})),ab={x0:Math.min(...AL.map(b=>b.x0)),y0:AL[0].y0,x1:Math.max(...AL.map(b=>b.x1)),y1:AL[AL.length-1].y1};
+      const hy=nb0+18;dash(g,hx2,ay-3,hx2,hy,g.c('muted'),4);const hl=lab(g,'halfway: '+fmtT(BK_HALF),hx2+16,hy,{align:'left'});
+      tri(g,px2,ay-3,-1,ink,13,24);g.line(px2,ay-27,px2,ab.y1+6,ink,4);
+      const nl={x0:nx0-24,y0:nb0-2,x1:Math.max(nx1+24,hl.x1+2),y1:ay+56};B.push(nl);X.unit(nl,'the number line');
+      if(aA>.5){f.total=BK_PTS;f.baskets=BK_N;f.avg=BK_AVG;f.half=BK_HALF;f.line=BK_PTS+' points ÷ '+BK_N+' baskets = '+fmtT(BK_AVG);const bx=b=>[b.x0,b.y0,b.x1,b.y1].map(r1);
+        f.numberLine={x0:r1(nx0),x1:r1(nx1),from:GAME[0][0],to:GAME[1][0],ticks,y:r1(ay),pointerX:r1(px2),halfX:r1(hx2),pointerV:r1((px2-nx0)/(nx1-nx0)*(GAME[1][0]-GAME[0][0])*100)/100+GAME[0][0],
+          avgLines:LA,avgBox:bx(ab),halfBox:bx(hl),tickBoxes:TB.map(bx),pointer:[r1(ab.y1+6),r1(ay-3)],mark:[r1(hy),r1(ay-3)]}}});
     f.fits=fitsR(R,B);return f}}));
 
 /* ====================================================================================================================================
@@ -461,7 +469,7 @@ D.sim('tile',(host)=>mkSim(host,{stages:TL_ST,dur:DUR(TL_ST,{},700),
    3. amu (slide 6): c12: a carbon-12 atom, 2.2's drawing (atom(): 6 protons and 6 neutrons packed by nucleons() at 60 px, 6 electrons
    spread by ePos over the band from the nucleus to the cloud's edge, the cloud gradient), as large as its room allows, with the leader
    label "nucleus (drawn far too large)" and the not-to-scale caption; under the whole atom, as wide as it, a bar of 12 equal segments
-   (--warm tint, 3 px --ink) labeled "the whole atom: exactly 12 u", with a bracket over its last segment labeled "1 u: one twelfth of
+   (--warm tint, 3 px --ink) labeled "the whole carbon-12 atom: exactly 12 u", with a bracket over its last segment labeled "1 u: one twelfth of
    the atom's mass" (12 segments against 18 particles: the bar measures the atom's mass, not its particles). parts: right of the atom,
    three particle discs, each a disc with its name beside it and a --warm chip under: a proton "about 1 u", a neutron "about 1 u", an
    electron "almost 0 u". The slide's caption band stands in the top right corner (R.cut), so the atom takes the whole height */
@@ -478,7 +486,7 @@ D.sim('amu',(host)=>mkSim(host,{stages:AM_ST,dur:DUR(AM_ST,{},700),
     for(let k=1;k<12;k++)g.line(bx0+k*sw,by0,bx0+k*sw,by0+bh,ink,2);st.add(bh);
     /* the bracket over the last segment */
     const yb=by0-18;g.line(k0+3,yb,bx1-3,yb,ink,3);g.line(k0+3,yb,k0+3,by0-4,ink,3);g.line(bx1-3,yb,bx1-3,by0-4,ink,3);
-    const lx=bx1+24,b1=say(g,"1 u: one twelfth of the atom's mass",lx,yb-2,36),b2=say(g,'the whole atom: exactly '+C12U+' u',lx,by0+bh/2,36);g.line(bx1+2,yb,lx-8,yb,ink,3);
+    const lx=bx1+24,b1=say(g,"1 u: one twelfth of the atom's mass",lx,yb-2,36),b2=say(g,'the whole carbon-12 atom: exactly '+C12U+' u',lx,by0+bh/2,36);g.line(bx1+2,yb,lx-8,yb,ink,3);
     L.push(b1,b2);B.push(b1,b2,{x0:bx0-2,y0:yb-2,x1:bx1+2,y1:by0+bh+2});X.unit({x0:bx0-4,y0:Math.min(yb,b1.y0)-4,x1:Math.max(b1.x1,b2.x1)+4,y1:by0+bh+4},'the 12 u bar');
     /* the nucleus's leader label, below the caption band's corner */
     const y1=Math.max(cy-170,(R.cut?R.cut.y1:R.y0)+34),nb=say(g,'nucleus (drawn far too large)',lx,y1,36),ld=bestLeader(A,lx-12,y1,cx,cy,A.nucR+8,range(-60,20,5));leader(g,...ld.s);
@@ -493,7 +501,7 @@ D.sim('amu',(host)=>mkSim(host,{stages:AM_ST,dur:DUR(AM_ST,{},700),
         if(aP>.5)parts.push({name:nm,chip:ct,mass:m,disc:[r1(x+30),r1(py),30]})})});
     const segX=[...Array(12).keys()].map(k=>r1(bx0+(k+.5)*sw));
     return {p:C12[0],n:C12[1],e:C12[2],atom:A,atomW:r1(2*Rc),bar:{x0:r1(bx0),x1:r1(bx1),y0:r1(by0),h:bh,w:r1(bx1-bx0),segments:12,segW:r1(sw),segX,bracket:[r1(k0),r1(bx1)]},
-      labels:["1 u: one twelfth of the atom's mass",'the whole atom: exactly '+C12U+' u','nucleus (drawn far too large)'],leader:{s:ld.s.map(r1),gap:ld.gap},labelGap:labelGap(A,L),
+      labels:["1 u: one twelfth of the atom's mass",'the whole carbon-12 atom: exactly '+C12U+' u','nucleus (drawn far too large)'],leader:{s:ld.s.map(r1),gap:ld.gap},labelGap:labelGap(A,L),
       caption:NOSCALE,parts,masses:{MP,MN,ME},fits:fitsR(R,B)}}}));
 
 /* ====================================================================================================================================
@@ -584,15 +592,16 @@ D.sim('massSpec',(host)=>mkSim(host,{stages:MS_ST,play:MS_PLAY,dur:DUR(MS_ST,{be
    5. spectrum (slides 7 and 9): a mass spectrum, the reading's spectrum reader as a scripted chart: the horizontal axis "mass (u)" from
    0.5 u below the lightest isotope to 0.5 u above the heaviest (ticks every 1 u), the vertical axis "abundance (%)" from 0 to 100 (ticks
    every 20); one bar per isotope (--e) centered at its isotopic mass, as tall as its percent, the percent above it; under the axis, in
-   rows: the tick labels, the average's pointer (the -avg stages: a solid --warm triangle at the computed average, its stem and label
-   "average 35.45 u"), each bar's two-decimal mass (--warm) and its name (two lines, "magnesium" over "-25", where the names of bars
-   1 u apart would meet). An element's change is a new picture (the old goes at once, the new fades in); a stage's average fades in */
+   rows: the tick labels, each bar's two-decimal mass (--warm) and its name (two lines, "magnesium" over "-25", where the names of bars
+   1 u apart would meet). The -avg stages add the average above the axis, inside the plot: a solid --warm arrow, its tip on the axis at
+   the computed average, and beside its top the label "average 35.45 u". An element's change is a new picture (the old goes at once, the
+   new fades in); a stage's average fades in */
 const SP_ST=['cl','cu','cl-avg','mg','mg-avg','b','b-avg'],SP_EL={cl:'Cl',cu:'Cu','cl-avg':'Cl',mg:'Mg','mg-avg':'Mg',b:'B','b-avg':'B'},SP_PD={Cl:2,Mg:2,B:1,Cu:2};
 const pctS=(s,i)=>i.p.toFixed(SP_PD[s]);
 function chart(g,X,R,s,aAv){const El=ISO23[s],ink=g.c('ink'),mu=g.c('muted'),E=g.c('e'),Wm=g.c('warm'),st=X.st,B=[],c=g.ctx;
   const u0=Math.min(...El.iso.map(i=>i.m))-.5,u1=Math.max(...El.iso.map(i=>i.m))+.5,yl=tw(g,'100',36)+16,x0=R.x0+yl+8,x1=R.x1-4,pxu=(x1-x0)/(u1-u0),xm=m=>x0+(m-u0)*pxu;
   const xs=El.iso.map(i=>xm(i.m)),names=El.iso.map((i,k)=>isoName(s,k)),nw=names.map(t=>tw(g,t,36)),two=xs.some((x,k)=>k&&x-xs[k-1]<(nw[k]+nw[k-1])/2+16);
-  const ya=R.y1-(two?236:194),yt=R.y0+66,H=ya-yt,yv=v=>ya-v/100*H;
+  const ya=R.y1-(two?210:168),yt=R.y0+66,H=ya-yt,yv=v=>ya-v/100*H;
   /* the grid and the axes */
   for(let v=20;v<=100;v+=20)g.line(x0,yv(v),x1,yv(v),g.c('line'),2);
   g.line(x0,yt-8,x0,ya,ink,3);for(let v=0;v<=100;v+=20){g.line(x0-10,yv(v),x0,yv(v),ink,3);lab(g,String(v),x0-14,yv(v),{align:'right'})}
@@ -600,19 +609,25 @@ function chart(g,X,R,s,aAv){const El=ISO23[s],ink=g.c('ink'),mu=g.c('muted'),E=g
   const at=lab(g,'abundance (%)',R.x0,R.y0+18,{align:'left'});
   const mw=tw(g,'mass (u)',36),mx=T.length&&T[0].x0>R.x0+mw+16?R.x0:R.x1-mw,mt=lab(g,'mass (u)',mx,ya+44,{align:'left'});B.push(at,mt,...T);
   /* the bars, their percents, masses and names */
-  const bars=[],bw=clamp(Math.round(pxu*.4),60,96);
+  const bars=[],bw=clamp(Math.round(pxu*.4),60,88),OB=[at,mt],TX=new Set([at,mt]);
   El.iso.forEach((i,k)=>{const x=xs[k],h=i.p/100*H,top=ya-h;g.rrect(x-bw/2,top,bw,h,4,E,null);st.add(bw);
-    const pl=line(g,pctS(s,i)+'%',x,top-26,36,E,{align:'center'}),ml=line(g,f2(i.m)+' u',x,ya+132,36,Wm,{align:'center'});
-    const nl=two?[say(g,ISO23[s].name,x,ya+176,36,{align:'center'}),say(g,'-'+i.a,x,ya+218,36,{align:'center'})]:[say(g,names[k],x,ya+176,36,{align:'center'})];
-    B.push(pl,ml,...nl);const u={x0:Math.min(x-bw/2,pl.x0,ml.x0,...nl.map(b=>b.x0))-4,y0:pl.y0-4,x1:Math.max(x+bw/2,pl.x1,ml.x1,...nl.map(b=>b.x1))+4,y1:nl[nl.length-1].y1+4};X.unit(u,names[k]);
-    bars.push({name:names[k],m:i.m,p:i.p,cx:r1(x),w:bw,top:r1(top),h:r1(h),pct:pctS(s,i)+'%',mass:f2(i.m)+' u'})});
-  /* the average: a --warm pointer under the axis, its stem down to its label's row */
-  let avg=null;const v=avgOf(s);
-  if(aAv>.01)fade(g,aAv,()=>{const xa=xm(v),t='average '+f2(v)+' u',w=tw(g,t,36),right=xa+14+w<=R.x1;tri(g,xa,ya+3,1,Wm,14,24);g.line(xa,ya+27,xa,ya+88,Wm,4);
-    const al=line(g,t,right?xa+14:xa-14,ya+88,36,Wm,{align:right?'left':'right'});B.push(al);X.unit({x0:Math.min(xa-16,al.x0)-4,y0:ya-4,x1:Math.max(xa+16,al.x1)+4,y1:al.y1+4},'the average');
-    if(aAv>.5)avg={v,x:r1(xa),label:t,side:right?'right':'left'}});
+    const pl=line(g,pctS(s,i)+'%',x,top-26,36,E,{align:'center'}),ml=line(g,f2(i.m)+' u',x,ya+104,36,Wm,{align:'center'});
+    const nl=two?[say(g,ISO23[s].name,x,ya+148,36,{align:'center'}),say(g,'-'+i.a,x,ya+190,36,{align:'center'})]:[say(g,names[k],x,ya+148,36,{align:'center'})];
+    B.push(pl,ml,...nl);OB.push({x0:x-bw/2,y0:top,x1:x+bw/2,y1:ya},pl);TX.add(pl);const u={x0:Math.min(x-bw/2,pl.x0,ml.x0,...nl.map(b=>b.x0))-4,y0:pl.y0-4,x1:Math.max(x+bw/2,pl.x1,ml.x1,...nl.map(b=>b.x1))+4,y1:nl[nl.length-1].y1+4};X.unit(u,names[k]);
+    bars.push({name:names[k],m:i.m,p:i.p,cx:r1(x),w:bw,top:r1(top),h:r1(h),pct:pctS(s,i)+'%',mass:f2(i.m)+' u',pctBox:[pl.x0,pl.y0,pl.x1,pl.y1].map(r1)})});
+  /* the average (the -avg stages): a solid --warm arrow above the axis, inside the plot, its tip on the axis at the computed average and
+     100 px or longer; its label beside the arrow's top, 16 px or more clear of every bar, percent and axis title and 48 px over or under a text it shares columns with (a label under the axis
+     would stand in a column with an isotope's mass and name). The shortest arrow that clears them wins, right of the arrow first; a
+     place whose label crosses no grid line first */
+  let avg=null;const v=avgOf(s),xa=xm(v),t='average '+f2(v)+' u',w=lineW(g,t,36),gy=[20,40,60,80,100].map(yv);
+  let A=null;for(const gridOk of [true,false]){for(let L=110;L<=H&&!A;L+=2)for(const right of [true,false]){const lx=right?xa+18:xa-18-w,b={x0:lx,y0:ya-L-18,x1:lx+w,y1:ya-L+18};
+      if(b.x0<x0+16||b.x1>x1||b.y0<yt-18||!OB.every(o=>sepB(b,o)>=16&&(!TX.has(o)||Math.max(b.x0-o.x1,o.x0-b.x1)>=16||Math.max(b.y0-o.y1,o.y0-b.y1)>=48))||(gridOk&&gy.some(y=>y>b.y0-6&&y<b.y1+6)))continue;A={L,right};break}if(A)break}
+  if(!A)A={L:110,right:true};
+  if(aAv>.01)fade(g,aAv,()=>{const yTop=ya-A.L;tri(g,xa,ya-2,-1,Wm,12,24);g.line(xa,ya-24,xa,yTop,Wm,4);
+    const al=line(g,t,A.right?xa+18:xa-18,yTop,36,Wm,{align:A.right?'left':'right'});B.push(al);X.unit({x0:Math.min(xa-16,al.x0)-4,y0:Math.min(yTop,al.y0)-4,x1:Math.max(xa+16,al.x1)+4,y1:ya+4},'the average');
+    if(aAv>.5)avg={v,x:r1(xa),label:t,side:A.right?'right':'left',tip:r1(ya-2),top:r1(yTop),len:A.L,labelBox:[al.x0,al.y0,al.x1,al.y1].map(r1)}});
   X.unit({x0:R.x0-4,y0:R.y0-4,x1:R.x1+4,y1:R.y1+4},'the chart');
-  return {el:s,bars,axis:{x0:r1(x0),x1:r1(x1),u0,u1,pxu:Math.round(pxu*1e3)/1e3,ya:r1(ya),yt:r1(yt),H:r1(H)},avg,twoLineNames:two,fits:fitsR(R,B)}}
+  return {el:s,bars,axis:{x0:r1(x0),x1:r1(x1),u0,u1,pxu:Math.round(pxu*1e3)/1e3,ya:r1(ya),yt:r1(yt),H:r1(H)},titles:[at,mt].map(b=>[b.x0,b.y0,b.x1,b.y1].map(r1)),grid:gy.map(r1),avg,twoLineNames:two,fits:fitsR(R,B)}}
 D.sim('spectrum',(host)=>mkSim(host,{stages:SP_ST,dur:DUR(SP_ST,{},700),
   params:Object.fromEntries(SP_ST.map(s=>[s,{av:/-avg$/.test(s)?1:0}])),scene:s=>SP_EL[s],
   draw(g,p,I,X){return chart(g,X,X.R,SP_EL[I.stage],p.av)}}));
@@ -682,43 +697,47 @@ D.sim('isoJar',(host)=>mkSim(host,{stages:IJ_ST,play:IJ_PLAY,dur:DUR(IJ_ST,{sort
    every 0.5 u, whole numbers labeled); one CPK dot per isotope at its isotopic mass, sitting on the axis, its area in proportion to its
    abundance (the larger 120 px across), with its name, two-decimal mass (--warm) and percent (--e) above it. cl-avg: chlorine with
    the plain mean (a dashed --muted line up from the axis, "plain mean 35.97 u" above everything) and the weighted average (a solid
-   --warm pointer under the axis, "average atomic mass 35.45 u" below it): the two labels on opposite sides of the axis. cu-q: copper's
-   two dots and "average ?" with no marker. cu: copper with both markers. sum: cl-avg with three callouts right of the line, each a label
-   line then a word chip */
+   --warm pointer under the axis, "average atomic mass 35.45 u" below it): the two labels on opposite sides of the axis, 24 px or more
+   from every other label. cu-q: copper's two dots and "average ?" with no marker, at the panel's top left in a gutter left of the
+   axis (copper's scene keeps it), so its place names no value. cu: copper with both markers. sum: cl-avg with three callouts right
+   of the line, each a label line then a word chip */
 const ML_ST=['cl-avg','cu-q','cu','sum'];
 const ML_P={'cl-avg':{el:'Cl',mk:1,co:0},'cu-q':{el:'Cu',mk:0,co:0},cu:{el:'Cu',mk:1,co:0},sum:{el:'Cl',mk:1,co:1}};
 const ML_CO=[['isotopic masses','read from the mass spectrum'],['each mass × its fraction, then add','a weighted average'],[null,'a decimal that describes the mix']];
-function mline(g,X,R0,s,o){const El=ISO23[s],ink=g.c('ink'),Wm=g.c('warm'),E=g.c('e'),mu=g.c('muted'),st=X.st,B=[],pmax=Math.max(...El.iso.map(i=>i.p)),RB=60;
-  const u0=Math.min(...El.iso.map(i=>i.m))-.5,u1=Math.max(...El.iso.map(i=>i.m))+.5,ax0=R0.x0+4,ax1=R0.x1-4,pxu=(ax1-ax0)/(u1-u0),xm=m=>ax0+(m-u0)*pxu;
-  const BLK=36+14+130+2*RB+3+106,ya=R0.y0+Math.max(0,(R0.y1-R0.y0-BLK)/2)+36+14+130+2*RB+3;
+function mline(g,X,R0,s,o){const El=ISO23[s],ink=g.c('ink'),Wm=g.c('warm'),E=g.c('e'),mu=g.c('muted'),st=X.st,B=[],LB=[],pmax=Math.max(...El.iso.map(i=>i.p)),RB=60;
+  const lb=(b,item)=>{LB.push({item,box:[b.x0,b.y0,b.x1,b.y1].map(r1)});return b};
+  /* copper's scene keeps a gutter at the panel's left for "average ?" (cu-q), outside the axis's span so its place names no value */
+  const QT='average ?',gut=o.gut?lineW(g,QT,36)+32:0;
+  const u0=Math.min(...El.iso.map(i=>i.m))-.5,u1=Math.max(...El.iso.map(i=>i.m))+.5,ax0=R0.x0+4+gut,ax1=R0.x1-4,pxu=(ax1-ax0)/(u1-u0),xm=m=>ax0+(m-u0)*pxu;
+  const BLK=36+24+130+2*RB+3+114,ya=R0.y0+Math.max(0,(R0.y1-R0.y0-BLK)/2)+36+24+130+2*RB+3;
   /* the axis, its ticks every 0.5 u, the whole numbers labeled */
-  g.line(ax0,ya,ax1,ya,Wm,4);const T=[];for(let u=Math.ceil(u0*2)/2;u<=u1+1e-9;u+=.5){g.line(xm(u),ya,xm(u),ya+(u%1?8:14),Wm,3);if(!(u%1))T.push(lab(g,String(u),xm(u),ya+34,{align:'center'}))}B.push(...T);
+  g.line(ax0,ya,ax1,ya,Wm,4);const T=[];for(let u=Math.ceil(u0*2)/2;u<=u1+1e-9;u+=.5){g.line(xm(u),ya,xm(u),ya+(u%1?8:14),Wm,3);if(!(u%1))T.push(lb(lab(g,String(u),xm(u),ya+34,{align:'center'}),'the axis'))}B.push(...T);
   const cl=(b,w)=>clamp(b,R0.x0+w/2,R0.x1-w/2);
   /* the dots and their labels */
   const dots=[],tops=[];
   El.iso.forEach((i,k)=>{const r=RB*Math.sqrt(i.p/pmax),x=xm(i.m),y=ya-3-r;cpkDisc(g,x,y,r,s,{px:36});st.add(2*r);
     const L=[[isoName(s,k),ink],[f2(i.m)+' u',Wm],[pctS(s,i)+'%',E]],w=Math.max(...L.map(l=>tw(g,l[0],36))),lx=cl(x,w),yb=y-r-10-18;
-    const bs=L.map((l,j)=>line(g,l[0],lx,yb-(2-j)*42,36,l[1],{align:'center'}));B.push(...bs,{x0:x-r,y0:y-r,x1:x+r,y1:y+r});tops.push(bs[0].y0);
+    const bs=L.map((l,j)=>lb(line(g,l[0],lx,yb-(2-j)*42,36,l[1],{align:'center'}),isoName(s,k)));B.push(...bs,{x0:x-r,y0:y-r,x1:x+r,y1:y+r});tops.push(bs[0].y0);
     X.unit({x0:Math.min(x-r,...bs.map(b=>b.x0))-4,y0:bs[0].y0-4,x1:Math.max(x+r,...bs.map(b=>b.x1))+4,y1:ya+4},isoName(s,k));
     dots.push({name:isoName(s,k),m:i.m,p:i.p,cx:r1(x),cy:r1(y),r:r1(r),d:r1(2*r),area:Math.round(Math.PI*r*r)})});
-  /* the markers */
+  /* the markers: the plain mean's label 24 px over the dots' labels, the average's 24 px under the tick labels */
   const mean=meanOf(s),avg=avgOf(s),out={mean:null,avg:null,q:false};
-  if(o.mk>.01)fade(g,o.mk,()=>{const xp=xm(mean),t1='plain mean '+f2(mean)+' u',yt=Math.min(...tops)-32,w1=tw(g,t1,36),b1=lab(g,t1,cl(xp,w1),yt,{align:'center'});dash(g,xp,ya-3,xp,yt+22,mu,4);
-    const xa=xm(avg),t2='average atomic mass '+f2(avg)+' u',w2=tw(g,t2,36);tri(g,xa,ya+3,1,Wm,14,24);g.line(xa,ya+27,xa,ya+60,Wm,4);const b2=line(g,t2,cl(xa,w2),ya+88,36,Wm,{align:"center"});
-    B.push(b1,b2);X.unit({x0:b1.x0-4,y0:b1.y0-4,x1:b1.x1+4,y1:ya+4},'the plain mean');X.unit({x0:Math.min(b2.x0,xa-16)-4,y0:ya-4,x1:Math.max(b2.x1,xa+16)+4,y1:b2.y1+4},'the average atomic mass');
+  if(o.mk>.01)fade(g,o.mk,()=>{const xp=xm(mean),t1='plain mean '+f2(mean)+' u',yt=Math.min(...tops)-42,w1=tw(g,t1,36),b1=lab(g,t1,cl(xp,w1),yt,{align:'center'});dash(g,xp,ya-3,xp,yt+22,mu,4);
+    const xa=xm(avg),t2='average atomic mass '+f2(avg)+' u',w2=tw(g,t2,36);tri(g,xa,ya+3,1,Wm,14,24);g.line(xa,ya+27,xa,ya+70,Wm,4);const b2=line(g,t2,cl(xa,w2),ya+96,36,Wm,{align:"center"});
+    B.push(b1,b2);if(o.mk>.5){lb(b1,'the plain mean');lb(b2,'the average')}X.unit({x0:b1.x0-4,y0:b1.y0-4,x1:b1.x1+4,y1:ya+4},'the plain mean');X.unit({x0:Math.min(b2.x0,xa-16)-4,y0:ya-4,x1:Math.max(b2.x1,xa+16)+4,y1:b2.y1+4},'the average atomic mass');
     if(o.mk>.5){out.mean={v:mean,x:r1(xp),label:t1,side:'above',labelBox:[r1(b1.y0),r1(b1.y1)]};out.avg={v:avg,x:r1(xa),label:t2,side:'below',labelBox:[r1(b2.y0),r1(b2.y1)]}}});
-  if(o.q){const b=lab(g,'average ?',R0.x0,ya+88,{align:'left',color:ink});B.push(b);X.unit(b,'the question');out.q=true}
-  X.unit({x0:R0.x0-4,y0:Math.min(...tops)-(o.mk>.01?66:4),x1:R0.x1+4,y1:ya+110},'the mass line');
-  return Object.assign(out,{el:s,dots,axis:{x0:r1(ax0),x1:r1(ax1),u0,u1,pxu:Math.round(pxu*1e3)/1e3,ya:r1(ya)},boxes:B})}
+  if(o.q){const b=lb(lab(g,QT,R0.x0,R0.y0+18,{align:'left',color:ink}),'the question');B.push(b);X.unit(b,'the question');out.q=true;out.qBox=[b.x0,b.y0,b.x1,b.y1].map(r1)}
+  X.unit({x0:R0.x0-4,y0:Math.min(...tops)-(o.mk>.01?76:4),x1:R0.x1+4,y1:ya+118},'the mass line');
+  return Object.assign(out,{el:s,dots,axis:{x0:r1(ax0),x1:r1(ax1),u0,u1,pxu:Math.round(pxu*1e3)/1e3,ya:r1(ya)},labels:LB,boxes:B})}
 D.sim('massLine',(host)=>mkSim(host,{stages:ML_ST,dur:DUR(ML_ST,{},700),
   params:Object.fromEntries(ML_ST.map(s=>[s,{mk:ML_P[s].mk}])),scene:s=>s==='sum'?'sum':ML_P[s].el,
   draw(g,p,I,X){const {R}=X,s=I.stage,P=ML_P[s],CW=360,R0=P.co?{x0:R.x0,y0:R.y0,x1:R.x1-CW-30,y1:R.y1}:R;
-    const f=mline(g,X,R0,P.el,{mk:p.mk,q:s==='cu-q'}),B=f.boxes;delete f.boxes;
+    const f=mline(g,X,R0,P.el,{mk:p.mk,q:s==='cu-q',gut:P.el==='Cu'}),B=f.boxes;delete f.boxes;
     /* the summary's callouts: a label line (wrapped), then a word chip (wrapped) */
     if(P.co){const x=R.x1-CW,items=ML_CO.map(([l,ch])=>{const L=l?wrapLab(g,l,CW):[f2(avgOf(P.el))+' u'],C=wrapLab(g,ch,CW-36);return {L,C,h:L.length*42-6+12+wchipH(C)}}),H=items.reduce((a,b)=>a+b.h,0)+28*(items.length-1);
       let y=R.y0+Math.max(0,(R.H-H)/2);f.callouts=[];
       items.forEach((it,i)=>{const lb=it.L.map((t,j)=>lab(g,t,x,y+18+j*42,{align:'left',color:i===2?g.c('warm'):g.c('ink')})),yc=y+it.L.length*42-6+12,cb=wchip(g,it.C,x,yc,{align:'left',top:true});
-        const u={x0:x-4,y0:y-4,x1:Math.max(cb.x1,...lb.map(b=>b.x1))+4,y1:cb.y1+4};B.push(...lb,cb);X.unit(u,'the callout: '+it.L.join(' '));f.callouts.push({label:it.L.join(' '),chip:it.C.join(' ')});y=u.y1+24})}
+        const u={x0:x-4,y0:y-4,x1:Math.max(cb.x1,...lb.map(b=>b.x1))+4,y1:cb.y1+4};B.push(...lb,cb);X.unit(u,'the callout: '+it.L.join(' '));[...lb,cb].forEach(b=>f.labels.push({item:'the callout: '+it.L.join(' '),box:[b.x0,b.y0,b.x1,b.y1].map(r1)}));f.callouts.push({label:it.L.join(' '),chip:it.C.join(' ')});y=u.y1+24})}
     f.fits=fitsR(R,B);return f}}));
 })();
 </script>

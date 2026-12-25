@@ -89,6 +89,8 @@ const WANT={baskets:3,tile:2,amu:2,massSpec:3,spectrum:7,isoJar:3,massLine:4};
     ok(`${key}: no green or red token (--ok ${C.ok}, --bad ${C.bad}) in any fill, line or text`,!cols.includes(C.ok)&&!cols.includes(C.bad));
     v.ev.map((e,j)=>[e,j]).filter(([e])=>e[0]==='text'&&WORD_CHIPS.includes(e[2])).forEach(([e,j])=>{const f=v.ev.slice(0,j).reverse().find(x=>x[0]==='fill');
       ok(`${key}: the word chip "${e[2]}" --ink (${e[1]}) on --card2 (${f&&f[1]})`,e[1]===C.ink&&f&&f[1]===C.card2,{text:e[1],fill:f&&f[1]})});
+    /* the labels' places (review 01-bench, fixes 1 to 4), in this room */
+    if(F.LAYOUT[k]){let rows;try{rows=F.LAYOUT[k](m)}catch(e){rows=[['the labels\' places ('+e.message+')',false]]}rows.forEach(([n,p,i])=>ok(`${key}: ${n}`,p,i))}
     floors.push({stage:key,minFont:v.minFont,minShape:m.minShape,discMin:v.discs.length?r1(2*Math.min(...v.discs.map(d=>d.r))):null,discLabel:isFinite(lg)?r1(lg):null,units:v.units,panel:v.panel.min,room:m.room||null,R:m.R||null})}
   /* the per-stage facts of section 4 (facts.js STAGES) */
   for(const [sim,stage,fn] of F.STAGES){const m=metas[sim+':'+stage]||{missing:true};let out;try{out=fn(m)}catch(e){out=[`${sim} ${stage}: the facts (${e.message})`,false]}ok(out[0],out[1],out[2])}
