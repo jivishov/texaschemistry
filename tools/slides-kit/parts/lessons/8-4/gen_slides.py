@@ -51,9 +51,13 @@ def frames(sid, fr):
 # the number after it; then the powers as <sup>
 SUPD, SUBD = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻', '₀₁₂₃₄₅₆₇₈₉'
 UNITS = r'cm²|mm²|cm|mm|mg/L|g/mL|mL|g|°C|min|s'
+# TAILS: the last two words of a block that the pretty wrap still leaves as a one-word last line (handoff-8-2 lesson 16), joined
+TAILS = ['grains? Why?', 'dissolve faster?']
 def nb_text(t):
     t = re.sub(rf'([\d{SUPD}]\.?) ({UNITS})(?![\w/²³])', r'\1&nbsp;\2', t)
     t = re.sub(r'(\S) ([÷×−+=]) ([\d(])', r'\1&nbsp;\2&nbsp;\3', t)
+    for k in TAILS:
+        t = t.replace(k, k.replace(' ', '&nbsp;'))
     return t
 def sup_text(t):
     t = re.sub(f'[{SUPD}]+', lambda m: '<sup>' + m.group(0).translate(str.maketrans(SUPD, '0123456789+−')) + '</sup>', t)
@@ -235,7 +239,7 @@ S.append(slide('s03','t-launch','Sugar in hot tea and iced tea','Launch','Readin
 ''' + '\n'.join(f'      <p class="line" id="s03-l{k}"{(" data-label=" + js(l)) if l else ""}>{t}</p>' for k, (t, l) in enumerate(LL)) + f'''
     </div>
     {mcaps('s03-sim', [0], 's03-band')}</div>
-    <div class="qrow" id="s03-pr" data-label="predict, write 60 s"><div class="card"><p class="big">A little later, which tea still shows grains? Why?</p><ol class="frames"><li>I think grains stay in the {GAP} tea because {GAP}.</li></ol></div><div class="timer"></div></div>
+    <div class="qrow" id="s03-pr" data-label="predict, write 60 s"><div class="card"><p class="big">A little later, which tea still shows grains? Why?</p><ol class="frames"><li>I think grains stay in the {GAP} tea <span class="nw">because {GAP}.</span></li></ol></div><div class="timer"></div></div>
     <div class="card reg" id="s03-tp" data-label="CK-12"><p class="tag">CK-12</p><p>Tea "usually has to be stirred for a while" to dissolve all the sugar.</p></div>
     <div class="card reg" id="s03-tq" data-label="two questions"><p class="tag">Two questions</p><p>Two questions hide here. How much can the tea hold? How fast does sugar dissolve?</p></div>
     <div class="card dq reg" id="s03-dq" data-label="driving question"><p>{DQ3[0]}<br>{DQ3[1]}<br>{DQ3[2]}</p></div>''',
@@ -625,7 +629,7 @@ YD = [('1. 220 g of sugar in 100 g of water at 20 °C (203.9 g per 100 g). How m
       ('2. 200 g of sugar in 80 g of water at 50 °C (260.4 g per 100 g). Can it all dissolve?',
        f'{GAP} g × 100 g ÷ {GAP} g = {GAP} g per 100 g. {GAP} {GAP} g: {GAP}.', eqline('200 g × 100 g ÷ 80 g = 250 g per 100 g') + '. Below 260.4 g: yes, given time.'),
       ('3. 300 g of sugar in 120 g of water at 30 °C (219.5 g per 100 g). How much stays solid?',
-       f'{GAP} g of water holds {GAP} g × {GAP} ÷ 100 = {GAP} g. {GAP} g − {GAP} g = {GAP} g.', '120 g of water holds ' + eqline('219.5 g × 120 ÷ 100 = 263.4 g') + '. ' + eqline('300 g − 263.4 g = 36.6 g') + '.')]
+       f'{GAP} g of water holds {GAP} g × {GAP} ÷ 100 = {GAP} g. {GAP} g − {GAP} g <span class="nw">= {GAP} g.</span>', '120 g of water holds ' + eqline('219.5 g × 120 ÷ 100 = 263.4 g') + '. ' + eqline('300 g − 263.4 g = 36.6 g') + '.')]
 ydr = '\n'.join(f'        <tr><td><span class="yq">{q}</span><span class="yfa"><span class="yf" id="s19-f{k+1}">{f}</span><span class="slot ya" data-b="s19-a{k+1}" data-label="answer {k+1}">{a}</span></span></td></tr>' for k, (q, f, a) in enumerate(YD))
 S.append(slide('s19','t-example w58','Checking a recipe: I do, we do, you do','Practice','Reading §8.4.3',f'''    <div class="leftcol"><div class="stack">
       {sim('s19-sim','trace','A chart from 0 to 250 grams per 100 grams of water against time from 0 to 400 model units. A stirred jar of 300 grams of sugar in 150 grams of water at 20 degrees Celsius, 200 grams per 100 grams, levels off at 200 grams, below the solubility of 203.9 grams. Then a stirred jar of 90 grams of sugar in 40 grams of water at 30 degrees, 225 grams per 100 grams, levels off at the solubility, 219.5 grams.')}
@@ -635,11 +639,11 @@ S.append(slide('s19','t-example w58','Checking a recipe: I do, we do, you do','P
 ''' + '\n'.join(f'        <li><span class="k">{k+1}.</span><span>{b}</span></li>' for k, b in enumerate(STEPS3)) + f'''</ol></div>
       <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
         <li id="s19-i1" data-label="I do: question">300 g of sugar goes into 150 g of water at 20 °C. Can it all dissolve?</li>
-        <li id="s19-i2" data-label="I do: scale">{eqline('300 g × 100 g ÷ 150 g = 200 g per 100 g')}</li>
+        <li id="s19-i2" data-label="I do: scale">{eqline('300 g × 100 g ÷ 150 g = 200 g')} per 100 g</li>
         <li id="s19-i3" data-label="I do: compare">Below 203.9 g: yes, all of it, though slowly.</li></ol></div>
       <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
         <li id="s19-w1" data-label="we do: question">90 g of sugar goes into 40 g of water at 30 °C. How much stays solid?</li>
-        <li id="s19-w2" data-label="we do: scale">{eqline('90 g × 100 g ÷ 40 g = 225 g per 100 g')}. Above 219.5 g.</li>
+        <li id="s19-w2" data-label="we do: scale">{eqline('90 g × 100 g ÷ 40 g = 225 g')} per 100 g. Above 219.5 g.</li>
         <li id="s19-w3" data-label="we do: what it holds">40 g of water holds {eqline('219.5 g × 40 ÷ 100 = 87.8 g')}.</li>
         <li id="s19-w4" data-label="we do: solid">{eqline('90 g − 87.8 g = 2.2 g')} stays solid.</li></ol></div>
       <div class="ydw" id="s19-yd" data-label="you do">
@@ -753,7 +757,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
           <div class="acc">
             <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
               <li id="s24-f1">The iced tea is not full. The sugar only {GAP}.</li>
-              <li id="s24-f2" data-label="evidence">Water at 0 °C holds {GAP} g of sugar per 100 g. The model tea has only {GAP} g.</li>
+              <li id="s24-f2" data-label="evidence">Water at 0 °C holds {GAP} g of sugar per 100 g. The model tea has <span class="nw">only {GAP} g.</span></li>
               <li id="s24-f3" data-label="reasoning">Cold water molecules have less {GAP}. They hit the sugar {GAP}.</li>
               <li id="s24-f4">Stirring would bring {GAP} to the sugar.</li>
             </ol>
@@ -810,7 +814,7 @@ html = '<main id="stage">\n<div id="prog"><i></i></div>\n' + SPRITE + '\n' + '\n
 </body>
 </html>
 '''
-assert '…' not in html and '...' not in html and '\u2014' not in html
+assert '\u2026' not in html and '...' not in html and '\u2014' not in html
 open(OUT, 'w', encoding='utf-8').write(html)
 # budget.json: each slide's minutes, the sum of its frames' t (B11)
 BUD = {k: round(sum(v), 3) for k, v in TIMES.items()}

@@ -121,7 +121,7 @@ const REG=JSON.parse(fs.readFileSync(path.join(__dirname,'../../../registry.json
   /* 4. words that belong to later lessons, and marks the student text never uses */
   const later=/molarit|\bmolar\b|electrolyte|precipitat|enthalpy|solubility rule|\bkJ\b|\d M\b|Honors|equilibri|δ/i;
   const wb=FR.filter(x=>later.test(all(x))).map(x=>`${x.sid} f${x.f}`);ok('no word of a later lesson, no Honors fact and no δ mark on any slide or canvas',!wb.length,wb);
-  const mk=FR.filter(x=>/…|\.\.\.|\u2014/.test(all(x)+x.note)).map(x=>`${x.sid} f${x.f}`);ok('no ellipsis and no long dash in the text, on a canvas or in a frame\'s note',!mk.length,mk);
+  const mk=FR.filter(x=>/\u2026|\.\.\.|\u2014/.test(all(x)+x.note)).map(x=>`${x.sid} f${x.f}`);ok('no ellipsis and no long dash in the text, on a canvas or in a frame\'s note',!mk.length,mk);
   const cl=[...new Set([].concat(...FR.map(cvs)))].filter(t=>sents(t).some(q=>words(q)>14));ok('every canvas sentence is 14 words or fewer',!cl.length,cl);
   /* 5. predictions: [slide, the question, words of the outcome]: asked before the outcome shows, and no cue names it while it is open */
   const PRED=[['s02','Which dries first?',/open towel is dry/],['s02','lose more water, or lose it sooner?',/both are dry/],['s03','which tea still shows grains?',/grains swirl/],

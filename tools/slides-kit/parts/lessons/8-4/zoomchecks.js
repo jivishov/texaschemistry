@@ -1,5 +1,5 @@
 // Lesson 8.4: the explicit zoom checks, run by audits/zoom.js after its generic checks (8.3's shape). rec: one row per zoomed state
-// {s, f, i, n, kind, label, id, mode, fill, …}; has(s,f,pred) and cnt(s,f,pred) look rows up. Slides from 1, frames from 0, as
+// {s, f, i, n, kind, label, id, mode, fill and the rest}; has(s,f,pred) and cnt(s,f,pred) look rows up. Slides from 1, frames from 0, as
 // gen_slides.py numbers them. Every slide carries at most one host. On the cover frames (a rule card, a card, a table, a check that
 // stands alone) the host is hidden and the cover is the unit. The unit names are those of sims.html (meta().units).
 const rg=(a,b)=>[...Array(b-a+1).keys()].map(i=>a+i);

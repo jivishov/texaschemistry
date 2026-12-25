@@ -75,7 +75,7 @@ for typ, stages in ORDER:
                     parts.append(f'<div class="card band fband" data-zoom="none"><div class="stack"><p class="line" data-zoom="none">{label}<br>{TWO}</p></div>{caps(hid, ks)}</div>')
                     fr.append(f"{{{st}label:'{stage}',t:0.1}}")
                 elif r == 'ex':
-                    parts = [f'<div class="leftcol"><div class="stack">{host}</div>{caps(hid, ks)}</div>', f'<div class="acc"><div class="card" data-zoom="none"><p class="tag">Bench</p><p>{label}</p></div></div>']
+                    parts = [f'<div class="leftcol"><div class="stack">{host}</div><div class="capgrp" data-zoom="none">{caps(hid, ks)}</div></div>', f'<div class="acc"><div class="card" data-zoom="none"><p class="tag">Bench</p><p>{label}</p></div></div>']
                     fr.append(f"{{{st}label:'{stage}',t:0.1}}")
                 elif r == 'sum':
                     bodycls = ' s13g'
