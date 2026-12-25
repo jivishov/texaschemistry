@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 01 (1.2): plan revision 2 done (review 00); brief 01 written; the implementer builds the bench and the deck
-waiting_for: the implementer (in-session agent, step 01)
+step: 01a (1.2): deck built (report 01, md5 dcbf2aec…); review 01 found seven items; plan revision 3; fix brief 01a; the implementer fixes
+waiting_for: the implementer (in-session agent, step 01a)
 
 ## Handoff to a new orchestrator session
 
@@ -8,6 +8,7 @@ waiting_for: the implementer (in-session agent, step 01)
 
 **Update, step 01 started:** plan revision 2 (`workshop/plan/1-2.md`, after review `workshop/reviews/00-plan-1-2.md`) and brief `workshop/briefs/01-deck-1-2.md` are on the branch. The implementer works in three phases and pushes a checkpoint after each (`workshop/artifacts/01/progress.md`). If this session stops, a new orchestrator reads the branch, `progress.md` and the brief, and starts a new implementer on the brief from its last checkpoint.
 
+**Update, step 01a started:** step 01 built the deck (afdac12c; `unit1/slides-1-2.html` md5 dcbf2aecbc295d3d78de5816846acfac; suite 22 of 23, xcheck only on the old blueprint lines). Review `workshop/reviews/01-deck-1-2.md` found seven items: a box spill on 13.8, a repeated check on slides 11 and 12, no water in dish B's boxes, slide 2's footer, slide 4's Q3 lengths, a one-word line on slide 26 and slide 14's bank. Plan revision 3 fixes the plan's own two (slide 12's check, slide 4's Q3) and slide 2's footer. Fix brief `workshop/briefs/01a-fix-1-2.md`; progress in `workshop/artifacts/01a/progress.md`. After 01a: review 01a, then the GATE MESSAGE below.
 
 To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 1.2 lines at the end), then `lessons/1-2.md` and `plan/1-2.md` if they exist, and continue at the step named above.
 
