@@ -1,6 +1,6 @@
-turn: implementer
-step: 02 (the teacher accepted deck 80317d1e at the gate; main 745ebed2 merged at d0b82b11; Slides links and unit.json on at 7d9bf6f9; brief 02-final-9-1.md issued; the implementer runs the dark theme, the matrix and the final suites)
-waiting_for: workshop/reports/02-final-9-1.md
+turn: orchestrator
+step: merge (review 02 accepted the final step at 424a5d37: deck 80317d1e unchanged, final suite 23 of 23 in both themes with the matrix, no small-screen waiver; merge prep and the merge into main by the teacher's merge steps)
+waiting_for: nothing (main is free for 9.1 since 11.1's merge at dea4eb5)
 
 ## Handoff to a new orchestrator session
 
