@@ -1,0 +1,42 @@
+/* ===== Lesson 8.6 deck only (inserted into the shared head at build time); rules copied from parts/lessons/8-3/css.css (css-83) where
+   marked, ids adapted; the rest new for 8.6 ===== */
+/* Unit 8 tokens (docs/handoff-8-1.md, the Unit 8 color code), css-81 lines 6 and 7 byte for byte, as css-83 copies them: fills, never
+   text colors, always with a word: the solvent and the solute. The dark theme's --e as css-81 (a concentration: M and mg/L in 8.6) */
+:root{--solvent:#d6eaf6;--solute:#f6e3c0;--npliq:#ecebe4;--ethanol:#e6dcf3;--oil:#efcf5a;--mud:#a9805a;--rock:#c9c4b6}
+:root[data-theme="dark"]{--solvent:#1d3f52;--solute:#54431f;--npliq:#34382f;--ethanol:#40345a;--oil:#8f7420;--mud:#5e442c;--rock:#46463f;--e:#cc99ff}
+/* 8.3's --temp, copied (only "at 25 °C" on slide 12); new in 8.6 (plan 8-6 section 3), two fills and no text color: --conc, a solution's
+   tint mixed from --solvent toward it (deeper for more concentrated; its hue within 3° of --e's, 4.41 : 1 on --solvent at full strength),
+   used only where solutions are compared, never the only sign; --dye, the hook's dyed plant food (hue 101° light, 102° dark: 53° or more
+   from every code hue and from --solvent). At full strength each is 4.2 : 1 or more on --slide and --card in both themes
+   (docs/handoff-8-6.md, the contrast table) */
+:root{--temp:#b05500;--conc:#8848cc;--dye:#3f8a1c}
+:root[data-theme="dark"]{--temp:#ff9a52;--conc:#b98af0;--dye:#7fd65a}
+/* wide concept slides (css-83): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption (34 px)
+   under them. b<C><M>: C caption-row lines and M model-caption lines */
+.t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}.t-concept.wide .ptrow.b11{height:106px}
+.t-concept.wide .ptrow.b12{height:150px}.t-concept.wide .ptrow.b21{height:168px}.t-concept.wide .ptrow.b22{height:210px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack,.ptrow>.capgrp>.stack{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow .caprow.c40{font-size:40px}
+.ptrow sup{top:-.35em}
+.ptrow>.simcap.blk:not(.on),.capgrp>.simcap.blk:not(.on){display:none}.ptrow>.capgrp{display:flex;flex-direction:column;gap:2px}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+.sidecol .simcap{text-align:left}
+.sidecol .check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}.sidecol .check .q{font-size:40px}
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w58.yd>.body{grid-template-columns:minmax(0,1fr)}.t-example.w58.yd .leftcol{display:none}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+#s13>.body,.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}
+.t-hook .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}
