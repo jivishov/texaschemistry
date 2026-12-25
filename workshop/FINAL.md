@@ -1,71 +1,133 @@
-# FINAL: Unit 3, Lesson 3.2 deck (Atomic radius and ionization energy)
+# FINAL: Unit 2, Lesson 2.3 deck (Average atomic mass)
 
 ## The workshop
-- **Branch:** `claude/workshop-unit3-3-2`, made from main `745ebed`. It merged main once, after the gate (`1914f85`, decks 9.1 and 11.1, at `199af1b`).
+- **Branch:** `claude/workshop-unit2-2-3`, made from main `b94da3e2`. After the gate it merged main once: `e92ceec2`, with decks 8.5, 9.1, 11.1 and 3.2, at `2d0f8d5f`.
 - **How it ran:** per `workshop/ORCHESTRATOR.md`, in-session and in lean mode.
-  - The orchestrator wrote the lesson sheet, the plan with its fidelity review (revisions 2 and 3), briefs 01, 01a and 02, the reviews, the gate message, the merges and the merge prep.
-  - An implementer agent built the bench and the deck, ran fix round 01a and the final step 02.
-- **The teacher's word:** the session that started this workshop, `session_01QHCxikrnbo4yQrit3GAVzQ`, relayed the teacher's start message (seven notes, among them the screen rule) and the teacher's reply to the gate. Those messages counted as the teacher's word.
-- **The rejected deck:** the old `unit3/slides-3-2.html` (md5 `9e32de26f55e9b12d431d0464282f617`, 247,506 bytes) was moved unread to `unit3/old-slides/slides-3-2.html` at setup and never opened. `unit3/slides-3-3.html` and `3-4.html` were left alone.
-- **Process slips against the shell rule**, none with any effect beyond what is listed: the build agent once ran `rm -f` on a variable path (it deleted three images it had just made, nothing else); the orchestrator and the step 02 agent each once wrote an empty heredoc in a Bash command (it ran nothing).
+  - The orchestrator wrote:
+    - the lesson sheet;
+    - the plan, with its fidelity review and revision 2;
+    - briefs 01, 01a and 02;
+    - the reviews of the bench, the deck, the fix round and the final step;
+    - the gate message, the merges and the merge prep.
+  - One implementer agent built the bench and the deck, ran fix round 01a, and then ran final step 02.
+- **The teacher's word:** the session that started this workshop, `session_01QHCxikrnbo4yQrit3GAVzQ`, relayed two messages, and those counted as the teacher's word:
+  - the start message, with its notes and the screen rule;
+  - the teacher's reply to the gate.
+- **The rejected deck:** the old `unit2/slides-2-3.html` was moved unread to `unit2/old-slides/slides-2-3.html` at setup and never opened. `unit2/slides-2-4.html` and `2-5.html` were left alone.
+- **Process slips,** none with any effect beyond what is listed:
+  - In step 01 the implementer sent the managing session two progress messages with `send_message`, against the rule. The managing session noticed, and brief 02 repeated the rule.
+  - The implementer once ran an empty heredoc in a Bash command. It ran nothing.
 
-**Status:** merged into `main` on 2026-12-25 as merge commit **`18418eb`** (`--no-ff`, of branch commit `93dae2a`, on top of main `1914f85`). Deck md5 `2660c64ddefbbe54c6524b6397f1781d`; final suite 23 of 23; all 32 registered decks rebuild byte-identical on the merged tree. After the gate only step 02's files changed (blueprint numbers, Slides links and `unit.json`, handoff, README lines, this file); the deck did not. The teacher's reply to the gate, 2026-12-25, says:
+**Status:** merged into `main` on 2026-12-25 as merge commit **`55e07745`**. It was a `--no-ff` merge of branch commit `26f04ac3` on top of main `e92ceec2`, which had not moved since `2d0f8d5f`.
+- Deck md5 `a79b1c777fd90221c2c0d9db35c74053`.
+- Final suite 23 of 23.
+- All 33 registered decks rebuild byte-identical on the merged tree, and the registry has 33 entries, each once.
+- After the gate, step 02's files changed: the blueprint number, the Slides links and `unit.json`, the handoff, the README lines and this file. The deck changed only by the two layout fixes below.
 
-> "Accept. Go ahead with step 02. No changes to the deck (md5 2660c64ddefbbe54c6524b6397f1781d). [...] Judgment calls 1 to 9 stand, including the cover line, the halo on the highlight ring and the gaps kept as gaps. Open items 3, 4 and 5 stay as they are."
+The teacher's reply to the gate, 2026-12-25 19:25 UTC:
 
-The same reply allowed the merge into main after step 02 without a further gate, if the final suite passed and the orchestrator's review accepted it. Both hold: the final suite passes 23 of 23 and review 02 accepts step 02.
+> "accept. Run the final step. No changes to the deck (md5 5869256e27cef0334d5c8ce315d6b900). [...] All correct. Judgment calls 1 to 9 stand [...]. Open item 2 (single words on last lines) stays as it is."
+
+The same reply allowed the merge into main after step 02 without a further gate, on two conditions: that the final suite passed and that the orchestrator's review accepted it. Both hold. The final suite passes 23 of 23, and review 02 accepts step 02.
+
+## Changed after the gate
+The reply allowed one kind of fix: "a finding at laptop or projector size is fixed, words unchanged where possible, and recorded in FINAL.md". Step 02 found two such findings and fixed them. No audit had caught either. Each fix is one CSS rule in `parts/lessons/2-3/css.css`, and neither changes a word.
+
+1. **Word-bank chips, slides 14, 15 and 17, frame 3.**
+   - **Problem:** the isotope names in the chips ("carbon-12", "chlorine-35", "chlorine-37") drew a second pill inside the chip. Fix round 01a had wrapped those names in `.isn` spans, and the kit's `.bank span` rule styled them as chips of their own. The gate deck had this defect.
+   - **Fix:** each chip is now one pill. Text and positions are unchanged; only the three chips' widths changed.
+2. **Option rows in zoomed cards: slide 4 frame 0 zoom 2, slide 8 frame 5 zoom 1, and slide 17 frames 1 and 2 zoom 1.**
+   - **Problem:** at every laptop and projector size, the last option ran into the card's padding up to its border. On slide 17 the answer's tick stood across the border.
+   - **Fix:** the row now keeps the card's inner margin, so the zoom scales a little smaller. The rule applies only in a zoomed card, so slides that are not zoomed are unchanged.
+
+Before and after shots and diffs are in history at the step 02 commit `d8fe7ebf`, in `workshop/artifacts/02/fix-bank/` and `fix-zoomrow/`. The same zoomed option-row defect shows in 4 of 2.2's zoomed states, which were left untouched (see Open items).
 
 ## What is on the branch
 
-### The deck, `unit3/slides-3-2.html`
-It replaces the rejected deck. It is the second rebuilt Unit 3 deck; it keeps 3.1's color code and adds the colors of radius and ionization energy and of the atom model.
-- **Size:** 25 slides and 169 frames, with 6 animations (`pom`, `trio`, `bond`, `graph`, `ptable`, `atom`) and 42 stages. Every stage opens at rest and plays on the next press.
-- **Checks:** 10 graded checks, on slides 6 to 11 and 14 to 17, with answers B C A C B A C A B C: six slide items and four of the reading's bank items. There are also 3 Predict-now questions on slide 4 (A, C, B), answered on slide 23.
-- **Periods:** slides 1 to 12, 42.0 min (objectives 3.2.1 and 3.2.2: radius), and 13 to 25, 46.25 min (3.2.3 and 3.2.4: ionization energy, ranking).
-- **Closing slides:** the I do / we do / you do on 18, the checkpoint routine and checkpoints on 19 to 22, predictions and the CER exit ticket on 23, the self-rating on 24, and "Next" on 25.
-- **Hook and launch:** the hook is two pom-poms on a ruler (no hard edge: measure center to center, take half). The launch is the reading's three atoms (lithium, fluorine, potassium) to scale, with the driving question.
-- **Build:** made by `python3 tools/slides-kit/build.py 3 2` and never hand-edited.
-- **md5 `2660c64ddefbbe54c6524b6397f1781d`** (301,509 bytes). The orchestrator's own rebuild reproduces it.
+### The deck, `unit2/slides-2-3.html`
+It replaces the rejected deck. It is the third rebuilt Unit 2 deck, and it keeps the Unit 2 color code with no new token.
+- **Size:** 19 slides and 95 frames.
+- **Animations:** seven (`baskets`, `tile`, `amu`, `massSpec`, `spectrum`, `isoJar`, `massLine`), with 24 stages. Two stages play, each for 1 s: the spectrometer's beam and the jar's sort.
+- **Checks:** 8 graded checks on 6 slides (6, 7, 8 twice, 9, 10 twice, 11), with answers B, A, C, B, C, B, A, C. There are also 3 Predict-now questions on slide 4 (B, A, C), answered on slide 17. The registry says `"checks": 6` because xcheck counts the slides that hold a check.
+- **Period:** one, 46.5 min, as the blueprint's lesson map gives it.
+- **The worked example:** the I do / we do / you do on slide 9 (the boron you do has number-only options and a 60 s timer).
+- **Closing slides:**
+  - the checkpoint routine and three checkpoints on 13 to 16;
+  - the predictions and the CER exit ticket on 17;
+  - the self-rating on 18;
+  - "Next" on 19.
+- **Hook and launch:** the hook is points per basket. Whole baskets of 2 and 3 points in a 3 : 1 mix average 2.25. The launch is the reading's chlorine tile, 35.45, with the driving question.
+- **The drawings, each checked at full size for physical sense, with bench geometry assertions:**
+  - the hoop in front view;
+  - the mass spectrometer, with paths straight through the slits and curved only inside the magnet. The split is exaggerated and captioned "Simplified. The bend is exaggerated, and the real beam is invisible.", and a "Simulation only." badge is shown;
+  - the jar of 100 chlorine atoms;
+  - carbon-12 with its 12 u bar.
+- **Build:** made by `python3 tools/slides-kit/build.py 2 3` and never hand-edited.
+- **md5 `a79b1c777fd90221c2c0d9db35c74053`** (276,223 bytes). The orchestrator's own rebuild reproduces it.
 - **Deck history:**
 
   | Step | md5 | Change |
   |---|---|---|
-  | 01 | `cbe1ef2a…` | first build |
-  | 01a | `2660c64d…` | Fix round 01a (review 01):<br>F1: the cover's prose read at FK 12.3 (the reading's 20-word driving question alone); a line under the question ("Atoms differ in size. They differ in how tightly they hold electrons. We find the pattern, then explain it.") brings it to 6.7, and the card has its `reg` class back; the key strip is slightly tighter to fit.<br>F2: slide 17's three rankings stay on one line, in the frame and zoomed. |
-  | 02 | `2660c64d…` | unchanged: no audit failed at laptop or projector size in either theme, so no fix |
+  | 01 | `f7ae9e1a…` | first build (bench first, then the deck) |
+  | 01a | `5869256e…` | six text fixes from review 01: cognates and isotope names kept whole, numbers kept with their units, "average = ?", the stem of `m-r9`, and option C in the bank's wording. Slide 8's card was kept (readability) |
+  | 02 | `a79b1c77…` | the two layout fixes above: one pill per word-bank chip, and zoomed option rows that keep the card's margin. No word changed |
 
-### The lesson parts, `tools/slides-kit/parts/lessons/3-2/`
-- **`sims.html`:** the six animations and their 42 stages.
-- **`css.css`:** 3.2's color tokens (`--rad`, `--ien`, `--pom1`, `--pom2`, both themes) and layouts.
-- **`gen_slides.py`:** writes `slides.html` and `budget.json`.
-- **The checks:** `chem.js` (183 assertions, with `facts.js` re-deriving every value from the reading's data), `zoomchecks.js`, and the bench (`gen_scratch.py`, `scratch.html`, `scratch-check.js`: 426 assertions on all 42 stages, with geometry assertions for the hook and the to-scale models).
+### The lesson parts, `tools/slides-kit/parts/lessons/2-3/`
+- **`sims.html`:** the seven animations and their 24 stages.
+- **`css.css`:** 2.3's layouts. The cognates and isotope names use `nowrap`, plus the two step 02 rules.
+- **`gen_slides.py` and `content23.py`:** these write `slides.html` and `budget.json`.
+- **The checks:**
+  - `chem.js` has 149 checks, with `facts.js` re-deriving every value from the reading's data;
+  - `zoomchecks.js`;
+  - the bench (`gen_scratch.py`, `scratch.html`, `scratch-check.js`) has 550 assertions on all 24 stages, the geometry of the hoop, the spectrometer and the jar included.
 
 ### Other files
-- **The registry:** one new entry, 3.2 (form `unit5`, `checks` 10).
-- **The blueprint, `unit3/blueprint.html`:** numbers only, nine numbers on seven lines: section `l32`'s four Slides cells (6 to 8, 9 to 11, 14 to 16, 17), its deck line ("CER exit ticket 23, self-rating 24") and the two C.5(C) matrix rows ("Deck 3.2, slides 6 to 11, 17"; "Deck 3.2, slides 14 to 17; Deck 3.3, slides 9 to 13").
-- **`unit3/old-slides/README.md`:** its active-deck line names 3.1 and 3.2.
-- **`tools/slides-kit/README.md`:** additions only (3.2's lines beside 3.1's, and "and 3.2" in the `gen_scratch.py` row).
-- **`tools/slides-kit/docs/handoff-3-2.md`:** new. It records 3.2's color additions with contrast in both themes, the atom model's geometry, the to-scale rules, the gaps-not-zeros rule, the cover line, the layout lessons and what 3.3 and 3.4 reuse.
-- **The Slides links are on:** the Unit 3 page's 3.2 tile; the lesson page's top-bar button; `"3.2": "slides-3-2.html"` in `mockups/ui2/units/3/unit.json`.
-- **`workshop/`:** this workshop's ASSIGNMENT, status, log, lesson sheet, plan, briefs, reports and reviews. Its `artifacts/` folder is removed in the merge prep. Its files stay in history at `ebb50a1`: the bench, contact and zoom sheets of steps 01, 01a and 02, the md5 tables, the contrast table and the suite logs.
+- **The registry:** one new entry, 2.3: form `unit2`, section `l25`, next `case`, `checks` 6.
+- **The blueprint, `unit2/blueprint.html`:** one number. The 2.3 block's "Deck: 21 slides" is now "Deck: 19 slides".
+- **`unit2/old-slides/README.md`:** two lines for the moved deck.
+- **`tools/slides-kit/README.md`:** additions only, 2.3's lines beside 2.2's.
+- **`tools/slides-kit/docs/handoff-2-3.md`:** new. It covers:
+  - the deck facts, the animations, the color code with contrast in both themes, the drawings and their assertions, the data, the Unit 2 form, the layout lessons, and what 2.4 and 2.5 reuse;
+  - a section for the kit's owner on zoomed text the audit does not measure (below).
+- **The Slides links are on:**
+  - the Unit 2 page's 2.3 tile;
+  - the lesson page's top-bar button;
+  - `"2.3": "slides-2-3.html"` in `mockups/ui2/units/2/unit.json`.
+- **`workshop/`:** this workshop's ASSIGNMENT, status, log, lesson sheet, plan, briefs, reports and reviews.
+  - Its `artifacts/` folder is removed in the merge prep.
+  - Its files stay in history at `d8fe7ebf`: the bench, contact and zoom sheets of steps 01 and 02, the md5 tables, the contrast tables and the suite logs.
 
 ## Verification (step 02, before the merge)
-- **Final suite:** `suite.py 3 2 --theme both --matrix --strict-gaps --small-screens-warn` passes **23 of 23** (2,358 s) on deck `2660c64d`.
-  - The walk shoots 169 of 169 frames at rest in both themes, none at the ceiling; back 169 of 169 in both themes.
-  - Zoom: 692 states in each theme, minimum fill 61%, 0 bare-text lines out in 1,922 re-flowed states. The matrix's 12 cells per theme (tablet 1024 × 768; laptop 1366 × 768 and 1536 × 864; projector 1920 × 1080; each at ×1, ×1.25, ×1.5) have 202 states each, with 0 fails and 0 gap warnings in both themes.
-  - Layout finds 0 overlaps and 0 clipped in both themes. chem passes 183 in both themes. supgap checks 14 pairs. Bench 426 of 426.
-  - Timing is 42.0 and 46.25 min. Click: 10 checks, 3 Predict-now questions, 52 assertions.
-  - xcheck passes **102 of 102** on the repo blueprint (one assertion per slide the `l32` cells and the two C.5(C) rows name).
-- **Contrast:** the lowest slide text pair is 5.61 (light) and 6.96 (dark); every ramped symbol is at least 4.77 to 1 on its fill; the highlight ring on its halo 7.85 or more.
+- **Final suite:** `suite.py 2 3 --theme both --matrix --strict-gaps --small-screens-warn` passes **23 of 23** (1,722.9 s) on deck `a79b1c77`.
+  - **Walk:** 95 of 95 frames at rest in both themes, 0 at the ceiling. Back passes 95 of 95.
+  - **Zoom:** 407 states in each theme, with a minimum fill of 63%. 0 bare-text lines are out in 1,286 re-flowed states.
+  - **Matrix:** 12 cells per theme, 2,208 states, 0 fails and 0 gap warnings in both themes.
+    - The cells: tablet 1024 × 768, laptop 1366 × 768 and 1536 × 864, projector 1920 × 1080, each at ×1, ×1.25 and ×1.5.
+    - By class: tablet 552, laptop 1,104, projector 552.
+  - **Layout:** 0 overlaps and 0 clipped in both themes.
+  - **Other audits:**
+    - chem passes 149 in both themes, and the bench 550 of 550;
+    - timing gives 46.5 min;
+    - click covers 8 checks and 3 Predict-now questions with 45 assertions;
+    - readability passes, with every frame at 35 prose words or fewer and grade 8 or lower.
+  - **xcheck:** 61 of 61 on the repo blueprint. On the same blueprint, 2.1 still gives 137 of 137 and 2.2 gives 92 of 92.
+- **Hand zoom** (the implementer, 1366 × 768, 1536 × 864 and 1920 × 1080, 1,221 states): no nowrap text out of a unit, and no crop cuts a drawing short.
+- **Contrast:** the lowest slide text is 5.47 : 1 in light and 7.09 : 1 in dark, with one exception, the legend's "O" swatch (see Open items).
 - **Small screens:** no finding to list as "small screen, waived by the teacher's rule".
-- **Other decks:** all 32 registered decks rebuild byte-identical after the merge of main (9.1 `80317d1e…`, 11.1 `1b309975…`).
+- **Other decks:** all 32 other registered decks rebuild byte-identical after the merge of main.
 
-## Open items (left, as the teacher's reply says)
-- The cover leaves 10 px between the key strip and the bottom of the slide body; a much wider fallback font than DM Sans or Arial would push the strip under the footer.
-- In some zoomed atom views (e.g. 18.0) a few pixels of the leader line to the radius chip show at the crop's edge; the atom itself is never cut.
-- On 14.3 the superscript minus in "e⁻ removed" renders thin at full size; readable.
-- New, seen in step 02 and left because the reply allows no deck change: 17.9's answer line reads "C. In period 3, ionization energy rises left to right: 1251, 1012, 496 kJ/mol." The values are right and in the ranking's order (Cl, P, Na), but after "left to right" a reader may expect table order. A candidate, if the teacher wants it: "C. Cl 1251, P 1012, Na 496 kJ/mol. In period 3, ionization energy rises left to right."
-- `unit3/slides-3-3.html` and `slides-3-4.html` are still the pre-rebuild decks; the blueprint's C.5(C) ionization energy row still names "Deck 3.3, slides 9 to 13" from the old 3.3 deck.
+## Open items
+- **Line ends:** a few boxes end with one word alone on their last line. They are left, as the teacher's reply says.
+- **Two zoom gaps, for the kit's owner** (`docs/handoff-2-3.md`, "For the kit's owner"):
+  - The zoom audit measures bare text in re-flowed cards. It does not see a nowrap row that runs into a card's padding up to its border. That was step 02's fix 2 here, and 2.2 has the same in 4 zoomed states, untouched because they are another lesson's.
+  - It also does not measure nowrap text in zoomed animations or columns, or text running out vertically.
+  - The handoff gives a one-line test that `audits/zoom.js` could add. The audit was not edited.
+- **The oxygen swatch:** the "O" in slide 5's legend swatch is white on the CPK oxygen red, 4.40 : 1. That is under the kit's 4.5 : 1 text rule.
+  - It is 34 px bold, which is large text under WCAG, where 3 : 1 is required.
+  - It is the same in the accepted 2.1 and 2.2 decks.
+  - Black ink would give 4.76 : 1. That is a call for the three decks together.
+- **Slide 8's card:** it says "The table shows the average atomic mass". "The periodic table lists…" scored grade 8.1 against the limit of 8, and slide 3's periodic-table tile comes first.
+- **Decks not yet rebuilt:** `unit2/slides-2-4.html` and `slides-2-5.html` are still the pre-rebuild decks.
 
 ## Merge
 Before merging, fetch main and merge it into the branch:
