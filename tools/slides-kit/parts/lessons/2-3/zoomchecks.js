@@ -40,7 +40,7 @@ module.exports=(rec,{has,cnt})=>{
       &&all(9,[8,9],['the chart','boron-10','boron-11'])&&all(9,[3,7,9],['the average'])&&none(9,[0,1,2,4,5,6,8],'the average')&&none(7,rg(4,6),'the average')],
     ['isoJar: the jar, the key and the caption on every frame (slide 8 frames 0 to 3); the lines on avg (frame 3) only',
       all(8,rg(0,3),['the jar','the key','the caption'])&&all(8,[3],['the lines'])&&none(8,[0,1,2],'the lines')],
-    ['massLine: the line and each dot with its labels on every frame (slide 10 frames 0 to 4, slide 12 frames 0 and 1); each marker (the plain mean, the average atomic mass) on every frame but cu-q (slide 10 frame 3), where "average ?" stands; each callout on sum (slide 12 frames 0 and 1)',
+    ['massLine: the line and each dot with its labels on every frame (slide 10 frames 0 to 4, slide 12 frames 0 and 1); each marker (the plain mean, the average atomic mass) on every frame but cu-q (slide 10 frame 3), where "average = ?" stands; each callout on sum (slide 12 frames 0 and 1)',
       all(10,rg(0,2),['the mass line','chlorine-35','chlorine-37','the plain mean','the average atomic mass'])&&all(10,[3,4],['the mass line','copper-63','copper-65'])&&all(10,[4],['the plain mean','the average atomic mass'])&&all(10,[3],['the question'])&&none(10,[3],'the plain mean')&&none(10,[3],'the average')
       &&all(12,[0,1],['the mass line','chlorine-35','chlorine-37','the plain mean','the average atomic mass','the callout: isotopic masses','the callout: each mass × its fraction, then add','the callout: 35.45 u'])&&none(10,rg(0,4),'the callout')]];
   return [

@@ -181,10 +181,10 @@ for(const st of Object.keys(ML)){const s=ML[st];
   S('massLine',st,m=>{const A=m.axis,xm=v=>A.x0+(v-A.u0)*A.pxu,I=ISO[s].iso,av=avgOf(s),mn=meanOf(s);
     const dots=m.dots.map((d,i)=>({dx:Math.abs(d.cx-xm(I[i].m)),k:d.area/I[i].p,d:d.d,on:d.cy+d.r<=A.ya+.5&&d.cy+d.r>=A.ya-4}));const k0=dots[0].k,big=Math.max(...m.dots.map(d=>d.d));
     const sides=m.mean&&m.avg?(m.mean.labelBox[1]<A.ya&&m.avg.labelBox[0]>A.ya)||(m.mean.labelBox[0]>A.ya&&m.avg.labelBox[1]<A.ya):null;
-    const marks=st==='cu-q'?m.mean==null&&m.avg==null&&m.q===true&&has(m,'average ?')&&!hasRe(m,/plain mean|average atomic|63\.55|63\.93/):
-      m.mean&&m.avg&&Math.abs(m.mean.x-xm(mn))<=1&&Math.abs(m.avg.x-xm(av))<=1&&m.mean.label==='plain mean '+f2(mn)+' u'&&m.avg.label==='average atomic mass '+f2(av)+' u'&&has(m,m.mean.label)&&has(m,m.avg.label)&&sides&&!has(m,'average ?');
+    const marks=st==='cu-q'?m.mean==null&&m.avg==null&&m.q===true&&has(m,'average = ?')&&!hasRe(m,/plain mean|average atomic|63\.55|63\.93/):
+      m.mean&&m.avg&&Math.abs(m.mean.x-xm(mn))<=1&&Math.abs(m.avg.x-xm(av))<=1&&m.mean.label==='plain mean '+f2(mn)+' u'&&m.avg.label==='average atomic mass '+f2(av)+' u'&&has(m,m.mean.label)&&has(m,m.avg.label)&&sides&&!has(m,'average = ?');
     const co=st==='sum'?eq(m.callouts.map(c=>[c.label,c.chip]),[['isotopic masses','read from the mass spectrum'],['each mass × its fraction, then add','a weighted average'],[f2(av)+' u','a decimal that describes the mix']]):!m.callouts||!m.callouts.length;
-    return [`massLine ${st}: ${ISO[s].name.toLowerCase()}'s dots at their masses (off by ${dots.map(d=>r2(d.dx)).join(', ')} px; within 1), sitting on the axis, their areas in proportion to the abundance (area per percent ${dots.map(d=>r1(d.k)).join(', ')}; within 2%), the larger ${big} px, the smaller ${Math.min(...m.dots.map(d=>d.d))} px (60 or more); ${st==='cu-q'?'"average ?" and no marker':'the plain mean at '+f2(mn)+' u and the average at '+f2(av)+' u (within 1 px), their labels on opposite sides of the axis'}${st==='sum'?'; the three callouts':''}`,
+    return [`massLine ${st}: ${ISO[s].name.toLowerCase()}'s dots at their masses (off by ${dots.map(d=>r2(d.dx)).join(', ')} px; within 1), sitting on the axis, their areas in proportion to the abundance (area per percent ${dots.map(d=>r1(d.k)).join(', ')}; within 2%), the larger ${big} px, the smaller ${Math.min(...m.dots.map(d=>d.d))} px (60 or more); ${st==='cu-q'?'"average = ?" and no marker':'the plain mean at '+f2(mn)+' u and the average at '+f2(av)+' u (within 1 px), their labels on opposite sides of the axis'}${st==='sum'?'; the three callouts':''}`,
       m.el===s&&m.dots.length===I.length&&dots.every(d=>d.dx<=1&&Math.abs(d.k-k0)/k0<=.02&&d.on&&d.d>=60)&&Math.abs(big-120)<=.5&&m.dots.every((d,i)=>d.name===isoName(s,i)&&has(m,f2(I[i].m)+' u')&&has(m,pctText(I[i])))&&marks&&co,{dots,mean:m.mean,avg:m.avg}]})}
 
 /* ---------- no answer on a stage a check or prediction stands on (brief A3) ---------- */
@@ -224,7 +224,7 @@ const LAYOUT={
     for(let i=0;i<Lb.length;i++)for(let j=i+1;j<Lb.length;j++)if(Lb[i].item!==Lb[j].item){const s=sepA(Lb[i].box,Lb[j].box);if(s<g){g=s;w=Lb[i].item+' and '+Lb[j].item}}
     const rows=[[`every label 24 px or more from each label of another item (${Lb.length} labels; least ${r1(g)} px, ${w})`,Lb.length>=9&&g>=24,{g,w}]];
     if(st==='cu-q'){const q=m.qBox,A=m.axis,others=Lb.filter(l=>l.item!=='the question').map(l=>l.box);
-      rows.push([`"average ?" at the panel's top left (${q.join(', ')}; left of and above every other label), outside the axis's span (the axis ${A.x0} to ${A.x1}: ${r1(A.x0-q[2])} px clear; 16 or more), so its place names no value`,
+      rows.push([`"average = ?" at the panel's top left (${q.join(', ')}; left of and above every other label), outside the axis's span (the axis ${A.x0} to ${A.x1}: ${r1(A.x0-q[2])} px clear; 16 or more), so its place names no value`,
         !!q&&q[2]<=A.x0-16&&others.every(b=>q[0]<=b[0]+.5&&q[3]<=b[1])])}
     return rows}])),
   /* fix 1: the spectrum's average above the axis, inside the plot */

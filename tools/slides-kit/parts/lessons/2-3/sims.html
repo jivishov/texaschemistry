@@ -704,7 +704,7 @@ D.sim('isoJar',(host)=>mkSim(host,{stages:IJ_ST,play:IJ_PLAY,dur:DUR(IJ_ST,{sort
    abundance (the larger 120 px across), with its name, two-decimal mass (--warm) and percent (--e) above it. cl-avg: chlorine with
    the plain mean (a dashed --muted line up from the axis, "plain mean 35.97 u" above everything) and the weighted average (a solid
    --warm pointer under the axis, "average atomic mass 35.45 u" below it): the two labels on opposite sides of the axis, 24 px or more
-   from every other label. cu-q: copper's two dots and "average ?" with no marker, at the panel's top left in a gutter left of the
+   from every other label. cu-q: copper's two dots and "average = ?" with no marker, at the panel's top left in a gutter left of the
    axis (copper's scene keeps it), so its place names no value. cu: copper with both markers. sum: cl-avg with three callouts right
    of the line, each a label line then a word chip */
 const ML_ST=['cl-avg','cu-q','cu','sum'];
@@ -712,8 +712,8 @@ const ML_P={'cl-avg':{el:'Cl',mk:1,co:0},'cu-q':{el:'Cu',mk:0,co:0},cu:{el:'Cu',
 const ML_CO=[['isotopic masses','read from the mass spectrum'],['each mass × its fraction, then add','a weighted average'],[null,'a decimal that describes the mix']];
 function mline(g,X,R0,s,o){const El=ISO23[s],ink=g.c('ink'),Wm=g.c('warm'),E=g.c('e'),mu=g.c('muted'),st=X.st,B=[],LB=[],pmax=Math.max(...El.iso.map(i=>i.p)),RB=60;
   const lb=(b,item)=>{LB.push({item,box:[b.x0,b.y0,b.x1,b.y1].map(r1)});return b};
-  /* copper's scene keeps a gutter at the panel's left for "average ?" (cu-q), outside the axis's span so its place names no value */
-  const QT='average ?',gut=o.gut?lineW(g,QT,36)+32:0;
+  /* copper's scene keeps a gutter at the panel's left for "average = ?" (cu-q), outside the axis's span so its place names no value */
+  const QT='average = ?',gut=o.gut?lineW(g,QT,36)+32:0;
   const u0=Math.min(...El.iso.map(i=>i.m))-.5,u1=Math.max(...El.iso.map(i=>i.m))+.5,ax0=R0.x0+4+gut,ax1=R0.x1-4,pxu=(ax1-ax0)/(u1-u0),xm=m=>ax0+(m-u0)*pxu;
   const BLK=36+24+130+2*RB+3+114,ya=R0.y0+Math.max(0,(R0.y1-R0.y0-BLK)/2)+36+24+130+2*RB+3;
   /* the axis, its ticks every 0.5 u, the whole numbers labeled */

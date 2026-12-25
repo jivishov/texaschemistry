@@ -26,6 +26,8 @@
 .sidecol.w560{width:560px}
 /* an equation line (8.6's eqline()): each "=" part keeps together */
 .nw{white-space:nowrap}
+/* fix round 01a: a cognate and an isotope name each stay on one line (a whole cognate may move to the next line) */
+.es,.isn{white-space:nowrap}
 /* slide 2 (t-hook): the band's lines at 44 px, the band tighter (css-22) */
 .t-hook .band{padding:6px 30px;min-height:0}
 .t-hook .band .line{font-size:44px;line-height:1.15}
@@ -135,6 +137,9 @@
 .cnt{gap:10px}.cnt>.card{padding:6px 18px 8px}.cnt>.card>.tag{margin:0}
 .cnt .head>p:not(.tag){font-size:34px;line-height:1.15;margin:2px 0 0;font-weight:600}
 .cnt .crow>p:not(.tag){font-size:36px;line-height:1.15;margin:4px 0 0}.cnt .crow>.ev{font-weight:700}
+/* fix round 01a: the data one isotope per line (I do, we do, you do); magnesium's line needs 659 px at 36 px bold in a 608 px column,
+   so the I do's and we do's data lines are 34 px (the floor) semibold, tracked -0.02 em (593 px) */
+.ev>.il,.check .q>.il{display:block}.cnt .crow>p.ev{font-size:34px;font-weight:600;letter-spacing:-0.02em}
 .cnt .crow>.st{color:var(--ink);font-variant-numeric:tabular-nums}
 .cnt .crow>.blk:not(.on){display:none}
 /* slide 11 (t-concept): the carbon card, the check and the rule card each cover the body */

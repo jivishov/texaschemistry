@@ -6,12 +6,42 @@
 import html as H, re
 
 # a quantity never breaks across lines on screen (2.1's nb_text): a number and its unit joined with a non-breaking space (2.3 adds "u"),
-# an operation "0.7576 + 0.2424" kept together
+# an operation "0.7576 + 0.2424" kept together. Fix round 01a adds three: a number and the short noun after it ("76 chlorine-35",
+# "100 chlorine", "9 two-point"); a sentence's last short number (six characters or fewer) and the word before it ("add up to 1.",
+# "about 1 u."); every isotope name ("magnesium-26") in a no-wrap span, so it never breaks at its hyphen.
+NOUN = r'(?:[a-z]+-\d+|atoms?|protons?|neutrons?|electrons?|baskets?|points?|masses|times|copper|chlorine|boron|magnesium|two-point|three-point|atomic|finger|isotopes?|ions?)'
+# the sentence's last short number: joined to the word before it; when that word is a short function word ("to", "of", "by"), the word
+# before that joins too, twice at most ("add up to 1.", "a mass of 35.45 u?", "dividing by 100.")
+TAILNUM = re.compile(r"(?<=[A-Za-z'’]) (\d[\d,]*(?:\.\d+)?)(%?(?:&nbsp;[^\s<]+?)?[.?!])(?=\s|$)")
+FUNC = {'to', 'of', 'by', 'at', 'is', 'as', 'in', 'on', 'up', 'be', 'a', 'an', 'the'}
+def tail_join(t):
+    pos = set()
+    for m in TAILNUM.finditer(t):
+        if len(m.group(1)) > 6:
+            continue
+        sp = m.start()
+        pos.add(sp)
+        for _ in range(2):
+            ws = t.rfind(' ', 0, sp) + 1
+            if ws == 0 or t[ws:sp].lower() not in FUNC:
+                break
+            pw = t[t.rfind(' ', 0, ws - 1) + 1:ws - 1]
+            if not re.fullmatch(r"[A-Za-z'’]{2,}", pw):
+                break
+            sp = ws - 1
+            pos.add(sp)
+    return ''.join('&nbsp;' if i in pos else c for i, c in enumerate(t))
 def nb_text(t):
     t = re.sub(r'(\d\.?) (g|nm|s|%|u)(?![\w/])', r'\1&nbsp;\2', t)
     t = re.sub(r'(\S) ([÷×−=+]) (\d)', r'\1&nbsp;\2&nbsp;\3', t)
     t = re.sub(r'(\d) : (\d)', r'\1&nbsp;:&nbsp;\2', t)
+    t = re.sub(r'(?<![\w.,-])(\d[\d.,]*) (' + NOUN + r')(?![\w-])', r'\1&nbsp;\2', t)
+    t = tail_join(t)
+    t = re.sub(r"(?<![\w-])([A-Za-z]+-\d+(?:'s|’s|&#x27;s)?)(?![\w-])", r'<span class="isn">\1</span>', t)
     return t
+# a feedback line (data-fb, shown on a click): the same joins as characters, since the attribute is escaped
+def nb_fb(t):
+    return nb_text(t).replace('&nbsp;', '\u00a0')
 def nb_html(h):
     out, skip = [], 0
     for part in re.split(r'(<[^>]+>)', h):
@@ -26,7 +56,7 @@ def nb_html(h):
 def optli(p, opts, right, fb):
     out = ''
     for l, t, f in zip('ABCD', opts, fb or [None] * 4):
-        g = f' data-ok="{1 if l == right else 0}" data-fb="{H.escape(f, quote=True)}"' if f is not None else ''
+        g = f' data-ok="{1 if l == right else 0}" data-fb="{H.escape(nb_fb(f), quote=True)}"' if f is not None else ''
         out += f'<li class="opt" id="{p}-{l.lower()}"{g}><b>{l}</b><span>{t}</span></li>'
     return out
 
@@ -71,6 +101,9 @@ def frac_sum(s): return round(sum(frac(s, i) for i in range(len(ISO[s][1]))), 10
 # the worked lines (slide 9): the fractions' sum, the products, the sum of the rounded products and its two-decimal value
 def statement(s):
     return ' '.join(f'{Name(s, i)}: {ISO[s][1][i][1]} u at {ISO[s][1][i][2]}%.' for i in range(len(ISO[s][1])))
+# fix round 01a: the same data, one isotope per line (each sentence a block span; the text keeps its spaces)
+def statement_lines(s):
+    return ' '.join(f'<span class="il">{Name(s, i)}: {ISO[s][1][i][1]} u at {ISO[s][1][i][2]}%.</span>' for i in range(len(ISO[s][1])))
 def fr_line(s):
     assert frac_sum(s) == 1, (s, frac_sum(s))
     return ' + '.join(frac_str(ISO[s][1][i][2]) for i in range(len(ISO[s][1]))) + ' = 1'

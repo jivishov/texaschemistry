@@ -29,6 +29,8 @@
 //    at rest. 13. 8.6's stack guard: every frame, each .stack shows one child. 14. The minus sign: no hyphen-minus as a minus.
 // 16. 2.2's check 16 (R1): every stage change on a shown host, reached by PageDown with motion on and sampled 1100 ms after the press,
 //    runs no play and draws its 3 s picture; the plays the deck shows (massSpec beam from parts, isoJar sort from jar) each from its start.
+// 17. Fix round 01a (brief 01a): on every frame at 1920 x 1080, every visible cognate (.es) and every isotope name in visible DOM text has
+//    one line box; no plain space between a number and " u" in the visible text, the cue or a feedback line.
 // Run by suite.py (DECK and OUT from the environment; the theme from the first argument, as the shared audits take it).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path'),cp=require('child_process');
 const F=require('./facts');const {eq,BADGE,NOSCALE,JARCAP,MSCAP,r1,f2,fmt4,ISO}=F;
@@ -66,7 +68,13 @@ const COLLECT=()=>{const vis=e=>!!e&&e.getClientRects().length>0&&getComputedSty
         return {id:ck.id,shown:vis(ck),ans:vis(ans),q:vis(document.getElementById(id+'-q')),marked:[...ck.querySelectorAll('.opt')].filter(o=>/\b(right|wrong)\b/.test(o.className)).map(o=>o.id+' '+(o.className.match(/\b(right|wrong)\b/)||[''])[0])}});
       const on=[...S.el.querySelectorAll('.blk')].filter(e=>e.classList.contains('on')&&vis(e)).map(e=>e.id||'');
       const stacks=[...S.el.querySelectorAll('.stack')].map(st=>({id:st.id||st.parentElement.id||st.className,shown:[...st.children].filter(vis).map(c=>c.id||c.className)})).filter(x=>x.shown.length>1);
-      out.push({sid:S.id,s,f,on,timer:fr.timer||0,t:fr.t,note:fr.note||'',hosts:H,pieces,badges,caps,checks,stacks,cue:document.getElementById('cue').textContent})})});
+      /* 17 (fix round 01a): each visible cognate and isotope name (its .isn span) has one line box; an isotope name in no .isn span is
+         measured by a range over its text, and so are those in the cue */
+      const lb=[...S.el.querySelectorAll('.es,.isn')].filter(e=>vis(e)&&!e.closest('.notes,svg')).map(e=>({k:e.classList.contains('es')?'es':'isn',t:nb(e.textContent),n:e.getClientRects().length}));
+      const loose=[];for(const root of [S.el,document.getElementById('cue')]){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let x;
+        while((x=tw.nextNode())){const pe=x.parentElement;if(pe.closest('svg,script,style,.notes,.isn')||!vis(pe))continue;const re=/[A-Za-z]+-\d+/g;let m;
+          while((m=re.exec(x.nodeValue))){const r=document.createRange();r.setStart(x,m.index);r.setEnd(x,m.index+m[0].length);loose.push({t:m[0],n:[...r.getClientRects()].filter(q=>q.width>0).length})}}}
+      out.push({sid:S.id,s,f,on,timer:fr.timer||0,t:fr.t,note:fr.note||'',hosts:H,pieces,badges,caps,checks,stacks,lb,loose,cue:document.getElementById('cue').textContent})})});
   return out};
 (async()=>{
   const theme=process.argv[2]||'light';const {browser,page,errors}=await L.open({reduced:true,init:INIT,theme});await page.evaluate(F.PANEL23);
@@ -362,6 +370,20 @@ const COLLECT=()=>{const vis=e=>!!e&&e.getClientRects().length>0&&getComputedSty
   const hyDom=DT.map((t,i)=>HYM.test(t)?'slide '+(i+1)+': '+(t.match(new RegExp('.{0,24}(?:'+HYM.source+').{0,24}'))||[''])[0]:null).filter(Boolean);
   const hyCv=[...new Set(canvasT.filter(x=>HYM.test(x.t)).map(x=>x.at+': '+x.t))];
   ok(`the minus sign: no hyphen-minus as a minus in any slide's text and feedback or in any canvas text of a shown host (${canvasT.length} texts)`,!hyDom.length&&!hyCv.length,{hyDom,hyCv});
+  /* 17. fix round 01a (brief 01a): one line box for every cognate and isotope name; no plain space between a number and its "u" */
+  const LB=[].concat(...FR.map(x=>x.lb.map(e=>Object.assign({at:x.sid+' f'+x.f},e)))),LO=[].concat(...FR.map(x=>x.loose.map(e=>Object.assign({at:x.sid+' f'+x.f},e))));
+  const lbBad=LB.filter(e=>e.n!==1).concat(LO.filter(e=>e.n!==1)).map(e=>e.at+' '+(e.k||'name')+' "'+e.t+'" '+e.n+' boxes');
+  const nEs=new Set(LB.filter(e=>e.k==='es').map(e=>e.t)).size,nIs=LB.filter(e=>e.k==='isn').length;
+  ok(`every frame at 1920 x 1080 (${FR.length} frames): each visible cognate (${LB.filter(e=>e.k==='es').length} on screen, ${nEs} cognates) and each isotope name in visible DOM text (${nIs} in their no-wrap spans, ${LO.length} elsewhere, the cue included) has one line box`,
+    !lbBad.length&&nEs>=9&&nIs>=50,{bad:lbBad,loose:[...new Set(LO.map(e=>e.at+' '+e.t))]});
+  const UQ=/\d[ \t\n\r]+u(?![\w])/;
+  const uBad=[].concat(...FR.map(x=>x.pieces.map((p,i)=>{const nx=x.pieces[i+1];return UQ.test(p.t)||(nx&&/\d$/.test(p.t)&&UQ.test(p.t.slice(-12)+nx.t.slice(0,4)))?x.sid+' f'+x.f+': '+(p.t.match(/.{0,16}\d[ \t\n\r]+u.{0,4}/)||[p.t.slice(-20)])[0]:null}).filter(Boolean)));
+  const cueBad=FR.filter(x=>UQ.test(x.cue)).map(x=>x.sid+' f'+x.f+' cue: '+x.cue);
+  const FBR=await page.evaluate(()=>[...document.querySelectorAll('.slide [data-fb]')].map(o=>({id:o.id,fb:o.dataset.fb})));
+  const fbBad=FBR.filter(o=>UQ.test(o.fb.replace(/<[^>]+>/g,''))).map(o=>o.id+': '+o.fb.replace(/<[^>]+>/g,'').match(/.{0,16}\d[ \t\n\r]+u.{0,4}/)[0]);
+  const uN=[].concat(...FR.map(x=>x.pieces.map(p=>(p.t.match(/\d\u00a0u(?![\w])/g)||[]).length))).reduce((a,b)=>a+b,0);
+  ok(`no plain space between a number and " u" in the visible text of any frame (${uN} number-u pairs joined by a non-breaking space over ${FR.length} frames), the cue, or any of the ${FBR.length} feedback lines`,
+    !uBad.length&&!cueBad.length&&!fbBad.length&&uN>0,{text:[...new Set(uBad)],cue:cueBad,fb:fbBad});
   ok('no console errors',!errors.length,errors);
   L.save('chem23-deck.json',{res,predictions:PV,checks:CV,bank:BV,words:WV,captionsBadges:CB,rest:RST,r1:WC,timers:TMR,layouts:LAY,texts:T});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
