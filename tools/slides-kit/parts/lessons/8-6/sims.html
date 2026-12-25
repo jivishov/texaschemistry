@@ -414,11 +414,13 @@ sim86('bench',['words','liter','half/still','half','m1/still','m1','m4/still','m
         const I2=[[[['0.500 mol',mol]],mol],[[['0.5000 L',ink]],ink],[[['? M',e]],e],[[['1.00 M',e]],e]],x2=F2.cx+r5+36;
         const B2=chipCol(g,I2.slice(0,3),x2,F1.yc-r1*.2,[1,1,Z]);fade(g,A,()=>B2.push(chipAt(g,asLines(I2[3][0]),x2,B2[1].y1+12,e)));U.push([uni(F2.box,...B2),'the 500.0 mL flask'])});
       return U}
-    if(sc==='m1'){const r=110,F=vflask(g,'m1',R.x0+R.W*.34,yL,r,{level:atMark,fill:g.c('solvent'),print:'500.0 mL',nominal:500},st);
+    if(sc==='m1'){const r=Math.min(140,(R.H-40)/3.45),F=vflask(g,'m1',R.x0+R.W*.34,yL,r,{level:atMark,fill:g.c('solvent'),print:'500.0 mL',nominal:500},st);
       const It=[[[['0.250 mol',mol],[' KCl',ink]],mol],[[['500.0 mL = 0.5000 L',ink]],ink],[[['0.500 M',e],[' KCl',ink]],e]];
       const B=chipCol(g,It,F.cx+r+40,F.yc-r*.3,[1,A,A]);U.push([uni(F.box,...B),'the flask and its chips']);return U}
     /* the balance scenes: the balance at the left, the flask right of the middle */
-    const bx=R.x0+16,bw=320,bc=bx+bw/2,r=100,cx=R.x0+R.W*.62;
+    /* the flask's bulb radius from the room's height: m4's flask stands 60 px or more below its arrow (at R.y0 + 104); m7's fills the room;
+       hyd's stays 100 (its chips beside it) */
+    const bx=R.x0+16,bw=320,bc=bx+bw/2,r=sc==='m4'?Math.min(118,(yL-R.y0-164)/3.25):sc==='m7'?Math.min(125,(R.H-60)/3.3):100,cx=R.x0+R.W*.62;
     if(sc==='m4'){const Bl=balance(g,'bal',bx,yL,bw,p.a<.5?'7.46 g':'0.00 g',st);fade(g,Z,()=>boat(g,'boat',bc,Bl.pan.y,14));if(Z<=.01)boat(g,'boat',bc,Bl.pan.y,0);
       const F=vflask(g,'m4',cx,yL,r,{level:G=>lerp(G.yBi,G.yMark,p.a),fill:g.c('solvent'),print:'250.0 mL',nominal:250},st);
       let ch=null,ch2=null;fade(g,A,()=>{const yA=R.y0+104,b0=[bc,Bl.pan.y-46];polyArrow(g,[b0,[bc,yA],[F.cx,yA],[F.cx,F.yTop-10]],ink,5,'boat to flask');geo({kind:'arrow',from:'boat',to:'m4',pts:[b0,[F.cx,F.yTop-10]]});
@@ -487,10 +489,11 @@ sim86('flask',['parts','weigh','half','swirl','near','mark','mix','kg/still','kg
         const ch=chipAt(g,[[['0.400 M',e],[' KCl',ink]]],lx,cy+58,e);mx=uni(t1,t2,ch)});
       U.push([uni(F.box,...L,mx),'the flask']);if(IN)U.push([IN,'the neck, magnified']);
       return U}
-    /* the 1 kg case, on one scale: the 1 L flask of flask1 (bulb radius 90) holds 1,000 mL; the beaker's water is drawn as a cylinder
-       holding about 1,000 mL on that scale (kg/still), then 1,021 mL (kg): its inner width 158 px, its height set by the volume */
-    const kg=p.kg,f1=p.f1,rbF=90,bkx=R.x0+380,bkw=170,wi=bkw-12,hmL=mL=>fvol(rbF)*mL/1000/(Math.PI*(wi/2)**2),bkh=Math.round(hmL(1021)/.62);
-    let Bl=null;fade(g,vis(1-f1),()=>{Bl=balance(g,'bal',R.x0+16,yL,300,kg<.5?'58.44 g':'0.00 g',st);fade(g,vis(1-kg),()=>boat(g,'boat',R.x0+166,Bl.pan.y,14));if(kg>.99)boat(g,'boat',R.x0+166,Bl.pan.y,0);
+    /* the 1 kg case, on one scale: the 1 L flask of flask1 (its bulb radius rbF from the room's height, 100 at most, recorded as the scale)
+       holds 1,000 mL; the beaker's water is drawn as a cylinder holding about 1,000 mL on that scale (kg/still), then 1,021 mL (kg): its
+       inner width 158 px, its height set by the volume (a tall-form beaker) */
+    const kg=p.kg,f1=p.f1,rbF=Math.min(100,(R.H-160)/3.25),bkx=R.x0+380,bkw=170,wi=bkw-12,hmL=mL=>fvol(rbF)*mL/1000/(Math.PI*(wi/2)**2),bkh=Math.round(hmL(1021)/.62);
+    geo({kind:'scale',id:'kg',rb:rbF});let Bl=null;fade(g,vis(1-f1),()=>{Bl=balance(g,'bal',R.x0+16,yL,300,kg<.5?'58.44 g':'0.00 g',st);fade(g,vis(1-kg),()=>boat(g,'boat',R.x0+166,Bl.pan.y,14));if(kg>.99)boat(g,'boat',R.x0+166,Bl.pan.y,0);
       const c=chipC(g,[[['58.44 g',g.c('warm')],[' NaCl',ink,1]],[['= ',ink],['1.000 mol',mol]]],R.x0+166,Bl.pan.y-176,mu);U.push([uni(Bl.box,c),'the sodium chloride'])});
     const K=beaker(g,'beaker',bkx,yL,bkw,bkh,yL-6-hmL(lerp(1000,N.kgmL,kg)),g.c('solvent'),{},st);
     const LW=[[['1.000 kg',g.c('warm')]],[['of water',ink]]],ck=chipC(g,LW,bkx+bkw/2,K.yTop-18-chipSize(g,LW).h,g.c('warm'));U.push([uni(K.box,ck),'the beaker of water']);
@@ -574,7 +577,7 @@ sim86('ions',['na2so4/still','na2so4','all','alcl3/still','alcl3','total/still',
 /* ---------- dil (slide 17): the same particles in more water, then a pipette and a flask ----------
    same/still: one 300 px square outlined "100 mL" at the left of a row of four, 8 solute particles (60 px --solute discs, an --ink edge,
    no charges) in it, the other three squares dashed and empty. same (1,000 ms): the outline grows over the row, "400 mL"; the particles
-   move apart, 2 in each square; "8 particles before", "8 particles after". pipette (900 ms): the scene changes: a bottle "stock:
+   move apart, 2 in each square; "8 particles after" ("8 particles before", under the first square, from same/still). pipette (900 ms): the scene changes: a bottle "stock:
    2.00 M KCl" (--conc deep); a 25.00 mL volumetric pipette with its filler, vertical, its tip inside the neck of an empty 500.0 mL
    flask; "V₁ = 25.00 mL", "M₁ = 2.00 M". fill (1,000 ms): the pipette lifted away, the flask filled to the mark, --conc pale (one
    twentieth of the stock's strength); "V₂ = 500.0 mL", "M₂ = 0.100 M", and in --muted "water added: about 475 mL". */
@@ -582,7 +585,7 @@ const PT0=[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]];
 sim86('dil',['same/still','same','pipette','fill'],{'same/still':{sp:0},same:{sp:1},pipette:{fl:0},fill:{fl:1}},
   function(g,p,I,R,st){const s=I.stage,ink=g.c('ink'),e=g.c('e'),U=[];
     if(s==='same/still'||s==='same'){const S=Math.min(300,(R.W-40)/4,(R.H-190)),x0=R.x0+(R.W-4*S)/2,y0=R.y0+76,k=clamp(p.sp,0,1),wv=S+3*S*k,pr=Math.min(30,S/9);
-      for(let i=1;i<4;i++){g.ctx.save();g.ctx.setLineDash([12,10]);g.ctx.lineWidth=3;g.ctx.strokeStyle=g.c('muted');g.ctx.strokeRect(x0+i*S,y0,S,S);g.ctx.restore()}
+      for(let i=1;i<4;i++){g.ctx.save();g.ctx.setLineDash([12,10]);g.ctx.lineWidth=3;g.ctx.strokeStyle=g.c('muted');g.ctx.beginPath();g.ctx.rect(x0+i*S,y0,S,S);g.ctx.stroke();g.ctx.restore()}
       g.ctx.save();g.ctx.fillStyle=D.mix(g.c('solvent'),pfill(g),.15);g.ctx.fillRect(x0,y0,wv,S);g.ctx.restore();
       for(let i=1;i<4;i++)if(x0+i*S<x0+wv-2){g.ctx.save();g.ctx.setLineDash([12,10]);g.line(x0+i*S,y0+4,x0+i*S,y0+S-4,g.c('muted'),3,[12,10]);g.ctx.restore()}
       g.rrect(x0,y0,wv,S,10,null,ink,5);
@@ -590,9 +593,9 @@ sim86('dil',['same/still','same','pipette','fill'],{'same/still':{sp:0},same:{sp
       P.forEach(([x,y])=>{g.circle(x,y,pr,g.c('solute'),ink,3);st.add(2*pr)});
       const L0=lab(g,k>.5?'400 mL':'100 mL',x0+wv/2,y0-32,{color:ink});
       geo({kind:'sketch',x0,y0,x1:x0+wv,y1:y0+S,S,particles:P.map(([x,y])=>({x,y,r:pr})),squares:4,box:{x0,x1:x0+wv,y0:y0-50,y1:y0+S}});
-      let B=[];fade(g,vis(p.sp),()=>{B=[chipC(g,[[['8 particles before',ink]]],x0+S/2+60,y0+S+20,g.c('muted')),chipC(g,[[['8 particles after',ink]]],x0+3.5*S-60,y0+S+20,g.c('muted'))]});
+      const B=[chipC(g,[[['8 particles before',ink]]],x0+S/2+60,y0+S+20,g.c('muted'))];fade(g,vis(p.sp),()=>{B.push(chipC(g,[[['8 particles after',ink]]],x0+3.5*S-60,y0+S+20,g.c('muted')))});
       U.push([uni(rb(x0,y0,4*S,S),L0),'the sketch']);B.forEach((b,i)=>U.push([b,i?'after':'before']));return U}
-    const yL=R.y1-4;benchLine(g,R,yL);const r5=Math.min(100,(R.H-198)/3.27),cx=R.x0+R.W*.42;
+    const yL=R.y1-4;benchLine(g,R,yL);const r5=Math.min(110,(R.H-198)/3.27),cx=R.x0+R.W*.42;
     const Bt=bottle(g,'stock',R.x0+140,yL,230,250,.7,tint(g,1),[[['stock:',ink]],[['2.00 M',e],[' KCl',ink]]],st);U.push([Bt.box,'the stock']);
     const F=vflask(g,'flask',cx,yL,r5,{level:G=>lerp(G.yBi,G.yMark,p.fl),fill:tint(g,lerp(1,.3,p.fl)),print:'500.0 mL',nominal:500},st);
     let Pp=null;fade(g,vis(1-p.fl),()=>{Pp=pipette(g,'pipette',cx,F.yTop+34,{low:72,full:true,fill:tint(g,1),bh:58,up:26},st)});
@@ -608,7 +611,7 @@ sim86('dil',['same/still','same','pipette','fill'],{'same/still':{sp:0},same:{sp
 /* ---------- serial (slides 18, 19): a serial dilution down to the fluoride standards; acid into water; the example ----------
    Flasks in a chain on a bench; arrows from source to target, each labeled with the volume it carries. One pipette, on step1 only
    (vertical, its filler on top, its tip inside the target's neck); step2's three transfers are arrows only. All five flasks are 100 mL
-   flasks, drawn the same size; one that gives some of its contents stands below its mark by that volume (atFrac). stock: "stock" over "1,000 mg/L fluoride" (--conc deepest). step1 (1,000 ms): "10.0 mL" to a second
+   flasks, drawn the same size; one that gives some of its contents stands below its mark by that volume (atFrac). stock: "stock" over "1,000 mg/L" over "fluoride" (--conc deepest; from step2 "stock" over "1,000 mg/L"). step1 (1,000 ms): "10.0 mL" to a second
    flask "100 mg/L", "÷ 10: a factor of 10". step2 (1,000 ms): from the 100 mg/L flask, arrows "1.00 mL", "2.00 mL", "4.00 mL" to three
    flasks "1.00 mg/L", "2.00 mg/L", "4.00 mg/L"; no factor chips (the prediction stands on this stage). times (800 ms): "÷ 100", "÷ 50",
    "÷ 25" at the three arrows' ends; under the standards "10 × 100 =" over "1,000 times", and so on. acid (900 ms): the scene changes: a
@@ -621,15 +624,15 @@ const sscene=s=>SER.includes(s)?'chain':s==='acid'?'acid':'ex';
 sim86('serial',['stock','step1','step2','times','acid','ex/ido','ex/wedo'],
   {stock:{s1:0,s2:0,tm:0},step1:{s1:1,s2:0,tm:0},step2:{s1:1,s2:1,tm:0},times:{s1:1,s2:1,tm:1},acid:{},'ex/ido':{},'ex/wedo':{}},
   function(g,p,I,R,st){const s=I.stage,sc=sscene(s),ink=g.c('ink'),e=g.c('e'),mu=g.c('muted'),U=[];
-    if(sc==='chain'){const rf=54,yL=R.y1-136,s2=clamp(p.s2,0,1);benchLine(g,R,yL);
+    if(sc==='chain'){const rf=56,yL=R.y1-136,s2=clamp(p.s2,0,1);benchLine(g,R,yL);
       const xS=lerp(R.x0+R.W*.2,R.x0+120,s2),xM=lerp(R.x0+R.W*.56,R.x0+400,s2),xT=[R.x0+720,R.x0+1010,R.x0+1300].map(x=>Math.min(x,R.x1-110));
       const lines=(x,L)=>L.map((q,k)=>runs(g,q,x,yL+26+k*42,{px:36}));
       const FS=vflask(g,'stock',xS,yL,rf,{level:atFrac(1-F86.v1/F86.flask*clamp(p.s1,0,1)),fill:tint(g,tintC(F86.stock)),nominal:100},st);
-      const ls=lines(xS,s2>.5?[[['stock',ink]],[['1,000 mg/L',e]]]:[[['stock',ink]],[['1,000 mg/L',e],[' fluoride',ink]]]);U.push([uni(FS.box,...ls),'the stock']);
+      const ls=lines(xS,s2>.5?[[['stock',ink]],[['1,000 mg/L',e]]]:[[['stock',ink]],[['1,000 mg/L',e]],[['fluoride',ink]]]);U.push([uni(FS.box,...ls),'the stock']);
       if(p.s1>.01){const a=vis(p.s1);fade(g,a,()=>{const FM=vflask(g,'mid',xM,yL,rf,{level:atFrac(1-F86.take.reduce((a,b)=>a+b,0)/F86.flask*s2),fill:tint(g,tintC(F86.mid)),nominal:100},st),lm=lines(xM,[[['100 mg/L',e]]]);
         const a0=[FS.cx+FS.rb*.72,FS.yc-FS.rb*.69],a1=[FM.cx-FM.nw/2-4,FM.yTop+(FM.yMark-FM.yTop)*.5];arrow(g,a0[0],a0[1],a1[0],a1[1],ink,5,20,'stock to 100');geo({kind:'arrow',from:'stock',to:'mid',pts:[a0,a1]});
         const al=alongLab(g,'10.0 mL',a0,a1,10);
-        let pp=null,ch=null;fade(g,vis(1-s2),()=>{pp=pipette(g,'pipette',FM.cx,FM.yTop+14,{low:64,bh:50,bw:34,up:22},st);ch=chipAt(g,[[['÷ 10: a factor of 10',ink]]],FM.cx+FM.rb+30,FM.yc-30,mu)});
+        let pp=null,ch=null;fade(g,vis(1-s2),()=>{pp=pipette(g,'pipette',FM.cx,FM.yTop+14,{low:60,bh:50,bw:34,up:22},st);ch=chipAt(g,[[['÷ 10: a factor of 10',ink]]],FM.cx+FM.rb+30,FM.yc-30,mu)});
         U.push([uni(FM.box,...lm,pp?pp.box:null),'the 100 mg/L flask']);U.push([al,'10.0 mL']);if(ch)U.push([ch,'a factor of 10']);
         if(s2>.01)fade(g,vis(s2),()=>{const H=[36,86,136],V=['1.00 mL','2.00 mL','4.00 mL'];
           xT.forEach((x,i)=>{const v=F86.std[i],FT=vflask(g,'std'+(i+1),x,yL,rf,{level:atMark,fill:tint(g,tintC(v)),nominal:100},st);

@@ -1,40 +1,40 @@
 # Progress, workshop 01 (deck 8.6)
 
-Phase: P1 done (checkpoint P1). Next: P2 (the deck).
+Phase: P2 done (checkpoint P2, deck built). Next: P3 (the full light suite, fixes, xcheck, handoff, report).
 
-## Last passing checks (P1)
+## Last passing checks (P2)
 
-- Step 0: the 26 registered decks rebuilt to scratch (each with `build.py U L --out`, since `build.py --all` refuses `--out`); every md5 matches `workshop/status.md`.
-- Bench build: `build.py 8 6 --scratch --out <scratch>/scratch86.html`, md5 87609d3138aede83303836a6dd5b72b1 (197,425 bytes).
-- `scratch-check.js`: PASS, 597 checks; geometry 2,778 assertions, 0 failed (`geometry.txt`, `bench-scratch-check.json`).
-- Bench suite `suite.py 8 6 --deck <scratch> --only walk,layout,contact --theme light`: 3 of 3 pass (walk 60 states, max empty 78% s37f0; layout 0 overlaps; contact sheet) (`bench-suite.txt`, `bench-contact-light.jpg`).
-- `node facts.js`: 37 printed values, 46 stages, PASS.
-- Stages: pail 4, wells 2, bench 12, flask 10, ions 7, dil 4, serial 7 = 46. Every play 1,000 ms or less.
+- `unit8/slides-8-6.html` built by `build.py 8 6`: md5 50606d633554ccc883fda78e1341f657, 317,628 bytes, 26 slides, 189 frames.
+- `gen_slides.py`: 26 slides, 189 frames, 71 mentions; minutes 44.25 (period 1) and 46.5 (period 2), asserted with the per-slide minutes.
+- `node facts.js`: 37 printed values, 149 NUM lines, 46 stages, PASS.
+- `chem.js light` on the deck: PASS, 435 checks, 71 host-frames, 189 frames.
+- `zoomchecks.js`: 21 checks, all pass on the records of a zoom run of the deck before the three caption fixes (below), with those three rows lifted.
+- Caption rows: 111 measured, none over its band (scratch `capcheck.js`).
+- Bench (P1, rebuilt after the P2 drawing changes): `scratch-check.js` PASS, 597 checks; geometry 2,778 assertions, 0 failed; bench walk, layout and contact 3 of 3.
+- Registry 8.6 entry: `"built": true`, 71 mentions, extras block `s06-c1` (the block the first press on `#6.0` reveals).
 
-## Full-size looks (1920 × 1080 bench frames, /tmp/slides-kit-out/8-6/shots-light)
+## P2 changes to remember for the report
 
-| Stage(s) | Frame(s) | Found |
-|---|---|---|
-| pail two/still, two, top/still, top | s1 to s4 | Buckets stand on the floor; the caps read as cups after a body tint was added (an empty cap had read as a bracket). |
-| wells sample, lab | s5, s6 | lab: the three flasks' liquid filled only the neck's width down the bulb; vflask's fill path fixed (full width below the neck) and a pixel test added (42 flasks, 0 fail). |
-| bench words, liter, half/still, half | s7 to s10 | OK. |
-| bench m1/still, m1, m4/still, m4, m7/still, m7, hyd/still, hyd | s11 to s18 (b10 and b20 frames) | OK. |
-| flask parts, weigh, half, swirl | s19 to s22 | OK; the grains on the paper and in the flask are counted. |
-| flask near, mark, mix | s23 to s26 (mix twice: with and without the sum) | OK: the dropper's tip in the neck, its filler inside the room; the inset's level is the flask's own. |
-| flask kg/still, kg, flask1 | s27 to s29 | The old beaker (230 × 280) looked far bigger than the 1 L flask: redrawn on one volume scale (beaker volume / flask volume asserted = 1.000 or 1.021); the "1.000 kg of water" chip on two lines above the rim. OK. |
-| ions na2so4/still, na2so4, all, alcl3/still, alcl3, total/still, total | s30 to s36 | OK; the all-ions blocks fade in place one after another (they had slid across labels). |
-| dil same/still, same, pipette, fill | s37 to s40 (b11 and b21 frames) | OK; in the b21 fill frame the bulb (r 85) is too small for the 36 px "500.0 mL" print, which is left off there. |
-| serial stock, step1, step2, times | s41 to s44 | The flasks that give some of their contents now stand below their marks by that volume (stock 10%, 100 mg/L flask 7%), asserted. OK. |
-| serial acid, ex/ido, ex/wedo | s45 to s47 | OK; ex/wedo's 100.0 mL flask stands 10% below its mark after giving 10.00 mL. |
+- s08 and s17 in the b11 band (every caption one line); drawings sized to the room height (m1 r up to 140, m4 up to 118, m7 up to 125,
+  kg beaker rb up to 100, dil r5 up to 110, chain rf 56 with the pipette's low 60) to pass the walk's one-third emptiness gate.
+- dil: the dashed squares drawn as paths (the recorder skips strokeRect); the "8 particles before" chip from `same/still`.
+- serial: the stock label on three lines ("stock", "1,000 mg/L", "fluoride").
+- s06 cue label "half the volume" (was "still 1.00 M", which named the outcome).
+- s21: frames at 36 px, its bank at 30 px (frame 3 overflowed the slide by 28 px).
+- Three caption rows lengthened for the zoom's 60% fill at the 2.2 cap (8.1's lesson: about 25 characters): s06 "What is the smaller
+  flask's molarity?" (plan "What is its molarity?"), s07 "What is the solution's molarity?" (same), s15 "0.50 M + 0.25 M = 0.75 M of
+  ions in all." (plan "0.75 M of ions in all.").
+- chem.js leaves the 35-word prose budget to readability.js (the kit's exclusions); it checks the plan's 30 words a check.
 
-## Next step (P2)
+## Next step (P3)
 
-1. `gen_slides.py` (8.3's pattern, with 8.2's TAILS, EQ and nb_text and its text-wrap css lines in `css.css`), slide by slide from plan section 5.
-2. `budget.json`, `chem.js` (facts from `unit8/lesson-8-6.html` through `facts.js`; items from `workshop/lessons/8-6.md`), `zoomchecks.js`, NUM in `facts.js`.
-3. Registry 8.6 entry: mentions, checks, periods; then `"built": true`; `build.py 8 6`.
-4. Checkpoint P2.
+1. Full light suite `suite.py 8 6 --theme light` (matrix off) into scratch; fix the deck, never the gate. Watch: s18f0 emptiness (33.2%
+   in a scratch measure), s21f3 (re-walk), readability (prose budget, grades), timing.
+2. xcheck on a scratch copy of `unit8/blueprint.html` with plan section 9's lines: `XCHECK_DRY=1` first, then with the deck.
+3. nowrap by eye at 2.2 (`nowrap.txt`); contrast table; `docs/handoff-8-6.md`; `build.py --all` md5s; greps; artifacts; report.
+4. Checkpoint P3.
 
 ## Open doubts
 
-- suite.py 8 6 --deck and build.py 8 6 --scratch need a registry entry: the 8.6 entry is appended with "built": false, set true in P2.
 - 8.5's slide 12 "Sixteen wells" (a 4 × 4 plate) and 8.6's launch (48 well icons, 16 marked) repeat the word "wells" and the number 16. Not changed; an open question for the report.
+- Plan section 9's README, unit.json and blueprint lines are outside this workshop's files: open questions.

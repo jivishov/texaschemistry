@@ -35,9 +35,98 @@ const ARITH=[['we1: 0.250 mol ÷ 0.5000 L (M)',W.m1,'0.500'],['we4: 7.46 g ÷ 74
   ['we13: M2 (M)',W.dilM,'0.100'],['we13: the factor',W.dilF,'20'],['we13: about the water added (mL)',W.dilW,'475'],['EPA 5.9: 1,000 mg/L × 10.0 ÷ 100 (mg/L)',W.mid,'100'],
   ['the standards (mg/L)',W.std[0],'1.00'],['',W.std[1],'2.00'],['',W.std[2],'4.00'],['the factors',W.f2[0],'100'],['',W.f2[1],'50'],['',W.f2[2],'25'],
   ['in all',W.total[0],'1000'],['',W.total[1],'500'],['',W.total[2],'250'],['we14: V1 (mL)',W.ido,'50.0'],['we15: step 1 (M)',W.wedoA,'0.100'],['we15: step 2 (M)',W.wedoB,'0.00400']];
+/* the slide items' givens and answers (the lesson sheet's item bank, workshop/lessons/8-6.md; the page's we2, we3, we5), each answer
+   recomputed below */
+const IT={r1:{M:0.50},s1:{mol:0.400,L:2.00},r2:{g:2.98,mm:MM.KCl,mL:200.0},s2:{mm:MM.KCl,mL:100.0,M:0.500},r3:{mol:0.0100,w:7},s5:{M:0.30},s6:{M:0.30,opts:[[0.30,[2,1]],[0.10,[3,1]],[0.20,[2,1]]]},
+  s7:{M1:6.00,V2:300.0,M2:0.500},s8:{f:[10,5]},r6:{M:0.20},r9:{M1:0.600,V1:50.0,V2:200.0},r10:{C1:100,V1:3.00,V2:100.0},yd3:{M1:0.500,V2:250.0,M2:0.0200},
+  we2:{mol:0.0420,mL:300.0},we3:{mol:0.0150,mL:75.0},we5:{g:9.01,mm:MM.glucose,mL:250.0},wu:{M:2.00},cp1:{g:3.79,mL:250.0,M:0.150}};
+/* the dilution sketch: 8 particles in 100 mL, then in four squares of 100 mL; the checkpoint routine's seconds */
+const SK={n:8,sq:100,squares:4},ROUTINE=[30,60,90];
+const a=agrees,L_=mL=>mL/1000;
 /* every line of the slides that prints a number: [slide, the text as the slide shows it (sub- and superscripts as characters), true when
-   each of its numbers recomputes from the data above]; filled in with the deck (gen_slides.py) */
-const NUM=[];
+   each of its numbers recomputes from the data above]. Givens are the data's own; every result is recomputed. */
+const NUM=[
+  ['s03','In 2001, 48 wells in Texas and New Mexico were sampled.',FL.year===2001&&FL.wells===48],['s03','16 had 4 mg/L of fluoride or more.',FL.high===16&&FL.limit===4],
+  ['s03','Geological Survey, 2001',FL.year===2001],['s03','4 mg/L is the federal drinking-water standard for public water systems.',FL.limit===4],['s03','A standard must be exact, such as 1.00 mg/L.',FL.std[0]===1.00],
+  ['s04','1.00 mol of salt dissolves in 1.00 L of water.',KG.mol===1&&KG.water===1000],['s04','Does that make a 1.00 M solution?',KG.flaskM===1],
+  ['s04','A Yes, exactly 1.00 M B No, a little less than 1.00 M C No, a little more than 1.00 M',KG.M<KG.flaskM],['s04','A solution is 0.25 M Na₂SO₄.',WE.we10.M===0.25],
+  ['s04','A 0.50 M B 0.25 M C 0.75 M',a(ion(.25,2),'0.50')&&a(ion(.25,1),'0.25')&&a(ions(.25,[2,1]),'0.75')],
+  ['s06','Read 1.00 M as "1.00 molar".',a(W.liter,'1.00')],['s06','A 1.00 M solution: 1.00 mol of solute in each liter of solution.',a(W.liter,'1.00')],
+  ['s06','A smaller flask: 0.500 mol in 0.5000 L of solution.',a(L_(500.0),'0.5000')],['s06','Half the volume and half the moles: still 1.00 M.',a(W.half,'1.00')],
+  ['s06','What does the label 0.50 M glucose mean?',IT.r1.M===0.50],['s06','A 0.50 g in each liter of solution B 0.50 mol in each liter of solution C 0.50 mol added to each liter of water',IT.r1.M===0.50],
+  ['s07','0.250 mol of KCl is made up to 500.0 mL of solution.',WE.we1.mol===0.250&&WE.we1.mL===500.0],['s07','Made up to 500.0 mL: water is added until there is 500.0 mL of solution.',WE.we1.mL===500.0],
+  ['s07','500.0 mL = 0.5000 L.',a(L_(WE.we1.mL),'0.5000')],['s07','0.250 mol ÷ 0.5000 L = 0.500 M.',a(W.m1,'0.500')],['s07','Check: half a liter holds 0.250 mol.',a(L_(WE.we1.mL),'0.5')&&WE.we1.mol===0.250],
+  ['s07','A whole liter would hold 0.500 mol.',a(W.m1*1,'0.500')],['s07','0.0420 mol of sucrose is made up to 300.0 mL.',IT.we2.mol===0.0420&&IT.we2.mL===300.0],
+  ['s07','0.0420 mol ÷ 0.3000 L = 0.140 M',a(IT.we2.mol/L_(IT.we2.mL),'0.140')],['s07','0.400 mol of solute is made up to 2.00 L of solution.',IT.s1.mol===0.400&&IT.s1.L===2.00],
+  ['s07','A 0.200 M B 0.800 M C 5.00 M',a(IT.s1.mol/IT.s1.L,'0.200')&&a(IT.s1.mol*IT.s1.L,'0.800')&&a(IT.s1.L/IT.s1.mol,'5.00')],['s07','0.400 mol ÷ 2.00 L = 0.200 M.',a(IT.s1.mol/IT.s1.L,'0.200')],
+  ['s08','7.46 g of KCl (74.55 g/mol) is made up to 250.0 mL.',WE.we4.g===7.46&&MM.KCl===74.55&&WE.we4.mL===250.0],['s08','Can you just divide 7.46 by 250.0?',WE.we4.g===7.46&&WE.we4.mL===250.0],
+  ['s08','7.46 g ÷ 74.55 g/mol = 0.1001 mol.',a(W.m4mol,'0.1001')],['s08','Then ÷ 0.2500 L = 0.400 M.',a(W.m4M,'0.400')],
+  ['s08','9.01 g of glucose (180.16 g/mol) is made up to 250.0 mL.',IT.we5.g===9.01&&IT.we5.mm===180.16&&IT.we5.mL===250.0],
+  ['s08','9.01 g ÷ 180.16 g/mol = 0.05001 mol ÷ 0.2500 L = 0.200 M',a(IT.we5.g/IT.we5.mm,'0.05001')&&a(IT.we5.g/IT.we5.mm/L_(IT.we5.mL),'0.200')],
+  ['s08','2.98 g of KCl (74.55 g/mol) is made up to 200.0 mL.',IT.r2.g===2.98&&IT.r2.mL===200.0],
+  ['s08','A 14.9 M B 0.0400 M C 0.200 M',a(IT.r2.g/L_(IT.r2.mL),'14.9')&&a(IT.r2.g/IT.r2.mm,'0.0400')&&a(IT.r2.g/IT.r2.mm/L_(IT.r2.mL),'0.200')],
+  ['s08','2.98 ÷ 74.55 = 0.0400 mol.',a(IT.r2.g/IT.r2.mm,'0.0400')],['s08','0.0400 mol ÷ 0.2000 L = 0.200 M.',a(0.0400/L_(IT.r2.mL),'0.200')],['s08','0.0400 is the moles.',a(IT.r2.g/IT.r2.mm,'0.0400')],
+  ['s08','Divide by the liters of solution, 0.2000 L.',a(L_(IT.r2.mL),'0.2000')],
+  ['s09','The task: 250.0 mL of 0.150 M KNO₃ (101.10 g/mol).',WE.we7.mL===250.0&&WE.we7.M===0.150&&MM.KNO3===101.10],
+  ['s09','0.150 mol/L × 0.2500 L = 0.0375 mol. × 101.10 g/mol = 3.79 g.',a(W.m7mol,'0.0375')&&a(sf3(W.m7g),'3.79')],
+  ['s09','What mass of KCl (74.55 g/mol) makes 100.0 mL of 0.500 M solution?',IT.s2.mm===74.55&&IT.s2.mL===100.0&&IT.s2.M===0.500],
+  ['s09','A 3.73 g B 37.3 g C 0.0500 g',a(sf3(IT.s2.M*L_(IT.s2.mL)*IT.s2.mm),'3.73')&&a(sf3(IT.s2.M*1.000*IT.s2.mm),'37.3')&&a(IT.s2.M*L_(IT.s2.mL),'0.0500')],
+  ['s09','0.500 mol/L × 0.1000 L = 0.0500 mol. × 74.55 g/mol = 3.73 g.',a(IT.s2.M*L_(IT.s2.mL),'0.0500')&&a(sf3(IT.s2.M*L_(IT.s2.mL)*IT.s2.mm),'3.73')],
+  ['s09','That uses 1.000 L.',a(sf3(IT.s2.M*1.000*IT.s2.mm),'37.3')],['s09','100.0 mL is 0.1000 L.',a(L_(IT.s2.mL),'0.1000')],['s09','0.0500 is the moles.',a(IT.s2.M*L_(IT.s2.mL),'0.0500')],
+  ['s10','250.0 mL of 0.0500 M MgSO₄, from crystals of MgSO₄·7H₂O.',WE.we8.mL===250.0&&WE.we8.M===0.0500],['s10','0.01250 mol is needed.',a(W.hydmol,'0.01250')],
+  ['s10','Which molar mass goes with the crystals: 246.47 or 120.36 g/mol?',MM.MgSO4_7H2O===246.47&&MM.MgSO4===120.36&&near(MM.MgSO4+7*MM.water,MM.MgSO4_7H2O,.05)],
+  ['s10','0.01250 mol × 246.47 g/mol = 3.08 g of crystals.',a(sf3(W.hydg),'3.08')],['s10','MgSO₄ alone would be 1.50 g.',a(sf3(W.hydA),'1.50')],
+  ['s10','0.0100 mol of FeSO₄·7H₂O has more mass than 0.0100 mol of FeSO₄.',IT.r3.mol===0.0100&&MM.FeSO4_7H2O>MM.FeSO4_7H2O-IT.r3.w*MM.water],
+  ['s10','The hydrate\'s molar mass includes 7 × 18.02 g/mol of water.',IT.r3.w===7&&MM.water===18.02],
+  ['s11','A 250.0 mL volumetric flask.',WE.we4.mL===250.0],['s11','Filled to the mark, the flask holds one exact volume, such as 250.0 mL.',WE.we4.mL===250.0],['s11','Weigh the solid: 7.46 g of KCl.',WE.we4.g===7.46],
+  ['s12','1.000 mol of sodium chloride, NaCl (58.44 g), and 1.000 kg of water.',KG.mol===1&&near(KG.mol*MM.NaCl,KG.nacl,1e-9)&&KG.water===1000],['s12','Is the solution 1.00 M?',KG.flaskM===1],
+  ['s12','The solution has a mass of 1058.44 g.',a(W.kgMass,'1058.44')],['s12','At 25 °C that is 1021 mL.',KG.T===25&&a(Math.round(W.kgmL),'1021')],['s12','Density from USGS Bulletin 1421-C, 1977.',KG.rho===1.03621],
+  ['s12','1.000 mol ÷ 1.021 L = 0.979 M, about 0.98 M.',a(sf3(W.kgM),'0.979')&&a(W.kgM,'0.98')&&a(W.kgmL/1000,'1.021')],['s12','Dissolve the 58.44 g.',KG.nacl===58.44],
+  ['s12','Then fill a 1 L flask to the mark: 1.00 M.',a(KG.mol/KG.flaskL,'1.00')],
+  ['s12','1.000 mol NaCl with Volume of solution Molarity 1.000 kg of water, stirred in 1021 mL 0.979 M water to the mark of a 1 L flask 1.000 L 1.00 M',a(Math.round(W.kgmL),'1021')&&a(sf3(W.kgM),'0.979')&&a(KG.mol/KG.flaskL,'1.00')],
+  ['s13','A 250.0 mL volumetric flask.',WE.we4.mL===250.0],
+  ['s14','What does 2.00 M mean?',IT.wu.M===2.00],['s14','0.0150 mol is made up to 75.0 mL.',IT.we3.mol===0.0150&&IT.we3.mL===75.0],['s14','1 mol of NaCl stirred into 1 kg of water: is it 1.00 M?',KG.mol===1&&KG.water===1000],
+  ['s14','2.00 mol of solute in each of.',IT.wu.M===2.00],['s14','2.00 mol of solute in each liter of solution.',IT.wu.M===2.00],
+  ['s14','Word bank: liter solution water 0.0150 0.0750 0.200 1.02 0.98',a(L_(IT.we3.mL),'0.0750')&&a(IT.we3.mol/L_(IT.we3.mL),'0.200')&&a(W.kgmL/1000,'1.02')&&a(W.kgM,'0.98')],
+  ['s14','0.0150 mol ÷ 0.0750 L = 0.200 M',a(IT.we3.mol/L_(IT.we3.mL),'0.200')],['s14','It makes about 1.02 L, so about 0.98 M.',a(W.kgmL/1000,'1.02')&&a(W.kgM,'0.98')],
+  ['s15','0.25 M Na₂SO₄.',WE.we10.M===0.25],['s15','[Na⁺] = 2 × 0.25 M = 0.50 M.',a(ion(.25,2),'0.50')],['s15','[SO₄²⁻] = 0.25 M.',a(ion(.25,1),'0.25')],['s15','0.50 M + 0.25 M = 0.75 M of ions in all.',a(ion(.25,2),'0.50')&&a(ion(.25,1),'0.25')&&a(ions(.25,[2,1]),'0.75')],
+  ['s15','Its charge, 2−, is not a count.',WE.we10.n[1]===1],['s15','What is [K⁺] in 0.30 M K₂SO₄?',IT.s5.M===0.30],
+  ['s15','A 0.60 M B 0.30 M C 0.90 M',a(ion(IT.s5.M,2),'0.60')&&a(IT.s5.M,'0.30')&&a(ions(IT.s5.M,[2,1]),'0.90')],['s15','Two K⁺ for each K₂SO₄: 2 × 0.30 M = 0.60 M.',a(ion(IT.s5.M,2),'0.60')],
+  ['s16','0.150 M AlCl₃ gives Al³⁺ and 3Cl⁻.',WE.we11.M===0.150&&eq(WE.we11.n,[1,3])],['s16','Three Cl⁻ for each AlCl₃: 3 × 0.150 M = 0.450 M.',a(ion(.150,3),'0.450')],
+  ['s16','0.120 M (NH₄)₂SO₄.',WE.we12.M===0.120],['s16','Each formula unit gives three ions: 0.360 M in all.',a(ions(.120,[2,1]),'0.360')],
+  ['s16','Which solution has the same total molarity of ions as 0.30 M KNO₃?',IT.s6.M===0.30],
+  ['s16','A 0.30 M Na₂SO₄B 0.10 M K₃PO₄C 0.20 M Na₂SO₄',IT.s6.opts.filter(([M,n])=>near(ions(M,n),ions(IT.s6.M,[1,1]),1e-9)).length===1&&near(ions(...IT.s6.opts[2]),ions(IT.s6.M,[1,1]),1e-9)],
+  ['s16','KNO₃: 2 × 0.30 = 0.60 M.',a(ions(IT.s6.M,[1,1]),'0.60')],['s16','Na₂SO₄: 3 × 0.20 = 0.60 M.',a(ions(.20,[2,1]),'0.60')],['s16','Three ions each: 0.90 M, more than 0.60 M.',a(ions(.30,[2,1]),'0.90')],
+  ['s16','Four ions each: 0.40 M, less than 0.60 M.',a(ions(.10,[3,1]),'0.40')],
+  ['s17','8 particles of solute in 100 mL of solution.',SK.n===8&&SK.sq===100],['s17','Each square is 100 mL.',SK.sq===100],['s17','Add water up to 400 mL.',SK.sq*SK.squares===400],
+  ['s17','What happens to the 8 particles?',SK.n===8],['s17','Still 8 particles, now in 400 mL.',SK.n===8&&SK.sq*SK.squares===400],['s17','Each 100 mL holds 2.',SK.n/SK.squares===2],
+  ['s17','A pipette delivers 25.00 mL of 2.00 M KCl into a 500.0 mL flask.',WE.we13.V1===25.00&&WE.we13.M1===2.00&&WE.we13.V2===500.0],['s17','2.00 M × 25.00 mL ÷ 500.0 mL = 0.100 M.',a(W.dilM,'0.100')],
+  ['s17','is the whole solution, 500.0 mL.',WE.we13.V2===500.0],['s17','20 times The volume grew 20 times.',a(W.dilF,'20')],['s17','So the molarity fell 20 times.',a(WE.we13.M1/W.dilM,'20')],
+  ['s17','What volume of 6.00 M stock makes 300.0 mL of 0.500 M solution?',IT.s7.M1===6.00&&IT.s7.V2===300.0&&IT.s7.M2===0.500],
+  ['s17','A 25.0 mL B 275 mL C 3600 mL',a(IT.s7.M2*IT.s7.V2/IT.s7.M1,'25.0')&&a(IT.s7.V2-IT.s7.M2*IT.s7.V2/IT.s7.M1,'275')&&a(IT.s7.M1*IT.s7.V2/IT.s7.M2,'3600')],
+  ['s17','0.500 M × 300.0 mL ÷ 6.00 M = 25.0 mL, made up to 300.0 mL.',a(IT.s7.M2*IT.s7.V2/IT.s7.M1,'25.0')],
+  ['s18','A stock: 1,000 mg/L of fluoride, made from sodium fluoride.',FL.stock===1000],['s18','EPA Method 9214, steps 5.8 and 5.9, then the course\'s standards.',FL.stock===1000&&a(W.mid,'100')],
+  ['s18','10.0 mL of stock, made up to 100 mL: 100 mg/L.',FL.v1===10.0&&FL.flask===100&&a(W.mid,'100')],['s18','The factor is 10.',a(W.f1,'10')],
+  ['s18','Then 1.00, 2.00 or 4.00 mL of that, each made up to 100.0 mL.',eq(FL.take,[1,2,4])&&FL.std100===100],['s18','How many times more dilute than the stock is the 1.00 mg/L standard?',a(W.std[0],'1.00')],
+  ['s18','10 times, then 100 times: 1,000 times in all.',a(W.f1,'10')&&a(W.f2[0],'100')&&a(W.total[0],'1000')],['s18','A stock is diluted by a factor of 10, then 5.',eq(IT.s8.f,[10,5])],
+  ['s18','A 15 times B 50 times C 5 times',IT.s8.f[0]+IT.s8.f[1]===15&&IT.s8.f[0]*IT.s8.f[1]===50&&IT.s8.f[1]===5],['s18','The factors multiply: 10 × 5 = 50.',IT.s8.f[0]*IT.s8.f[1]===50],
+  ['s19','What volume of 1.50 M KNO₃ stock makes 250.0 mL of 0.300 M KNO₃?',WE.we14.M1===1.50&&WE.we14.V2===250.0&&WE.we14.M2===0.300],['s19','V₁ = 0.300 M × 250.0 mL ÷ 1.50 M = 50.0 mL',a(W.ido,'50.0')],
+  ['s19','10.00 mL of 1.00 M stock is made up to 100.0 mL.',WE.we15.V1===10.00&&WE.we15.M1===1.00&&WE.we15.Va===100.0],['s19','Then 10.00 mL of that is made up to 250.0 mL.',WE.we15.Vb===250.0],
+  ['s19','Step 1: 0.100 M.',a(W.wedoA,'0.100')],['s19','Step 2: 0.100 M × 10.00 mL ÷ 250.0 mL = 0.00400 M',a(W.wedoB,'0.00400')],
+  ['s19','50.0 mL of 0.600 M KCl is diluted to 200.0 mL.',IT.r9.V1===50.0&&IT.r9.M1===0.600&&IT.r9.V2===200.0],['s19','3.00 mL of 100 mg/L fluoride is made up to 100.0 mL.',IT.r10.V1===3.00&&IT.r10.C1===100&&IT.r10.V2===100.0],
+  ['s19','What volume of 0.500 M stock makes 250.0 mL of 0.0200 M solution?',IT.yd3.M1===0.500&&IT.yd3.V2===250.0&&IT.yd3.M2===0.0200],
+  ['s19','0.600 M × 50.0 mL ÷ 200.0 mL = 0.150 M',a(IT.r9.M1*IT.r9.V1/IT.r9.V2,'0.150')],['s19','100 mg/L × 3.00 mL ÷ 100.0 mL = 3.00 mg/L',a(IT.r10.C1*IT.r10.V1/IT.r10.V2,'3.00')],
+  ['s19','0.0200 M × 250.0 mL ÷ 0.500 M = 10.0 mL',a(IT.yd3.M2*IT.yd3.V2/IT.yd3.M1,'10.0')],
+  ['s20','Think · 30 s alone, no talking Talk · 60 s tell your partner, then listen Write · 90 s use the sentence frames',eq(ROUTINE,[30,60,90])],
+  ['s21','You have 3.79 g of KNO₃ and a 250.0 mL volumetric flask.',IT.cp1.g===3.79&&a(sf3(IT.cp1.M*L_(IT.cp1.mL)*MM.KNO3),'3.79')],['s21','How do you make 0.150 M KNO₃?',IT.cp1.M===WE.we7.M],
+  ['s22','A student says 0.20 M Al(NO₃)₃ has 2.4 M of nitrate.',IT.r6.M===0.20&&a(IT.r6.M*12,'2.4')],['s22','So [NO₃⁻] = × 0.20 M = M.',IT.r6.M===0.20],
+  ['s22','Word bank: whole apart 1 3 12 0.60 2.4',a(ion(IT.r6.M,3),'0.60')&&a(IT.r6.M*12,'2.4')&&3*(1+3)===12],['s22','0.60 M of nitrate?',a(ion(IT.r6.M,3),'0.60')],
+  ['s22','Each Al(NO₃)₃ gives 1 Al³⁺ and 3 NO₃⁻.',ion(1,1)===1&&ion(1,3)===3],['s22','So [NO₃⁻] = 3 × 0.20 M = 0.60 M.',a(ion(IT.r6.M,3),'0.60')],
+  ['s24','1.00 mol of salt dissolves in 1.00 L of water.',KG.mol===1&&KG.water===1000],['s24','Does that make a 1.00 M solution?',KG.flaskM===1],['s24','No, a little less than 1.00 M',KG.M<KG.flaskM],
+  ['s24','1.000 mol of NaCl in 1.000 kg of water makes 1021 mL: 0.979 M.',a(Math.round(W.kgmL),'1021')&&a(sf3(W.kgM),'0.979')],['s24','A solution is 0.25 M Na₂SO₄.',WE.we10.M===0.25],
+  ['s24','0.50 M Two Na⁺ for each Na₂SO₄: [Na⁺] = 0.50 M.',a(ion(.25,2),'0.50')],['s24','Word bank: fill to the mark 0.400 100 solution water moles volume',a(W.m4M,'0.400')&&a(W.mid,'100')],
+  ['s24','7.46 g of KCl made up to 250.0 mL is 0.400 M.',a(W.m4M,'0.400')],['s24','7.46 g of KCl made up to 250.0 mL is',WE.we4.g===7.46&&WE.we4.mL===250.0],
+  ['s24','10.0 mL of 1,000 mg/L made up to 100 mL is 100 mg/L.',a(W.mid,'100')],['s24','10.0 mL of 1,000 mg/L made up to 100 mL is',FL.v1===10.0&&FL.stock===1000&&FL.flask===100]];
 /* ---------- the captions (plan 8-6 section 4) ---------- */
 const CAP={pail:'An everyday model: a dyed plant food in water.',sample:'U.S. Geological Survey, 2001. Each icon is one well, not its place. The fluoride occurs naturally.',
   lab:'Fluoride solutions are colorless. The tint is a code for concentration.',words:'The tint is a code for concentration.',bal:'The balance was set to zero with the empty boat.',
@@ -99,13 +188,13 @@ S('ions','alcl3','[Al³⁺] = 0.150 M (one block), [Cl⁻] = 0.450 M (three) (we
 S('ions','total/still','(NH₄)₂SO₄ 0.120 M, three empty slots; no total (the prediction stands on it)',m=>io(m,'total')&&m.slots===3&&count(m,'?')===3&&has(m,'all ions')&&none(m,/0\.240|0\.360|\] =/));
 S('ions','total','NH₄⁺ 0.240 M, SO₄²⁻ 0.120 M, all ions 0.360 M (we12)',m=>io(m,'total')&&filled(m,'total')&&agrees(m.total,'0.360')&&has(m,'0.360 M','all ions'));
 /* dil */
-S('dil','same/still','8 particles in 100 mL, three empty squares; no outcome',m=>m.caption===CAP.sketch&&m.particles.before===8&&m.squares===1&&has(m,'100 mL')&&none(m,/400|after|before/));
+S('dil','same/still','8 particles in 100 mL, "8 particles before", three empty squares; no outcome',m=>m.caption===CAP.sketch&&m.particles.before===8&&m.squares===1&&has(m,'100 mL','8 particles before')&&none(m,/400|after/));
 S('dil','same','400 mL: still 8 particles, 2 in each square',m=>m.caption===CAP.sketch&&m.particles.after===8&&m.perSquare===2&&m.squares===4&&has(m,'400 mL','8 particles before','8 particles after'));
 S('dil','pipette','25.00 mL of 2.00 M KCl in the pipette, the 500.0 mL flask; no M₂ (the prediction stands on it)',m=>m.caption===CAP.dil&&m.M2===null&&has(m,'stock:','2.00 M KCl','V₁ = 25.00 mL','M₁ = 2.00 M')&&none(m,/0\.100|475|V₂|M₂/));
 S('dil','fill','to the mark: V₂ = 500.0 mL, M₂ = 0.100 M; water added about 475 mL (we13)',m=>m.caption===CAP.dil&&agrees(m.M2,'0.100')&&m.factor===W.dilF&&agrees(m.water,'475')&&has(m,'V₂ = 500.0 mL','M₂ = 0.100 M','water added: about 475 mL','V₁ = 25.00 mL'));
 /* serial */
 const chain=m=>m.caption===CAP.chain&&m.stock===FL.stock;
-S('serial','stock','the stock: 1,000 mg/L fluoride',m=>chain(m)&&m.mid===null&&has(m,'stock','1,000 mg/L fluoride'));
+S('serial','stock','the stock: 1,000 mg/L fluoride (three lines)',m=>chain(m)&&m.mid===null&&has(m,'stock','1,000 mg/L','fluoride'));
 S('serial','step1','10.0 mL to 100 mL: 100 mg/L, a factor of 10',m=>chain(m)&&agrees(m.mid,'100')&&has(m,'10.0 mL','100 mg/L','÷ 10: a factor of 10'));
 S('serial','step2','1.00, 2.00, 4.00 mL each to 100.0 mL: 1.00, 2.00, 4.00 mg/L; no factor chips (the prediction stands on it)',m=>chain(m)&&eq(m.standards.map(v=>+v.toFixed(2)),FL.std)&&has(m,'1.00 mL','2.00 mL','4.00 mL','1.00 mg/L','2.00 mg/L','4.00 mg/L','1,000 mg/L')&&none(m,/÷|times|factor/));
 S('serial','times','÷ 100, ÷ 50, ÷ 25; 1,000, 500 and 250 times in all',m=>chain(m)&&eq(m.factors,[W.f1,...W.f2])&&eq(m.total,W.total)&&has(m,'÷ 100','÷ 50','÷ 25','10 × 100 =','1,000 times','10 × 50 =','500 times','10 × 25 =','250 times'));
@@ -194,11 +283,12 @@ function REST(sim,st,G,m){const out=[],A=(n,p,i)=>out.push([n,!!p,p?undefined:i]
   Object.entries((GAVE[sim]||{})[st]||{}).forEach(([id,g])=>{const f=fl.find(q=>q.id===id),r=f&&f.level!=null?VBELOW(f,f.level)/VBELOW(f,f.yMark):null;
     A(`flask ${id}: it holds ${Math.round((1-g)*100)}% of its volume up to the mark, having given ${Math.round(g*100)}%`,r!=null&&Math.abs(r-(1-g))<.002,{ratio:r&&+r.toFixed(4)})});
   /* the kg scene on one scale: the beaker's water (a cylinder of its inner width) holds 1,000 mL (kg/still), then 1,021 mL (kg, flask1),
-     where the 1 L flask's inner volume up to its mark (its bulb radius 90) is 1,000 mL; on flask1, the flask drawn is that flask */
-  if(sim==='flask'&&/^(kg\/still|kg|flask1)$/.test(st)){const b=k(G,'beaker')[0],vf=FVOL(90),want=st==='kg/still'?1:KG.mL/1000;
+     where the 1 L flask's inner volume up to its mark (its bulb radius the scale's, from the room) is 1,000 mL; on flask1, the flask
+     drawn is that flask */
+  if(sim==='flask'&&/^(kg\/still|kg|flask1)$/.test(st)){const b=k(G,'beaker')[0],sc=k(G,'scale')[0],rs=sc?sc.rb:NaN,vf=FVOL(rs),want=st==='kg/still'?1:KG.mL/1000;
     const vb=b&&b.level!=null?Math.PI*((b.ix1-b.ix0)/2)**2*(b.yB-6-b.level):null;
     A(`${st}: the beaker's water ${Math.round(want*1000)} mL on the 1 L flask's scale`,vb!=null&&Math.abs(vb/vf-want)<.01,{ratio:vb&&+(vb/vf).toFixed(4),want});
-    if(st==='flask1'){const f=fl.find(q=>q.id==='one-liter');A('flask1: the 1 L flask is the scale\'s flask (bulb radius 90)',f&&f.rb===90&&Math.abs(FVOLG(f)/vf-1)<.01,f&&f.rb)}}
+    if(st==='flask1'){const f=fl.find(q=>q.id==='one-liter');A('flask1: the 1 L flask is the scale\'s flask (its bulb radius)',f&&f.rb===rs&&Math.abs(FVOLG(f)/vf-1)<.01,f&&f.rb)}}
   if(sim==='serial'&&st==='step1')A('step1: one pipette, in the 100 mg/L flask\'s neck',k(G,'pipette').length===1);
   if(sim==='serial'&&/^(step2|times)$/.test(st))A(`${st}: no pipette (the transfers are arrows)`,k(G,'pipette').length===0);
   if(/^(dil|serial)$/.test(sim)&&/^(pipette|acid|ex\/ido)$/.test(st))A(`${st}: a pipette with its filler`,k(G,'pipette').length===1);
