@@ -1,7 +1,7 @@
-turn: teacher (gate before the final step 02; the managing session answers for the teacher)
-step: gate (deck 3.2 built, fix round 01a done, accepted by the orchestrator's review)
-waiting_for: the teacher's reply to the GATE MESSAGE below: go ahead with step 02, or changes first
-resume: read workshop/ASSIGNMENT.md, then this file. On "go ahead": write brief 02 (final step, plan section 11) and start the implementer (in-session, high). On changes: plan revision 4, a fix brief, then this gate again. Never merge or push to main until the teacher's reply says so.
+turn: implementer (in-session agent, step 02)
+step: 02 (final step; brief workshop/briefs/02-final-3-2.md)
+waiting_for: workshop/reports/02-final-3-2.md
+resume: read workshop/ASSIGNMENT.md, then this file. The teacher accepted at the gate (17:04 UTC, via the managing session): step 02, then merge into main without a further gate if the final suite passes and the orchestrator's review accepts it; before merging, merge main into the branch again, rebuild every deck and confirm md5s, then --no-ff and push; record the merge here and in FINAL.md. Main 1914f85 is merged into the branch (199af1b). If the agent stopped, read workshop/artifacts/02/progress.md and resume with a new agent on brief 02. When report 02 exists: review 02, FINAL.md, merge prep, merge.
 
 ## GATE MESSAGE
 
