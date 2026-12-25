@@ -39,6 +39,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
 | `audits/` | `lib.js` (shared helpers) and the audits: walk, back, fonts, keys, readability, print, render3d, extras, timing, supgap, zoom, click, layout (with the overlap check), contact, zoomsheet, xcheck (Unit 4, Unit 5 and Unit 6 blueprint forms), units, cycle. Unit 7 decks use the `unit6` form. |
 | `audits/xcheck-unit2.js` | xcheck's Unit 2 blueprint form (`"unit2"`), loaded by `audits/xcheck.js` (below, "The blueprint cross-check") |
+| `audits/fixtures/` | the audit-gap fixtures: two small decks (a play of 2 s and one of 8 s; a nowrap line and its control) and `run.py`, which proves the walk's capture at rest and the zoom audit's bare-text check (below, "The audit gaps") |
 | `split_parts.py` | splits a built deck back into its parts |
 | `docs/handoff-1-1.md` | the 1.1 handoff (deck facts, timers, animations and stages, the Unit 1 color code, the aquarium, the studies lanes, the jar test, the law-and-theory model, the lab, the SDS and the pictograms, captions, limitations, blueprint form) |
 | `docs/handoff-4-1-4-2.md` | the 4.1 and 4.2 handoff (clicker map, animations, limitations) |
@@ -149,6 +150,8 @@ never run `playwright install`). Decks open as `file://` pages.
 python3 suite.py 4 2                          # every audit of 4.2, both themes, matrix off
 python3 suite.py --all --theme both           # every registered deck
 python3 suite.py 4 2 --matrix                 # with the zoom viewport matrix (about 12 min per theme; once per workshop)
+python3 suite.py 7 6 --strict-gaps --small-screens-warn            # every new workshop: the audit gaps fail instead of warning ("The audit gaps")
+python3 suite.py 7 6 --matrix --strict-gaps --small-screens-warn   # the same with the matrix; findings of tablet-size cells only warn
 python3 suite.py 4 2 --only walk,zoom --theme light
 python3 suite.py 4 2 --deck /path/outside/scratch42.html --only walk --theme light   # a deck built with --out or --scratch
 ```
@@ -180,12 +183,43 @@ logs and the sheets a step needs into `workshop/artifacts/NN/` (text logs; JPEG 
 | `BUDGET` | registry `budget` | timing |
 | `KEYS_CFG`, `EXTRAS_CFG` | registry `keys_cfg`, `extras_cfg` | keys, extras |
 | `MATRIX` | `0`, or `1` with `--matrix` (or `MATRIX=1`) | zoom |
+| `STRICT_GAPS` | `0`, or `1` with `--strict-gaps` (or `STRICT_GAPS=1`) | walk, zoom (the audit gaps: warnings, or failures with `1`) |
+| `SMALL_SCREENS_WARN` | `0`, or `1` with `--small-screens-warn` (or `SMALL_SCREENS_WARN=1`) | zoom (every finding of a tablet- or phone-size matrix cell is a warning) |
 | `SLIDES` | registry `extra_slides` (`first,last`) | units, cycle |
 | `XCHECK` | registry `matrix`, `blueprint` (`section`, `next`, `form`, `teks_rows`), `mentions`, `file`, `checks`, `periods`; `unit<U>/blueprint.html`; `<out>/walk-light.json` | xcheck |
 | `EMPTY_MAX` | your environment if set; else `1` for walk and layout on a scratch deck; else the default (one third) | walk, layout |
 
 Run one audit by hand with the same variables, for example
 `DECK=$PWD/../../unit4/slides-4-2.html OUT=<scratchpad>/o DECKNAME=slides-4-2.html node audits/layout.js light`.
+
+### The audit gaps (walk capture time, zoom bare text)
+Two checks were added after the decks up to 8.1 were merged (`workshop/reports/kit-audit-gaps.md` lists what they find on every
+registered deck). By default they print `WARN … [gap A]` or `WARN … [gap B]` lines and the audit's verdict stays what it was
+(`PASS (N gap warnings)`); with `--strict-gaps` (`STRICT_GAPS=1`) they fail. **Every new workshop runs its suites with `--strict-gaps --small-screens-warn`**
+(both: the gaps fail at laptop and projector sizes, and only warn in tablet-size matrix cells; the teacher's rule below).
+- **A, the walk's capture time.** After each press the walk waits the old 1,100 ms (the floor), then until the slide is at rest: no
+  `canvasSim` tween under way on a visible host (test-time instrumentation of `Deck.canvasSim`, as the layout audit's; the runtime is
+  not changed), no lesson play controller running or waiting (an animation's own `playing()`), and no finite CSS animation or
+  transition on the slide (a running timer's bar excepted). A live stage counts as at rest once its tween has ended. A frame still
+  playing 6 s after the press (the ceiling) is shot as it is and named (`not at rest 6 s after the press`; its contact-sheet cell
+  reads NOT AT REST). A frame busy at the floor is also measured there, so the old verdict stands; a check that fails at rest only is
+  a gap A finding. `walk-<theme>.json` gives each press its `settle` (ms from the press to the shot) and, at the ceiling, `busy`.
+- **B, bare text in a re-flowed zoom.** In every re-flowed state of the main pass and of every matrix cell, each visible text node of
+  the clone is measured line by line (`Range.getClientRects()`): a line past the slide's edge, or out of the zoomed unit's box
+  sideways, by more than 2 px is named with slide, frame, unit, cell (`main 1920x1080@1` or `<viewport>@<scale>`), its first words
+  and how far it runs. The element checks see boxes only, so a `nowrap` line (or one joined by no-break spaces) inside a box could
+  run off the screen unseen (7.4's slide 22 in its step 02).
+- **Screen classes** (the teacher's rule: the decks run on a laptop and a projector; tablet sizes matter little, phone sizes not at
+  all). Each matrix cell has a class in `zoom-<theme>.json` and on its verdict line: projector 1920 x 1080 (and the main pass),
+  laptop 1366 x 768 and 1536 x 864, tablet 1024 x 768, phone under 760 px wide (the deck's scrolling page; no cell is one); the
+  device scale factor does not change it. `--small-screens-warn` (`SMALL_SCREENS_WARN=1`) makes every finding of a tablet or phone
+  cell a `WARN … [small screen: tablet]` line, never a failure; the cells themselves are unchanged. 1024 x 768 stays a tablet,
+  though it is also XGA, the size of some older projectors. To count it as a projector (a room with an XGA projector), make
+  `screenClass` in `audits/zoom.js` return `'projector'` for it first, e.g. `(w,h)=>w===1024&&h===768?'projector':w<760?…`; its three
+  cells then fail under `--strict-gaps --small-screens-warn` like the other projector cells.
+- **Fixtures**: `python3 audits/fixtures/run.py [--matrix]` builds the two fixture decks outside the repo and runs the walk and the
+  zoom audit on them (6 cases with `--matrix`); `--before <rev>` runs the audits of an older revision instead (`--before d2ceda2`,
+  main before the gaps were closed: the four gap cases fail, the control passes).
 
 ### The overlap check (layout audit)
 RULES.md sections 3 and 11: nothing visible may overlap on any frame, in either theme. `node audits/layout.js [light|dark]` (default
