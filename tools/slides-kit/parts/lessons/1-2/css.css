@@ -172,3 +172,10 @@
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
 /* a write-frame blank and the punctuation after it never break apart (gapkeep) */
 .gapk{white-space:nowrap}
+/* the re-flow zoom (.zflow, the runtime's clone; 1.1's pattern): slide 17's one-line band lines may wrap in the clone; slide 4's one-row
+   options and the legend's two columns stack there; a one-word tree node and the property waiting to be sorted keep a 460 px measure, so
+   their zoom fills 60% at 2.2 (1.1's .lh rule) */
+.zflow .ptrow.ln1 .line{white-space:normal}
+.zflow .opts[data-lay="row"]{flex-wrap:wrap}
+.zflow .legend.lg2{grid-template-columns:max-content}
+.zflow .tn,.zflow .tc{min-width:460px}.zflow .pend{min-width:460px}

@@ -2,8 +2,9 @@
 
 Implementer: in-session agent, brief `workshop/briefs/01-deck-1-2.md`. Scratch: `/tmp/claude-0/s/312394076707/scratchpad/impl01/`.
 
-- Phase: P1 done (checkpoint P1 committed); P2 (the deck) in progress: hourly checkpoint (work in progress, deck not yet built into
-  the repo; the registry entry still `built: false`).
+- Phase: P2 done (checkpoint P2: `unit1/slides-1-2.html` built, md5 0a5208e9d2f2ce5db48a8769268c59f8; registry entry `built: true`
+  with 54 mentions; old-slides README's two lines; `zoomchecks.js`; `contrast.txt`). P3 (the light suite) next. The scratch-blueprint
+  cross-check: `python3 <scratch>/xc12.py dry` passes (10 lines replaced, each once); real run `python3 <scratch>/xc12.py <suite out>`.
 - Last passing checks: P1.0, the 27 registered decks byte-identical (27 of 27). `scratch-check.js` PASS 474 on the bench rebuilt after
   the look and plan centering (`artifacts/01/scratch-check-12.txt`); bench suite 3 of 3 at P1. Scratch deck
   (`build.py 1 2 --out <scratch>/deck12.html`): `chem.js` PASS 235 checks (97 host-frames, 193 frames).
