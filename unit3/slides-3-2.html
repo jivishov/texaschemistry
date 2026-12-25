@@ -1245,7 +1245,10 @@ const lab=(g,s,x,y,o)=>{o=o||{};return line(g,s,x,y,o.px||36,o.color||g.c('muted
 const say=(g,s,x,y,px,o)=>{o=o||{};return line(g,s,x,y,px,o.color||g.c('ink'),o)};
 function wrap(g,s,px,maxW){const w=String(s).split(' '),out=[];let cur='';w.forEach(x=>{const n=cur?cur+' '+x:x;if(lineW(g,n,px)<=maxW||!cur)cur=n;else{out.push(cur);cur=x}});if(cur)out.push(cur);return out}
 const rlW=(g,R,px)=>R.reduce((a,[t,c,wt])=>a+tw(g,t,px,wt),0);
+/* a run line ("Ar 1521", "Na 166 pm"): in the dry render its whole box is marked as one label, so a zoom crop takes the line whole or
+   leaves it out (8.3's chip mark, applied to a line of runs) */
 function rline(g,R,x,y,px,o){o=o||{};const w=rlW(g,R,px),x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x;let xx=x0;said(g,R.map(r=>r[0]).join(''));
+  if(g.mark&&R.length>1)g.mark(x0,y-.5*px,x0+w,y+.5*px,'line');
   R.forEach(([t,c,wt])=>{if(t.trim())g.text(t,xx,y+.3*px,px,{align:'left',base:'alphabetic',color:g.c(c),wt});xx+=tw(g,t,px,wt)});return {x0,x1:x0+w,y0:y-.5*px,y1:y+.5*px,w}}
 /* a quantity chip: one or more lines (or runs) inside a rounded box; fill the color mixed .86 with --card, a 3 px outline in the color,
    solid (a data value) or dashed (an estimate); text in the color (o.ink overrides). 8.3's fix: in the dry render the box is marked as a
@@ -1606,7 +1609,7 @@ D.sim('graph',function(host){
     if(L.band){const b=L.band;P('band',()=>{g.rrect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,16,null,g.c('accent'),4)});facts.band=L.q==='r'?3:3;units.push(unit(b.x0-8,b.y0-8,b.x1-b.x0+16,b.y1-b.y0+16,'period 3'))}
     if(L.arrow){const a=L.arrow;P('arrow',()=>{arrow(g,a.x0,a.y0,a.x1,a.y1,g.c('ink'),5)});facts.arrow=['Cl','K']}
     if(L.guide){P('guide',()=>{const c=g.ctx;c.save();c.setLineDash([12,9]);c.beginPath();L.guide.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.lineWidth=3;c.strokeStyle=g.c('ink');c.stroke();c.restore()});facts.guide=L.guide.map(q=>SYM[q.z-1])}
-    if(L.labels.length){P('labels',()=>{L.labels.forEach(l=>{const b=l.b;if(l.kind==='two')l.lines.forEach((r,j)=>rline(g,r,b.cx,b.y0+20+j*42,36,{align:'center'}));else say(g,l.s,b.cx,b.cy,36,{align:'center'})})});
+    if(L.labels.length){P('labels',()=>{L.labels.forEach(l=>{const b=l.b;if(l.kind==='two'){l.lines.forEach((r,j)=>rline(g,r,b.cx,b.y0+20+j*42,36,{align:'center'}));if(g.mark)g.mark(b.x0,b.y0,b.x1,b.y1,'label')}else say(g,l.s,b.cx,b.cy,36,{align:'center'})})});
       facts.labels=L.labels.map(l=>l.kind==='two'?l.lines.map(r=>r.map(x=>x[0]).join('')).join(' '):l.s);
       const grp=[L.rings.length?L.rings:[]];if(L.rings.length){const bb=L.rings.map(q=>({x0:q.x-34,x1:q.x+34,y0:q.y-34,y1:q.y+34})).concat(L.labels.filter(l=>L.rings.some(r=>r.z===l.z)).map(l=>l.b));
         units.push(ub(bb.reduce(uni2),'the ringed set'))}
