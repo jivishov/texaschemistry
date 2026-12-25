@@ -1,7 +1,7 @@
-turn: orchestrator
-step: merge (8.5): review 02 accepted (deck 9c9c536e, final suite 23 of 23); main b94da3e2 (decks 8.4 and 8.6) merged into the branch (c8cdb04e); merge prep done (Slides links, unit.json, FINAL.md, artifacts removed)
-waiting_for: nothing; the orchestrator fetches main again, rebuilds every deck, merges with --no-ff, pushes, and records the merge here on main
-resume: branch claude/workshop-unit8-8-5. If main moved, merge it into the branch again (every registry entry once; every README, blueprint, log and unit.json line), rebuild every deck, then merge with --no-ff and record the merge commit, md5 and final suite under GATE MESSAGE on main.
+turn: done (merged)
+step: merged (8.5): 67957a78 on main, deck 9c9c536e, final suite 23 of 23
+waiting_for: none
+resume: nothing to resume; the workshop is merged. The record is under GATE MESSAGE ("Merged") and in workshop/FINAL.md.
 
 ## Workshop 8.5 (Solubility rules and precipitates)
 
@@ -13,6 +13,15 @@ resume: branch claude/workshop-unit8-8-5. If main moved, merge it into the branc
 Registered decks at setup (md5, first 8): 1.1 d14ff7e5, 2.1 3e47e582, 4.1 ebd342f1, 4.2 c3fa219a, 5.1 f5bdd830, 5.2 6e65af0f, 5.3 44876806, 5.4 adb1eab7, 5.5 4c00c2f2, 6.1 be282a45, 6.2 d6bab391, 6.3 5a2509cc, 6.4 6304c51d, 6.5 c447f0ac, 6.6 0b10674d, 7.1 5cce4e8e, 3.1 fc71d7c2, 2.2 aecc460e, 7.3 dc327a29, 7.2 150d619d, 7.4 9acd0f50, 8.1 7ccd1888, 7.5 e9fea0b8, 7.6 c0ae6216, 8.3 27d7f5a5, 8.2 7e523e22.
 
 ## GATE MESSAGE
+
+**Merged.** Deck 8.5 is on main as merge commit `67957a78` (`git merge --no-ff claude/workshop-unit8-8-5` onto main `b94da3e2`, pushed 2026-12-25).
+- Deck `unit8/slides-8-5.html`: md5 `9c9c536eaa1347d2f108b9e314f86b27` (327,661 bytes). The gate deck was `36c7a41d`; step 02 changed only slide 2 (footer, height-post zoom) and two canvas contrasts.
+- Final suite: `suite.py 8 5 --theme both --matrix --strict-gaps --small-screens-warn` 23 of 23 pass, 0 fail (2,380 s). Matrix 12 cells × 212 states per theme, 0 fails, 0 gap warnings; no small-screen finding to waive. On the merged blueprint, walk 182 of 182 at rest and xcheck 117 of 117.
+- Main merged into the branch twice first: `db0edc0c` (kit audit gaps) and `c8cdb04e` (decks 8.4 and 8.6). Registry 29 entries, each once; README, blueprint (every matrix cell; the Teach line and the note name 8.1 to 8.6), log and unit.json keep every lesson's lines.
+- Rebuild on the merged main: `build.py --all` exits 0, tree clean, 29 decks; every deck other than 8.5 byte-identical to main before the merge. Table in workshop/FINAL.md.
+- Slides links on: the Unit 8 page's 8.5 tile, the lesson page's top bar, and `"8.5"` in mockups/ui2/units/8/unit.json.
+
+The accepted gate message follows.
 
 To the managing session (session_01QHCxikrnbo4yQrit3GAVzQ), 2026-12-25. Deck 8.5 is at the teacher gate.
 
