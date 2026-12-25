@@ -150,8 +150,8 @@ never run `playwright install`). Decks open as `file://` pages.
 python3 suite.py 4 2                          # every audit of 4.2, both themes, matrix off
 python3 suite.py --all --theme both           # every registered deck
 python3 suite.py 4 2 --matrix                 # with the zoom viewport matrix (about 12 min per theme; once per workshop)
-python3 suite.py 7 6 --strict-gaps            # the audit gaps fail instead of warning (every new workshop; "The audit gaps")
-python3 suite.py 7 6 --matrix --strict-gaps --small-screens-warn   # the same; findings of tablet-size matrix cells only warn
+python3 suite.py 7 6 --strict-gaps --small-screens-warn            # every new workshop: the audit gaps fail instead of warning ("The audit gaps")
+python3 suite.py 7 6 --matrix --strict-gaps --small-screens-warn   # the same with the matrix; findings of tablet-size cells only warn
 python3 suite.py 4 2 --only walk,zoom --theme light
 python3 suite.py 4 2 --deck /path/outside/scratch42.html --only walk --theme light   # a deck built with --out or --scratch
 ```
@@ -195,7 +195,8 @@ Run one audit by hand with the same variables, for example
 ### The audit gaps (walk capture time, zoom bare text)
 Two checks were added after the decks up to 8.1 were merged (`workshop/reports/kit-audit-gaps.md` lists what they find on every
 registered deck). By default they print `WARN … [gap A]` or `WARN … [gap B]` lines and the audit's verdict stays what it was
-(`PASS (N gap warnings)`); with `--strict-gaps` (`STRICT_GAPS=1`) they fail. **Every new workshop runs its suites with `--strict-gaps`.**
+(`PASS (N gap warnings)`); with `--strict-gaps` (`STRICT_GAPS=1`) they fail. **Every new workshop runs its suites with `--strict-gaps --small-screens-warn`**
+(both: the gaps fail at laptop and projector sizes, and only warn in tablet-size matrix cells; the teacher's rule below).
 - **A, the walk's capture time.** After each press the walk waits the old 1,100 ms (the floor), then until the slide is at rest: no
   `canvasSim` tween under way on a visible host (test-time instrumentation of `Deck.canvasSim`, as the layout audit's; the runtime is
   not changed), no lesson play controller running or waiting (an animation's own `playing()`), and no finite CSS animation or
@@ -212,7 +213,10 @@ registered deck). By default they print `WARN … [gap A]` or `WARN … [gap B]`
   all). Each matrix cell has a class in `zoom-<theme>.json` and on its verdict line: projector 1920 x 1080 (and the main pass),
   laptop 1366 x 768 and 1536 x 864, tablet 1024 x 768, phone under 760 px wide (the deck's scrolling page; no cell is one); the
   device scale factor does not change it. `--small-screens-warn` (`SMALL_SCREENS_WARN=1`) makes every finding of a tablet or phone
-  cell a `WARN … [small screen: tablet]` line, never a failure; the cells themselves are unchanged.
+  cell a `WARN … [small screen: tablet]` line, never a failure; the cells themselves are unchanged. 1024 x 768 stays a tablet,
+  though it is also XGA, the size of some older projectors. To count it as a projector (a room with an XGA projector), make
+  `screenClass` in `audits/zoom.js` return `'projector'` for it first, e.g. `(w,h)=>w===1024&&h===768?'projector':w<760?…`; its three
+  cells then fail under `--strict-gaps --small-screens-warn` like the other projector cells.
 - **Fixtures**: `python3 audits/fixtures/run.py [--matrix]` builds the two fixture decks outside the repo and runs the walk and the
   zoom audit on them (6 cases with `--matrix`); `--before <rev>` runs the audits of an older revision instead (`--before d2ceda2`,
   main before the gaps were closed: the four gap cases fail, the control passes).
