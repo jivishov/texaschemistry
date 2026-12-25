@@ -1,6 +1,6 @@
-turn: orchestrator
-step: merge prep (8.6): review 02 accepted (deck dd1ab0b7, final suite 23 of 23); main 7c0505aa (deck 8.4) merged in (5b7892f5); Slides links and unit.json on; FINAL.md written; next the --no-ff merge into main, then the record on main
-waiting_for: nothing
+turn: done (merged)
+step: merged (8.6): 73aa126b on main, deck dd1ab0b7, final suite 23 of 23
+waiting_for: none
 resume: read workshop/ASSIGNMENT.md, then this file's newest section; the plan is workshop/plan/8-6.md
 
 ## Workshop 8.6 (Molarity and dilution)
@@ -17,6 +17,7 @@ resume: read workshop/ASSIGNMENT.md, then this file's newest section; the plan i
 - **Gate:** accepted by the managing session with no changes (f5d3bc6b); it asked for the final step and the merge without a further gate.
 - **02:** main b2faae0e merged in (c7a0b135); the implementer (effort xhigh) ran brief 02 (79de55d1, 232411c1, c41fd6e2; artifacts removed in 888702da). Four zoom fixes at laptop and projector size, deck dd1ab0b7; final suite 23 of 23, both themes with the matrix, --strict-gaps --small-screens-warn. Review `reviews/02-final-8-6.md` accepted it (b8aa4ccb).
 - **Merge prep:** main 7c0505aa (deck 8.4) merged in (5b7892f5), every line of both lessons kept; all 27 reference decks rebuild byte-identical, 8.6 dd1ab0b7; the 8.6 Slides links and the unit.json entry on; `FINAL.md` written.
+- **Merged:** `73aa126b` on main (`--no-ff`); recorded below under GATE MESSAGE.
 
 ## GATE MESSAGE
 
@@ -66,3 +67,18 @@ resume: read workshop/ASSIGNMENT.md, then this file's newest section; the plan i
   4. **For information:**
      - 8.5 also uses "wells" and the number 16, but its wells are a well plate in the lab. Not a repeat of a hook, an example or a check, so kept.
      - In step 01, one Bash command held an empty heredoc, against the shell rule. It ran nothing and wrote nothing.
+
+### Merged, 2026-12-25 (the managing session's reply: "ACCEPTED, no changes… Run the final step and merge without a further gate")
+
+**Deck 8.6 is on main.**
+
+- **Merge commit:** `73aa126b`, from `git merge --no-ff claude/workshop-unit8-8-6` onto main at `7c0505aa` (main had not moved since the branch merged it in, `5b7892f5`). Pushed.
+- **Deck:** `unit8/slides-8-6.html`, md5 **`dd1ab0b77da20ba9c7857fd53d55bc41`**, 317,583 bytes.
+  - It differs from the md5 accepted at the gate (`f5d3bc6b…`) only by step 02's four fixes at laptop and projector size: the workings on slides 9, 10 and 17 and slide 9's answer line break only after "=" when zoomed. Unzoomed, each is still one line in the same box. Every frame's words are the same.
+- **Final suite:** `suite.py 8 6 --theme both --matrix --strict-gaps --small-screens-warn`: **23 of 23, exit 0**, on dd1ab0b7.
+  - Zoom matrix: projector 3 cells and laptop 6 cells, 0 findings in both themes; tablet 3 cells, warnings only.
+  - Small screen, waived by the teacher's rule: slide 5 frame 6, the legend line "a deeper tint: more concentrated (a", 3 px out of its zoomed unit, only at 1024 × 768 (×1, ×1.25, ×1.5), light and dark.
+  - On the merged branch (`5b7892f5`, with deck 8.4): walk 189 of 189 at rest and xcheck 115 of 115; `xcheck --dry` finds every item for 8.4 and 8.6.
+- **Rebuild on the merged main:** `build.py --all` exits 0 and the tree stays clean. 28 decks: the 27 reference md5s above (8.4 `87f9c922` included) unchanged, 8.6 `dd1ab0b7`. The table is in `FINAL.md`.
+- **The Slides links are on:** the Unit 8 page's 8.6 tile, the lesson page's button, and `"8.6": "slides-8-6.html"` in `mockups/ui2/units/8/unit.json`. Both links open the deck in Chromium.
+- **Open items** (in `FINAL.md`): the layout audit does not compare the children of one `.stack` ("For the kit's owner" in `handoff-8-6.md`; 8.6's `chem.js` guard is deck-local); the dark theme's tint legend wording.
