@@ -1,6 +1,6 @@
-turn: teacher
-step: gate (deck 9.1 accepted by review 01b at 8e1435e8, md5 80317d1e; GATE MESSAGE at the end of this file)
-waiting_for: the teacher's reply, pasted by the managing session (no merge or push to main before it)
+turn: implementer
+step: 02 (the teacher accepted deck 80317d1e at the gate; main 745ebed2 merged at d0b82b11; Slides links and unit.json on at 7d9bf6f9; brief 02-final-9-1.md issued; the implementer runs the dark theme, the matrix and the final suites)
+waiting_for: workshop/reports/02-final-9-1.md
 
 ## Handoff to a new orchestrator session
 
