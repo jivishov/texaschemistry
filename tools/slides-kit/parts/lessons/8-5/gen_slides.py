@@ -818,7 +818,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
   dict(hide=['s24-fr','s24-check','s24-sample'],show='s24-sample2',note='Compare the reasoning with the sample; the second card replaces the first. Collect the tickets.')]))
 # ---------- 25 rate your learning
 T = [('8.5.1','sort ionic compounds with the solubility rules.','slides 6 to 9'),('8.5.2','predict whether mixing two solutions makes a solid.','slides 10 to 12'),
-     ('8.5.3','write a net ionic equation and name the spectators.','slides 15, 16'),('8.5.4','find the mass of a precipitate; explain soap scum and scale.','slides 17, 18')]
+     ('8.5.3','write a net ionic equation and name the spectators.','slides 15, 16'),('8.5.4','find the mass of a precipitate; explain soap scum and scale.','slides 17 to 19')]
 rt = '\n'.join(f'        <li id="s25-t{k+1}"><span><b class="mono lbl">{a}</b> {b}</span><span class="rev small">Review: {c}</span></li>' for k,(a,b,c) in enumerate(T))
 S.append(slide('s25','t-routine','Rate your learning','Reflect','All objectives',f'''    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
     <p class="tag">I can</p>

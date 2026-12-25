@@ -6,6 +6,8 @@
 // in the bench browser, its path and md5 in the check's name): the tubes' verdicts, the mix's solid and spectators, the no-reaction
 // pair and the sixteen wells equal the page's own U2.soln. Across stages: the K+ and NO3- stay where they were when the solid forms;
 // no clump of soap moves up or down; the heater's crust is thicker on heat than on heat/still.
+// Step 01a: on every bench frame, each zoom unit's crop (fitCrops, units()) holds the unit's own declared box (meta().decl) within
+// 2 px; the eight Na+ stay where they are on soft, hard/still and hard.
 // With motion on, in real time: every stage at rest 150 ms, 1.1 s and 3 s after its slide is entered; every stage entered from the
 // stage before it on the bench (one eased tween of 1,000 ms or less), the layout audit's overlap check and the label-against-line check at
 // six moments, and the picture at 1.1 s and at the end the same as the picture with reduced motion.
