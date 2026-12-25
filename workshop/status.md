@@ -1,7 +1,8 @@
-turn: teacher (through the managing session 01QHCxikrnbo4yQrit3GAVzQ)
-step: 01 done (deck 8.3 built, reviewed, one fix 01a accepted); teacher gate before step 02
-waiting_for: the managing session's word: accept the deck, or remarks for a fix round; the answer to open item 1
-resume: read workshop/ASSIGNMENT.md (notes 1 to 7), workshop/reviews/01-deck-8-3.md and 01a-fix-8-3.md, then this message. On the word "go on": brief 02 (final step: blueprint lines, dark theme, zoom matrix, README, FINAL.md). No merge and no push to main until told.
+turn: implementer (in-session agent, resumed)
+step: 02 (final step: blueprint lines, dark theme, zoom matrix, final suites, README, handoff), brief workshop/briefs/02-final-8-3.md
+waiting_for: workshop/reports/02-final-8-3.md
+teacher's word (2026-12-25, in this session): "Deck accepted, go on with step 02; leave 8.1 as is". Open item 1 is closed: 8.1 is not changed.
+resume: read workshop/ASSIGNMENT.md (notes 1 to 7), the brief 02, then the newest [implementer] commit on this branch. After 02: review 02, FINAL.md, turn: teacher. No merge and no push to main until told.
 
 ## GATE MESSAGE
 
