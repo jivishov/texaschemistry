@@ -1,78 +1,47 @@
-turn: orchestrator
-step: done. Deck 7.6 is merged into main (f7b9f022, 2026-12-25). Unit 7's decks are complete; the next work is Unit 8.
-waiting_for: nothing
+turn: teacher
+step: done. Deck 8.2 merged into main as 26e65da3 (--no-ff), pushed; all 26 decks rebuilt byte-identical on main
+waiting_for: nothing; the workshop is closed
+resume: nothing to resume. The record is workshop/FINAL.md; the gate-01 message is in git history (59d08f69).
 
-## Handoff to a new orchestrator session
+## Workshop 8.2 (Electrolytes and nonelectrolytes)
 
-**Current, 2026-12-24, step 00 setup:** workshop unit 7, lesson 7.6 Dalton's law of partial pressures (in-session, lean; base `main` 0861055; branch `claude/workshop-unit7-7-6`, ASSIGNMENT judgment call 1). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word). At every gate the message goes below under "GATE MESSAGE", then commit, push, end the turn (no send_message, no send_later). ASSIGNMENT.md written (calls 1 to 12); nothing under `workshop/` deleted (call 7); the twenty registered decks rebuild byte-identical with `build.py --out`; the unit6 xcheck reader dry-runs `l76` (to `case`) with every item found. The rejected deck `unit7/slides-7-6.html` (md5 4e78e4a45ffd7cbc66f2b3be45de9251, 987,545 bytes) was moved unread to `unit7/old-slides/slides-7-6.html` with `git mv`, one README line added. The 7.5 branch's plan and lesson sheet were read once (call 9).
-
-**Step 00 done:** lesson sheet, plan revision 1 (0334ca7e), review 00 (passes O1 to O19 and R1 to R28, none left open), plan revision 2 and brief 01. Step 01 (the bench, then the 24-slide deck) is with an in-session implementer; its report goes to `workshop/reports/01-deck-7-6.md`, its scratch to `/tmp/claude-0/s/240194922473/scratchpad/impl01`. If this session stopped mid-build, re-run brief 01 from what the parts directory and `progress.md` hold.
-
-**Step 01 done:** report 01 and review 01 (accepted, no fix round). **Gate 01 answered:** the teacher approved step 02 and left the three open questions unanswered, so review 01's defaults hold (no zoom-audit change, short units out of the zoom cycle, tables row by row). **Teacher gate 01 (managing session, 22:53 UTC): ACCEPTED**, the seven judgment calls stand, with two remarks folded into step 02:
-- **R1:** slide 17's you-do moles must read 0.002059 mol everywhere. The built HTML already shows 0.002059; the implementer is confirming it on the rendered frame and in every quote.
-- **R2:** the apparatus drawings must make physical sense: the delivery tube goes through the stopper and over the trough's rim, nothing passes through glass, the tube ends under the inverted tube's mouth below the water line, and the scale grows downward. The implementer is checking every tube stage at full size.
-
-Open questions answered:
-1. A separate kit session (branch `kit/audit-gaps`) is adding the zoom text check; do not touch the audits.
-2. Short zoom units staying out of the cycle is accepted.
-
-Also in step 02, the orchestrator adds `"7.6": "slides-7-6.html"` to the `slides` map in `mockups/ui2/units/7/unit.json`.
-
-After step 02, merge **without a further gate**:
-1. Merge prep: remove `workshop/artifacts`, and switch on the 7.6 Slides links (the Unit 7 page tile and the lesson page's top-bar button).
-2. Fetch `main` and merge it into the branch, by the stated conflict rules. The registry takes main's md5 values for 7.5 and 8.1.
-3. Rebuild every deck and run the Unit 7 xchecks, 7.1 to 7.6.
-4. Merge into `main` with `--no-ff` and push. Then rebuild, update FINAL.md, status and log, and write the final GATE MESSAGE.
-
-**Teacher's rule (managing session, 22:49 UTC):** decks are judged for a laptop and a projector at a teacher's browser zooms. Suites run unchanged; a fail only in a phone-size or tablet-size cell is not fixed but listed as "small screen, waived by the teacher's rule" in the report and the gate message; laptop and projector fails are fixed; the projected slide is never made worse for a small screen. Passed to the implementer. Step 02 runs on brief 02: step 02 (blueprint alignment, dark theme with the two ring fixes, slide 2's footer, matrix, README, `docs/handoff-7-6.md`, FINAL.md); merge only on its word.
-
-To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 7.6 lines at the end), then `lessons/7-6.md` and `plan/7-6.md` if they exist, and continue at the step named above.
-
-### Reference md5s (must stay)
-
-| deck | md5 |
-|---|---|
-| 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
-| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
-| 3.1 | fc71d7c28273a4482df585531946a64c |
-| 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
-| 4.2 | c3fa219a806963f9a66c3baf643153f4 |
-| 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
-| 5.2 | 6e65af0fa5ac3dd4cd087b23cb0120f8 |
-| 5.3 | 44876806ce72dfde1cc9639f00d621d2 |
-| 5.4 | adb1eab7fade3e6f2f0b30fe42d89e43 |
-| 5.5 | 4c00c2f2362c353084281678d3145498 |
-| 6.1 | be282a45170bddce53d8933fc9af9d36 |
-| 6.2 | d6bab391e43f70dd5f4ff86cb0fa5896 |
-| 6.3 | 5a2509cce625d89cd171bbe7ccbf23be |
-| 6.4 | 6304c51deec914c3d57f4e020f518264 |
-| 6.5 | c447f0ac53818b335719ec7ec65df645 |
-| 6.6 | 0b10674de0ee21a70fd5026821398223 |
-| 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
-| 7.2 | 150d619dead870595509d0059b792b80 |
-| 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
-| 7.4 | 9acd0f50167c1a662c060628022ab23a |
+- Base main ec33533; branch `claude/workshop-unit8-8-2`.
+- No rejected deck: `unit8/slides-8-2.html` did not exist.
+- lessons/8-2.md and plan/8-2.md revision 2 (fidelity review in its section 6a). Step 01 by the implementer, review 01 with fix round 01a (R1 to R7), gate 01 accepted by the managing session, step 02 and the merge by the orchestrator.
+- Deck 8.1 (4b52202) was the reference; 8.3 (3de1b219) merged on main while 8.2's merge checks ran, and was merged into the branch before the merge.
 
 ## GATE MESSAGE
 
-**Final: deck 7.6 (Dalton's law of partial pressures) is merged into `main`.** It is the last rebuilt Unit 7 deck.
+To the managing session (session_01QHCxikrnbo4yQrit3GAVzQ), 2026-12-25. Deck 8.2 is merged into main.
 
-- **Merge commit:** `f7b9f022` (`--no-ff`, branch `claude/workshop-unit7-7-6` onto `main` at `05f6b851`), pushed. Main was merged into the branch first, at `0ee09e38`.
-- **Deck:** `unit7/slides-7-6.html`, md5 `c0ae62169b880bb80a89c7ba9aa79f77`. 24 slides and 156 frames; 9 graded checks; periods of 40.5 and 41.75 min. Slide 24 points to the case file and then Unit 8.
-- **Handoff:** `tools/slides-kit/docs/handoff-7-6.md`. The full record is in `workshop/FINAL.md`.
-- **Checks:**
-  - The final suite on the branch passed 23 of 23 in both themes with the zoom matrix: 2,652 states a theme, 0 fails.
-  - After merging main, every Unit 7 deck passes its walk and xcheck: 7.1 127/127, 7.2 95/95, 7.3 104/104, 7.4 103/103, 7.5 113/113, 7.6 90/90.
-  - `build.py --all` on the merged `main` leaves all 24 decks byte-identical. The md5 table is in FINAL.md.
-  - Nothing was waived by the small-screen rule: the matrix has no phone cell, and its tablet cell passes.
-- **R1:** the you-do moles on slide 17 already read 0.002059 mol everywhere, confirmed on the rendered frame; nothing changed. The 0.002058 values belong to the 22 °C I do.
-- **R2:** two drawing errors were fixed. The delivery tube began at the stopper's top edge; it now rises from inside the neck through the stopper and bends above it. The tube's water showed past its chamfered top; it now stays inside. 72 geometry assertions were added to the bench, which passes 405 in both themes.
-- **Merge prep:**
-  - The 7.6 Slides links are switched on: the Unit 7 tile and the lesson's top bar both open the deck in Chromium.
-  - `"7.6"` is in the Unit 7 slides map.
-  - `workshop/artifacts` was removed; it is kept in history at `88832310`.
-  - The rejected deck was moved unread to `unit7/old-slides/` at setup.
-- **Open items:**
-  1. Tables zoom row by row (the kit question, as in 7.4).
-  2. Slide 7's dashed empty outlines (`--line`, under 3 : 1) and the water's surface edge are kept, as listed in the handoff's known limitations.
-  3. The zoom audit's text-overflow check is with the kit session (`kit/audit-gaps`).
+**Merge**
+- Merge commit **`26e65da3`** on `main` (`git merge --no-ff claude/workshop-unit8-8-2` onto main at `1949b132`), pushed. This record is in the commit after it.
+- Main was merged into the branch first, twice: `b9de3c14` (main `25c63220`, decks 7.5 and 7.6) and, after deck 8.3 landed, `8cd42d89` (main `1949b132`). Conflicts resolved by your rules:
+  - registry 26 entries, each once (main's 25 unchanged, 8.2 added after 8.3);
+  - blueprint: the 8.2 and 8.3 cells on adjacent matrix rows both kept; the Teach line and the matrix note name Lessons 8.1, 8.2 and 8.3;
+  - README: every line of both sides; Unit 8 slides map 8.1, 8.2, 8.3;
+  - ASSIGNMENT, FINAL and status ours; the log interleaved by commit time.
+- On the merged branch: `build.py --all` 26 decks byte-identical to the tree; walk and xcheck 8.1 107/107, 8.2 111/111, 8.3 106/106. On merged main: `build.py --all` exits 0, tree clean, the same 26 md5s (table in `workshop/FINAL.md`).
+
+**Deck**
+- `unit8/slides-8-2.html`: md5 **`7e523e22767aa6b6101fd5a4452e458a`** (308,458 bytes), unchanged since gate 01.
+- 26 slides, 180 frames, 11 graded checks, 3 Predict-now questions, periods 46.5 + 46.5 min.
+- Slides links on: the Unit 8 page's 8.2 tile and the lesson page's top bar; both open the deck in Chromium.
+
+**Handoff:** `tools/slides-kit/docs/handoff-8-2.md` (with "Blueprint lines", for 8.4 to 8.6).
+
+**Step 02**
+- Blueprint `l82` lines, README paragraph, `gen_scratch.py` entry, handoff row and markers line, `"8.2"` in `mockups/ui2/units/8/unit.json`.
+- Final suite `suite.py 8 2 --theme both --matrix`: 23 of 23. Zoom matrix 12 cells, 3,072 states a theme, 0 fails; layout 0 overlaps in both themes; xcheck 111 of 111. Report: `workshop/reports/02-final-8-2.md`.
+- The dark contact sheets read as the light ones; nothing new to fix.
+
+**What R1 found:** nothing wrong. Slide 15's keyed option is C, "0.20 mol" (`data-ok="1"`); its feedback ("Each formula unit gives two NO₃⁻ ions: 0.10 mol × 2 = 0.20 mol"), the answer line ("C. … 0.20 mol"), the press note ("C is right: 0.20 mol") and the lesson sheet's `u82-s5` agree. Clicked in Chromium: A and B wrong with their own feedback, C right. No change.
+
+**Small-screen waivers:** none. The matrix has no phone cell, and its tablet cell, 1024 × 768, passes in both themes.
+
+**Open items**
+1. Teacher notes keep straight double quotes in 8.1 and 8.2 (your call, left).
+2. The shared δ+ color (4.4965:1) and 8.1's O and Na label colors (large text) are left as they are.
+3. The extras audit cannot run on a bench deck, since `extras_cfg` names deck ids; 8.2's bench was checked by hand. A kit question, left.
+4. At zoom only, a blank and one word end a line in slide 14's warm-up and slide 24's claim card (the student's writing place); kept.
+5. Process: scripts are written as files and Bash commands kept short (your note queued at 02:42 UTC); no heredoc scripts and no `rm` with globs were used after it.
