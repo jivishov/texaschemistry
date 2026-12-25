@@ -1,78 +1,57 @@
-turn: orchestrator
-step: done. Deck 7.6 is merged into main (f7b9f022, 2026-12-25). Unit 7's decks are complete; the next work is Unit 8.
-waiting_for: nothing
-
-## Handoff to a new orchestrator session
-
-**Current, 2026-12-24, step 00 setup:** workshop unit 7, lesson 7.6 Dalton's law of partial pressures (in-session, lean; base `main` 0861055; branch `claude/workshop-unit7-7-6`, ASSIGNMENT judgment call 1). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word). At every gate the message goes below under "GATE MESSAGE", then commit, push, end the turn (no send_message, no send_later). ASSIGNMENT.md written (calls 1 to 12); nothing under `workshop/` deleted (call 7); the twenty registered decks rebuild byte-identical with `build.py --out`; the unit6 xcheck reader dry-runs `l76` (to `case`) with every item found. The rejected deck `unit7/slides-7-6.html` (md5 4e78e4a45ffd7cbc66f2b3be45de9251, 987,545 bytes) was moved unread to `unit7/old-slides/slides-7-6.html` with `git mv`, one README line added. The 7.5 branch's plan and lesson sheet were read once (call 9).
-
-**Step 00 done:** lesson sheet, plan revision 1 (0334ca7e), review 00 (passes O1 to O19 and R1 to R28, none left open), plan revision 2 and brief 01. Step 01 (the bench, then the 24-slide deck) is with an in-session implementer; its report goes to `workshop/reports/01-deck-7-6.md`, its scratch to `/tmp/claude-0/s/240194922473/scratchpad/impl01`. If this session stopped mid-build, re-run brief 01 from what the parts directory and `progress.md` hold.
-
-**Step 01 done:** report 01 and review 01 (accepted, no fix round). **Gate 01 answered:** the teacher approved step 02 and left the three open questions unanswered, so review 01's defaults hold (no zoom-audit change, short units out of the zoom cycle, tables row by row). **Teacher gate 01 (managing session, 22:53 UTC): ACCEPTED**, the seven judgment calls stand, with two remarks folded into step 02:
-- **R1:** slide 17's you-do moles must read 0.002059 mol everywhere. The built HTML already shows 0.002059; the implementer is confirming it on the rendered frame and in every quote.
-- **R2:** the apparatus drawings must make physical sense: the delivery tube goes through the stopper and over the trough's rim, nothing passes through glass, the tube ends under the inverted tube's mouth below the water line, and the scale grows downward. The implementer is checking every tube stage at full size.
-
-Open questions answered:
-1. A separate kit session (branch `kit/audit-gaps`) is adding the zoom text check; do not touch the audits.
-2. Short zoom units staying out of the cycle is accepted.
-
-Also in step 02, the orchestrator adds `"7.6": "slides-7-6.html"` to the `slides` map in `mockups/ui2/units/7/unit.json`.
-
-After step 02, merge **without a further gate**:
-1. Merge prep: remove `workshop/artifacts`, and switch on the 7.6 Slides links (the Unit 7 page tile and the lesson page's top-bar button).
-2. Fetch `main` and merge it into the branch, by the stated conflict rules. The registry takes main's md5 values for 7.5 and 8.1.
-3. Rebuild every deck and run the Unit 7 xchecks, 7.1 to 7.6.
-4. Merge into `main` with `--no-ff` and push. Then rebuild, update FINAL.md, status and log, and write the final GATE MESSAGE.
-
-**Teacher's rule (managing session, 22:49 UTC):** decks are judged for a laptop and a projector at a teacher's browser zooms. Suites run unchanged; a fail only in a phone-size or tablet-size cell is not fixed but listed as "small screen, waived by the teacher's rule" in the report and the gate message; laptop and projector fails are fixed; the projected slide is never made worse for a small screen. Passed to the implementer. Step 02 runs on brief 02: step 02 (blueprint alignment, dark theme with the two ring fixes, slide 2's footer, matrix, README, `docs/handoff-7-6.md`, FINAL.md); merge only on its word.
-
-To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 7.6 lines at the end), then `lessons/7-6.md` and `plan/7-6.md` if they exist, and continue at the step named above.
-
-### Reference md5s (must stay)
-
-| deck | md5 |
-|---|---|
-| 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
-| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
-| 3.1 | fc71d7c28273a4482df585531946a64c |
-| 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
-| 4.2 | c3fa219a806963f9a66c3baf643153f4 |
-| 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
-| 5.2 | 6e65af0fa5ac3dd4cd087b23cb0120f8 |
-| 5.3 | 44876806ce72dfde1cc9639f00d621d2 |
-| 5.4 | adb1eab7fade3e6f2f0b30fe42d89e43 |
-| 5.5 | 4c00c2f2362c353084281678d3145498 |
-| 6.1 | be282a45170bddce53d8933fc9af9d36 |
-| 6.2 | d6bab391e43f70dd5f4ff86cb0fa5896 |
-| 6.3 | 5a2509cce625d89cd171bbe7ccbf23be |
-| 6.4 | 6304c51deec914c3d57f4e020f518264 |
-| 6.5 | c447f0ac53818b335719ec7ec65df645 |
-| 6.6 | 0b10674de0ee21a70fd5026821398223 |
-| 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
-| 7.2 | 150d619dead870595509d0059b792b80 |
-| 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
-| 7.4 | 9acd0f50167c1a662c060628022ab23a |
+turn: orchestrator (finishing step 02 itself: the implementer agent was stopped on a permission prompt at 02:45 UTC and cannot be resumed)
+step: 02 (final step), brief workshop/briefs/02-final-8-3.md. Done: blueprint a to f and xcheck (7cc8de04), README (b63fcc6f), dark suite 16 of 17 (xcheck needs the light walk), dark sheets by eye, contrast.txt, 23 of 23 rebuilds, handoff (7027ed61). Running: suite.py 8 3 --theme both --matrix into <scratchpad>/final02.
+waiting_for: the final suite; then report 02, review 02, merge prep, merge.
+teacher's word (2026-12-25, in this session): "Deck accepted, go on with step 02; leave 8.1 as is". Managing session, 01:40 and 02:41 UTC: gate confirmed; R1 (slide 19: 22.9 g and about 11.5 g) checked, correct as built; add "8.3" to the slides map of mockups/ui2/units/8/unit.json; after step 02, merge without a further gate (merge main in first, rebuild every deck, Unit 8 xchecks, --no-ff, push; GATE MESSAGE with the merge record).
+resume: read workshop/ASSIGNMENT.md (notes 1 to 7), the brief 02, this header, then the newest commit. No heredocs in Bash, one script run per command, no rm with globs or variables.
 
 ## GATE MESSAGE
 
-**Final: deck 7.6 (Dalton's law of partial pressures) is merged into `main`.** It is the last rebuilt Unit 7 deck.
+Deck 8.3, Saturation and solubility curves, is ready for the teacher's look. Nothing is merged, and nothing is pushed to main.
 
-- **Merge commit:** `f7b9f022` (`--no-ff`, branch `claude/workshop-unit7-7-6` onto `main` at `05f6b851`), pushed. Main was merged into the branch first, at `0ee09e38`.
-- **Deck:** `unit7/slides-7-6.html`, md5 `c0ae62169b880bb80a89c7ba9aa79f77`. 24 slides and 156 frames; 9 graded checks; periods of 40.5 and 41.75 min. Slide 24 points to the case file and then Unit 8.
-- **Handoff:** `tools/slides-kit/docs/handoff-7-6.md`. The full record is in `workshop/FINAL.md`.
-- **Checks:**
-  - The final suite on the branch passed 23 of 23 in both themes with the zoom matrix: 2,652 states a theme, 0 fails.
-  - After merging main, every Unit 7 deck passes its walk and xcheck: 7.1 127/127, 7.2 95/95, 7.3 104/104, 7.4 103/103, 7.5 113/113, 7.6 90/90.
-  - `build.py --all` on the merged `main` leaves all 24 decks byte-identical. The md5 table is in FINAL.md.
-  - Nothing was waived by the small-screen rule: the matrix has no phone cell, and its tablet cell passes.
-- **R1:** the you-do moles on slide 17 already read 0.002059 mol everywhere, confirmed on the rendered frame; nothing changed. The 0.002058 values belong to the 22 °C I do.
-- **R2:** two drawing errors were fixed. The delivery tube began at the stopper's top edge; it now rises from inside the neck through the stopper and bends above it. The tube's water showed past its chamfered top; it now stays inside. 72 geometry assertions were added to the bench, which passes 405 in both themes.
-- **Merge prep:**
-  - The 7.6 Slides links are switched on: the Unit 7 tile and the lesson's top bar both open the deck in Chromium.
-  - `"7.6"` is in the Unit 7 slides map.
-  - `workshop/artifacts` was removed; it is kept in history at `88832310`.
-  - The rejected deck was moved unread to `unit7/old-slides/` at setup.
-- **Open items:**
-  1. Tables zoom row by row (the kit question, as in 7.4).
-  2. Slide 7's dashed empty outlines (`--line`, under 3 : 1) and the water's surface edge are kept, as listed in the handoff's known limitations.
-  3. The zoom audit's text-overflow check is with the kit session (`kit/audit-gaps`).
+- **Branch:** `claude/workshop-unit8-8-3`.
+  - Deck commit 6dcb65fb ("[implementer] 01a: slide 15 crystals label; light suite 16 of 17").
+  - This message is in the commit after it, "[orchestrator] 01: review 01a accepted; GATE MESSAGE".
+- **Deck:** `unit8/slides-8-3.html`, md5 27d7f5a58bda9ee656e469aee07c72a5, 308,260 bytes. It is built only by `build.py 8 3`.
+  - 26 slides and 174 frames.
+  - 11 checks, each with three options and feedback per option. The letters are B, C, A, C, B, A, C on slides 6 to 12 and B, A, C, B on slides 15 to 18. Predict now is B, C, A.
+  - 7 animations with 46 stages, each play 1,000 ms or less. There is no 3D.
+  - Period 1 is slides 1 to 13 (46 min). Period 2 is slides 14 to 26 (46.5 min).
+- **Light suite, matrix off: 16 of 17.**
+  - **Passing:** walk (174 presses, 0 overflow, 0 errors, max empty 33%), back, fonts (min 34 px text, 36 px canvas labels), keys, readability, print, render3d, extras, chem (386 checks), timing, supgap, zoom (645 states, min fill 61%), click (55 assertions), layout (0 overlaps on 3,825 boxes, 0 clipped, no 2 + 1 option lists), contact, zoomsheet.
+  - **xcheck:** it fails only because `unit8/blueprint.html` has no 8.3 lines yet. Those go in at step 02. On a scratch copy with the planned lines it passes 106 of 106 (`workshop/artifacts/01/deck-xcheck-scratch-blueprint.txt`).
+- **The 22 reference decks** are byte-identical. I rebuilt all 23 decks myself after each round.
+- **Bench:** 460 checks; every curve point equals the lesson sheet's table, and every chip equals its curve within 0.05 g.
+- **Sheets:**
+  - contact sheets of the final deck: `workshop/artifacts/01a/deck-contact-light-1.jpg` and `-2.jpg`;
+  - zoom sheets (made before 01a; only slide 15's crops moved since): `workshop/artifacts/01/deck-zoomsheet-light-1.jpg` and `-2.jpg`;
+  - run sheet: `workshop/artifacts/01/deck-runsheet.pdf`;
+  - slide 15 before and after: `workshop/artifacts/01a/s15f2-cool-before.png` and `-after.png`.
+- **Reviews:** `workshop/reviews/01-deck-8-3.md` and `01a-fix-8-3.md`. I walked the deck myself at 1920 × 1080, read 48 frames at half size and recomputed every number.
+  - The one fix: on slide 15, "crystals" sat directly under "100 g of water" and read as "100 g of water crystals". It now stands beside the crystals with a leader.
+- **Small screen, waived by the teacher's rule (note 7):** none so far. The zoom matrix runs at step 02, where any phone-only or tablet-only fail will be listed, not fixed.
+- **Sibling 8.2:** I read its plan once (branch `claude/workshop-unit8-8-2`). Its hook is a hair dryer's tag by a sink, and its examples are conductivity and dissociation. Nothing repeats 8.3's hook, examples or checks.
+
+### Judgment calls for the teacher
+These are plan section 6 and the reviews' choices; the main ones follow.
+1. **The hook is a full bus:** two riders get off and two get on, and the count stays 8. It is an everyday model of a dynamic balance, with no chemistry. Its summing line waits for slide 6, so Predict now Q1 stays open.
+2. **The launch is a Central Texas stock pond** whose fish gulp at the surface, with TPWD's line that low dissolved oxygen is the most common cause of fish kills. The cover shows only "Why are pond fish in the most danger around dawn?". The full driving question first appears on slide 3, after the prediction there.
+3. **Colors:**
+   - oxygen in mg/L uses the concentration color `--e`, ahead of 8.6;
+   - `--temp` (orange) is declared in Unit 8 for the first time;
+   - seven curve tints are new, each 3 : 1 or better in both themes and at least 15° of hue from every code color;
+   - crystals are `--solute` squares.
+4. **The pond's oxygen bar** has no numbers. It is captioned "A sketch of the daily pattern. It is not measured data."
+5. **The Texas criteria** (TCEQ high use: a 24-hour mean of 5.0 mg/L, a minimum of 3.0 mg/L) are a benchmark. The reading does not say which use fits a stock pond. Checkpoint 3 turns on "one reading cannot test a 24-hour mean".
+6. **Sodium sulfate** is drawn as the reading's two curves meeting at its peak, about 50 g at 32.4 °C. Cerium(III) sulfate stops at 65 °C, the end of its 1904 data.
+7. **Wording:** checks were cut to the 35-word limit (slides 6, 7, 12, 16, 17, 18 and 24), and five texts were reworded for the grade-8 reading check (slides 5, 6, 8, 15, 22). Every change, with the plan's text and the deck's, is in report 01's table.
+   - Slide 19's you-do row 2 is 2 words longer, to split a sentence of more than 14 words.
+8. **Implementer commits:** the implementer committed and pushed its own checkpoints, because of the 5-hour limit (ASSIGNMENT judgment call 2).
+
+### Open items
+1. **The teacher's call: 8.1's zoom-crop code.** 8.3 copied it. It counts a chip's box as a shape, so a zoom crop can cut a thin sliver of a chip's border. 8.3 fixed its own copy with five lines, which moved only where its crops fall, not the slides. 8.1 may have the same slivers; it was not checked or changed. Fixing 8.1 changes another lesson's parts and the 8.1 deck's md5, which note 1 reserves. Should 8.1 take the same fix, as its own small step?
+2. **Step 02, on the teacher's word:**
+   - the blueprint lines (the l83 Slides column, the deck line, three matrix cells, the Teach line and the note under the matrix);
+   - the dark theme and the full zoom matrix;
+   - the README lines and `workshop/FINAL.md`;
+   - removing `workshop/artifacts/` before any merge.
+3. **At the merge (only when told):** 8.2's registry entry and 8.3's both follow 8.1's, so both are kept, as are every workshop's README, blueprint and log lines. Then every deck is rebuilt against the md5s, and the merge is `--no-ff`.
