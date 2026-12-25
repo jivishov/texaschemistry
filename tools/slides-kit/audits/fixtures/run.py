@@ -15,6 +15,8 @@ never into the repo. Cases:
       words, and finds the line past the slide's edge: a gap warning by default, a failure with STRICT_GAPS=1
   B2  the same card with the line free to wrap (slide 2): no finding
   B3  (--matrix) the nowrap line is named in each of the 12 cells of the zoom matrix, and the control in none
+  B4  (--matrix) with SMALL_SCREENS_WARN=1 (suite.py --small-screens-warn) and STRICT_GAPS=1 the three tablet cells (1024 x 768)
+      warn and the nine laptop and projector cells fail
 Exit 0 when every case passes.
 """
 import argparse, json, os, re, subprocess, sys, tarfile, io, tempfile
@@ -45,7 +47,7 @@ def node(aud, script, args, env):
 def main():
     a = argparse.ArgumentParser(description='Run the audit-gap fixtures.')
     a.add_argument('--before', help='run the audits of this git revision instead of the tree')
-    a.add_argument('--matrix', action='store_true', help='also run the zoom matrix on the gap-B deck (case B3)')
+    a.add_argument('--matrix', action='store_true', help='also run the zoom matrix on the gap-B deck (cases B3 and B4)')
     a.add_argument('--out', help='output folder (outside the repo)')
     o = a.parse_args()
     out = os.path.abspath(o.out or os.path.join(tempfile.gettempdir(), 'slides-kit-fixtures'))
@@ -115,6 +117,14 @@ def main():
         ctrl3 = [x for x in z3.get('fails', []) if re.match(r'^s2f0 u', x)]
         case('B3 the nowrap line is named in every matrix cell', len(cells) == 12 and not ctrl3,
              f"{len(cells)} of 12 cells ({', '.join(cells)}); control lines {len(ctrl3)}")
+        rc4, log4 = node(aud, 'zoom.js', ['light'], dict(env, OUT=os.path.join(out, 'b-small'), MATRIX='1', STRICT_GAPS='1', SMALL_SCREENS_WARN='1'))
+        open(os.path.join(out, 'zoom-b-small.log'), 'w').write(log4)
+        z4 = json.load(open(os.path.join(out, 'b-small', 'zoom-light.json')))
+        cell = lambda L: sorted({m.group(1) for x in L for m in [re.search(r'^s1f0 u\d+/\d+ \w+ in cell (\S+):', x)] if m})
+        warned, failed = cell(z4.get('warns', [])), cell(z4.get('fails', []))
+        case('B4 --small-screens-warn: the tablet cells warn, the laptop and projector cells fail',
+             warned == ['1024x768@1', '1024x768@1.25', '1024x768@1.5'] and len(failed) == 9 and not set(warned) & set(failed) and rc4 == 1,
+             f"exit {rc4}; warned {', '.join(warned) or 'none'}; failed {len(failed)} cells")
     print(f"fixtures: {sum(res)} of {len(res)} cases pass")
     sys.exit(0 if all(res) else 1)
 

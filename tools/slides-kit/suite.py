@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run a deck's audits (RULES.md section 11) and write logs, JSON and sheets to an output folder outside the repo.
 
-  python3 suite.py <U> <L> [--matrix] [--strict-gaps] [--theme light|dark|both] [--out <folder>] [--only walk,zoom,...] [--deck <path>]
+  python3 suite.py <U> <L> [--matrix] [--strict-gaps] [--small-screens-warn] [--theme light|dark|both] [--out <folder>] [--only walk,zoom,...] [--deck <path>]
   python3 suite.py --all [--matrix] [--strict-gaps] [--theme light|dark|both] [--out <folder>] [--only ...]   (skips entries with "built": false)
 
 Order (as the 4.1 and 4.2 run-all scripts ran them): walk, back, fonts, keys, readability, print, render3d, extras, chem, timing,
@@ -15,6 +15,8 @@ One PASS or FAIL line per audit with its duration, then a summary; exit 1 if any
                     capture at rest (a frame still playing at the 6 s ceiling, a check that fails at rest only; gap A) and the
                     zoom audit's bare text past the slide's edge or out of the zoomed unit (gap B). Off by default, so merged
                     decks keep their recorded verdicts and show the gaps as WARN lines; every new workshop runs with it on.
+  --small-screens-warn  every finding of a tablet- or phone-size cell of the zoom matrix (today the 1024 x 768 cells) is a WARN
+                    line, never a failure (SMALL_SCREENS_WARN=1 does the same): the decks run on a laptop and a projector.
   --out <folder>    results land in <folder>/<U>-<L>/ (logs/ holds each audit's stdout and stderr; suite.json the summary).
                     Default: $SLIDES_KIT_OUT, else <system temp folder>/slides-kit-out. Never a folder inside the repo.
   --only a,b        run only these audits (names as in the order above; units and cycle only where the registry lists them)
@@ -23,7 +25,7 @@ One PASS or FAIL line per audit with its duration, then a summary; exit 1 if any
                     lesson's own zoom checks (the generic ones still run), and walk and layout get EMPTY_MAX=1 unless the
                     environment sets EMPTY_MAX (scratch slides hold one animation and a label); every other gate stays.
 
-Environment each audit receives: DECK, OUT, DECKNAME, BUDGET, KEYS_CFG, EXTRAS_CFG, MATRIX, STRICT_GAPS (walk, zoom), ZOOM_CHECKS (zoom),
+Environment each audit receives: DECK, OUT, DECKNAME, BUDGET, KEYS_CFG, EXTRAS_CFG, MATRIX, STRICT_GAPS (walk, zoom), SMALL_SCREENS_WARN (zoom), ZOOM_CHECKS (zoom),
 SLIDES (extra audits), XCHECK (xcheck: the registry blueprint fields, form and teks_rows included), EMPTY_MAX (walk and layout on a scratch deck). The registry is the only source of deck-specific configuration; no path in the kit is absolute.
 """
 import argparse, json, os, subprocess, sys, tempfile, time
@@ -73,10 +75,12 @@ def run_deck(d, o, out_root):
     themes = ['light', 'dark'] if o.theme == 'both' else [o.theme]
     matrix = o.matrix or os.environ.get('MATRIX') == '1'
     strict = o.strict_gaps or os.environ.get('STRICT_GAPS') == '1'
+    small = o.small_screens_warn or os.environ.get('SMALL_SCREENS_WARN') == '1'
     env = dict(os.environ,
                DECK=deck, OUT=out, DECKNAME=os.path.basename(deck),
                BUDGET=os.path.join(KIT, d['budget']), KEYS_CFG=json.dumps(d['keys_cfg']), EXTRAS_CFG=json.dumps(d['extras_cfg']),
-               MATRIX='1' if matrix else '0', STRICT_GAPS='1' if strict else '0')
+               MATRIX='1' if matrix else '0', STRICT_GAPS='1' if strict else '0',
+               SMALL_SCREENS_WARN='1' if small else '0')
     if d.get('extra_slides'):
         env['SLIDES'] = '%d,%d' % tuple(d['extra_slides'])
     if d.get('zoom_checks') and not scratch:
@@ -115,7 +119,7 @@ def run_deck(d, o, out_root):
             jobs.append((name, '', ['node', script]))
 
     print(f"== {lesson}{' (scratch deck)' if scratch else ''}: {os.path.relpath(deck, REPO) if inside_repo(deck) else deck}")
-    print(f"   out {out}, theme {o.theme}, matrix {'on' if matrix else 'off'}, gaps {'strict' if strict else 'warn'}")
+    print(f"   out {out}, theme {o.theme}, matrix {'on' if matrix else 'off'}, gaps {'strict' if strict else 'warn'}{', small screens warn' if small else ''}")
     if gate:
         print('   scratch deck: EMPTY_MAX=1 for walk and layout (emptiness gate off); every other gate unchanged')
     elif scratch:
@@ -138,7 +142,7 @@ def run_deck(d, o, out_root):
     failed = [r for r in results if not r['pass']]
     with open(os.path.join(out, 'suite.json'), 'w', encoding='utf-8') as f:
         json.dump({'lesson': lesson, 'deck': deck if not inside_repo(deck) else os.path.relpath(deck, REPO), 'scratch': scratch,
-                   'theme': o.theme, 'matrix': matrix, 'strict_gaps': strict, 'audits': len(results), 'failed': len(failed), 'seconds': total,
+                   'theme': o.theme, 'matrix': matrix, 'strict_gaps': strict, 'small_screens_warn': small, 'audits': len(results), 'failed': len(failed), 'seconds': total,
                    'results': results}, f, indent=1, ensure_ascii=False)
     print(f"== {lesson}: {len(results) - len(failed)} of {len(results)} pass, {len(failed)} fail, {total} s")
     return results
@@ -151,6 +155,7 @@ def main():
     a.add_argument('--all', action='store_true', help='every registered deck')
     a.add_argument('--matrix', action='store_true', help='run the zoom viewport matrix (once per workshop)')
     a.add_argument('--strict-gaps', action='store_true', help='audit-gap checks (walk at rest, zoom bare text) fail instead of warning')
+    a.add_argument('--small-screens-warn', action='store_true', help='findings of tablet- and phone-size zoom matrix cells warn instead of failing')
     a.add_argument('--theme', choices=['light', 'dark', 'both'], default='both')
     a.add_argument('--out', help='output folder (outside the repo)')
     a.add_argument('--only', help='comma-separated audit names')

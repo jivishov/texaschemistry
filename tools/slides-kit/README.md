@@ -139,6 +139,7 @@ python3 suite.py 4 2                          # every audit of 4.2, both themes,
 python3 suite.py --all --theme both           # every registered deck
 python3 suite.py 4 2 --matrix                 # with the zoom viewport matrix (about 12 min per theme; once per workshop)
 python3 suite.py 7 6 --strict-gaps            # the audit gaps fail instead of warning (every new workshop; "The audit gaps")
+python3 suite.py 7 6 --matrix --strict-gaps --small-screens-warn   # the same; findings of tablet-size matrix cells only warn
 python3 suite.py 4 2 --only walk,zoom --theme light
 python3 suite.py 4 2 --deck /path/outside/scratch42.html --only walk --theme light   # a deck built with --out or --scratch
 ```
@@ -171,6 +172,7 @@ logs and the sheets a step needs into `workshop/artifacts/NN/` (text logs; JPEG 
 | `KEYS_CFG`, `EXTRAS_CFG` | registry `keys_cfg`, `extras_cfg` | keys, extras |
 | `MATRIX` | `0`, or `1` with `--matrix` (or `MATRIX=1`) | zoom |
 | `STRICT_GAPS` | `0`, or `1` with `--strict-gaps` (or `STRICT_GAPS=1`) | walk, zoom (the audit gaps: warnings, or failures with `1`) |
+| `SMALL_SCREENS_WARN` | `0`, or `1` with `--small-screens-warn` (or `SMALL_SCREENS_WARN=1`) | zoom (every finding of a tablet- or phone-size matrix cell is a warning) |
 | `SLIDES` | registry `extra_slides` (`first,last`) | units, cycle |
 | `XCHECK` | registry `matrix`, `blueprint` (`section`, `next`, `form`, `teks_rows`), `mentions`, `file`, `checks`, `periods`; `unit<U>/blueprint.html`; `<out>/walk-light.json` | xcheck |
 | `EMPTY_MAX` | your environment if set; else `1` for walk and layout on a scratch deck; else the default (one third) | walk, layout |
@@ -194,8 +196,13 @@ registered deck). By default they print `WARN … [gap A]` or `WARN … [gap B]`
   sideways, by more than 2 px is named with slide, frame, unit, cell (`main 1920x1080@1` or `<viewport>@<scale>`), its first words
   and how far it runs. The element checks see boxes only, so a `nowrap` line (or one joined by no-break spaces) inside a box could
   run off the screen unseen (7.4's slide 22 in its step 02).
+- **Screen classes** (the teacher's rule: the decks run on a laptop and a projector; tablet sizes matter little, phone sizes not at
+  all). Each matrix cell has a class in `zoom-<theme>.json` and on its verdict line: projector 1920 x 1080 (and the main pass),
+  laptop 1366 x 768 and 1536 x 864, tablet 1024 x 768, phone under 760 px wide (the deck's scrolling page; no cell is one); the
+  device scale factor does not change it. `--small-screens-warn` (`SMALL_SCREENS_WARN=1`) makes every finding of a tablet or phone
+  cell a `WARN … [small screen: tablet]` line, never a failure; the cells themselves are unchanged.
 - **Fixtures**: `python3 audits/fixtures/run.py [--matrix]` builds the two fixture decks outside the repo and runs the walk and the
-  zoom audit on them (5 cases with `--matrix`); `--before <rev>` runs the audits of an older revision instead (`--before d2ceda2`,
+  zoom audit on them (6 cases with `--matrix`); `--before <rev>` runs the audits of an older revision instead (`--before d2ceda2`,
   main before the gaps were closed: the four gap cases fail, the control passes).
 
 ### The overlap check (layout audit)

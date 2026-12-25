@@ -17,6 +17,11 @@
 const L=require('./lib'),fs=require('fs');
 const TOL=6; // slide px: centring tolerance
 const STRICT=process.env.STRICT_GAPS==='1',TTOL=2; // slide px: text past the slide's edge or the unit's box
+/* the screen class of a cell (the teacher's rule: the decks run on a laptop and a projector; tablet sizes matter little, phone sizes
+   not at all): projector 1920 x 1080 (the main pass), laptop 1366 x 768 and 1536 x 864, tablet 1024 x 768, phone under 760 px wide
+   (where the deck becomes a scrolling page; no cell of the matrix is one). The device scale factor does not change the class.
+   SMALL_SCREENS_WARN=1 (suite.py --small-screens-warn): every finding of a tablet or phone cell is a WARN line, never a failure. */
+const screenClass=(w,h)=>w<760?'phone':w<1280?'tablet':w>=1900?'projector':'laptop',SMALL_WARN=process.env.SMALL_SCREENS_WARN==='1';
 /* the text lines of the re-flowed clone outside the slide or outside the unit's box (slide px; the worst line of each text node) */
 const textOut=page=>page.evaluate(TTOL=>{
   const z=document.querySelector('.zflow'),S=document.querySelector('.slide.current'),st=Deck.state(),u=st.zoomLive;if(!z||!S||!u)return [];
@@ -83,7 +88,7 @@ async function matrixRun(browser,theme,vw,vh,dsf,pre,dir){
   }
   if(errors.length)fails.push(`${tag}: console errors: `+errors.splice(0).join(' | '));
   await page.context().close();
-  return {view:`${vw}x${vh}`,dsf,loaded:`${pre[0]}x${pre[1]}`,states:n,reflow:texts,fails,warns};
+  return {view:`${vw}x${vh}`,dsf,screen:screenClass(vw,vh),loaded:`${pre[0]}x${pre[1]}`,states:n,reflow:texts,fails,warns};
 }
 (async()=>{
   const theme=process.argv[2]||'light',dir=L.ensure(L.OUT+'/zoom-'+theme);fs.readdirSync(dir).forEach(f=>fs.unlinkSync(dir+'/'+f));
@@ -137,14 +142,15 @@ async function matrixRun(browser,theme,vw,vh,dsf,pre,dir){
   if(process.env.MATRIX!=='0'){const {chromium}=require('playwright'),mb=await chromium.launch(),mdir=L.ensure(L.OUT+'/zoom-'+theme+'-matrix');fs.readdirSync(mdir).forEach(f=>fs.unlinkSync(mdir+'/'+f));
     const V=[[1366,768],[1536,864],[1920,1080],[1024,768]],jobs=[];V.forEach((v,i)=>[1,1.25,1.5].forEach(d=>jobs.push([v,d,V[(i+1)%V.length]])));
     const q=jobs.slice();await Promise.all([0,1,2,3].map(async()=>{while(q.length){const [v,d,pre]=q.shift();matrix.push(await matrixRun(mb,theme,v[0],v[1],d,pre,mdir))}}));await mb.close();
-    matrix.sort((a,b)=>a.view.localeCompare(b.view)||a.dsf-b.dsf);matrix.forEach(m=>{fails.push(...m.fails);warns.push(...m.warns)})}
+    matrix.sort((a,b)=>a.view.localeCompare(b.view)||a.dsf-b.dsf);matrix.forEach(m=>{const small=SMALL_WARN&&(m.screen==='tablet'||m.screen==='phone');
+      (small?warns:fails).push(...m.fails.map(x=>small?x+' [small screen: '+m.screen+']':x));warns.push(...m.warns)})}
   // zoom sheet: one zoomed state per unit type per slide
   const pick=[],seen=new Set();rec.forEach(r=>{const k=r.s+':'+r.kind;if(!seen.has(k)){seen.add(k);pick.push(r)}});
   L.save('zoom-'+theme+'.json',{theme,units:rec.length,strict:STRICT,fails,warns,matrix,explicit:B.map(([n,ok])=>({n,ok})),sheet:pick.map(r=>r.file),rec});
   const kinds={};rec.forEach(r=>{kinds[r.kind]=(kinds[r.kind]||0)+1});
   console.log(`zoom ${theme}: ${rec.length} zoomed states over ${nf.reduce((a,b)=>a+b,0)} frames (re-flow ${rec.filter(r=>r.mode==='reflow').length}, transform ${rec.filter(r=>r.mode==='transform').length}), ${Object.entries(kinds).map(([k,v])=>k+' '+v).join(', ')}; min fill ${Math.round(Math.min(...rec.map(r=>r.fill))*100)}%; Back tests ${backTests}; bare text measured in ${rec.filter(r=>r.mode==='reflow').length+matrix.reduce((a,m)=>a+m.reflow,0)} re-flowed states, ${warns.length+fails.filter(f=>/\[gap B\]$/.test(f)).length} out; ${fails.length?'FAIL':'PASS'}${warns.length?` (${warns.length} gap warnings)`:''}`);
   B.forEach(([n,ok])=>console.log(`  ${ok?'PASS':'FAIL'}  ${n}`));
-  matrix.forEach(m=>console.log(`  ${m.fails.length?'FAIL':'PASS'}  matrix ${m.view} at x${m.dsf} (loaded at ${m.loaded}): ${m.states} zoomed states measured, ${m.fails.length} fails, ${m.warns.length} gap warnings`));fails.filter(f=>!f.startsWith('FAIL ')).slice(0,40).forEach(f=>console.log('  - '+f));
+  matrix.forEach(m=>console.log(`  ${m.fails.length?(SMALL_WARN&&(m.screen==='tablet'||m.screen==='phone')?'WARN':'FAIL'):'PASS'}  matrix ${m.view} at x${m.dsf}, ${m.screen} (loaded at ${m.loaded}): ${m.states} zoomed states measured, ${m.fails.length} fails, ${m.warns.length} gap warnings`));fails.filter(f=>!f.startsWith('FAIL ')).slice(0,40).forEach(f=>console.log('  - '+f));
   warns.slice(0,60).forEach(f=>console.log('  WARN '+f));if(warns.length>60)console.log(`  WARN and ${warns.length-60} more (zoom-${theme}.json)`);
   await browser.close();process.exitCode=fails.length?1:0;
 })();
