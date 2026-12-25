@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 01 (part A accepted, review 01-bench; part B, the deck, in progress)
+step: 01 (part B built, e42d90d; review 01-deck: accepted after fix round 01a, F1 to F3, in progress)
 waiting_for: nothing (in-session; the teacher gate comes after review 01)
 
 ## Handoff to a new orchestrator session
