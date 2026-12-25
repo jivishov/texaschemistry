@@ -2,7 +2,13 @@
 
 Implementer: in-session agent, brief `workshop/briefs/01-deck-1-2.md`. Scratch: `/tmp/claude-0/s/312394076707/scratchpad/impl01/`.
 
-- Phase: P3 in progress. P2 done (checkpoint P2 5c24c10f). First full light suite on the P2 deck (light theme, `<scratch>/suite2`):
+- **Final state: step 01 done.** Checkpoint P3 carries the report `workshop/reports/01-deck-1-2.md` and the final artifacts. The
+  deck and parts are those of 6746eb71: `unit1/slides-1-2.html` md5 dcbf2aecbc295d3d78de5816846acfac. Final full light suite
+  (`<scratch>/suite7`, both themes): 22 of 23, the one fail xcheck on the repo blueprint (76 of 94, the old 19-slide lines);
+  on the scratch blueprint 100 of 100. Bench: `scratch-check.js` PASS 474, bench suite 3 of 3. 27 reference decks unchanged.
+  Probes on the final deck: no one-word last line (939 blocks), every side check fits (50 states), nowrap and crops by hand only
+  slide 2's footer label wrapping (open question). Nothing left to do but the orchestrator's review. History below.
+- Phase history: P2 done (checkpoint P2 5c24c10f). First full light suite on the P2 deck (light theme, `<scratch>/suite2`):
   12 of 17 (walk, readability, click, layout failed; xcheck on the repo blueprint expected to fail). Fixed since (all lesson parts):
   side-column checks in a wider column on their check and answer frames (`wck` 712 px on slides 8, 10, 11, 15, 16; `wcb` 580 px on
   slide 6; slide 12's column 45 % on its check frame; slides 7 and 18 keep 500), the lone side check's stem 40 px, tighter stem and
