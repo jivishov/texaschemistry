@@ -1,10 +1,12 @@
-turn: orchestrator
-step: 00 (8.4): setup done; lesson sheet and plan in progress
-waiting_for: plan/8-4.md
+turn: implementer (step 01)
+step: 01 (8.4): build of the deck, brief 01, plan revision 2
+waiting_for: reports/01-deck-8-4.md
 
 ## Handoff to a new orchestrator session
 
 **Current, 2026-12-25, step 00 setup:** workshop unit 8, lesson 8.4 How fast a solid dissolves (in-session, lean; base `main` 25c6322; branch `claude/workshop-unit8-8-4`). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word). At every gate the message goes below under "GATE MESSAGE", then commit, push, end the turn (no send_message, no send_later). ASSIGNMENT.md written (notes 1 to 8, calls 1 to 5); nothing under `workshop/` deleted; the 24 registered decks rebuild byte-identical with `build.py --out`. No rejected deck: `unit8/slides-8-4.html` does not exist on main.
+
+**Step 00 done, 2026-12-25:** lesson sheet `lessons/8-4.md`; plan revision 2 `plan/8-4.md` (26 slides, 12 checks, 7 animations in 41 stages; the fidelity review of revision 1 is applied, section 6 call 14); brief `briefs/01-deck-8-4.md`. Step 01 (implementer, effort xhigh) builds in three phases with checkpoint commits P1 bench, P2 deck, P3 suite and handoff; its progress is in `workshop/artifacts/01/progress.md`. If this session stops mid-step: read that file and `git log`, then start a new implementer on brief 01 from the last checkpoint.
 
 To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 8.4 lines at the end), then `lessons/8-4.md` and `plan/8-4.md` if they exist, and continue at the step named above.
 
