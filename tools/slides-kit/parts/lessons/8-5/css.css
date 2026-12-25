@@ -1,0 +1,180 @@
+/* ===== Lesson 8.5 deck only (inserted into the shared head at build time); rules copied from parts/lessons/8-3/css.css (css-83) where
+   marked, ids adapted; the rest new for 8.5 ===== */
+/* Unit 8 tokens (docs/handoff-8-1.md, the Unit 8 color code), css-81 lines 6 and 7 byte for byte: fills, never text colors, always
+   with a word: the solvent and the solute. The dark theme's --e as css-81 (from 8.3 dissolved oxygen in mg/L, a concentration) */
+:root{--solvent:#d6eaf6;--solute:#f6e3c0;--npliq:#ecebe4;--ethanol:#e6dcf3;--oil:#efcf5a;--mud:#a9805a;--rock:#c9c4b6}
+:root[data-theme="dark"]{--solvent:#1d3f52;--solute:#54431f;--npliq:#34382f;--ethanol:#40345a;--oil:#8f7420;--mud:#5e442c;--rock:#46463f;--e:#cc99ff}
+/* --temp as css-83 (7.1's token) for "25 °C" only. New in 8.5 (plan 8-5 section 3): --ppt, one neutral gray for every solid that forms
+   (precipitate, scum, scale), a fill, never text, always with an --ink edge of 3 px or more and the word "solid" or the state (s) near
+   it; against EL.Ag #a9b0ba light ΔE 21.2 (CIE76), 18.3 (CIEDE2000), dark 19.0, 16.2; the --ink edge on it 3.24 : 1 light, 3.41 : 1
+   dark. --pbi2, lead(II) iodide's yellow on the well plate (the page's #e8c21a), the only colored solid, never text */
+:root{--temp:#b05500;--ppt:#7a7a7a;--pbi2:#e8c21a}
+:root[data-theme="dark"]{--temp:#ff9a52;--ppt:#808080;--pbi2:#e8c21a}
+/* wide concept slides (css-83): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption (34 px)
+   under them. b<C><M>: C caption-row lines and M model-caption lines; b13 new in 8.5 (slide 18's soap: three model lines) */
+.t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}.t-concept.wide .ptrow.b11{height:106px}
+.t-concept.wide .ptrow.b12{height:150px}.t-concept.wide .ptrow.b21{height:168px}.t-concept.wide .ptrow.b22{height:210px}
+.t-concept.wide .ptrow.b13{height:194px}.t-concept.wide .ptrow.b23{height:256px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack,.ptrow>.capgrp>.stack{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+/* a frame's caption rows stand one under another (the shared .stack overlays its children) (css-83) */
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow .caprow.c40{font-size:40px}
+.ptrow sup{top:-.35em}
+.ptrow>.simcap.blk:not(.on),.capgrp>.simcap.blk:not(.on){display:none}.ptrow>.capgrp{display:flex;flex-direction:column;gap:2px}
+/* the model caption outside the canvas, 34 px (css-83) */
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+/* a big card over a wide slide's picture area (css-83) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+/* slide 3 (t-launch): the room above its caption band (css-83) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* slide 2 (t-hook): the lines over the picture's band (css-83) */
+.t-hook .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}
+/* slide 19 (t-example): the picture 58%, the column 42% (css-83) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w58.yd>.body{grid-template-columns:minmax(0,1fr)}.t-example.w58.yd .leftcol{display:none}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 13 (t-summary tfill): the picture and its caption in the left column, the chain of five steps, then the write card, in a 540 px
+   column right (css-83) */
+.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}
+.s13l{display:flex;flex-direction:column;min-width:0;min-height:0}.s13l>.pcol{flex:1 1 auto}
+.s13r{display:flex;flex-direction:column;min-width:0;min-height:0}.s13r>.blk:not(.on){display:none}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep) (css-83) */
+.gapk{white-space:nowrap}
+.nw{white-space:nowrap}
+/* ===== the deck's other slides: rules copied from parts/lessons/8-3/css.css (css-83) where marked, ids adapted; the rest new for 8.5 ===== */
+/* a check that stands alone on a wide slide fills the picture area; a card over the picture area at 52 px (css-83) */
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-83) */
+.check .opts:not(.col1){margin-top:28px}
+/* Predict now (slide 4, pick mode): the picked option filled solid --accent with --slide text, its letter badge inverted; the others
+   drop to 0.4; no ✓ or ✗; the layout does not move (css-83) */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+/* a wrapping block that holds a subscript or a superscript keeps its lines apart (6.3's rule; css-83) */
+.card p:has(sub),.card p:has(sup),.isteps li:has(sup),.isteps li:has(sub),.tbl td:has(sup),.tbl td:has(sub),.frames li:has(sup),.frames li:has(sub),.check .q:has(sup),.check .q:has(sub),.opt:has(sup),.opt:has(sub),.ans:has(sup),.ans:has(sub),.caprow:has(sup),.caprow:has(sub),.ican li:has(sup){line-height:1.15}
+/* slide 3 (t-launch): the prediction with its timer, the San Antonio card and the driving question each fill the room on their frame, the
+   driving question at 56 px (css-83) */
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}#s03-dq.on{display:flex}#s03-dq>p{font-size:56px;line-height:1.15}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}
+#s03-pr.on{flex:1 1 auto;align-items:stretch}#s03-pr>.card{display:flex;flex-direction:column;justify-content:center;gap:24px;padding:28px 48px}
+#s03-pr .big{font-size:60px;line-height:1.15;margin:0}#s03-pr .frames{margin:0}#s03-pr .frames li{font-size:48px;line-height:1.2}#s03-pr>.timer{align-self:center}
+#s03-tp.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 48px}#s03-tp>p:not(.tag){font-size:60px;line-height:1.15;margin:0}
+/* the lesson's drawing colors (docs/handoff-8-1.md): water --solvent, a solid that forms --ppt (new in 8.5), each with an --ink edge */
+.f-solv{fill:var(--solvent)}.f-ppt{fill:var(--ppt)}
+/* slide 5: the target cards; eight word cards in four frames of two, one under the other (css-83) */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.t-words .words.w2{grid-template-columns:minmax(0,1fr)}
+.t-words .wcard{grid-template-columns:190px minmax(0,1fr);padding:10px 26px;align-content:center}.t-words .wcard svg{width:190px;height:142px;grid-row:1/4}
+.t-words .wcard>p{margin:0}.t-words .wcard .es{color:var(--muted)}
+.t-words .wcard .t{font-size:52px}.t-words .wcard .es{font-size:40px}.t-words .wcard .m{font-size:44px}
+.t-words .stack>.card.on{display:flex;flex-direction:column;justify-content:center;gap:12px}.t-words .ican{gap:18px}.t-words .ican li{padding:14px 26px}
+/* slide 5: the legend: ions as ring badges with their sign; the four amounts as badges with their units (--warm g, --accent mol, --e mg/L,
+   --temp °C); water and a solid that forms as swatches with an --ink edge, the word beside (a fill, never text) (css-83, new swatches) */
+.legend i.i-m{background:var(--warm);color:var(--slide)}.legend i.i-mol{background:var(--accent);color:var(--slide);padding:0 10px}
+.legend i.i-t{background:var(--temp);color:var(--slide)}.legend i.i-e{background:var(--e);color:var(--slide);padding:0 10px}
+.legend>.lg{font-weight:700;color:var(--muted)}.legend>.lt{font-weight:500}.legend>.br{flex-basis:100%;height:0}
+.legend .lsq{display:inline-block;width:46px;height:46px;border:3px solid var(--ink);border-radius:10px;flex:none}.f8-solv{background:var(--solvent)}.f8-ppt{background:var(--ppt)}
+/* Table 4.1 (slides 7 to 9, new in 8.5): the table in the picture's place, its caption band under it, the check under the kept rows on the
+   check frames; each cell its own rounded box (6 px border, transparent); a row the frame names outlined in --accent, 6 px, the band
+   line naming it (never color alone); the exceptions cell the frame reads filled as well; rows a check does not need step out */
+.t41col{display:flex;flex-direction:column;gap:12px;height:100%;min-height:0}
+.t41col>.blk:not(.on){display:none}
+.t41row{display:flex;gap:20px;align-items:flex-start;min-height:0}.t41w{flex:1 1 0;min-width:0}.t41row>.blk:not(.on){display:none}
+.tbl.t41{table-layout:fixed;width:100%;border-spacing:3px 3px;margin:0}.tbl.t41 th:first-child{width:190px}.tbl.t41 th:nth-child(2){width:540px}
+.tbl.t41 th{font-size:34px;padding:0 14px 2px;line-height:1.1;text-align:left}
+.tbl.t41 td,.tbl.t41 td:first-child,.tbl.t41 td:last-child{font-size:34px;line-height:1.3;padding:2px 12px 0;border:3px solid transparent;border-radius:14px;background-clip:padding-box;box-shadow:inset 0 0 0 2px var(--line);vertical-align:middle;font-weight:500}
+/* a cell's second line never touches its first: charges and subscripts (34 px, the floor) raised and dropped less than elsewhere */
+#stage .tbl.t41 sup{top:-.33em}#stage .tbl.t41 sub{top:.2em}
+.tbl.t41 td:first-child{font-weight:700;white-space:nowrap}
+.tbl.t41 tr.hl>td{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.tbl.t41 td.hlc{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card));background-clip:padding-box}
+.tbl.t41 tr.off{display:none}
+.t41band{flex:none;display:flex;flex-direction:column;justify-content:center;padding:0 8px}
+.t41band .stack{display:flex;flex-direction:column;align-items:center;gap:2px}.t41band .stack>.blk:not(.on){display:none}
+.t41band .caprow{font-size:44px;line-height:1.3;text-align:center;margin:0}.t41band .caprow.c40{font-size:40px}
+#stage .t41band sup{top:-.36em}#stage .t41band sub{top:.2em}
+.t41col>.check{flex:none;padding-top:14px;padding-bottom:14px}.t41col>.check .q{font-size:44px}
+.t41col>.tbl{flex:none}#s09 .t41col{gap:8px}#s09-check.check{padding-top:8px;padding-bottom:8px}#s09 .t41col>.check .q{font-size:40px}
+#s06 .simcap{font-size:36px}
+/* slide 9: the four calcium formulas beside the table, each verdict shown on its frame, its chip filled once decided */
+.fcard{flex:none;width:250px;display:flex;flex-direction:column;gap:10px;padding:14px 20px}.fcard>.tag{line-height:1.15}
+.flist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.flist li{display:grid;justify-items:start;gap:4px;font-size:40px;line-height:1.15}
+.flist .fchip{font-weight:700;padding:2px 12px 4px;border:3px solid var(--line);border-radius:14px;white-space:nowrap}
+.flist li.done .fchip{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.flist .fv{font-size:36px;white-space:nowrap}
+/* the equation cards (slides 10, 15, 16, 17, new in 8.5): each species a no-wrap span; a spectator struck through with a 4 px --muted line,
+   its text staying --ink (plan section 3) */
+.eqc{display:flex;flex-direction:column;justify-content:center;gap:20px}
+.eqc>.eq{font-size:56px;line-height:1.25;margin:0;font-weight:600}.eqc>.eq.ci{font-size:52px}.eqc>.big{margin:0}
+.sp{white-space:nowrap}
+.sp.strike{text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:var(--muted);text-decoration-skip-ink:none}
+/* the cue chip after slide 9 (new in 8.5): "Use Table 4.1" in the band, on a check's tag line, on a warm-up or checkpoint prompt */
+.tcue{display:inline-flex;align-items:center;white-space:nowrap;font-size:36px;font-weight:700;line-height:1.1;padding:2px 16px 5px;margin-left:12px;border:3px solid var(--accent);border-radius:16px;color:var(--ink);background:var(--card);vertical-align:middle}
+.tag .tcue{margin-left:18px}
+/* slide 18: the hardness classes card fills the picture area */
+.hcard{display:flex;flex-direction:column;justify-content:center;gap:14px}
+.tbl.hcl{border-spacing:0 10px;margin:0}.tbl.hcl td{font-size:48px;line-height:1.15;padding:8px 30px}.tbl.hcl td:first-child{width:46%}
+/* slide 13 (t-summary tfill): the picture left, the chain of five steps right; the write card takes the whole slide (css-83, adapted) */
+#s13>.body{display:grid;grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+#s13>.body>.blk:not(.on){display:none}#s13.wr>.body{grid-template-columns:minmax(0,1fr)}
+#s13 .pcol>.simcap{text-align:center}
+.tbl.rvt{border-spacing:0 6px;height:100%}.tbl.rvt td{font-size:36px;line-height:1.15;padding:3px 14px;font-weight:600;vertical-align:middle}
+.tbl.rvt .rv{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:baseline}.tbl.rvt .rn{font-family:var(--mono);color:var(--accent);font-weight:700}
+#s13-w.on{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px 48px}
+#s13-w .frames{margin:0;gap:12px}#s13-w .frames li{font-size:48px;line-height:1.2}#s13-w .gap{width:3em}
+#s13-w .bank{margin:0;gap:10px}#s13-w .bank span{font-size:40px;padding:0 14px}#s13-w>.timer{align-self:flex-start}
+/* slide 14: the warm-up table at 36 px; in the re-flowed copy of a zoomed row, the question over its answer (css-83) */
+.tbl.wu td{font-size:36px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:52%}#s14 .tbl.wu{border-spacing:0 6px}#s14 .tbl.wu td{padding:2px 18px}
+.zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
+#s14 .qrow .card{padding:8px 22px}#s14 .qrow .card>p:first-child{font-size:38px;margin:0}#s14 .qrow .frames{margin:2px 0}
+#s14 .qrow .frames li{font-size:38px;line-height:1.2}#s14 .qrow .gap{width:3.4em}#s14 .qrow .bank span{font-size:34px;padding:0 12px}#s14 .qrow .bank{gap:8px;margin-top:6px}
+#s14>.body>.qrow.blk:not(.on){display:none}#s14>.body>.qrow{grid-row:1}#s14>.body>.tbl{grid-row:2}
+/* an answer's working breaks only after its "=" (eqline) (css-83) */
+.check .ans .nw{display:inline}
+/* slide 19 (t-example): the road left, the column right; on the you do the picture steps back and the table takes the whole width under
+   the steps card; the you-do rows stacked, the question, its data line, then its frame or answer (css-83, adapted) */
+.t-example.w58 .stepscard .steps li{display:block;font-size:36px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+.ido .isteps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}.ido .isteps>.blk:not(.on){display:none}.ido .isteps li{font-size:36px;line-height:1.15}
+.ido .isteps li.dl{font-size:34px;font-weight:600}
+.tbl.compact td{padding:4px 18px}.tbl.yd td{font-size:34px;line-height:1.1;padding:2px 14px}
+.tbl.ydstack td{display:block;width:auto!important;border-radius:18px!important;border:2px solid var(--line)!important;padding:6px 16px;line-height:1.05}
+.tbl.ydstack td>span{display:block;max-width:none}.tbl.ydstack .yq{font-weight:700}.tbl.ydstack .ya{color:var(--ok);font-weight:700;margin-top:2px}.tbl.ydstack{border-spacing:0 6px}
+.tbl.ydstack .yf{margin-top:2px}.tbl.ydstack .yd8{margin-top:2px}
+.zflow .tbl.ydstack td{max-width:1400px;line-height:1.2}
+#s19 .tbl.ydstack{border-spacing:0 8px}#s19 .tbl.ydstack td{padding:6px 24px;line-height:1.15;font-size:34px}#s19 .yf .gap{width:2.4em}
+.ydw{display:flex;flex-direction:column;gap:10px;min-height:0}.ydw.blk:not(.on){display:none}
+#s19 .qrow{gap:16px;align-items:center}#s19 .qrow>.stepscard{padding:8px 24px}#s19 .qrow .steps{gap:2px}
+#s19 .yfa{display:grid}#s19 .yfa>span{grid-area:1/1;display:block}
+#s19 .timer{font-size:52px;padding:2px 14px 6px}
+/* slide 20: five rows (css-83) */
+#s20 .steprows{gap:8px}
+/* the checkpoints (slides 21 to 23): a frame's blanks and its words on one line; the bank's chips at 34 px (css-83) */
+#s21 .frames li,#s22 .frames li,#s23 .frames li{font-size:40px}#s21 .gap,#s22 .gap,#s23 .gap{width:3.6em}#s21 .bank span,#s22 .bank span,#s23 .bank span{font-size:34px;padding:0 14px}
+/* slide 24: the driving question stays on screen while students write; the exit ticket tighter (css-83) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+/* slide 26: three mission cards (css-83) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
+/* a bank chip that holds a charge keeps the raised digits inside its edge */
+#stage .bank span:has(sup){padding-top:8px}#stage .bank sup{top:-.38em}#stage .bank sub{top:.2em}
+/* slide 5: the legend's groups each on a line; tighter gaps so the four amounts share one */
+#s05 .legend{column-gap:16px}#s05 .legend>span{gap:8px}

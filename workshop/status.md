@@ -1,6 +1,6 @@
-turn: teacher
-step: 01 done and accepted; the teacher gate (GATE MESSAGE below); next after the reply: step 02, the final step
-waiting_for: the teacher's reply to the GATE MESSAGE (pasted into this session); no merge into main and no push to main until it says so
+turn: orchestrator
+step: 02 (the final step), after the teacher's reply (accept; Slides links on; merge into main allowed after step 02)
+waiting_for: nothing (in-session)
 
 ## GATE MESSAGE
 
@@ -150,4 +150,7 @@ The GATE MESSAGE is above. Wait for the teacher's reply. Then do step 02: write 
 | 7.6 | c0ae62169b880bb80a89c7ba9aa79f77 |
 | 8.3 | 27d7f5a58bda9ee656e469aee07c72a5 |
 | 8.2 | 7e523e22767aa6b6101fd5a4452e458a |
+| 8.4 | 87f9c922c64fdba694476e9df2d37bc7 |
+| 8.5 | 9c9c536eaa1347d2f108b9e314f86b27 |
+| 8.6 | dd1ab0b77da20ba9c7857fd53d55bc41 |
 | 11.1 (this workshop) | 1b309975632f690c2756662783817784 |
