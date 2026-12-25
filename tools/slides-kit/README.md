@@ -1,11 +1,12 @@
 # Slides kit: parts, builds and audits for the projector decks
 
-Every projector deck of the site (today `unit1/slides-1-1.html`, `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html`, `unit5/slides-5-3.html`, `unit5/slides-5-4.html`, `unit5/slides-5-5.html`, `unit6/slides-6-1.html`, `unit6/slides-6-2.html`, `unit6/slides-6-3.html`, `unit6/slides-6-4.html`, `unit6/slides-6-5.html` and `unit6/slides-6-6.html`, and Unit 7's `unit7/slides-7-1.html`, `unit7/slides-7-2.html`, `unit7/slides-7-3.html`, `unit7/slides-7-4.html` and `unit7/slides-7-5.html`) is one standalone HTML page assembled
+Every projector deck of the site (today `unit1/slides-1-1.html`, `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html`, `unit5/slides-5-3.html`, `unit5/slides-5-4.html`, `unit5/slides-5-5.html`, `unit6/slides-6-1.html`, `unit6/slides-6-2.html`, `unit6/slides-6-3.html`, `unit6/slides-6-4.html`, `unit6/slides-6-5.html` and `unit6/slides-6-6.html`, and Unit 7's `unit7/slides-7-1.html`, `unit7/slides-7-2.html`, `unit7/slides-7-3.html`, `unit7/slides-7-4.html`, `unit7/slides-7-5.html` and `unit7/slides-7-6.html`) is one standalone HTML page assembled
 from the parts in `parts/` by `build.py`, and audited by `suite.py`. Never hand-edit a built deck: edit a part or a generator, then build.
 `registry.json` lists every built deck and holds all of its deck-specific settings. `docs/handoff-4-1-4-2.md` has the clicker map,
 how the decks run, the animation list and the known limitations; `docs/handoff-1-1.md` has the same for 1.1, `docs/handoff-5-1.md` for 5.1, `docs/handoff-5-2.md` for 5.2, `docs/handoff-5-3.md` for 5.3, `docs/handoff-5-4.md` for 5.4, `docs/handoff-5-5.md` for 5.5, `docs/handoff-6-1.md` for 6.1, `docs/handoff-6-2.md` for 6.2, `docs/handoff-6-3.md` for 6.3, `docs/handoff-6-4.md` for 6.4, `docs/handoff-6-5.md` for 6.5 and `docs/handoff-6-6.md` for 6.6. `docs/handoff-7-1.md` has the same for 7.1, with the Unit 7 particle engine `pbox`. `docs/handoff-7-2.md` has the same for 7.2, with what decks 7.3 to 7.6 can reuse. `docs/handoff-7-3.md` has the same for 7.3, with the piston on 7.1's `pbox`.
 `docs/handoff-7-4.md` has the same for 7.4 (temperature: Charles's and Gay-Lussac's laws), with its copy of `pbox`, the heat box's free and pinned piston, and the bath, plot and tire models.
 `docs/handoff-7-5.md` has the same for 7.5 (the ideal gas law), with its copy of `pbox`, the scripted piston, the port entries and the helium-to-argon swap, and the flight, cube and reaction models.
+`docs/handoff-7-6.md` has the same for 7.6 (Dalton's law of partial pressures), with its copy of `pbox`, the two-gas mixture box, and the tube, alone, share, mass, air and vapor models.
 The Unit 2 deck `unit2/slides-2-1.html` (Lesson 2.1, the first Unit 2 deck) is built and audited the same way; `docs/handoff-2-1.md` is its handoff.
 The Unit 2 deck `unit2/slides-2-2.html` (Lesson 2.2, the second Unit 2 deck) is built and audited the same way; `docs/handoff-2-2.md` is its handoff.
 The Unit 3 deck `unit3/slides-3-1.html` (Lesson 3.1, the first Unit 3 deck) is built and audited the same way; `docs/handoff-3-1.md` is its handoff.
@@ -30,7 +31,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `parts/lessons/<U>-<L>/chem.js` | the lesson's chemistry audit (`meta()` of each placed animation, checked against the reading's data) |
 | `parts/lessons/<U>-<L>/zoomchecks.js` | optional: the teacher's explicit zoom checks for this deck (`module.exports=(rec,{has,cnt})=>[[name, ok], …]`), run by the zoom audit after its two generic checks |
 | `parts/lessons/<U>-<L>/scratch.html` | animation test bench: scratch slides of every stage (never in a repo deck) |
-| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (1.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one, and so do 7.1, 7.2, 7.3 and 3.1, as do 7.4 and 8.1, and so does 7.5; 4.1's `scratch.html` is hand-written) |
+| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (1.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one, and so do 7.1, 7.2, 7.3 and 3.1, as do 7.4 and 8.1, and so do 7.5 and 7.6; 4.1's `scratch.html` is hand-written) |
 | `registry.json` | every built deck: file, head strings, periods, checks, markers, audit settings (fields below) |
 | `build.py` | assembles decks (repo, `--out`, `--scratch`) |
 | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
@@ -55,6 +56,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `docs/handoff-7-3.md` | the 7.3 handoff (deck facts, timers, animations and stages, the piston on 7.1's `pbox` engine and the lesson modules, the Unit 7 color code with the badge, sizes and the slowdown, the bench, limitations, blueprint form) |
 | `docs/handoff-7-4.md` | the 7.4 handoff (deck facts, timers, animations and stages, the copied `pbox` engine and the heat box's free and pinned piston, the bath, plot and tire models, sizes and slowdowns, the bench and its clock, limitations, blueprint form) |
 | `docs/handoff-7-5.md` | the 7.5 handoff (deck facts, timers, animations and stages, the copied `pbox` engine with the scripted piston, the port entries, the helium-to-argon swap and the thermostat, the `gl` module and the flight, cube and reaction models, the Unit 7 color code with moles and grams, the 35-word gate and the one-line equations, the bench, limitations, blueprint form) |
+| `docs/handoff-7-6.md` | the 7.6 handoff (deck facts, timers, animations and stages, the copied `pbox` engine and the two- and three-gas mixture box, the tube, alone, share, mass, air and vapor models, the Unit 7 color code with water vapor's cyan and ring, sizes and the slowdown, the bench and its assertions, limitations, blueprint form) |
 | `docs/handoff-2-1.md` | the 2.1 handoff (deck facts, timers and the clicker map, the nine animations and their stages, the drawn-atom conventions, the Unit 2 color code with its legend and contrast, the Unit 2 cross-check form, the layout conventions, limitations, what 2.2 to 2.5 reuse) |
 | `docs/handoff-2-2.md` | the 2.2 handoff (deck facts, timers and the clicker map, the six animations and their 35 stages, the plays and the rest-capture rule, the Unit 2 color code with `--neu` and its contrast, the drawn-atom conventions added by 2.2, the Unit 2 form for the shared section `l25`, limitations, what 2.3 to 2.5 reuse) |
 | `docs/handoff-3-1.md` | the 3.1 handoff (deck facts, timers, the eight animations and their stages, the table geometry and the wide layout, the Unit 3 color code with its legend and contrast, the data from the reading (`facts.js`), the bench, limitations, blueprint form) |
@@ -81,6 +83,7 @@ python3 build.py 7 2                                   # 7.2 -> unit7/slides-7-2
 python3 build.py 7 3                                   # 7.3 -> unit7/slides-7-3.html
 python3 build.py 7 4                                   # 7.4 -> unit7/slides-7-4.html
 python3 build.py 7 5                                   # 7.5 -> unit7/slides-7-5.html
+python3 build.py 7 6                                   # 7.6 -> unit7/slides-7-6.html
 python3 build.py 2 1                                   # 2.1 -> unit2/slides-2-1.html
 python3 build.py 2 2                                   # 2.2 -> unit2/slides-2-2.html
 python3 build.py 3 1                                   # 3.1 -> unit3/slides-3-1.html
@@ -125,6 +128,7 @@ Lesson 7.2 (built, `unit7/slides-7-2.html`): `01-head-72`, `02-runtime`, `02b-sh
 Lesson 7.3 (built, `unit7/slides-7-3.html`): `01-head-73`, `02-runtime`, `02b-shared`, `sims-73`, `slides-73`, and the CSS marker `css-73` (it has a `css.css`).
 Lesson 7.4 (built, `unit7/slides-7-4.html`): `01-head-74`, `02-runtime`, `02b-shared`, `sims-74`, `slides-74`, and the CSS marker `css-74` (it has a `css.css`).
 Lesson 7.5 (built, `unit7/slides-7-5.html`): `01-head-75`, `02-runtime`, `02b-shared`, `sims-75`, `slides-75`, and the CSS marker `css-75` (it has a `css.css`).
+Lesson 7.6 (built, `unit7/slides-7-6.html`): `01-head-76`, `02-runtime`, `02b-shared`, `sims-76`, `slides-76`, and the CSS marker `css-76` (it has a `css.css`).
 Lesson 2.1 (built, `unit2/slides-2-1.html`): `01-head-21`, `02-runtime`, `02b-shared`, `sims-21`, `slides-21`, and the CSS marker `css-21` (it has a `css.css`).
 Lesson 2.2 (built, `unit2/slides-2-2.html`): `01-head-22`, `02-runtime`, `02b-shared`, `sims-22`, `slides-22`, and the CSS marker `css-22` (it has a `css.css`).
 Lesson 3.1 (built, `unit3/slides-3-1.html`): `01-head-31`, `02-runtime`, `02b-shared`, `sims-31`, `slides-31`, and the CSS marker `css-31` (it has a `css.css`).
@@ -324,6 +328,9 @@ XCHECK='[{"lesson": "7.4", "blueprint": "../../unit7/blueprint.html", "section":
 XCHECK='[{"lesson": "7.5", "blueprint": "../../unit7/blueprint.html", "section": "l75", "next": "l76", "form": "unit6",
   "teks_rows": {"C.10(B)": ["7.5.1", "7.5.2", "7.5.3"]}, "objectives": ["7.5.1", "7.5.2", "7.5.3"]}]' \
   node audits/xcheck.js --dry          # the same for 7.5 (its C.10(B) row; its C.9(C) row, which xcheck does not read, is kept by hand)
+XCHECK='[{"lesson": "7.6", "blueprint": "../../unit7/blueprint.html", "section": "l76", "next": "case", "form": "unit6",
+  "teks_rows": {"C.10(C)": ["7.6.1", "7.6.2", "7.6.3"]}, "objectives": ["7.6.1", "7.6.2", "7.6.3"]}]' \
+  node audits/xcheck.js --dry          # the same for 7.6 (next is the case-file section; its C.10(C) row is 7.6's alone)
 XCHECK='[{"lesson": "2.1", "blueprint": "../../unit2/blueprint.html", "section": "l21", "next": "l25", "form": "unit2",
   "teks_rows": {"C.6(A)": ["2.1.1", "2.1.2", "2.1.3", "2.1.4", "2.1.5", "2.1.6"]}, "objectives": ["2.1.1", "2.1.2", "2.1.3", "2.1.4", "2.1.5", "2.1.6"]}]' \
   node audits/xcheck.js --dry          # the same for 2.1 (the Unit 2 form, audits/xcheck-unit2.js; also the section map from the reading)
