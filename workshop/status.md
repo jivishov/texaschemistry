@@ -1,10 +1,13 @@
 turn: orchestrator
-step: 00 (1.2): setup done; lesson sheet written; plan next
-waiting_for: none
+step: 01 (1.2): plan revision 2 done (review 00); brief 01 written; the implementer builds the bench and the deck
+waiting_for: the implementer (in-session agent, step 01)
 
 ## Handoff to a new orchestrator session
 
 **Current, 2026-12-25, step 00 setup:** workshop unit 1, lesson 1.2 Matter and its properties (in-session, lean; base `main` 7c0505a; branch `claude/workshop-unit1-1-2`). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word). At every gate the message goes below under "GATE MESSAGE", then commit, push, end the turn (no send_message, no send_later). ASSIGNMENT.md written (notes 1 to 7, calls 1 to 5); nothing under `workshop/` deleted; the 27 registered decks rebuild byte-identical with `build.py --out`. The rejected `unit1/slides-1-2.html` (md5 d1bdce1f…, never opened) moved to `unit1/old-slides/`.
+
+**Update, step 01 started:** plan revision 2 (`workshop/plan/1-2.md`, after review `workshop/reviews/00-plan-1-2.md`) and brief `workshop/briefs/01-deck-1-2.md` are on the branch. The implementer works in three phases and pushes a checkpoint after each (`workshop/artifacts/01/progress.md`). If this session stops, a new orchestrator reads the branch, `progress.md` and the brief, and starts a new implementer on the brief from its last checkpoint.
+
 
 To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 1.2 lines at the end), then `lessons/1-2.md` and `plan/1-2.md` if they exist, and continue at the step named above.
 
