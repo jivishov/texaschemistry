@@ -18,7 +18,13 @@
   - In step 01 the implementer sent the managing session two progress messages with `send_message`, against the rule. The managing session noticed, and brief 02 repeated the rule.
   - The implementer once ran an empty heredoc in a Bash command. It ran nothing.
 
-**Status:** waiting for the merge into `main`. This line is replaced by the merge record. The teacher's reply to the gate, 2026-12-25 19:25 UTC:
+**Status:** merged into `main` on 2026-12-25 as merge commit **`55e07745`**. It was a `--no-ff` merge of branch commit `26f04ac3` on top of main `e92ceec2`, which had not moved since `2d0f8d5f`.
+- Deck md5 `a79b1c777fd90221c2c0d9db35c74053`.
+- Final suite 23 of 23.
+- All 33 registered decks rebuild byte-identical on the merged tree, and the registry has 33 entries, each once.
+- After the gate, step 02's files changed: the blueprint number, the Slides links and `unit.json`, the handoff, the README lines and this file. The deck changed only by the two layout fixes below.
+
+The teacher's reply to the gate, 2026-12-25 19:25 UTC:
 
 > "accept. Run the final step. No changes to the deck (md5 5869256e27cef0334d5c8ce315d6b900). [...] All correct. Judgment calls 1 to 9 stand [...]. Open item 2 (single words on last lines) stays as it is."
 

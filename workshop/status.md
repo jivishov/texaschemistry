@@ -1,7 +1,7 @@
-turn: orchestrator
-step: 02 (2.3): the teacher accepted the gate (no deck changes); main e92ceec2 merged into the branch (2d0f8d5f); brief 02 written; the implementer runs the final step
-waiting_for: implementer 02 (in-session agent); then review 02, FINAL.md and the merge into main (released by the teacher's reply, item 2, if the final suite passes and review 02 accepts it)
-resume: read workshop/ASSIGNMENT.md, the GATE MESSAGE below, the teacher's reply in Steps, and workshop/briefs/02-final-2-3.md; the implementer's progress is in workshop/artifacts/02/progress.md and its "[implementer] 02" commits
+turn: teacher
+step: done (2.3): merged into main as 55e07745 (--no-ff, of branch 26f04ac3 on main e92ceec2); deck unit2/slides-2-3.html md5 a79b1c777fd90221c2c0d9db35c74053; final suite 23 of 23 (both themes, matrix, strict gaps); 33 decks byte-identical on the merged tree
+waiting_for: nothing; the workshop is finished
+after the gate: two layout fixes at laptop and projector size, no word changed (word-bank chips one pill; zoomed option rows keep the card's margin; deck 5869256e -> a79b1c77); blueprint "Deck: 19 slides"; Slides links and unit.json "2.3"; README lines; handoff-2-3.md; FINAL.md
 
 ## Workshop 2.3 (Average atomic mass)
 
