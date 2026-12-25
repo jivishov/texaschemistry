@@ -425,3 +425,4 @@
 2026-12-25 orchestrator 00 (8.6): plan revision 1 (plan/8-6.md): 26 slides, 12 checks, 7 animations with 42 stages; fidelity review next.
 2026-12-25 orchestrator 00 (8.6): fidelity review (own pass and an independent reviewer's 40 findings) applied as plan revision 2: new hook (plant food; 8.4's tea was too close), stacked ion columns (8.2's bars), wells as data, pipette fillers, goal tags, leaks fixed, 46 stages, periods 44.25 and 46.5. Brief 01 issued.
 2026-12-25 orchestrator 01 (8.6): review 01 (reviews/01-deck-8-6.md): deck a7a12856 accepted with one fix, slide 3 frame 2 prints two caption lines on top of each other (missed by the layout audit); brief 01a with a stack guard in 8.6's chem.js; plan decision 3's period 1 total corrected to 44.25.
+2026-12-25 orchestrator gate (8.6): review 01a (reviews/01a-fix-8-6.md) accepted the fix (3b868491, deck f5d3bc6b, light suite 16 of 17, 26 reference decks byte-identical); GATE MESSAGE in status.md; turn: teacher.
