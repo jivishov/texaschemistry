@@ -444,3 +444,4 @@
 2026-12-25 orchestrator 00 (2.3): workshop setup on main b94da3e2, branch claude/workshop-unit2-2-3; rejected unit2/slides-2-3.html moved unread to unit2/old-slides/ (README two lines); build --all reproduces all 28 decks byte-identical; one period (the lesson map); ASSIGNMENT.md and status.md written for 2.3.
 2026-12-25 orchestrator 00 (2.3): lesson sheet; plan 2-3 revision 1, fidelity review (own pass and an independent read-only reviewer), revision 2 (15 changes); brief 01 written; reference md5s in workshop/artifacts/00/md5-base.txt.
 2026-12-25 orchestrator 01 (2.3): bench checkpoint b7d05114 reviewed (reviews/01-bench-2-3.md): drawings accepted, four label fixes; plan sections 4 and 5 amended; implementer resumed for P2 and P3.
+2026-12-25 orchestrator 01 (2.3): deck ef692b65 (f7ae9e1a) reviewed (reviews/01-deck-2-3.md): drawings, numbers and 28 reference md5s hold; six text fixes; brief 01a written.
