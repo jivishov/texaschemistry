@@ -1,4 +1,4 @@
-# Unit 11 deck 11.1: handoff (brief 01: parts A and B; the last step adds the blueprint form and the final suites)
+# Unit 11 deck 11.1: handoff (brief 01: parts A and B; fix round 01a; step 02: the blueprint form, the links and the final suites)
 
 **Deck.** `unit11/slides-11-1.html`, Lesson 11.1 The nucleus and its stability (TEKS C.14(A), C.14(C)): 26 slides in two periods
 (period 1 = slides 1 to 12, 40 min; period 2 = slides 13 to 26, 46 min), 168 frames, 9 checks (slides 6, 7, 9, 10, 11, 14, 16, 17 and 18;
@@ -6,7 +6,7 @@ answer letters B, C, A, C, B, A, C, B, A) and 3 Predict-now questions on slide 4
 `workshop/plan/11-1.md` revision 2 section 5 lists them (slide 11 as amended at review 01: `c12/still` opens it; 4.75 min). Built by
 `python3 build.py 11 1` from `parts/shared/` and `parts/lessons/11-1/` (markers `01-head-111`, `css-111`, `02-runtime`, `02b-shared`,
 `sims-111`, `slides-111`; `gen_slides.py` writes `slides.html`, `budget.json` and `mentions.json`, the registry's `mentions`); audited by
-`python3 suite.py 11 1`. 11.1 is the first rebuilt Unit 11 deck: it sets the Unit 11 color code (below) and uses the cross-check form
+`python3 suite.py 11 1 --strict-gaps --small-screens-warn` (with `--matrix --theme both` once per workshop). 11.1 is the first rebuilt Unit 11 deck: it sets the Unit 11 color code (below) and uses the cross-check form
 `unit6` (ASSIGNMENT call 6). No older deck existed at the path.
 
 | Slide | Title | Template | Footer | Min | Frames | Check |
@@ -195,13 +195,49 @@ registry's `extras_cfg` names deck ids) and runs by hand with
   `extras_cfg` `{"hash": "#6.0", "canvas": "#s06-sim canvas", "block": "s06-cq", "slides": 26}`; `mentions` written by `gen_slides.py`
   (`mentions.json`, 70 mentions, the cross-check's own regex and ranges) and copied into the entry.
 
+## Blueprint form, README and links (step 02)
+
+- **Blueprint** (`unit11/blueprint.html`; form `unit6`, read by the unchanged `audits/xcheck.js`). In `l111`:
+  - a "Slides" header, with one Slides cell per objective row (the reader takes the row's last cell): 11.1.1 "6 to 8", 11.1.2 "9 to 11",
+    11.1.3 "14 to 16", 11.1.4 "17, 18";
+  - in the card "Models and missions", the line "Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24,
+    self-rating 25.".
+
+  In the matrix:
+  - a Slides column, with "Deck 11.1, slides …" in the four 11.1 rows and "No deck yet" in every other row;
+  - its note now reads "The Slides column lists the slides of each deck that exists (Lesson 11.1 so far)."
+
+  Elsewhere in the blueprint:
+  - the lesson map's 11.1 Periods cell is "2", and the periods note adds "Lesson 11.1 takes two, as its deck plans them: slides 1 to 12,
+    then 13 to 26.";
+  - the Teach line and the meta pill name the 11.1 deck.
+
+  xcheck passes 111 of 111. Slide 19 (I do, we do, you do) stays out of the objective cells and the rate slide's review lines, as 7.4's
+  practice slide does.
+- **The next Unit 11 deck** (11.2 to 11.4) adds the same in its own section after its gate:
+  - its Slides cells and deck line;
+  - its matrix rows' "Deck 11.k, slides …" in place of "No deck yet";
+  - its lesson map Periods cell;
+  - its lesson in the Teach line, the pill and the matrix note.
+
+  Run `xcheck.js --dry` on a scratch copy first (the README's example for 11.1).
+- **README.** The deck sentence, the `gen_scratch.py` row, this handoff's row, the build line, the markers line and the `xcheck --dry`
+  example for 11.1.
+- **Links.** The Unit 11 page's 11.1 tile and the lesson page's top bar open `slides-11-1.html`. `mockups/ui2/units/11/unit.json` has
+  `"slides": {"11.1": "slides-11-1.html"}`, so a rebuild of the pages from `staging/unit-11` keeps the links.
+
+  Commit 649aba8's two lesson-page fixes (lesson 11.2's c-1, protactinium-234m; lesson 11.4's k-3, technetium-99m) are made only in
+  `unit11/`. The staging source is unchanged (the teacher's reply: left as it is), so a rebuild from it would bring the old c-1 and k-3
+  back.
+
 ## Known limitations
 
-- **xcheck in step 01.** With today's blueprint (no "Slides" cells for 11.1) the suite's xcheck stops with a TypeError at the rate slide's
-  review lines (`range(matrix[ob])` on an objective whose cell reads "§11.1.k"), before it prints. A copy of the audit outside the repo with
-  that one guard lists 8 FAIL lines, all blueprint items (the deck line, the four objective cells, the C.14(A) and C.14(C) matrix rows, the
-  rate slide's line that compares with them); the unchanged audit on the scratch blueprint (`workshop/artifacts/00/blueprint-additions.py`)
-  passes 111 of 111. The last step writes the blueprint's numbers; no audit was changed.
+- **For the kit's owner: `audits/xcheck.js` crashes instead of failing.** When a unit6 objective cell has no slide numbers (a
+  blueprint before its deck's lines, e.g. "§11.1.k"), the audit stops with a TypeError at `range(matrix[ob])` (line 136, the rate slide's
+  review lines) and prints no FAIL lines. In 11.1's build step, a copy of the audit kept outside the repo, with that one guard, listed 8
+  FAIL lines, all of them blueprint items. Once step 02 wrote the blueprint lines, the unchanged audit passes 111 of 111.
+  The audit is not changed here: teacher note 4 forbids editing it, and the teacher's reply says to note it here for the kit's owner.
+  Every later deck whose blueprint has no Slides cells yet meets the same crash in its build step.
 - **The light chart's plot** is set by its room's height: 31 rows of square cells between the axis titles (review 01 P1) are 13.3 px
   (15.2 px in slide 19's column since fix round 01a; 13.8 px before), under the plan's "about 20 px"; the labels were scaled up instead (44 px).
 - **Bounds.** Most 11.1 animations report their whole room as their drawn rect (`bounds()`), as part A did; the emptiness gate is then
