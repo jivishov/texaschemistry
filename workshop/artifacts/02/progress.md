@@ -1,6 +1,6 @@
 # Step 02 progress (deck 3.3)
 
-Phase: P1 done (checkpoint P1 committed), P2 in progress (gen_slides.py written, deck builds to the scratchpad, by-eye pass)
+Phase: P1 done (64ee96a), P2 done (deck built, checkpoint P2), P3 next
 
 ## Done
 - P1.0 kit check: 32 registered decks rebuilt with --out, all md5s equal to `workshop/artifacts/00/md5-setup.txt` (3.2 at bd5dacca03b256d8fb71ee3c00f0ebbc, step 01); `kitcheck.txt`.
@@ -26,8 +26,12 @@ Phase: P1 done (checkpoint P1 committed), P2 in progress (gen_slides.py written,
 - gen_slides.py assembled from six fragments (scratchpad), 25 slides, 175 frames; css-33 classes added (sprite tints, chip.eng, chip.ien2, rampbar.eng, .wk, slide 11's table card), 3.2's slide-17 nowrap rules removed.
 - Readability: first run three frames over 35 words (6, 14, 17); cut (report): slide 6 answer line "C. A bonded atom's pull."; slide 14 answer line "A. An electron from each Mg⁺ ion."; slide 17 option A "Its smaller atom pulls a new electron closer and harder." Second run PASS.
 
+- By-eye pass (1920 and 1366, light): two faults found and fixed. Slide 15 frames 5 and 6: caption line l1 stayed visible under l2 and l3 (two lines stacked in one cell), so frame 5 now hides l1 (a stack check over all 175 frames finds no other). Slide 13 frames 1 to 4: with the 90 s timer beside it the bank wrapped to a second line and the third table row ran 3 to 6 px into the footer (layout audit); css-33 gives the question column 55% (the long third question keeps two lines) and the bank chips 32 px with 10 px padding (five words, 3.2 had four). Layout audit now PASS (0 overlaps, 0 clipped).
+- `unit3/old-slides/README.md`: the active-deck line changed as 3.2's step did (one line out, one in): 3.3 added to the active decks, only 3.4 left as an earlier version.
+- Registry: `mentions` (62, every "slide N" in notes and text, each read by hand), `built: true`; `build.py 3 3` wrote `unit3/slides-3-3.html`, md5 0aeb8e729e434aa93ba2427672831f83 (321929 bytes). No ellipsis in the deck text.
+
 ## Next
-- By-eye pass of every slide at 1920 and 1366, P1 artifacts (bench stills and contact JPEGs), Checkpoint P1 commit, then README line, mentions, built:true, build, Checkpoint P2.
+- Checkpoint P2 commit, then P3: the light suite, xcheck (repo and scratch blueprint), chem.js, zoomchecks.js, by-hand nowrap, sheets, build --all, report.
 
 ## Physical sense, stage by stage (bench stills at 1920 x 1080, light)
 - comb far, near: a comb (spine with grip, teeth hanging down) over a table top; paper bits lie on the table; near: the bits under the teeth are lifted against the tips, the rest stay down; far: tips about 256 px above the table, no bit lifted. Sense: yes.
