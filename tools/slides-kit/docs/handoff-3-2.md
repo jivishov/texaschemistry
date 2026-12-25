@@ -71,7 +71,29 @@ at the gate (judgment call 3).
 **Contrast**, measured on the final deck's parts in both themes (`workshop/artifacts/02/contrast.txt`, step 02; WCAG ratio; text
 4.5 : 1, shapes 3 : 1 or an outline that reaches it). Light / dark:
 
-{{CONTRAST}}
+| Pair | Light | Dark | Gate |
+|---|---|---|---|
+| `--rad` text on the panel, `--card`, `--card2`, `--slide` | 5.92 to 6.51 | 9.24 to 10.49 | 4.5 |
+| `--rad` text on its .86 chip tint | 5.29 | 6.72 | 4.5 |
+| `--ien` text on the panel, `--card`, `--card2`, `--slide` | 5.95 to 6.54 | 7.15 to 8.12 | 4.5 |
+| `--ien` text on its .86 chip tint | 5.25 | 5.54 | 4.5 |
+| `--rad` and `--ien` marks (points, outer circle) on the panel | 6.46, 6.49 | 9.87, 7.64 | 3 |
+| `--pom1`, `--pom2` on the panel | 4.05, 4.30 | 7.18, 6.86 | 3 |
+| radius ramp: lowest symbol on its fill (31 cells) | 5.00 (Cs) | 4.98 (Na) | 4.5 |
+| radius ramp ends: H (weakest) and Cs (strongest), fill and ink | `#ebf3f5` black 18.67; `#3b8599` black 5.00 | `#223433` white 13.07; `#6bb0c4` black 8.63 | 4.5 |
+| ionization energy ramp: lowest symbol on its fill (88 cells) | 4.77 (He) | 4.99 (F) | 4.5 |
+| ionization energy ramp ends: Cs (weakest) and He (strongest), fill and ink | `#f8eef3` black 18.52; `#b5598c` black 4.77 | `#2b2f30` white 13.53; `#c77ca4` black 6.85 | 4.5 |
+| the `--accent` ring on its `--card` halo | 8.2 | 7.85 | 3 |
+| the halo on the strongest fill (radius, ionization energy) | 4.2, 4.4 | 6.42, 5.09 | 3 |
+| the ring on the strongest fill (no halo) | 1.95, 1.86 | 1.22, 1.54 | reported |
+| "+Z" `--e` on the nucleus tint | 5.60 | 5.48 | 4.5 |
+| count chips `--an` on `--card`, on the shield band | 6.79, 5.51 | 7.48, 5.60 | 4.5 |
+| inner rings `--muted` on the panel, on the band | 7.02, 5.75 | 8.23, 5.77 | 3 |
+| slide text (every visible text leaf of the 169 frames, plain backgrounds) | lowest 5.61 | lowest 6.96 | 4.5 |
+
+The lowest gated canvas text is 5.51 light (count chips on the shield band) and 5.48 dark (+Z on the nucleus tint); the lowest
+gated mark 5.75 / 5.77 (inner rings on the band); the lowest ramp symbol 4.77 light (He) and 4.98 dark (Na). `chem.js` (each theme)
+and the bench's `scratch-check.js` (both themes) assert these minimums.
 
 ## The atom model (`atom`)
 
@@ -174,7 +196,7 @@ answer away. To make room, slide 1 alone has a 20 px body gap (was 30), 8/10 px 
 `parts/lessons/3-2/gen_scratch.py` → `scratch.html` (marker `scratch-32`); `python3 build.py 3 2 --scratch --out
 <scratch>/scratch32.html`; never in a repo deck. 43 scratch slides, one per stage in the room the deck gives it (`atom` `p3cmp` twice:
 slide 10's wide room and slide 18's narrow picture). `DECK=<bench> OUT=<folder> node parts/lessons/3-2/scratch-check.js`:
-{{BENCH}} It checks every stage with reduced motion (labels 36 px or more, shapes 60 px or more, the 12 px panel margin, a zoom
+426 assertions, all PASS (step 02, on a fresh bench build from the final parts, md5 8116782f…; the same count as in step 01). It checks every stage with reduced motion (labels 36 px or more, shapes 60 px or more, the 12 px panel margin, a zoom
 sub-unit, no canvas text cut, the room), every `meta()` fact against `facts.js`, the geometry above, every stage change with motion on
 (the layout audit's overlap check at six moments, every tween 1,000 ms or less, the two plays 900 ms), every stage opening at rest,
 zoom crops whole in both themes at 1920 × 1080 and 1366 × 768, the colors in both themes, no ellipsis and no console errors. The
