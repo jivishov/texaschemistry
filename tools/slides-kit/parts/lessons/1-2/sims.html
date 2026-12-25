@@ -348,22 +348,36 @@ function dishA(day){const salt=XTAL.map(([e,x,y],i)=>{const [sx,sy]=SALT1[i],t=d
   return [...salt,...w]}
 /* the crystal's atoms keep the ids of the particles they were (for the moves) */
 const crystalAtoms=list=>list[0].id==='crystal'?list[0].atoms.map((a,i)=>({id:SID[i],a})):null;
-/* dish B: the nail's surface, 3 iron atoms touching on the floor and 2 oxygen pairs above them on day 1; on day 4 the left iron atom is
-   lifted 80 px (96 pm) and joined to both atoms of the left pair; on day 8 every surface iron atom is lifted and joined to oxygen atoms,
-   neighbours sharing one, using the atoms of both pairs (the reading's model). No water particle fits beside the rust at the deck's
-   scale (reported) */
-const FER=rad('Fe'),FEY=DBH-FER,FEX=[0,1,2].map(i=>(DBW-6*FER)/2+FER+i*2*FER),LIFT=LIFT_PM*PK,OXR=rad('O');
-const FEO=FER+OXR,VX=FER,VY=Math.sqrt(FEO*FEO-VX*VX);
+/* dish B: the nail's surface under seawater (brief 01a item 3: a water particle, which does not fit beside 3 iron atoms, so 2): 2 iron
+   atoms touching on the floor, one oxygen pair above them and one standing beside them on day 1; on day 4 the left iron atom is lifted
+   80 px (96 pm) and joined to both atoms of the first pair; on day 8 both iron atoms are lifted and joined to oxygen atoms, the two
+   neighbours sharing one (the reading's model), using the atoms of both pairs. One water particle stays at the top right, the same place
+   on every day, joined to nothing. Places found once by a search (every particle 16 px or more apart at rest, no atom passing through
+   another during the plays) and written here */
+const FER=rad('Fe'),FEY=DBH-FER,LIFT=LIFT_PM*PK,OXR=rad('O');
+const FEO=FER+OXR,VX=FER,VY=Math.sqrt(FEO*FEO-VX*VX),FEX=[0,1].map(i=>VX+OXR+.5+i*2*FER);
+const WB=[526,49,130*Math.PI/180];
 function dishB(day){const fe=FEX.map((x,i)=>({e:'Fe',x,y:FEY-(day===8||(day===4&&i===0)?LIFT:0)}));const ly=FEY-LIFT;
-  const pair1=P_o2('o2a',150,70,0),pair2=P_o2('o2b',420,62,0);
-  if(day===1)return [{id:'iron',kind:'iron',joined:true,atoms:fe},pair1,pair2];
-  if(day===4)return [{id:'iron',kind:'iron',joined:true,atoms:fe.slice(1)},{id:'rust',kind:'rust',joined:true,atoms:[fe[0],{e:'O',x:FEX[0]-VX,y:ly-VY},{e:'O',x:FEX[0]+VX,y:ly-VY}]},pair2];
-  return [{id:'rust',kind:'rust',joined:true,atoms:[...fe,{e:'O',x:FEX[0]-VX,y:ly-VY},{e:'O',x:FEX[0]+VX,y:ly-VY},{e:'O',x:FEX[1]+VX,y:ly-VY},{e:'O',x:FEX[2]+VX,y:ly-VY}]}]}
-/* each atom's own id across the three days (iron i, the pairs' atoms), so a play moves atoms, not particles */
+  const pair1=P_o2('o2a',FEX[0],60,0),pair2=P_o2('o2b',435,212,Math.PI/2),w=P_water('wB',...WB);
+  const T1={e:'O',x:FEX[0]-VX,y:ly-VY},T2={e:'O',x:FEX[0]+VX,y:ly-VY},RS={e:'O',x:FEX[1]+FEO,y:ly},BR={e:'O',x:FEX[1]+VX,y:ly+VY};
+  if(day===1)return [{id:'iron',kind:'iron',joined:true,atoms:fe},pair1,pair2,w];
+  if(day===4)return [{id:'iron',kind:'iron',joined:true,atoms:fe.slice(1)},{id:'rust',kind:'rust',joined:true,atoms:[fe[0],T1,T2]},pair2,w];
+  return [{id:'rust',kind:'rust',joined:true,atoms:[...fe,T1,T2,RS,BR]},w]}
+/* each atom's own id across the three days (iron i, the pairs' atoms, the water's), so a play moves atoms, not particles */
 function dishBAtoms(day){const L=dishB(day),out=[];L.forEach(p=>p.atoms.forEach(a=>out.push(a)));
-  const ids=day===1?['fe0','fe1','fe2','oa0','oa1','ob0','ob1']:day===4?['fe1','fe2','fe0','oa0','oa1','ob0','ob1']:['fe0','fe1','fe2','oa0','oa1','ob0','ob1'];return out.map((a,i)=>({id:ids[i],a}))}
+  const ids=(day===4?['fe1','fe0']:['fe0','fe1']).concat(['oa0','oa1','ob0','ob1','w0','w1','w2']);return out.map((a,i)=>({id:ids[i],a}))}
 function dishAAtoms(day){const L=dishA(day),out=[];L.forEach(p=>{if(p.id==='crystal')p.atoms.forEach((a,i)=>out.push({id:SID[i],a}));else if(p.kind==='water')p.atoms.forEach((a,n)=>out.push({id:p.id+':'+n,a}));else out.push({id:p.id,a:p.atoms[0]})});return out}
-const DKEY={A:['O','H','Na','Cl'],B:['Fe','O']};
+const DKEY={A:['O','H','Na','Cl'],B:['Fe','O','H']};
+/* the rust's outline on modelB: the convex hull of its atoms grown by 8 px, so the water particle stays outside it */
+function hull8(A){const pts=[];A.forEach(a=>{for(let k=0;k<72;k++){const t=k*Math.PI/36;pts.push([a.x+(a.r+8)*Math.cos(t),a.y+(a.r+8)*Math.sin(t)])}});
+  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(const p of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  return lo.slice(0,-1).concat(up.slice(0,-1))}
+/* how far a circle lies outside a convex polygon (negative: inside or crossing) */
+function outHull(H,a){let inside=true,dmin=Infinity;for(let i=0;i<H.length;i++){const p=H[i],q=H[(i+1)%H.length],ex=q[0]-p[0],ey=q[1]-p[1],L2=ex*ex+ey*ey;
+    if((ex*(a.y-p[1])-ey*(a.x-p[0]))<0)inside=false;const t=Math.max(0,Math.min(1,((a.x-p[0])*ex+(a.y-p[1])*ey)/L2));dmin=Math.min(dmin,Math.hypot(a.x-p[0]-t*ex,a.y-p[1]-t*ey))}
+  return inside?-dmin-a.r:dmin-a.r}
 /* the bench (side view, one scale): two shallow glass dishes on a bench, dish A's seawater at its depth, dish B's topped up 2 mm over the
    nail's head; the nail lying on dish B's floor, its head and its point both on the floor; s px a mm */
 function benchLay(g,R,withRead){const capT=CAP.dish,cap=capLines(g,capT,R.W);
@@ -491,8 +505,10 @@ D.sim('dishes',function(host){return sim12(host,{S:DSS,PLAY:DPLAY,PMS:DPMS,
       if(rings){if(dish==='A'){list.forEach(p=>{if(p.kind==='water')return;if(p.id==='crystal'){const A=placed(b,p),x0=Math.min(...A.map(a=>a.x-a.r))-10,y0=Math.min(...A.map(a=>a.y-a.r))-10,x1=Math.max(...A.map(a=>a.x+a.r))+10,y1=Math.max(...A.map(a=>a.y+a.r))+10;
             ringList.push({box:i,what:'the crystal',x0,y0,x1,y1});P('mring:'+i+':x',()=>g.rrect(x0,y0,x1-x0,y1-y0,40,null,g.c('ink'),4))}
           else{const a=placed(b,p)[0];ringList.push({box:i,what:p.kind,x:a.x,y:a.y,r:a.r+8});P('mring:'+i+':'+p.id,()=>g.circle(a.x,a.y,a.r+8,null,g.c('ink'),4))}})}
-        else if(i===1){const A=placed(b,list[0]),x0=Math.min(...A.map(a=>a.x-a.r))-8,y0=Math.min(...A.map(a=>a.y-a.r))-8,x1=Math.max(...A.map(a=>a.x+a.r))+8,y1=Math.max(...A.map(a=>a.y+a.r))+8;
-          ringList.push({box:i,what:'the rust',x0,y0,x1,y1});P('mring:1:rust',()=>g.rrect(x0,y0,x1-x0,y1-y0,40,null,g.c('ink'),4))}}});
+        else if(i===1){const A=placed(b,list[0]),H=hull8(A),x0=Math.min(...H.map(p=>p[0])),y0=Math.min(...H.map(p=>p[1])),x1=Math.max(...H.map(p=>p[0])),y1=Math.max(...H.map(p=>p[1]));
+          const wa=[].concat(...list.filter(p=>p.kind==='water').map(p=>placed(b,p))),wOut=wa.length?r1(Math.min(...wa.map(a=>outHull(H,a)))):null;
+          ringList.push({box:i,what:'the rust',x0:r1(x0),y0:r1(y0),x1:r1(x1),y1:r1(y1),waterOut:wOut});
+          P('mring:1:rust',()=>{const c=g.ctx;c.save();c.beginPath();H.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=g.c('ink');c.stroke();c.restore()})}}});
     let kb=null;P('mkey:'+dish,()=>{kb=keyRow2(g,els,Lm.b1.fx0,Lm.keyY,st)});
     const kw=keyRowW(g,els),cx=Lm.b1.fx0+kw+36;if(chipT)P('mchip:'+s,()=>chip1(g,chipT,cx,Lm.keyY+(KEYD-chipDim(g,chipT).h)/2,g.c('ink')));
     P('cap:part',()=>drawCap(g,Lm.cap,R.x0,Lm.capY));

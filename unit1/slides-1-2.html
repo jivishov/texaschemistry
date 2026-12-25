@@ -547,8 +547,12 @@ html.flow #foot,html.flow #prog{display:none}
 .gapk{white-space:nowrap}
 /* no last line of one word (8.4's lesson 9, 8.2's rule): pretty wrapping on the slide, balanced in every text block of six lines or fewer */
 .slide{text-wrap-style:pretty}.slide :is(p,li,td,th,.tn .lbl,.tc .lbl,.opt>span){text-wrap-style:balance}
-/* the word banks of slides 13, 19 and 21 wrap their last chip alone; their label takes its own row and the chips one row */
-:is(#s13-w,#s19,#s21) .bank>b{flex-basis:100%}
+/* the word banks of slides 13, 14, 19 and 21 wrap their last chip alone; their label takes its own row and the chips one row */
+:is(#s13-w,#s14,#s19,#s21) .bank>b{flex-basis:100%}
+/* a mission card's line is balanced too (slide 26: "choose and order the / methods" left one word alone) */
+.mission span{text-wrap-style:balance}
+/* slide 13's thread frame: the band holds only the thread line (the write row, not shown, kept its room and squeezed the tree) */
+.s13b:has(>#s13-thread.on)>#s13-w{display:none}
 /* a side-column check and its answer take a wider column, so the stem, three stacked options and the longest click line fit: 712 px (the
    52/48 split) beside a drawing (slides 8, 10, 11, 15, 16), 580 px beside slide 6's particle box (slides 7 and 18 keep 500: their box
    captions need the width), and slide 12's column 45 % on its check frame (the table keeps 55). A lone check's stem stays 40 px: the
@@ -1555,22 +1559,36 @@ function dishA(day){const salt=XTAL.map(([e,x,y],i)=>{const [sx,sy]=SALT1[i],t=d
   return [...salt,...w]}
 /* the crystal's atoms keep the ids of the particles they were (for the moves) */
 const crystalAtoms=list=>list[0].id==='crystal'?list[0].atoms.map((a,i)=>({id:SID[i],a})):null;
-/* dish B: the nail's surface, 3 iron atoms touching on the floor and 2 oxygen pairs above them on day 1; on day 4 the left iron atom is
-   lifted 80 px (96 pm) and joined to both atoms of the left pair; on day 8 every surface iron atom is lifted and joined to oxygen atoms,
-   neighbours sharing one, using the atoms of both pairs (the reading's model). No water particle fits beside the rust at the deck's
-   scale (reported) */
-const FER=rad('Fe'),FEY=DBH-FER,FEX=[0,1,2].map(i=>(DBW-6*FER)/2+FER+i*2*FER),LIFT=LIFT_PM*PK,OXR=rad('O');
-const FEO=FER+OXR,VX=FER,VY=Math.sqrt(FEO*FEO-VX*VX);
+/* dish B: the nail's surface under seawater (brief 01a item 3: a water particle, which does not fit beside 3 iron atoms, so 2): 2 iron
+   atoms touching on the floor, one oxygen pair above them and one standing beside them on day 1; on day 4 the left iron atom is lifted
+   80 px (96 pm) and joined to both atoms of the first pair; on day 8 both iron atoms are lifted and joined to oxygen atoms, the two
+   neighbours sharing one (the reading's model), using the atoms of both pairs. One water particle stays at the top right, the same place
+   on every day, joined to nothing. Places found once by a search (every particle 16 px or more apart at rest, no atom passing through
+   another during the plays) and written here */
+const FER=rad('Fe'),FEY=DBH-FER,LIFT=LIFT_PM*PK,OXR=rad('O');
+const FEO=FER+OXR,VX=FER,VY=Math.sqrt(FEO*FEO-VX*VX),FEX=[0,1].map(i=>VX+OXR+.5+i*2*FER);
+const WB=[526,49,130*Math.PI/180];
 function dishB(day){const fe=FEX.map((x,i)=>({e:'Fe',x,y:FEY-(day===8||(day===4&&i===0)?LIFT:0)}));const ly=FEY-LIFT;
-  const pair1=P_o2('o2a',150,70,0),pair2=P_o2('o2b',420,62,0);
-  if(day===1)return [{id:'iron',kind:'iron',joined:true,atoms:fe},pair1,pair2];
-  if(day===4)return [{id:'iron',kind:'iron',joined:true,atoms:fe.slice(1)},{id:'rust',kind:'rust',joined:true,atoms:[fe[0],{e:'O',x:FEX[0]-VX,y:ly-VY},{e:'O',x:FEX[0]+VX,y:ly-VY}]},pair2];
-  return [{id:'rust',kind:'rust',joined:true,atoms:[...fe,{e:'O',x:FEX[0]-VX,y:ly-VY},{e:'O',x:FEX[0]+VX,y:ly-VY},{e:'O',x:FEX[1]+VX,y:ly-VY},{e:'O',x:FEX[2]+VX,y:ly-VY}]}]}
-/* each atom's own id across the three days (iron i, the pairs' atoms), so a play moves atoms, not particles */
+  const pair1=P_o2('o2a',FEX[0],60,0),pair2=P_o2('o2b',435,212,Math.PI/2),w=P_water('wB',...WB);
+  const T1={e:'O',x:FEX[0]-VX,y:ly-VY},T2={e:'O',x:FEX[0]+VX,y:ly-VY},RS={e:'O',x:FEX[1]+FEO,y:ly},BR={e:'O',x:FEX[1]+VX,y:ly+VY};
+  if(day===1)return [{id:'iron',kind:'iron',joined:true,atoms:fe},pair1,pair2,w];
+  if(day===4)return [{id:'iron',kind:'iron',joined:true,atoms:fe.slice(1)},{id:'rust',kind:'rust',joined:true,atoms:[fe[0],T1,T2]},pair2,w];
+  return [{id:'rust',kind:'rust',joined:true,atoms:[...fe,T1,T2,RS,BR]},w]}
+/* each atom's own id across the three days (iron i, the pairs' atoms, the water's), so a play moves atoms, not particles */
 function dishBAtoms(day){const L=dishB(day),out=[];L.forEach(p=>p.atoms.forEach(a=>out.push(a)));
-  const ids=day===1?['fe0','fe1','fe2','oa0','oa1','ob0','ob1']:day===4?['fe1','fe2','fe0','oa0','oa1','ob0','ob1']:['fe0','fe1','fe2','oa0','oa1','ob0','ob1'];return out.map((a,i)=>({id:ids[i],a}))}
+  const ids=(day===4?['fe1','fe0']:['fe0','fe1']).concat(['oa0','oa1','ob0','ob1','w0','w1','w2']);return out.map((a,i)=>({id:ids[i],a}))}
 function dishAAtoms(day){const L=dishA(day),out=[];L.forEach(p=>{if(p.id==='crystal')p.atoms.forEach((a,i)=>out.push({id:SID[i],a}));else if(p.kind==='water')p.atoms.forEach((a,n)=>out.push({id:p.id+':'+n,a}));else out.push({id:p.id,a:p.atoms[0]})});return out}
-const DKEY={A:['O','H','Na','Cl'],B:['Fe','O']};
+const DKEY={A:['O','H','Na','Cl'],B:['Fe','O','H']};
+/* the rust's outline on modelB: the convex hull of its atoms grown by 8 px, so the water particle stays outside it */
+function hull8(A){const pts=[];A.forEach(a=>{for(let k=0;k<72;k++){const t=k*Math.PI/36;pts.push([a.x+(a.r+8)*Math.cos(t),a.y+(a.r+8)*Math.sin(t)])}});
+  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(const p of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  return lo.slice(0,-1).concat(up.slice(0,-1))}
+/* how far a circle lies outside a convex polygon (negative: inside or crossing) */
+function outHull(H,a){let inside=true,dmin=Infinity;for(let i=0;i<H.length;i++){const p=H[i],q=H[(i+1)%H.length],ex=q[0]-p[0],ey=q[1]-p[1],L2=ex*ex+ey*ey;
+    if((ex*(a.y-p[1])-ey*(a.x-p[0]))<0)inside=false;const t=Math.max(0,Math.min(1,((a.x-p[0])*ex+(a.y-p[1])*ey)/L2));dmin=Math.min(dmin,Math.hypot(a.x-p[0]-t*ex,a.y-p[1]-t*ey))}
+  return inside?-dmin-a.r:dmin-a.r}
 /* the bench (side view, one scale): two shallow glass dishes on a bench, dish A's seawater at its depth, dish B's topped up 2 mm over the
    nail's head; the nail lying on dish B's floor, its head and its point both on the floor; s px a mm */
 function benchLay(g,R,withRead){const capT=CAP.dish,cap=capLines(g,capT,R.W);
@@ -1698,8 +1716,10 @@ D.sim('dishes',function(host){return sim12(host,{S:DSS,PLAY:DPLAY,PMS:DPMS,
       if(rings){if(dish==='A'){list.forEach(p=>{if(p.kind==='water')return;if(p.id==='crystal'){const A=placed(b,p),x0=Math.min(...A.map(a=>a.x-a.r))-10,y0=Math.min(...A.map(a=>a.y-a.r))-10,x1=Math.max(...A.map(a=>a.x+a.r))+10,y1=Math.max(...A.map(a=>a.y+a.r))+10;
             ringList.push({box:i,what:'the crystal',x0,y0,x1,y1});P('mring:'+i+':x',()=>g.rrect(x0,y0,x1-x0,y1-y0,40,null,g.c('ink'),4))}
           else{const a=placed(b,p)[0];ringList.push({box:i,what:p.kind,x:a.x,y:a.y,r:a.r+8});P('mring:'+i+':'+p.id,()=>g.circle(a.x,a.y,a.r+8,null,g.c('ink'),4))}})}
-        else if(i===1){const A=placed(b,list[0]),x0=Math.min(...A.map(a=>a.x-a.r))-8,y0=Math.min(...A.map(a=>a.y-a.r))-8,x1=Math.max(...A.map(a=>a.x+a.r))+8,y1=Math.max(...A.map(a=>a.y+a.r))+8;
-          ringList.push({box:i,what:'the rust',x0,y0,x1,y1});P('mring:1:rust',()=>g.rrect(x0,y0,x1-x0,y1-y0,40,null,g.c('ink'),4))}}});
+        else if(i===1){const A=placed(b,list[0]),H=hull8(A),x0=Math.min(...H.map(p=>p[0])),y0=Math.min(...H.map(p=>p[1])),x1=Math.max(...H.map(p=>p[0])),y1=Math.max(...H.map(p=>p[1]));
+          const wa=[].concat(...list.filter(p=>p.kind==='water').map(p=>placed(b,p))),wOut=wa.length?r1(Math.min(...wa.map(a=>outHull(H,a)))):null;
+          ringList.push({box:i,what:'the rust',x0:r1(x0),y0:r1(y0),x1:r1(x1),y1:r1(y1),waterOut:wOut});
+          P('mring:1:rust',()=>{const c=g.ctx;c.save();c.beginPath();H.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=g.c('ink');c.stroke();c.restore()})}}});
     let kb=null;P('mkey:'+dish,()=>{kb=keyRow2(g,els,Lm.b1.fx0,Lm.keyY,st)});
     const kw=keyRowW(g,els),cx=Lm.b1.fx0+kw+36;if(chipT)P('mchip:'+s,()=>chip1(g,chipT,cx,Lm.keyY+(KEYD-chipDim(g,chipT).h)/2,g.c('ink')));
     P('cap:part',()=>drawCap(g,Lm.cap,R.x0,Lm.capY));
@@ -2088,7 +2108,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
   ]);</script>
 </section>
 
-<section class="slide t-hook" id="s02" data-period="1" data-title="Same stuff, or new stuff?" data-sec="Hook" data-ref="Reading §1.2 opener (an everyday example)">
+<section class="slide t-hook" id="s02" data-period="1" data-title="Same stuff, or new stuff?" data-sec="Hook" data-ref="Reading §1.2 opener">
   <h2>Same stuff, or new stuff?</h2>
   <div class="body">
     <div class="sim" id="s02-sim" data-sim="snack" aria-label="A chocolate bar on the dashboard of a hot car under the sun, and a marshmallow on a stick over a campfire; then the bar slumps into a flat puddle inside its wrapper and the marshmallow turns brown, then black; then the fire is out and the flat chocolate has set."></div>
@@ -2146,7 +2166,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
       <div class="stack top">
       <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Clear seawater looks the same all the way through. Is it a pure substance?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Yes. It looks the same everywhere.</span></li><li class="opt"><b>B</b><span>No. It is water with salts mixed in.</span></li></ol></div>
       <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Seawater dries and leaves white salt. Is the salt a new substance?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes. It formed as the water dried.</span></li><li class="opt"><b>B</b><span>Yes. A white solid is always new.</span></li><li class="opt"><b>C</b><span>No. It was in the water all along.</span></li></ol></div>
-      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Does a particle model show atoms at their real size and color?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>No. Atoms are far too small, and the colors are a code.</span></li><li class="opt"><b>B</b><span>Yes. Real size and color.</span></li><li class="opt"><b>C</b><span>Real color, but not real size.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Does a particle model show atoms at their real size and color?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>No. Atoms are tiny, and the colors are a code.</span></li><li class="opt"><b>B</b><span>Yes. Real size and real color.</span></li><li class="opt"><b>C</b><span>Real color, but not real size.</span></li></ol></div>
       </div>
     </div>
   </div>
@@ -2372,7 +2392,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
 <section class="slide t-concept wide" id="s11" data-period="1" data-title="Dish B, day by day" data-sec="Changes" data-ref="Reading §1.2.2">
   <h2>Dish B, day by day</h2>
   <div class="body">
-    <div class="sim" id="s11-sim" data-sim="dishes" aria-label="The two dishes on day 1, the nail in dish B gray and shiny under its water; day 4: orange-brown spots form on the nail; day 8: a flaky orange-brown coat covers it and flakes lie on the dish floor; then the nail's surface as particles: three gray iron atoms with two pairs of joined red oxygen atoms above them; on day 4 one iron atom joins both atoms of one pair; on day 8 the iron atoms and all four oxygen atoms are joined as rust."></div>
+    <div class="sim" id="s11-sim" data-sim="dishes" aria-label="The two dishes on day 1, the nail in dish B gray and shiny under its water; day 4: orange-brown spots form on the nail; day 8: a flaky orange-brown coat covers it and flakes lie on the dish floor; then the nail's surface as particles: two gray iron atoms, two pairs of joined red oxygen atoms beside them and one water particle at the top right, which stays in its place; on day 4 one iron atom joins both atoms of one pair; on day 8 the iron atoms and all four oxygen atoms are joined as rust."></div>
     <div class="sidecol col acc n500" id="s11-side">
       <div class="card" id="s11-c1" data-label="iron"><p class="tag">Iron</p><p>Iron is gray, shiny and strong.</p></div>
       <div class="card prompt reg pred" id="s11-pr1" data-label="predict"><p class="tag">Predict</p><p class="big">The nail turns orange-brown. Is the rust still iron?</p></div>
@@ -2391,14 +2411,14 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
       </div>
     </div>
   </div>
-  <aside class="notes">The reading's §1.2.2 and its dish B: the nail is gray and shiny on day 1, has orange-brown spots on day 4 and a flaky orange-brown coat on day 8. Dish B is topped up so the nail stays under water. The particle pictures: 3 iron atoms on every day; the oxygen comes as pairs of joined atoms (a pair is a diatomic molecule: teacher talk, the glossary); a pair stays whole or goes wholly into the rust, so no atom appears from nowhere and none is lost ("A particle model. Real particles are far smaller and far more numerous. The colors are a code."). No equation (Unit 6). Rusting is iron's chemical property from slide 9. The check is u12-r7, its stem and option C cut.</aside>
+  <aside class="notes">The reading's §1.2.2 and its dish B: the nail is gray and shiny on day 1, has orange-brown spots on day 4 and a flaky orange-brown coat on day 8. Dish B is topped up so the nail stays under water. The particle pictures: 2 iron atoms on every day and one water particle that stays in its place (the nail is under seawater); the oxygen comes as pairs of joined atoms (a pair is a diatomic molecule: teacher talk, the glossary); a pair stays whole or goes wholly into the rust, so no atom appears from nowhere and none is lost ("A particle model. Real particles are far smaller and far more numerous. The colors are a code."). No equation (Unit 6). Rusting is iron's chemical property from slide 9. The check is u12-r7, its stem and option C cut.</aside>
   <script>Deck.frames('s11',[
     {show:["s11-c1", "s11-side"],stage:"s11-sim:day1",focus:"s11-sim",t:0.25,note:"Day 1 again, now dish B. Iron is gray, shiny and strong."},
     {show:"s11-pr1",hide:"s11-c1",t:0.25,note:"Prediction: the nail turns orange-brown. Is the rust still iron? Hands up for yes, then no."},
     {show:"s11-c2",hide:"s11-pr1",stage:"s11-sim:day4",t:0.25,note:"Day 4: orange-brown spots form on the nail."},
     {show:"s11-c3",hide:"s11-c2",stage:"s11-sim:day8",t:0.25,note:"Day 8: a flaky orange-brown coat covers the nail, and flakes of it lie on the dish floor."},
     {show:"s11-c4",hide:"s11-c3",t:0.25,note:"Rust is a new substance, not iron: it is orange-brown and flaky, but iron is gray and strong."},
-    {show:"s11-c5",hide:"s11-c4",stage:"s11-sim:pB1",t:0.25,note:"The nail's surface as particles: three iron atoms, and above them oxygen from the air dissolved in the water. Its oxygen comes as pairs of joined atoms."},
+    {show:"s11-c5",hide:"s11-c4",stage:"s11-sim:pB1",t:0.25,note:"The nail's surface as particles: two iron atoms under the seawater, a water particle, and oxygen from the air dissolved in the water. Its oxygen comes as pairs of joined atoms."},
     {show:"s11-pr2",hide:"s11-c5",t:0.5,note:"Prediction: as the nail rusts, what happens to its iron atoms? Students tell a partner."},
     {show:"s11-rule",hide:"s11-pr2",t:1.0,note:"Students copy the rule card: in a chemical change, new substances form with different properties. Unit 6 calls this a chemical reaction. The thread: same stuff, or new stuff?"},
     {stage:"s11-sim:pB4",label:"day 4",t:0.25,note:"Day 4: one iron atom joins both atoms of one oxygen pair. That is new stuff."},
@@ -2424,13 +2444,13 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
       <div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p class="big">One clue alone does not prove a chemical change.</p><p class="big">The real sign is a new substance with new properties.</p><p class="big">Many clues together make a stronger case.</p></div>
       <div class="card check" id="s12-check" data-label="check">
         <p class="tag">Check</p>
-        <p class="q" id="s12-q">Which is the strongest evidence of a chemical change?</p>
-        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="0" data-fb="Warming happens in physical changes too. Steam that condenses on a cold window warms the glass. The water is still water."><b>A</b><span id="s12-at">The sample gets warmer.</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="Boiling makes bubbles too, without a new substance."><b>B</b><span id="s12-bt">Bubbles appear.</span></li><li class="opt" id="s12-c" data-ok="1" data-fb="Correct. That is what a chemical change means."><b>C</b><span id="s12-ct">A new substance with different properties forms.</span></li></ol>
-        <div class="af"><p class="ans" id="s12-ans" data-label="answer"><b class="k">C.</b> That is what a chemical change means.</p><p class="fb" aria-live="polite"></p></div>
+        <p class="q" id="s12-q">Burning wood gives heat, light and ash. Which reason shows a chemical change?</p>
+        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="0" data-fb="Heat and light are only clues. A light bulb glows, and no new substance forms."><b>A</b><span id="s12-at">Heat or light alone proves it.</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="A change in size alone can be physical. The proof is the new substances, like ash."><b>B</b><span id="s12-bt">The wood gets smaller.</span></li><li class="opt" id="s12-c" data-ok="1" data-fb="Correct. Heat, light and new ash together make a strong case."><b>C</b><span id="s12-ct">Several clues agree, and new substances form.</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer"><b class="k">C.</b> Heat, light and new ash together make a strong case.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
   </div>
-  <aside class="notes">The reading's clue table, one row per press. Each clue can come from either kind of change; the real sign is a new substance with new properties. The standard's line "a product that cannot be turned back by a physical change" is teacher talk. Misconception 3: "Bubbles or a color change always mean a chemical change." One clue alone is not proof: boiling makes bubbles of water vapor. The sign is a new substance with new properties.</aside>
+  <aside class="notes">The reading's clue table, one row per press. Each clue can come from either kind of change; the real sign is a new substance with new properties. The standard's line "a product that cannot be turned back by a physical change" is teacher talk. The check is this slide's own item (plan revision 3), on its own rule: one clue alone proves nothing; several clues and a new substance do. Misconception 3: "Bubbles or a color change always mean a chemical change." One clue alone is not proof: boiling makes bubbles of water vapor. The sign is a new substance with new properties.</aside>
   <script>Deck.frames('s12',[
     {show:["s12-pr", "s12-clues"],t:0.5,note:"Prediction: a student sees bubbles in heated water. Is that a chemical change? Hands up for yes, then no."},
     {show:"s12-r1",t:0.25,note:"Bubbles of gas: baking soda in vinegar makes a new gas, but boiling water makes bubbles too."},
@@ -2440,7 +2460,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
     {show:"s12-c1",hide:"s12-pr",t:0.25,note:"The prediction's answer: boiling makes bubbles of water vapor, and that vapor is still water. No new substance: a physical change."},
     {show:"s12-rule",hide:"s12-c1",t:1.0,note:"Students copy the rule card: one clue alone does not prove a chemical change. The real sign is a new substance with new properties. Many clues together make a stronger case."},
     {show:"s12-check",hide:["s12-rule", "s12-tbody"],cls:{"s12-side": "wck"},t:0.75,note:"Hands up for A, B or C. The check stands alone: the rule card and the table's rows step back; the heading stays."},
-    {show:["s12-ans", "s12-tbody"],cls:{"s12-c": "right", "s12-check": "done", "s12-side": ""},t:0.25,note:"C is right: a new substance with different properties forms. That is what a chemical change means. A (the sample gets warmer): warming happens in physical changes too: steam that condenses on a cold window warms the glass, and the water is still water. B (bubbles appear): boiling makes bubbles too, without a new substance. The table's rows come back."}
+    {show:["s12-ans", "s12-tbody"],cls:{"s12-c": "right", "s12-check": "done", "s12-side": ""},t:0.25,note:"C is right: several clues agree, and new substances form. Heat, light and new ash together make a strong case. A (heat or light alone proves it): heat and light are only clues. A light bulb glows, and no new substance forms. B (the wood gets smaller): a change in size alone can be physical. The proof is the new substances, like ash. The table's rows come back. Teacher talk, if a student says warming proves it: warming happens in physical changes too; steam that condenses on a cold window warms the glass, and the water is still water."}
   ]);</script>
 </section>
 
@@ -2582,7 +2602,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
         <ol class="opts col1" id="s17-opts" data-lay="col"><li class="opt" id="s17-a" data-ok="0" data-fb="The atoms are drawn millions of times larger than they are."><b>A</b><span id="s17-at">It shows the true size of atoms.</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="A real sample holds far more particles than any model shows."><b>B</b><span id="s17-bt">It shows the real number of particles.</span></li><li class="opt" id="s17-c" data-ok="1" data-fb="Correct. That is the arrangement a photo could never show."><b>C</b><span id="s17-ct">It shows which atoms are joined and which are only mixed.</span></li></ol>
         <div class="af"><p class="ans" id="s17-ans" data-label="answer"><b class="k">C.</b> That is the arrangement a photo could never show.</p><p class="fb" aria-live="polite"></p></div>
       </div></div>
-    <div class="sim" id="s17-sim" data-sim="dishes" aria-label="Dish A as particles on day 1 and day 8 side by side: the same two sodium and two chlorine particles in both boxes, ringed, with the chip the same salt particles; then dish B's nail surface on day 1 and day 8: the same three iron atoms and four oxygen atoms, the rust ringed with the chip iron and oxygen, joined."></div>
+    <div class="sim" id="s17-sim" data-sim="dishes" aria-label="Dish A as particles on day 1 and day 8 side by side: the same two sodium and two chlorine particles in both boxes, ringed, with the chip the same salt particles; then dish B's nail surface on day 1 and day 8: the same two iron atoms and four oxygen atoms, the rust ringed and the water particle outside the ring with the chip iron and oxygen, joined."></div>
     <div class="ptrow ln1" id="s17-band"><div class="stack">
       <p class="line" id="s17-l1" data-label="the same salt">The same salt particles are there before and after drying.</p>
       <p class="line" id="s17-l2" data-label="salt back">So dried seawater gives back its salt.</p>
@@ -2787,7 +2807,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
         <div class="stack">
       <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Clear seawater looks the same all the way through. Is it a pure substance?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No. It is water with salts mixed in.</span></li></ol><p class="reason">The salt is spread evenly. It is a homogeneous mixture.</p></div>
       <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">Seawater dries and leaves white salt. Is the salt a new substance?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>No. It was in the water all along.</span></li></ol><p class="reason">Evaporation is a physical change.</p></div>
-      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Does a particle model show atoms at their real size and color?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>No. Atoms are far too small, and the colors are a code.</span></li></ol><p class="reason">A model is useful, and it has limits.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Does a particle model show atoms at their real size and color?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>No. Atoms are tiny, and the colors are a code.</span></li></ol><p class="reason">A model is useful, and it has limits.</p></div>
         </div>
         <p class="handsup lbl">Hands up if you predicted this.</p>
       </div>
@@ -2814,7 +2834,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
   <script>Deck.frames('s24',[
     {show:["s24-p1", "s24-A"],t:0.5,note:"Read question 1 again: clear seawater looks the same all the way through; is it a pure substance? Answer 1: B, no, it is water with salts mixed in. The salt is spread evenly: a homogeneous mixture (slides 7 and 8). Hands up if you predicted it."},
     {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Question 2: seawater dries and leaves white salt; is the salt a new substance? Answer 2: C, no, it was in the water all along. Evaporation is a physical change (slide 10)."},
-    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Question 3: does a particle model show atoms at their real size and color? Answer 3: A, no: atoms are far too small, and the colors are a code. A model is useful, and it has limits (slide 18)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Question 3: does a particle model show atoms at their real size and color? Answer 3: A, no: atoms are tiny, far too small to see, and the colors are a code. A model is useful, and it has limits (slide 18)."},
     {show:["s24-f1", "s24-fr", "s24-B"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket on the driving question. Claim first: when seawater dries, what happens to the salt?"},
     {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: why drying is a physical change (slide 10), and what forms when the nail rusts (slide 11)."},
     {show:"s24-f3",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3.0,note:"Reasoning: what the particle model shows (slides 10, 11 and 17). Three minutes of writing."},

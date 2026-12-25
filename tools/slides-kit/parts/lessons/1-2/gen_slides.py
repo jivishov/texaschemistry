@@ -171,7 +171,7 @@ S.append(slide('s01','t-cover','Matter and its properties','Lesson 1.2','Reading
 # ---------- 2 hook: same stuff, or new stuff? (the snack: a chocolate bar in a hot car, a marshmallow over a campfire)
 HL = [('A chocolate bar sits in a hot car. A marshmallow goes over a campfire.', None), ('What will each one look like soon?', 'predict'),
       ('The chocolate melted, and the marshmallow turned black.', 'hot'), ('Later, the chocolate is hard again, in a flat new shape.', 'later')]
-S.append(slide('s02','t-hook','Same stuff, or new stuff?','Hook','Reading §1.2 opener (an everyday example)',f'''    {sim('s02-sim','snack','A chocolate bar on the dashboard of a hot car under the sun, and a marshmallow on a stick over a campfire; then the bar slumps into a flat puddle inside its wrapper and the marshmallow turns brown, then black; then the fire is out and the flat chocolate has set.')}
+S.append(slide('s02','t-hook','Same stuff, or new stuff?','Hook','Reading §1.2 opener',f'''    {sim('s02-sim','snack','A chocolate bar on the dashboard of a hot car under the sun, and a marshmallow on a stick over a campfire; then the bar slumps into a flat puddle inside its wrapper and the marshmallow turns brown, then black; then the fire is out and the flat chocolate has set.')}
     <div class="stack card band">
 ''' + '\n'.join(f'      <p class="line" id="s02-l{k}"{(" data-label=" + js(l)) if l else ""}>{t}</p>' for k, (t, l) in enumerate(HL)) + '''
       <div class="anl" id="s02-saw" data-label="what you see"><p class="tag r-obs">What you see</p><p class="anlt">The chocolate is flat, and the marshmallow is black.</p></div>
@@ -214,7 +214,7 @@ Q2 = 'Seawater dries and leaves white salt. Is the salt a new substance?'
 Q3 = 'Does a particle model show atoms at their real size and color?'
 QO1 = ['Yes. It looks the same everywhere.', 'No. It is water with salts mixed in.']
 QO2 = ['Yes. It formed as the water dried.', 'Yes. A white solid is always new.', 'No. It was in the water all along.']
-QO3 = ['No. Atoms are far too small, and the colors are a code.', 'Yes. Real size and color.', 'Real color, but not real size.']
+QO3 = ['No. Atoms are tiny, and the colors are a code.', 'Yes. Real size and real color.', 'Real color, but not real size.']
 S.append(slide('s04','t-routine pn','Predict now','Predict','Reading §1.2 Before you read',f'''    <div class="scale lbl" id="s04-sc"><span>A: 1 finger</span><span>B: 2 fingers</span><span>C: 3 fingers</span></div>
     <div class="pnq">
       <div class="stack top">
@@ -404,7 +404,7 @@ S.append(slide('s10','t-concept wide','Dish A, day by day','Changes','Reading §
   dict(hide='s10-c5',show='s10-check',cls={'s10-side':'wck'},stage='s10-sim:day8',note='Hands up for A, B or C. The check stands alone: the cards step back; the picture is back to the dishes on day 8.'),
   dict(hide='s10-q',show='s10-ans',cls=CK('s10','B'),note='The stem steps back for the answer. ' + ans_note('B','physical: the water left, and the salt was already there. No new substance formed; only the water left, as a gas.',[('A','chemical: a new white solid appeared','the solid is not new: it is the dissolved salt. Evaporation changes only the state of the water, so it is a physical change.'),('C','chemical: the water disappeared','the water did not stop existing. It turned into water vapor, the same substance as a gas.')]))]))
 # ---------- 11 dish B, day by day (wide; the bench days, then the nail's surface as particles)
-S.append(slide('s11','t-concept wide','Dish B, day by day','Changes','Reading §1.2.2',f'''    {sim('s11-sim','dishes','The two dishes on day 1, the nail in dish B gray and shiny under its water; day 4: orange-brown spots form on the nail; day 8: a flaky orange-brown coat covers it and flakes lie on the dish floor; then the nail\'s surface as particles: three gray iron atoms with two pairs of joined red oxygen atoms above them; on day 4 one iron atom joins both atoms of one pair; on day 8 the iron atoms and all four oxygen atoms are joined as rust.')}
+S.append(slide('s11','t-concept wide','Dish B, day by day','Changes','Reading §1.2.2',f'''    {sim('s11-sim','dishes','The two dishes on day 1, the nail in dish B gray and shiny under its water; day 4: orange-brown spots form on the nail; day 8: a flaky orange-brown coat covers it and flakes lie on the dish floor; then the nail\'s surface as particles: two gray iron atoms, two pairs of joined red oxygen atoms beside them and one water particle at the top right, which stays in its place; on day 4 one iron atom joins both atoms of one pair; on day 8 the iron atoms and all four oxygen atoms are joined as rust.')}
 ''' + side('s11', '\n'.join([card('s11-c1', 'Iron', 'Iron is gray, shiny and strong.', 'iron'),
   predict('s11-pr1', 'The nail turns orange-brown. Is the rust still iron?'),
   card('s11-c2', 'Day 4', 'Day 4: orange-brown spots form on the nail.', 'day 4'),
@@ -418,14 +418,14 @@ S.append(slide('s11','t-concept wide','Dish B, day by day','Changes','Reading §
         A_('A','Rust is orange-brown and flaky. Iron is gray and hard.'), 'A',
         ['Correct. A new substance with new properties is the evidence. Unit 6 calls this a chemical reaction.', 'Being wet is not a change in the nail\'s substance. The evidence is the new solid with different properties.', 'A change in size or shape would be physical. The evidence for a chemical change is a new substance.'])])),
  'The reading\'s §1.2.2 and its dish B: the nail is gray and shiny on day 1, has orange-brown spots on day 4 and a flaky orange-brown coat on day 8. Dish B is topped up so the nail stays under water. '
- 'The particle pictures: 3 iron atoms on every day; the oxygen comes as pairs of joined atoms (a pair is a diatomic molecule: teacher talk, the glossary); a pair stays whole or goes wholly into the rust, so no atom appears from nowhere and none is lost ("' + CAPQ['part'] + '"). No equation (Unit 6). Rusting is iron\'s chemical property from slide 9. '
+ 'The particle pictures: 2 iron atoms on every day and one water particle that stays in its place (the nail is under seawater); the oxygen comes as pairs of joined atoms (a pair is a diatomic molecule: teacher talk, the glossary); a pair stays whole or goes wholly into the rust, so no atom appears from nowhere and none is lost ("' + CAPQ['part'] + '"). No equation (Unit 6). Rusting is iron\'s chemical property from slide 9. '
  'The check is u12-r7, its stem and option C cut.',
  [dict(show=['s11-c1','s11-side'],stage='s11-sim:day1',focus='s11-sim',note='Day 1 again, now dish B. Iron is gray, shiny and strong.'),
   dict(hide='s11-c1',show='s11-pr1',note='Prediction: the nail turns orange-brown. Is the rust still iron? Hands up for yes, then no.'),
   dict(hide='s11-pr1',show='s11-c2',stage='s11-sim:day4',note='Day 4: orange-brown spots form on the nail.'),
   dict(hide='s11-c2',show='s11-c3',stage='s11-sim:day8',note='Day 8: a flaky orange-brown coat covers the nail, and flakes of it lie on the dish floor.'),
   dict(hide='s11-c3',show='s11-c4',note='Rust is a new substance, not iron: it is orange-brown and flaky, but iron is gray and strong.'),
-  dict(hide='s11-c4',show='s11-c5',stage='s11-sim:pB1',note='The nail\'s surface as particles: three iron atoms, and above them oxygen from the air dissolved in the water. Its oxygen comes as pairs of joined atoms.'),
+  dict(hide='s11-c4',show='s11-c5',stage='s11-sim:pB1',note='The nail\'s surface as particles: two iron atoms under the seawater, a water particle, and oxygen from the air dissolved in the water. Its oxygen comes as pairs of joined atoms.'),
   dict(hide='s11-c5',show='s11-pr2',note='Prediction: as the nail rusts, what happens to its iron atoms? Students tell a partner.'),
   dict(hide='s11-pr2',show='s11-rule',note='Students copy the rule card: in a chemical change, new substances form with different properties. Unit 6 calls this a chemical reaction. The thread: same stuff, or new stuff?'),
   dict(stage='s11-sim:pB4',label='day 4',note='Day 4: one iron atom joins both atoms of one oxygen pair. That is new stuff.'),
@@ -443,11 +443,11 @@ S.append(slide('s12','t-concept wide','Clues of a change','Changes','Reading §1
 ''' + '\n'.join([predict('s12-pr', 'A student sees bubbles in heated water. Is that a chemical change?'),
   card('s12-c1', 'Boiling', 'Boiling makes bubbles of water vapor, and that vapor is still water.', 'boiling'),
   rulecard('s12-rule', ['One clue alone does not prove a chemical change.', 'The real sign is a new substance with new properties.', 'Many clues together make a stronger case.']),
-  check('s12', 'Which is the strongest evidence of a chemical change?', ['The sample gets warmer.', 'Bubbles appear.', 'A new substance with different properties forms.'], True,
-        A_('C','That is what a chemical change means.'), 'C',
-        ['Warming happens in physical changes too. Steam that condenses on a cold window warms the glass. The water is still water.', 'Boiling makes bubbles too, without a new substance.', 'Correct. That is what a chemical change means.'])]) + '''
+  check('s12', 'Burning wood gives heat, light and ash. Which reason shows a chemical change?', ['Heat or light alone proves it.', 'The wood gets smaller.', 'Several clues agree, and new substances form.'], True,
+        A_('C','Heat, light and new ash together make a strong case.'), 'C',
+        ['Heat and light are only clues. A light bulb glows, and no new substance forms.', 'A change in size alone can be physical. The proof is the new substances, like ash.', 'Correct. Heat, light and new ash together make a strong case.'])]) + '''
     </div>''',
- 'The reading\'s clue table, one row per press. Each clue can come from either kind of change; the real sign is a new substance with new properties. The standard\'s line "a product that cannot be turned back by a physical change" is teacher talk. ' + MIS[3],
+ 'The reading\'s clue table, one row per press. Each clue can come from either kind of change; the real sign is a new substance with new properties. The standard\'s line "a product that cannot be turned back by a physical change" is teacher talk. The check is this slide\'s own item (plan revision 3), on its own rule: one clue alone proves nothing; several clues and a new substance do. ' + MIS[3],
  [dict(show=['s12-pr','s12-clues'],note='Prediction: a student sees bubbles in heated water. Is that a chemical change? Hands up for yes, then no.'),
   dict(show='s12-r1',note='Bubbles of gas: baking soda in vinegar makes a new gas, but boiling water makes bubbles too.'),
   dict(show='s12-r2',note='A color change: iron rusting, but also a drop of food coloring spreading in water.'),
@@ -456,7 +456,7 @@ S.append(slide('s12','t-concept wide','Clues of a change','Changes','Reading §1
   dict(hide='s12-pr',show='s12-c1',note='The prediction\'s answer: boiling makes bubbles of water vapor, and that vapor is still water. No new substance: a physical change.'),
   dict(hide='s12-c1',show='s12-rule',note='Students copy the rule card: one clue alone does not prove a chemical change. The real sign is a new substance with new properties. Many clues together make a stronger case.'),
   dict(hide=['s12-rule','s12-tbody'],show='s12-check',cls={'s12-side':'wck'},note='Hands up for A, B or C. The check stands alone: the rule card and the table\'s rows step back; the heading stays.'),
-  dict(show=['s12-ans','s12-tbody'],cls=dict(CK('s12','C'),**{'s12-side':''}),note=ans_note('C','a new substance with different properties forms. That is what a chemical change means.',[('A','the sample gets warmer','warming happens in physical changes too: steam that condenses on a cold window warms the glass, and the water is still water.'),('B','bubbles appear','boiling makes bubbles too, without a new substance.')]) + ' The table\'s rows come back.')]))
+  dict(show=['s12-ans','s12-tbody'],cls=dict(CK('s12','C'),**{'s12-side':''}),note=ans_note('C','several clues agree, and new substances form. Heat, light and new ash together make a strong case.',[('A','heat or light alone proves it','heat and light are only clues. A light bulb glows, and no new substance forms.'),('B','the wood gets smaller','a change in size alone can be physical. The proof is the new substances, like ash.')]) + ' The table\'s rows come back. Teacher talk, if a student says warming proves it: warming happens in physical changes too; steam that condenses on a cold window warms the glass, and the water is still water.')]))
 # ---------- 13 one picture: matter and its changes (t-summary tfill: the tree and the two change cards, one part per press; the band)
 S.append(slide('s13','t-summary tfill','One picture: matter and its changes','Summary','Reading Review',f'''    <div class="card tree" id="s13-pic" data-label="matter and its changes" data-zoom="none">
       <div class="tgrid">
@@ -556,7 +556,7 @@ S.append(slide('s16','t-concept wide','Evaporation and distillation','Separating
 S.append(slide('s17','t-concept wide','What a model shows','Models','Reading §1.2.4',f'''{cover('s17-cv', card('s17-c1', 'A model', ['The particle pictures are a model.', 'A model is a simple picture that explains what we see.', 'It also predicts what comes next.'], 'a model', 'big3') + rulecard('s17-rule', ['A model shows which atoms are joined and which are only mixed.', 'A photo could never show that.']) + check('s17', 'Which is an advantage of the 3D particle model?', ['It shows the true size of atoms.', 'It shows the real number of particles.', 'It shows which atoms are joined and which are only mixed.'], True,
         A_('C','That is the arrangement a photo could never show.'), 'C',
         ['The atoms are drawn millions of times larger than they are.', 'A real sample holds far more particles than any model shows.', 'Correct. That is the arrangement a photo could never show.']), 'a model')}
-    {sim('s17-sim','dishes','Dish A as particles on day 1 and day 8 side by side: the same two sodium and two chlorine particles in both boxes, ringed, with the chip the same salt particles; then dish B\'s nail surface on day 1 and day 8: the same three iron atoms and four oxygen atoms, the rust ringed with the chip iron and oxygen, joined.')}
+    {sim('s17-sim','dishes','Dish A as particles on day 1 and day 8 side by side: the same two sodium and two chlorine particles in both boxes, ringed, with the chip the same salt particles; then dish B\'s nail surface on day 1 and day 8: the same two iron atoms and four oxygen atoms, the rust ringed and the water particle outside the ring with the chip iron and oxygen, joined.')}
     <div class="ptrow ln1" id="s17-band"><div class="stack">
       <p class="line" id="s17-l1" data-label="the same salt">The same salt particles are there before and after drying.</p>
       <p class="line" id="s17-l2" data-label="salt back">So dried seawater gives back its salt.</p>
@@ -696,7 +696,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
         <div class="stack">
 {pa('s24-p1',1,Q1,'B','No. It is water with salts mixed in.','The salt is spread evenly. It is a homogeneous mixture.','answer 1')}
 {pa('s24-p2',2,Q2,'C','No. It was in the water all along.','Evaporation is a physical change.','answer 2')}
-{pa('s24-p3',3,Q3,'A','No. Atoms are far too small, and the colors are a code.','A model is useful, and it has limits.','answer 3')}
+{pa('s24-p3',3,Q3,'A','No. Atoms are tiny, and the colors are a code.','A model is useful, and it has limits.','answer 3')}
         </div>
         <p class="handsup lbl">Hands up if you predicted this.</p>
       </div>
@@ -722,7 +722,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
  'The frames are the reading\'s four starters: the claim ("When seawater dries, the salt ____."), the evidence ("This is a physical change because ____." and "When the nail rusts, a new substance ____."), the reasoning ("The particle model shows ____."). The bank is the reading\'s. Collect the exit tickets.',
  [dict(show=['s24-p1','s24-A'],note='Read question 1 again: clear seawater looks the same all the way through; is it a pure substance? Answer 1: B, no, it is water with salts mixed in. The salt is spread evenly: a homogeneous mixture (slides 7 and 8). Hands up if you predicted it.'),
   dict(hide='s24-p1',show='s24-p2',note='Question 2: seawater dries and leaves white salt; is the salt a new substance? Answer 2: C, no, it was in the water all along. Evaporation is a physical change (slide 10).'),
-  dict(hide='s24-p2',show='s24-p3',note='Question 3: does a particle model show atoms at their real size and color? Answer 3: A, no: atoms are far too small, and the colors are a code. A model is useful, and it has limits (slide 18).'),
+  dict(hide='s24-p2',show='s24-p3',note='Question 3: does a particle model show atoms at their real size and color? Answer 3: A, no: atoms are tiny, far too small to see, and the colors are a code. A model is useful, and it has limits (slide 18).'),
   dict(hide='s24-A',show=['s24-f1','s24-B','s24-fr'],cls={'s24-r1':'now'},note='Exit ticket on the driving question. Claim first: when seawater dries, what happens to the salt?'),
   dict(show='s24-f2',cls={'s24-r1':'done','s24-r2':'now'},note='Evidence: why drying is a physical change (slide 10), and what forms when the nail rusts (slide 11).'),
   dict(show='s24-f3',cls={'s24-r2':'done','s24-r3':'now'},timer=180,label='write 3 min',note='Reasoning: what the particle model shows (slides 10, 11 and 17). Three minutes of writing.'),

@@ -30,9 +30,14 @@ const CLUET=(()=>{const m=/<table class="sum"><thead><tr><th>Clue<\/th>[\s\S]*?<
   const cells=re=>[...m[0].matchAll(re)].map(x=>strip(x[1]));return {head:cells(/<th>([\s\S]*?)<\/th>/g),rows:[...m[0].matchAll(/<tr><td>([\s\S]*?)<\/tr>/g)].map(r=>[...('<td>'+r[1]).matchAll(/<td>([\s\S]*?)<\/td>/g)].map(x=>strip(x[1])))}})();
 
 /* the checks: [slide, bank item, right letter] (plan section 5; call 15: B, C, A, C, B, A, C, then A, B, C, A); every option list stacked */
-const CHECKS=[['s06','u12-s2','B'],['s07','u12-s1','C'],['s08','u12-r3','A'],['s09','u12-r5','C'],['s10','u12-r6','B'],['s11','u12-r7','A'],['s12','u12-s4','C'],
+const CHECKS=[['s06','u12-s2','B'],['s07','u12-s1','C'],['s08','u12-r3','A'],['s09','u12-r5','C'],['s10','u12-r6','B'],['s11','u12-r7','A'],['s12','own-12','C'],
   ['s15','u12-s5','A'],['s16','u12-r10','B'],['s17','u12-s7','C'],['s18','u12-s8','A']];
 /* every wording that differs from the bank: deck text → [bank text, reason] (filled from the plan's section 5 and call 8) */
+/* slide 12's own item (plan revision 3: the bank's u12-s4 asked what slide 11's u12-r7 asks, with the same answer), checked as a bank item */
+const OWN={'own-12':{q:'Burning wood gives heat, light and ash. Which reason shows a chemical change?',opts:[
+  {t:'Heat or light alone proves it.',right:false,fb:'Heat and light are only clues. A light bulb glows, and no new substance forms.'},
+  {t:'The wood gets smaller.',right:false,fb:'A change in size alone can be physical. The proof is the new substances, like ash.'},
+  {t:'Several clues agree, and new substances form.',right:true,fb:'Correct. Heat, light and new ash together make a strong case.'}]}};
 const CUT={
   /* the answer lines (plan section 5: each slide's "answer X" line, shorter than the bank's reason; the bank's reason stays in the click line) */
   'A chemical change can break down a compound, never an element.':['An element cannot be broken down into simpler substances by a chemical change; a compound can.','plan slide 6: the answer line'],
@@ -58,7 +63,6 @@ const CUT={
   'A heterogeneous mixture\'s parts differ from place to place. You can often see them, but dissolved salt cannot be seen.':['A heterogeneous mixture has parts you can see or that differ from place to place. Dissolved salt cannot be seen.','plan slide 8: the bank\'s first sentence was 15 words'],
   'A melting point can be measured without making a new substance. So it is a physical property.':['A melting point can be measured without making a new substance, so it is a physical property.','plan slide 9: split at the comma'],
   'No new substance formed. The salt was in the water all along. Only the water left, as a gas.':['No new substance formed. The salt was in the water all along; only the water left, as a gas.','plan slide 10: the bank\'s, split at its semicolon'],
-  'Warming happens in physical changes too. Steam that condenses on a cold window warms the glass. The water is still water.':['Warming happens in physical changes too: steam that condenses on a cold window warms the glass, and the water is still water.','plan slide 12: the bank\'s, split'],
   'Water boils at 100 °C, but salt does not boil until about 1465 °C. So only the water leaves the flask as a gas.':['Water boils at 100 °C, but salt does not boil until about 1465 °C, so only the water leaves the flask as a gas.','plan slide 16: the bank\'s, split at its last comma'],
 };
 const qn=s=>nb(s).replace(/[“”]/g,'"').replace(/[‘’]/g,'\'');
@@ -182,7 +186,7 @@ const PO={'s02-l1':['start','hot'],'s03-l1':['bare1','bare8'],'s06-pr1':['copper
     opts:[...c.querySelectorAll('.opt')].map(o=>({l:o.querySelector('b').textContent.trim(),ok:o.dataset.ok,t:(o.querySelector('span')||o).textContent.replace(/\s+/g,' ').trim(),fb:o.dataset.fb||''})),
     ans:(c.querySelector('.ans')||{textContent:''}).textContent.replace(/\s+/g,' ').trim()})));
   const CKV=[];
-  for(const [sid,item,L_] of CHECKS){const c=CK.find(x=>x.id===sid+'-check'),B=ITEM(item),bad=[],cuts=[];if(!c){ok(`${sid}: a check`,false);continue}
+  for(const [sid,item,L_] of CHECKS){const c=CK.find(x=>x.id===sid+'-check'),B=OWN[item]||ITEM(item),bad=[],cuts=[];if(!c){ok(`${sid}: a check`,false);continue}
     const sq=same(c.q,B.q);if(!sq)bad.push('stem');else if(sq==='cut')cuts.push('stem');
     const map=c.opts.map(o=>{const k=B.opts.findIndex(b=>same(o.t,b.t));if(k<0)bad.push('option '+o.l);else if(same(o.t,B.opts[k].t)==='cut')cuts.push('option '+o.l);return k});
     if(new Set(map).size!==B.opts.length||map.length!==B.opts.length)bad.push('options not one each of the bank\'s');
@@ -198,7 +202,7 @@ const PO={'s02-l1':['start','hot'],'s03-l1':['bare1','bare8'],'s06-pr1':['copper
   ok(`the letters as built: slides 6 to 12 ${CKV.slice(0,7).map(c=>c.letter).join(', ')}; 15 to 18 ${CKV.slice(7).map(c=>c.letter).join(', ')} (call 15)`,CKV.map(c=>c.letter).join('')==='BCACBACABCA');
   ok(`${CK.filter(c=>!c.mode||c.mode==='quiz').length} checks, as the registry's ${REG.checks}`,CK.filter(c=>!c.mode||c.mode==='quiz').length===REG.checks);
   const P4=CK.filter(c=>/^s04-q/.test(c.id));
-  const PN=[['B',0,'No. It is water with salts mixed in.'],['C',1,'No. It was in the water all along.'],['A',4,'No. Atoms are far too small, and the colors are a code.']];
+  const PN=[['B',0,'No. It is water with salts mixed in.'],['C',1,'No. It was in the water all along.'],['A',4,'No. Atoms are tiny, and the colors are a code.']];
   ok(`Predict now: Q1 (ag1, two options, one row), Q2 (ag2) and Q3 (ag5) stacked, in pick mode; its answers ${PN.map(p=>p[0]).join(', ')} are the anticipation guide's (ag1, ag2 and ag5 are false statements)`,
     P4.length===3&&P4.every(c=>c.mode==='pick')&&P4[0].opts.length===2&&P4[0].lay==='row'&&P4[1].lay==='col'&&P4[2].lay==='col'&&PN.every(([l,a,t],i)=>PG.ag[a][1]===0&&(P4[i].opts.find(o=>o.l===l)||{}).t===t),P4.map(c=>c.opts));
   const A24=await page.evaluate(()=>[1,2,3].map(k=>{const e=document.getElementById('s24-p'+k);return {k:(e.querySelector('.opt b')||{textContent:''}).textContent.trim(),t:(e.querySelector('.opt span')||{textContent:''}).textContent.trim(),
@@ -363,14 +367,26 @@ const PO={'s02-l1':['start','hot'],'s03-l1':['bare1','bare8'],'s06-pr1':['copper
         if(UNIT.test(f))res.brk.push(name(e)+': a line starts with the bare unit "'+f+'"');
         if(/^per$/.test(z))res.brk.push(name(e)+': a line ends with "per"');
         if(/^_+$/.test(z)&&nx&&UNIT.test(nx.w[0].w))res.brk.push(name(e)+': a line ends with a blank whose unit "'+nx.w[0].w+'" starts the next line')})}
+    /* (d) 1.2's own (brief 01a item 1, ported from the review's probe spill01.js): a bordered box whose text runs more than 3 px past
+       its border box (the box's own and its descendants' visible text, by their line boxes) */
+    res.spill=[];res.n.boxes=0;
+    for(const e of S.querySelectorAll('*')){if(!shown(e))continue;const cs=getComputedStyle(e);
+      if(parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth)<=0)continue;const r=e.getBoundingClientRect();if(r.width<4||r.height<4)continue;
+      if(!e.innerText||!e.innerText.trim())continue;res.n.boxes++;let lo=1e9,hi=-1e9,le=1e9,ri=-1e9;
+      const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let t;
+      while((t=w.nextNode())){if(!t.textContent.trim()||!shown(t.parentElement))continue;const g=document.createRange();g.selectNodeContents(t);
+        for(const q of g.getClientRects()){if(q.width<1)continue;lo=Math.min(lo,q.top);hi=Math.max(hi,q.bottom);le=Math.min(le,q.left);ri=Math.max(ri,q.right)}}
+      if(hi<0)continue;const d=Math.max(r.top-lo,hi-r.bottom,r.left-le,ri-r.right)/k;
+      if(d>3)res.spill.push(name(e)+': its text runs '+Math.round(d)+' px past its border')}
     return res}});
-  const GU={stack:[],ov:[],brk:[]},GN={frames:0,stack:0,blocks:0,lines:0};
+  const GU={stack:[],ov:[],brk:[],spill:[]},GN={frames:0,stack:0,blocks:0,lines:0,boxes:0};
   for(let s=0;s<ns.length;s++)for(let f=0;f<ns[s].nf;f++){await page.evaluate(([s,f])=>Deck.go(s,f),[s,f]);await L.wait(page,120);const r=await page.evaluate(()=>window.__guard84());GN.frames++;
-    for(const k of ['stack','blocks','lines'])GN[k]+=r.n[k];for(const k of ['stack','ov','brk'])r[k].forEach(x=>GU[k].push(`${ns[s].id} f${f}: ${x}`))}
+    for(const k of ['stack','blocks','lines','boxes'])GN[k]+=r.n[k];for(const k of ['stack','ov','brk','spill'])r[k].forEach(x=>GU[k].push(`${ns[s].id} f${f}: ${x}`))}
   if(process.env.GUARD)fs.writeFileSync(process.env.GUARD,JSON.stringify({n:GN,flags:GU},null,1));
   ok(`every .stack shows at most one visible line (${GN.stack} stack-frames on ${GN.frames} frames)`,!GU.stack.length,GU.stack);
   ok(`no two visible text blocks that are not nested overlap by more than 4 × 4 px (${GN.blocks} block-frames; sub, sup and list markers left out)`,!GU.ov.length,GU.ov);
   ok(`no line box starts with a bare unit, ends with "per", or ends with a blank whose unit starts the next line (${GN.lines} line boxes)`,!GU.brk.length,GU.brk);
+  ok(`every bordered box holds its text: none runs more than 3 px past its border (${GN.boxes} box-frames on ${GN.frames} frames)`,!GU.spill.length,GU.spill);
   ok('no console errors',!errors.length,errors);
   L.save('chem12-deck.json',{res,checks:CKV,cuts:CUT,contrast:CR,tokens:CT,roleColorsDom:RC,predictions:PV,places:PL,guard:{n:GN,flags:GU}});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));

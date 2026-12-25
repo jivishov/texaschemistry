@@ -175,8 +175,12 @@
 .gapk{white-space:nowrap}
 /* no last line of one word (8.4's lesson 9, 8.2's rule): pretty wrapping on the slide, balanced in every text block of six lines or fewer */
 .slide{text-wrap-style:pretty}.slide :is(p,li,td,th,.tn .lbl,.tc .lbl,.opt>span){text-wrap-style:balance}
-/* the word banks of slides 13, 19 and 21 wrap their last chip alone; their label takes its own row and the chips one row */
-:is(#s13-w,#s19,#s21) .bank>b{flex-basis:100%}
+/* the word banks of slides 13, 14, 19 and 21 wrap their last chip alone; their label takes its own row and the chips one row */
+:is(#s13-w,#s14,#s19,#s21) .bank>b{flex-basis:100%}
+/* a mission card's line is balanced too (slide 26: "choose and order the / methods" left one word alone) */
+.mission span{text-wrap-style:balance}
+/* slide 13's thread frame: the band holds only the thread line (the write row, not shown, kept its room and squeezed the tree) */
+.s13b:has(>#s13-thread.on)>#s13-w{display:none}
 /* a side-column check and its answer take a wider column, so the stem, three stacked options and the longest click line fit: 712 px (the
    52/48 split) beside a drawing (slides 8, 10, 11, 15, 16), 580 px beside slide 6's particle box (slides 7 and 18 keep 500: their box
    captions need the width), and slide 12's column 45 % on its check frame (the table keeps 55). A lone check's stem stays 40 px: the

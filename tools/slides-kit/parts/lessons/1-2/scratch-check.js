@@ -37,6 +37,13 @@ const {contrast,eq}=F;
   /* the per-stage facts of section 4 (facts.js STAGES; chem.js asserts the same on the deck) */
   const metas={};
   for(const [sim,stage,fn] of F.STAGES){const m=(await at(sim,stage)).meta;metas[sim+':'+stage]=m;const [n,p,i]=fn(m,metas);ok(n,p,i)}
+  /* brief 01a item 3: dish B's one water particle, at the same place in the box on every dish B stage, joined to nothing, and outside
+     the rust's outline on modelB's day 8 box */
+  const wrel=st=>{const f=metas['dishes:'+st].facts,c=f.box.clear,W=f.particles.filter(p=>p.kind==='water');return W.length===1?W[0].atoms.map(a=>[a.e,Math.round((a.x-c.x0-12)*10)/10,Math.round((a.y-c.y0-12)*10)/10]):W.length};
+  const WR=['pB1','pB4','pB8'].map(wrel),mB=metas['dishes:modelB'].facts,mR=(mB.rings||[]).find(r=>r.what==='the rust')||{};
+  const mW=mB.boxes.map(b=>b.particles.filter(p=>p.kind==='water').length),mG=mB.boxes.map(b=>{const W=b.particles.find(p=>p.kind==='water');let g=Infinity;b.particles.filter(p=>p!==W).forEach(p=>p.atoms.forEach(q=>W.atoms.forEach(a=>{g=Math.min(g,Math.hypot(a.x-q.x,a.y-q.y)-a.r-q.r)})));return Math.round(g*10)/10});
+  ok(`dish B's water particle: one on pB1, pB4, pB8 and in both modelB boxes, at the same place in the box (${JSON.stringify(WR[0])}), joined to nothing (modelB ${mG.join(' and ')} px clear), ${mR.waterOut} px outside the rust's outline`,
+    WR.every(w=>Array.isArray(w)&&JSON.stringify(w)===JSON.stringify(WR[0]))&&mW.every(n=>n===1)&&mG.every(g=>g>=16-.25)&&mR.waterOut>=6,{WR,mW,mG,mR});
   /* the canvas texts: no kind word (element, compound, mixture, homogeneous, heterogeneous), no "ion", no formula, no ellipsis */
   const badT=allTexts.filter(x=>F.FORBID(x.t));
   ok(`no canvas text holds a kind word, "ion", a formula or an ellipsis (${allTexts.length} texts)`,!badT.length&&allTexts.length>200,badT);

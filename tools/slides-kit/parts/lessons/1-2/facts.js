@@ -130,17 +130,24 @@ const S=[];const add=(sim,st,fn)=>S.push([sim,st,fn]);
     f.spots===SPOTS[day]&&(day===8?f.flakes>0:f.flakes===0)&&f.salt&&f.salt.inside&&f.salt.ring===(day>1)&&f.salt.crust===(day===8)&&f.nail&&f.nail.inside&&f.nail.onFloor&&f.nail.under&&f.nail.above>=2&&
     f.waterB&&f.waterB.inside&&f.waterA&&f.waterA.inside&&f.caption===CAPS.dish,f]}));
 /* dishes: the particle stages */
-const PCOUNT={A:{na:2,cl:2},B:{fe:3,pairsO:4}};
+const PCOUNT={A:{na:2,cl:2},B:{fe:2,pairsO:4}};
+/* dish B's water particle (brief 01a item 3): its three atoms in the box's content coordinates, the same on pB1, pB4 and pB8 (O at
+   526, 49, turned 130 degrees) */
+const WBX=(()=>{const oh=RPX('O')+RPX('H'),ha=HOH/2*Math.PI/180,a=130*Math.PI/180;return [['O',526,49],['H',526+oh*Math.cos(a-ha),49+oh*Math.sin(a-ha)],['H',526+oh*Math.cos(a+ha),49+oh*Math.sin(a+ha)]]})();
+function waterB(f,P){const bad=[],W=P.filter(p=>p.kind==='water');if(W.length!==1)return {bad:['water particles '+W.length],gap:null};const c=f.box&&f.box.clear;if(!c)return {bad:['no box'],gap:null};
+  const rel=W[0].atoms.map(a=>[a.e,a.x-c.x0-12,a.y-c.y0-12]);if(!rel.every((a,i)=>a[0]===WBX[i][0]&&Math.abs(a[1]-WBX[i][1])<=.6&&Math.abs(a[2]-WBX[i][2])<=.6))bad.push('the water particle moved '+JSON.stringify(rel));
+  let gap=Infinity;P.filter(p=>p!==W[0]).forEach(p=>p.atoms.forEach(b=>W[0].atoms.forEach(a=>{gap=Math.min(gap,Math.hypot(a.x-b.x,a.y-b.y)-a.r-b.r)})));if(!(gap>=16-.25))bad.push('an atom joined to the water ('+gap.toFixed(1)+' px)');
+  return {bad,gap:Math.round(gap*10)/10}}
 Object.entries(DISHP).forEach(([st,{dish,day}])=>add('dishes',st,m=>{const f=F_(m),P=f.particles||[];
   const inside=particleRules(P.filter(p=>(f.out||[]).length?p.id!==(P.find(q=>q.kind==='water'&&q.atoms.every(a=>a.y+a.r<f.box.ext.y0))||{}).id:true),f.box&&f.box.clear);
-  const bad=inside.bad.slice();const key=dish==='A'?(day===8?['sodium','chlorine']:['oxygen','hydrogen','sodium','chlorine']):['iron','oxygen'];
+  const bad=inside.bad.slice();const key=dish==='A'?(day===8?['sodium','chlorine']:['oxygen','hydrogen','sodium','chlorine']):['iron','oxygen','hydrogen'];const wb=dish==='B'?waterB(f,P):null;
   if(!eq(f.key,key))bad.push('key '+f.key);if(f.caption!==CAPS.part)bad.push('caption');if(f.label!==(dish==='A'?'Dish A':'Dish B, the nail\'s surface')||f.day!==day)bad.push('label or day');
   if(dish==='A'){if(countOf(P,'Na')!==PCOUNT.A.na||countOf(P,'Cl')!==PCOUNT.A.cl)bad.push('salt counts');if(day===8&&countOf(P,'O'))bad.push('water on day 8');
     if(day===4?!(f.chip==='water leaves as a gas'&&(f.out||[]).length>=1&&f.out.every(o=>o.clear>=16&&(o.chip==null||o.chip>=16)&&o.top>=0)):f.chip!=null||(f.out||[]).length)bad.push('the leaving water');
     const salt=P.filter(p=>p.kind==='sodium'||p.kind==='chlorine'||p.kind==='salt crystal');if(day===8&&!(salt.length===1&&salt[0].joined))bad.push('the crystal')}
-  else{if(countOf(P,'Fe')!==PCOUNT.B.fe)bad.push('iron count');if(countOf(P,'O')!==PCOUNT.B.pairsO)bad.push('oxygen count');const rust=P.find(p=>p.id==='rust'),pairs=P.filter(p=>p.kind==='oxygen pair');
+  else{bad.push(...wb.bad);if(countOf(P,'Fe')!==PCOUNT.B.fe)bad.push('iron count');if(countOf(P.filter(p=>p.kind!=='water'),'O')!==PCOUNT.B.pairsO)bad.push('oxygen count');const rust=P.find(p=>p.id==='rust'),pairs=P.filter(p=>p.kind==='oxygen pair');
     if(!pairs.every(p=>p.atoms.length===2&&p.joined))bad.push('a pair broken');if(f.rustO!==(day===1?0:day===4?2:4)||f.pairs!==(day===1?2:day===4?1:0))bad.push('rust O '+f.rustO+', pairs '+f.pairs);if(day>1&&!(rust&&rust.joined))bad.push('the rust')}
-  return [`dishes ${st}: dish ${dish} day ${day}; ${dish==='A'?'2 Na and 2 Cl on every day'+(day===4?', a water particle above the box with the chip':'')+(day===8?', packed as a crystal, no water':''):'3 Fe on every day; oxygen '+(day===1?'in 2 pairs':day===4?'1 pair joined to the rust, 1 pair whole':'both pairs in the rust')}; joined atoms touching, particles ${inside.gap} px apart, atoms ${inside.inside} px inside the box; the key ${key.join(', ')}; the caption`,
+  return [`dishes ${st}: dish ${dish} day ${day}; ${dish==='A'?'2 Na and 2 Cl on every day'+(day===4?', a water particle above the box with the chip':'')+(day===8?', packed as a crystal, no water':''):'2 Fe on every day; oxygen '+(day===1?'in 2 pairs':day===4?'1 pair joined to the rust, 1 pair whole':'both pairs in the rust')+'; one water particle at its place (526, 49), joined to nothing ('+wb.gap+' px clear)'}; joined atoms touching, particles ${inside.gap} px apart, atoms ${inside.inside} px inside the box; the key ${key.join(', ')}; the caption`,
     !bad.length,bad]}));
 /* dishes: the model stages */
 const MODEL={modelA:{dish:'A',from:['pA1','pA8'],rings:true,chip:'the same salt particles'},modelA0:{dish:'A',from:['pA1','pA8'],rings:false,chip:null},modelB:{dish:'B',from:['pB1','pB8'],rings:true,chip:'iron and oxygen, joined'}};
@@ -148,7 +155,8 @@ Object.entries(MODEL).forEach(([st,M])=>add('dishes',st,(m,metas)=>{const f=F_(m
   if(B.length!==2||B[0].day!==1||B[1].day!==8)bad.push('two boxes, days 1 and 8');
   M.from.forEach((src,i)=>{const s=metas&&metas['dishes:'+src];if(s&&B[i]&&!sameAtoms(F_(s).particles.filter(p=>!(F_(s).out||[]).length||p.atoms.every(a=>a.y+a.r>=F_(s).box.ext.y0)),B[i].particles))bad.push('box '+(i+1)+' not '+src+' atom for atom')});
   if(M.rings?!(f.rings.length&&f.rings.every(r=>r.what)):f.rings.length)bad.push('rings');if(f.chip!==M.chip)bad.push('chip');if(f.caption!==CAPS.part)bad.push('caption');
-  if(M.dish==='A'&&!(eq(f.same.na,[2,2])&&eq(f.same.cl,[2,2])))bad.push('salt counts');if(M.dish==='B'&&!(eq(f.same.fe,[3,3])&&eq(f.same.o,[4,4])))bad.push('iron or oxygen counts');
+  if(M.dish==='A'&&!(eq(f.same.na,[2,2])&&eq(f.same.cl,[2,2])))bad.push('salt counts');if(M.dish==='B'&&!(eq(f.same.fe,[2,2])&&eq(f.same.o,[5,5])))bad.push('iron or oxygen counts');
+  if(M.dish==='B'){const r=(f.rings||[]).find(r=>r.what==='the rust');if(!(r&&r.box===1&&r.waterOut!=null&&r.waterOut>=6))bad.push('the water inside the rust\'s outline '+JSON.stringify(r))}
   return [`dishes ${st}: ${M.from.join(' and ')} side by side atom for atom, "Day 1" and "Day 8", ${M.rings?f.rings.length+' solid rings and the chip "'+M.chip+'"':'no ring and no chip (slide 17\'s check)'}; the counts the same in both boxes; the key; the caption`,!bad.length,bad]}));
 /* boxes */
 ['copper','copperR','water','waterR','salt','saltwater','saltwaterR','sand','sandR','mixAB','lSize','lNumber','lColor','lMotion'].forEach(st=>add('boxes',st,m=>{const f=F_(m),base=/^l/.test(st)?'saltwater':st.replace(/R$/,''),B=BOX[base],R=/R$/.test(st),bad=[];
