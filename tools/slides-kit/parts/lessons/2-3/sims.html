@@ -131,7 +131,10 @@ function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i+
    taken in. Then the unit gets its pad: up to 12 host px (the runtime's default), stopping CL px before the nearest label outside and
    at the nearest shape outside; the runtime reads pad in screen px and divides it by its zoom, so the pad is given times the zoom the
    runtime will use (its own formula: z = min(4, (SW - 48 - 2 pad) / w, (SH - 48 - 2 pad) / h)). Last, no two units may start at one
-   corner (the runtime's sameUnit): one of them moves an edge 3 px where no label is cut. */
+   corner (the runtime's sameUnit): one of them moves an edge 3 px where no label is cut.
+   2.3 (V3 by hand): an edge never moves in through a pointer or a dashed line the unit holds (its own paths) to leave a neighbour's
+   label out (a thin path: 12 px or less across); the label is taken in whole instead, so a marker's unit keeps its whole line down to
+   the axis. */
 const PADMAX=12;
 function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
   const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
@@ -144,7 +147,7 @@ function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidt
     const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
     const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
     const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
-    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;let q=leave(L,CL,true);if(!q){const q2=leave(L,CL,false);q=q2&&ownP.some(b=>!inR(b,q2,0)&&Math.min(b.x1-b.x0,b.y1-b.y0)<=12)?null:q2}
       if(q){r=q;continue}
       if(others(L))cut.push(L.s);
       r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
@@ -415,13 +418,13 @@ D.sim('baskets',(host)=>mkSim(host,{stages:BK_ST,dur:DUR(BK_ST,{},700),
     const rx=hx+BK.Wb+40,RH=BK.ROW,aC=clamp(1-2*p.t,0,1),aR=clamp(2*p.t-1,0,1),aA=p.a;
     const f={counts:GAME.map(([,n])=>n),points:GAME.map(([v])=>v),hoop:H.geo,shown:[],rows:[],total:null,baskets:null,avg:null,half:null,line:null};
     if(aC>.01)fade(g,aC,()=>GAME.forEach(([v],j)=>{const t=v+'-point basket',b=wchip(g,t,rx,R.y0+RH/2+j*(RH+BK.GAPR),{align:'left'});B.push(b);X.unit(b,'the '+t);if(aC>.5)f.shown.push(t)}));
-    if(aR>.01)fade(g,aR,()=>GAME.forEach(([v,n],j)=>{const y0=R.y0+j*(RH+BK.GAPR),t=v+'-point baskets: '+n,l=say(g,t,rx,y0+18,36),by=y0+36+8+30;
+    let rowL=[];if(aR>.01)fade(g,aR,()=>GAME.forEach(([v,n],j)=>{const y0=R.y0+j*(RH+BK.GAPR),t=v+'-point baskets: '+n,l=say(g,t,rx,y0+18,36),by=y0+36+8+30;rowL[j]=l;
       for(let i=0;i<n;i++){const x=rx+30+i*BK.PITCH;ball(g,x,by,30);g.text(String(v),x,by+30+6+18,36,{color:E})}st.add(60);
       const b={x0:rx-2,y0:y0,x1:Math.max(l.x1,rx+n*BK.PITCH-BK.PITCH+60)+2,y1:y0+RH};B.push(b);X.unit(b,'the '+v+'-point baskets');
       if(aR>.5){f.shown.push(t);f.rows.push({label:t,balls:n,each:v,ballD:60,y:r1(by)})}}));
     if(aA>.01)fade(g,aA,()=>{
-      /* the line, right of the second row's balls: the totals as --e chips */
-      const y2=R.y0+(RH+BK.GAPR)+36+8+30;let x=rx+GAME[1][1]*BK.PITCH+30;
+      /* the line, right of the second row's balls and 24 px clear of its label (V3: that row's zoom ends before the line): the totals as --e chips */
+      const y2=R.y0+(RH+BK.GAPR)+36+8+30;let x=Math.max(rx+GAME[1][1]*BK.PITCH+30,(rowL[1]?rowL[1].x1:rx+lineW(g,GAME[1][0]+'-point baskets: '+GAME[1][1],36))+24);
       const c1=chip(g,BK_PTS+' points',x,y2,E,{px:36,align:'left'}),d1=say(g,'÷',c1.x1+16,y2,36),c2=chip(g,BK_N+' baskets',d1.x1+16,y2,E,{px:36,align:'left'}),e1=say(g,'= '+fmtT(BK_AVG),c2.x1+16,y2,36);
       const eb={x0:c1.x0-2,y0:c1.y0-2,x1:e1.x1+2,y1:c1.y1+2};B.push(eb);X.unit(eb,'the average');
       /* the number line: 2 to 3 points, ticks every 0.25 */
@@ -521,7 +524,7 @@ const MS_ST=['parts','beam','count'],MS_PLAY={beam:'parts'};
 const MS_R=[560,1000];
 /* the ions in the play: emitted over its first half, each crossing in 45% of it; three chlorine-35 to each chlorine-37 */
 const MS_ION=[0,0,0,1,0,0,0,1],MS_TRAVEL=.45,MS_EMIT=.5;
-function msGeo(R){const x=R.x0,yb=R.y0+150,c0=x+12,c1=x+142,p1=x+230,p2=x+300,PW=16,m0=x+370,WM=270,m1=m0+WM,d0=x+920,DW=24,sx=c0+76;
+function msGeo(R){const x=R.x0,yb=R.y0+150,c0=x+12,c1=x+142,p1=x+230,p2=x+300,PW=16,m0=x+390,WM=270,m1=m0+WM,d0=x+940,DW=24,sx=c0+76;
   const paths=ISO23.Cl.iso.map((iso,i)=>{const r=MS_R[i],th=Math.asin(WM/r),X=[m1,yb+r*(1-Math.cos(th))],H=[d0,X[1]+(d0-m1)*Math.tan(th)];
     /* samples of the path every 3 px of length: the straight line in, the arc, the straight line out */
     const pts=[[sx,yb]];for(let xx=sx+3;xx<m0;xx+=3)pts.push([xx,yb]);pts.push([m0,yb]);const na=Math.ceil(r*th/3);
@@ -576,7 +579,7 @@ D.sim('massSpec',(host)=>mkSim(host,{stages:MS_ST,play:MS_PLAY,dur:DUR(MS_ST,{be
     if(lA>.01)fade(g,lA,()=>{const a=say(g,'chlorine-37 bends less',tx,lab37,36),b=say(g,'chlorine-35 bends more',tx,lab35,36);B.push(a,b);dl={x0:tx-4,y0:a.y0-4,x1:Math.max(a.x1,b.x1)+4,y1:b.y1+4}});
     let cc=null;if(cA>.01)fade(g,cA,()=>{const a=chip(g,fmt(cnt[1])+' chlorine-37',tx,lab37+52,E,{px:40,align:'left'}),b=chip(g,fmt(cnt[0])+' chlorine-35',tx,lab35+52,E,{px:40,align:'left'}),
       t=chip(g,fmt(IONS_N)+' ions counted',tx,lab37-62,E,{px:40,align:'left'});B.push(a,b,t);cc={x0:tx-4,y0:t.y0-4,x1:Math.max(a.x1,b.x1,t.x1)+4,y1:b.y1+4}});
-    const du=uni2(uni2(uni2({x0:det.x0-30,y0:det.y0-8,x1:det.x1+8,y1:l4.y1+4},dl),cc),null);X.unit(du,'4 detect'+(cc?', with the counts':''));
+    const du=uni2(uni2(uni2({x0:Math.min(det.x0-30,l4.x0-4),y0:det.y0-8,x1:det.x1+8,y1:l4.y1+4},dl),cc),null);X.unit(du,'4 detect'+(cc?', with the counts':''));
     /* the badge and the caption */
     const bg=tag(g,BADGE,R.x1,R.y0+30,{align:'right'}),cap=lab(g,MSCAP,R.x0+R.W/2,R.y1-18,{align:'center'});B.push(bg,cap);X.unit(cap,'the caption');
     X.unit({x0:ch.x0-8,y0:Math.min(ch.inlet[2],plates[0].y0-60)-8,x1:Math.max(det.x1+8,dl?dl.x1:0,cc?cc.x1:0),y1:Math.max(l4.y1,cc?cc.y1:0)+8},'the whole instrument');
@@ -609,22 +612,25 @@ function chart(g,X,R,s,aAv){const El=ISO23[s],ink=g.c('ink'),mu=g.c('muted'),E=g
   const at=lab(g,'abundance (%)',R.x0,R.y0+18,{align:'left'});
   const mw=tw(g,'mass (u)',36),mx=T.length&&T[0].x0>R.x0+mw+16?R.x0:R.x1-mw,mt=lab(g,'mass (u)',mx,ya+44,{align:'left'});B.push(at,mt,...T);
   /* the bars, their percents, masses and names */
-  const bars=[],bw=clamp(Math.round(pxu*.4),60,88),OB=[at,mt],TX=new Set([at,mt]);
+  const bars=[],UB=[],bw=clamp(Math.round(pxu*.4),60,88),OB=[at,mt],TX=new Set([at,mt]);
   El.iso.forEach((i,k)=>{const x=xs[k],h=i.p/100*H,top=ya-h;g.rrect(x-bw/2,top,bw,h,4,E,null);st.add(bw);
     const pl=line(g,pctS(s,i)+'%',x,top-26,36,E,{align:'center'}),ml=line(g,f2(i.m)+' u',x,ya+104,36,Wm,{align:'center'});
     const nl=two?[say(g,ISO23[s].name+'-',x,ya+148,36,{align:'center'}),say(g,String(i.a),x,ya+190,36,{align:'center'})]:[say(g,names[k],x,ya+148,36,{align:'center'})];
-    B.push(pl,ml,...nl);OB.push({x0:x-bw/2,y0:top,x1:x+bw/2,y1:ya},pl);TX.add(pl);const u={x0:Math.min(x-bw/2,pl.x0,ml.x0,...nl.map(b=>b.x0))-4,y0:pl.y0-4,x1:Math.max(x+bw/2,pl.x1,ml.x1,...nl.map(b=>b.x1))+4,y1:nl[nl.length-1].y1+4};X.unit(u,names[k]);
+    B.push(pl,ml,...nl);OB.push({x0:x-bw/2,y0:top,x1:x+bw/2,y1:ya},pl);TX.add(pl);const u={x0:Math.min(x-bw/2,pl.x0,ml.x0,...nl.map(b=>b.x0))-4,y0:pl.y0-4,x1:Math.max(x+bw/2,pl.x1,ml.x1,...nl.map(b=>b.x1))+4,y1:nl[nl.length-1].y1+4};X.unit(u,names[k],4);UB.push(X.U[X.U.length-1]);
     bars.push({name:names[k],m:i.m,p:i.p,cx:r1(x),w:bw,top:r1(top),h:r1(h),pct:pctS(s,i)+'%',mass:f2(i.m)+' u',pctBox:[pl.x0,pl.y0,pl.x1,pl.y1].map(r1)})});
   /* the average (the -avg stages): a solid --warm arrow above the axis, inside the plot, its tip on the axis at the computed average and
      100 px or longer; its label beside the arrow's top, 16 px or more clear of every bar, percent and axis title and 48 px over or under a text it shares columns with (a label under the axis
      would stand in a column with an isotope's mass and name). The shortest arrow that clears them wins, right of the arrow first; a
-     place whose label crosses no grid line first */
+     place whose label crosses no grid line first; and before that (V3), a place 4 px or more clear of every bar's unit as planned, so
+     that no bar's zoom takes the label in; a grid line it crosses is broken under it (8 px either side) */
   let avg=null;const v=avgOf(s),xa=xm(v),t='average '+f2(v)+' u',w=lineW(g,t,36),gy=[20,40,60,80,100].map(yv);
-  let A=null;for(const gridOk of [true,false]){for(let L=110;L<=H&&!A;L+=2)for(const right of [true,false]){const lx=right?xa+18:xa-18-w,b={x0:lx,y0:ya-L-18,x1:lx+w,y1:ya-L+18};
-      if(b.x0<x0+16||b.x1>x1||b.y0<yt-18||!OB.every(o=>sepB(b,o)>=16&&(!TX.has(o)||Math.max(b.x0-o.x1,o.x0-b.x1)>=16||Math.max(b.y0-o.y1,o.y0-b.y1)>=48))||(gridOk&&gy.some(y=>y>b.y0-6&&y<b.y1+6)))continue;A={L,right};break}if(A)break}
-  if(!A)A={L:110,right:true};
+  const clearU=b=>UB.every(u=>sepB(b,{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})>=4);
+  let A=null;for(const unitOk of [true,false]){for(const gridOk of [true,false]){for(let L=110;L<=H&&!A;L+=2)for(const right of [true,false]){const lx=right?xa+18:xa-18-w;
+      const b={x0:lx,y0:ya-L-18,x1:lx+w,y1:ya-L+18};
+      if(b.x0<x0+16||b.x1>x1||b.y0<yt-18||!OB.every(o=>sepB(b,o)>=16&&(!TX.has(o)||Math.max(b.x0-o.x1,o.x0-b.x1)>=16||Math.max(b.y0-o.y1,o.y0-b.y1)>=48))||(gridOk&&gy.some(y=>y>b.y0-6&&y<b.y1+6))||(unitOk&&!clearU(b)))continue;A={L,right,lx};break}if(A)break}if(A)break}
+  if(!A)A={L:110,right:true,lx:xa+18};
   if(aAv>.01)fade(g,aAv,()=>{const yTop=ya-A.L;tri(g,xa,ya-2,-1,Wm,12,24);g.line(xa,ya-24,xa,yTop,Wm,4);
-    const al=line(g,t,A.right?xa+18:xa-18,yTop,36,Wm,{align:A.right?'left':'right'});B.push(al);X.unit({x0:Math.min(xa-16,al.x0)-4,y0:Math.min(yTop,al.y0)-4,x1:Math.max(xa+16,al.x1)+4,y1:ya+4},'the average');
+    const pf=D.mix(g.c('card'),g.c('slide'),.5);gy.forEach(y=>{if(y>yTop-24&&y<yTop+24)g.line(A.lx-8,y,A.lx+w+8,y,pf,4)});const al=line(g,t,A.lx,yTop,36,Wm,{align:'left'});B.push(al);X.unit({x0:Math.min(xa-16,al.x0)-4,y0:Math.min(yTop,al.y0)-4,x1:Math.max(xa+16,al.x1)+4,y1:ya+4},'the average');
     if(aAv>.5)avg={v,x:r1(xa),label:t,side:A.right?'right':'left',tip:r1(ya-2),top:r1(yTop),len:A.L,labelBox:[al.x0,al.y0,al.x1,al.y1].map(r1)}});
   X.unit({x0:R.x0-4,y0:R.y0-4,x1:R.x1+4,y1:R.y1+4},'the chart');
   return {el:s,bars,axis:{x0:r1(x0),x1:r1(x1),u0,u1,pxu:Math.round(pxu*1e3)/1e3,ya:r1(ya),yt:r1(yt),H:r1(H)},titles:[at,mt].map(b=>[b.x0,b.y0,b.x1,b.y1].map(r1)),grid:gy.map(r1),avg,twoLineNames:two,fits:fitsR(R,B)}}
