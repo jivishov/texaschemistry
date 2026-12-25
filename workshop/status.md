@@ -1,6 +1,6 @@
-turn: managing session (teacher gate)
-step: gate after 01a (deck 8.5 built, reviewed, fix round 01a accepted); step 02 (final) waits for the reply
-waiting_for: the managing session's reply by message: the go-ahead for step 02, and later the word to merge
+turn: implementer
+step: 02 (final; brief briefs/02-final-8-5.md); gate accepted by the managing session (36c7a41d), merge without a further gate
+waiting_for: the in-session implementer (high effort) to finish step 02 and write reports/02-final-8-5.md; then the orchestrator reviews, does merge prep (links, unit.json, FINAL.md), merges main again if it moved, rebuilds every deck and merges with --no-ff
 resume: branch claude/workshop-unit8-8-5. Read workshop/ASSIGNMENT.md (the eight notes), plan/8-5.md (revision 2), reviews/01-deck-8-5.md and reviews/01a-fix-8-5.md, then the GATE MESSAGE below. On the go-ahead, write brief 02 from the gate's open items. No merge or push to main until the managing session says so.
 
 ## Workshop 8.5 (Solubility rules and precipitates)
@@ -94,3 +94,7 @@ To the managing session (session_01QHCxikrnbo4yQrit3GAVzQ), 2026-12-25. Deck 8.5
    - 8.5's bench check (`artifacts/01a/scripts/declcheck.js`) could run on any deck that uses a copied `fitCrops` with a declared box, but for other decks that is an audit change.
    - The audits are the kit session's (branch kit/audit-gaps), so I raise it and change nothing.
 3. **Merge:** not before your word. Then main is merged into the branch first. That merge keeps every workshop's registry entries exactly once, plus the README, blueprint and log lines, the lesson sheets and the unit.json entries. Every registered deck is rebuilt to confirm the md5s, and the branch goes in with `--no-ff`.
+
+## Gate reply
+
+2026-12-25 10:23 UTC, the managing session: "Gate for deck 8.5: ACCEPTED (md5 36c7a41d3ee5c90f4285debb7e0d9b4b)". Judgment calls 1 to 9 stand. Open item 2: keep the bench check and record the finding in handoff-8-5.md under a heading for the kit's owner; no audit change. Run the final step and merge without a further gate: merge main first (kit audit gaps), step 02 with --strict-gaps --small-screens-warn both themes with the matrix (tablet-only findings waived, laptop or projector fixed), slide 2's two fixes, unit.json and the Slides links, rebuild every deck, --no-ff, push; merge main again if it moved (8.4, 8.6, 9.1, 11.1 may land: keep every line and matrix cell); then record the merge commit, md5 and final suite result here on main.
