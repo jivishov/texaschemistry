@@ -99,10 +99,10 @@ def sim(sid, name, label, extra=''):
 def ans_note(right, reason, wrong):
     return f'{right} is right: {reason} ' + ' '.join(f'{l} ({o}): {f}' for l, o, f in wrong)
 def band(bid, cls, caps=()):
-    cs = ''.join(f'\n      <p class="caprow{(" " + c) if c else ""}" id="{i}" data-label={js(lab)}>{t}</p>' for i, t, lab, c in caps)
+    cs = ''.join(f'\n      <p class="caprow{(" " + c) if c else ""}" id="{i}" data-label={js(lab)}{z}>{t}</p>' for i, t, lab, c, z in caps)
     return f'''    <div class="ptrow rows {cls}" id="{bid}" data-label="caption"><div class="stack">{cs}\n    </div></div>'''
 def caps(p, rows, start=0):
-    return [(f'{p}-p{k+start}', r[0], r[1], r[2] if len(r) > 2 else '') for k, r in enumerate(rows)]
+    return [(f'{p}-p{k+start}', r[0], r[1], r[2] if len(r) > 2 else '', ' data-zoom="none"' if len(r) > 3 and r[3] == 'nozoom' else '') for k, r in enumerate(rows)]
 def cover(i, inner, lab, cls='pcover'):
     return f'    <div class="{cls}" id="{i}" data-label="{lab}">{inner}</div>'
 def rulecard(i, lines, tag='Rule', cls=''):
@@ -508,7 +508,7 @@ S.append(slide('s16','t-concept wide','Halogens swap places','Halogens','Reading
 {band('s16-row','d1',caps('s16',[('Each tube holds a colorless salt solution. We add a halogen solution.','the tubes'),('Chlorine water goes into potassium bromide and potassium iodide. Will the colors change?','predict'),
   ('Both change. Chlorine set free bromine and iodine.','chlorine'),(eqline('chlorine + potassium bromide → potassium chloride + bromine'),'the word equation'),
   ('Now bromine water. Which salt will it change?','predict'),('Bromine changes only the iodide. With chloride, nothing happens.','bromine'),
-  ('Iodine changes neither.','iodine'),('Order: chlorine, bromine, iodine. Fluorine, at the top, is most reactive.','the order')]))}
+  ('Iodine changes neither.','iodine','','nozoom'),('Order: chlorine, bromine, iodine. Fluorine, at the top, is most reactive.','the order')]))}
 {cover('s16-cv0',card('s16-c0','Gaining an electron',SUP('Halogens react by gaining one electron. Each becomes a halide ion, such as Cl⁻.'),'gaining an electron'),'card')}
 {cover('s16-cv',rulecard('s16-rule',['A more reactive halogen takes electrons from the halide ions of a weaker one.','A color change shows it happened.']),'rule')}
 {cover('s16-cq',check('s16','Bromine water goes into potassium chloride. No color change. What does this show?',['Bromine is more reactive than chlorine.','The test failed: nothing happened.','Bromine is less reactive. It cannot take an electron from chloride.'],True,'C. Bromine is less reactive than chlorine.','C',

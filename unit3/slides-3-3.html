@@ -414,6 +414,9 @@ html.flow #foot,html.flow #prog{display:none}
 .t-concept.cw>.body{position:relative}
 /* slide 17: the table as the slide's wide picture over the whole body, in place of the model (3.3) */
 .pwide{position:absolute;inset:0;display:flex;flex-direction:column;z-index:1;min-height:0}.pwide>.sim{flex:1 1 auto;min-height:0}.pwide.blk:not(.on){display:none}
+/* while a unit is zoomed, the wide picture must not form its own stacking context: its z-index 1 would keep the zoomed canvas (z-index 50)
+   under the slide's zoom backdrop (z-index 40), and slide 17 frame 6 zoomed to a blank screen */
+.slide.zooming .pwide{z-index:auto}
 /* css-31: a big card over a wide slide's picture area; a check that stands alone fills the picture area */
 .pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
 .pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
@@ -531,8 +534,8 @@ html.flow #foot,html.flow #prog{display:none}
 .g1card .tbl th{font-size:34px}.g1card>p.big{margin:6px 0 0}
 /* slide 13: the third question is long; a wider question column keeps every row to two lines above the footer */
 #s13 .tbl.wu td:first-child{width:55%}.zflow #s13 .tbl.wu td:first-child{width:auto}
-/* slide 13: five bank words (3.2 had four) stay on one line beside the 90 s timer */
-#s13 .qrow .bank span{font-size:32px;padding:0 10px}
+/* slide 13: five bank words (3.2 had four) stay on one line beside the 90 s timer, at the 34 px floor, with narrower chip padding and gaps */
+#s13 .qrow .bank span{font-size:34px;padding:0 8px}#s13 .qrow .bank{gap:6px}
 /* part: css-33 end */
 </style>
 </head>
@@ -2497,7 +2500,7 @@ D.sim('halo',function(host){
       <p class="caprow" id="s16-p3" data-label="the word equation"><span class="nw">chlorine + potassium bromide →</span> <span class="nw">potassium chloride + bromine</span></p>
       <p class="caprow" id="s16-p4" data-label="predict">Now bromine water. Which salt will it change?</p>
       <p class="caprow" id="s16-p5" data-label="bromine">Bromine changes only the iodide. With chloride, nothing happens.</p>
-      <p class="caprow" id="s16-p6" data-label="iodine">Iodine changes neither.</p>
+      <p class="caprow" id="s16-p6" data-label="iodine" data-zoom="none">Iodine changes neither.</p>
       <p class="caprow" id="s16-p7" data-label="the order">Order: chlorine, bromine, iodine. Fluorine, at the top, is most reactive.</p>
     </div></div>
     <div class="pcover" id="s16-cv0" data-label="card">      <div class="card" id="s16-c0" data-label="gaining an electron"><p class="tag">Gaining an electron</p><p>Halogens react by gaining one electron. Each becomes a halide ion, such as Cl<sup>−</sup>.</p></div></div>

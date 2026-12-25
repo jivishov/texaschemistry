@@ -42,6 +42,9 @@
 .t-concept.cw>.body{position:relative}
 /* slide 17: the table as the slide's wide picture over the whole body, in place of the model (3.3) */
 .pwide{position:absolute;inset:0;display:flex;flex-direction:column;z-index:1;min-height:0}.pwide>.sim{flex:1 1 auto;min-height:0}.pwide.blk:not(.on){display:none}
+/* while a unit is zoomed, the wide picture must not form its own stacking context: its z-index 1 would keep the zoomed canvas (z-index 50)
+   under the slide's zoom backdrop (z-index 40), and slide 17 frame 6 zoomed to a blank screen */
+.slide.zooming .pwide{z-index:auto}
 /* css-31: a big card over a wide slide's picture area; a check that stands alone fills the picture area */
 .pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
 .pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
@@ -159,5 +162,5 @@
 .g1card .tbl th{font-size:34px}.g1card>p.big{margin:6px 0 0}
 /* slide 13: the third question is long; a wider question column keeps every row to two lines above the footer */
 #s13 .tbl.wu td:first-child{width:55%}.zflow #s13 .tbl.wu td:first-child{width:auto}
-/* slide 13: five bank words (3.2 had four) stay on one line beside the 90 s timer */
-#s13 .qrow .bank span{font-size:32px;padding:0 10px}
+/* slide 13: five bank words (3.2 had four) stay on one line beside the 90 s timer, at the 34 px floor, with narrower chip padding and gaps */
+#s13 .qrow .bank span{font-size:34px;padding:0 8px}#s13 .qrow .bank{gap:6px}

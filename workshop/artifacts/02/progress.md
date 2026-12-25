@@ -1,6 +1,6 @@
 # Step 02 progress (deck 3.3)
 
-Phase: P1 done (64ee96a), P2 done (deck built, checkpoint P2), P3 next
+Phase: P1 done (64ee96a), P2 done (1d0f647), P3 in progress (chem.js and zoomchecks.js written, suite running)
 
 ## Done
 - P1.0 kit check: 32 registered decks rebuilt with --out, all md5s equal to `workshop/artifacts/00/md5-setup.txt` (3.2 at bd5dacca03b256d8fb71ee3c00f0ebbc, step 01); `kitcheck.txt`.
@@ -30,8 +30,26 @@ Phase: P1 done (64ee96a), P2 done (deck built, checkpoint P2), P3 next
 - `unit3/old-slides/README.md`: the active-deck line changed as 3.2's step did (one line out, one in): 3.3 added to the active decks, only 3.4 left as an earlier version.
 - Registry: `mentions` (62, every "slide N" in notes and text, each read by hand), `built: true`; `build.py 3 3` wrote `unit3/slides-3-3.html`, md5 0aeb8e729e434aa93ba2427672831f83 (321929 bytes). No ellipsis in the deck text.
 
+## P3 so far
+- P2 committed and pushed (1d0f647).
+- `chem.js` written (3.2's pattern, facts.js): first run FAIL 5 of 197, all in the audit itself (the stage id is "enCI" with a capital i; "potassium 496 kJ/mol − ..." read a working as a datum; the CER card's ruled lines are the shared kit's writing lines, so the hatch check reads the lesson's own sims, css and slides; two outcome patterns too wide: slide 1's "Some explode" is the plan's own cover line, and slide 3's "Iodine cleans cuts" is not the slide 7 outcome). Now PASS 197 assertions.
+- `zoomchecks.js` written (3.2's pattern, every unit list read from `Deck.zoomUnits()` per frame): 18 checks. A zoom pass found one fail: slide 16 frame 7's caption "Iodine changes neither." fills 57% at the 2.2 cap (too short to reach 60%). First fixed by lengthening it to "Iodine changes neither salt." (a0eae413), then undone: the brief says tighten, never lengthen. Now the plan's text stays and the row is out of the zoom cycle (data-zoom none; 6.2, 6.3, 6.4 and 7.6 precedent for 3-to-4-word captions); zoomchecks asserts it. The suite started on a0eae413 was stopped (mine) before it finished.
+- Stage id "enCI" is the plan's own spelling (plan section 4), kept.
+- Suite run 2 (deck 5285ed1c, kit-out-33b): 15 of 17 PASS; fonts FAIL (slide 13's bank chips at 32 px, my P2 css: under the 34 px floor); xcheck FAIL 12 of 113, every one on the repo blueprint's old 3.3 lines (expected). Fix: slide 13's bank chips back to 34 px with 8 px padding and 6 px gaps (one line, table 23 px above the footer at 1920 and 1366). Rebuilt: md5 3f6f4e47309ecd3f8512795e2b659739.
+- xcheck on the scratch blueprint (plan section 5's 8 lines): 3.3 105 of 105 PASS (walk from run 2); 3.2 dry run reads the same on both blueprints.
+- Suite run 3 (3f6f4e47, kit-out-33c): 16 of 17 PASS, xcheck the same 12 old-line fails. xcheck on the scratch copy with run 3's walk: 3.3 105 of 105, 3.2 102 of 102 (3.2 walk run with --only walk); 3.2 on the repo blueprint 102 of 102.
+- By hand (byhand.js, 45 frames, 194 zoomed states at 1920 and at 1366, 700 ms): 0 text boxes off screen. By eye on its sheets: slide 17 frame 6's nine zoom units were BLANK (the wide picture .pwide has z-index 1, a stacking context, so the zoomed canvas (z 50) stayed under the slide's zoom backdrop (z 40)); the zoom audit passed it (it measures rects). Fixed in css-33: .slide.zooming .pwide{z-index:auto}; seen fixed (zs17 sheet). Rebuilt: 67e48219696c8f1fb37d012e36160871.
+- By eye on run 3's contact sheets: no stacked lines; last-frame footers with a long next-slide cue put the left reference on two lines (kit footer, as 3.2).
+- Suite run 4 (67e48219, kit-out-33d, the final deck): 16 of 17 PASS; xcheck the same 12 old-line fails; scratch xcheck 105 of 105 with its walk. Blank scan of its 676 zoom shots: none blank.
+- By hand on the final deck: 1920 and 1366, 0 text off screen; optwrap 0 wraps 2 + 1; footer probe: no text outside the footer (s2f4, s6f8 wrap to two lines inside).
+- build --all: 31 equal to setup, 3.2 bd5dacca, 3.3 67e48219; 3.1 and 3.2 dry runs unchanged. No ellipsis character in the deck.
+- Artifacts copied to deck/ (JPEG under 800,000 bytes). Report written (workshop/reports/02-deck-3-3.md). Checkpoint P3: commit and push; then the hand-back.
+- xcheck dry run on a scratch blueprint with plan section 5's lines (8 lines changed): every item found, union of the objectives equal to the matrix rows (6 to 11, 14 to 17).
+- Contrast table written (both themes; ramp ends read from the deck's ptable cells).
+- Running: the light suite (kit-out-33).
+
 ## Next
-- Checkpoint P2 commit, then P3: the light suite, xcheck (repo and scratch blueprint), chem.js, zoomchecks.js, by-hand nowrap, sheets, build --all, report.
+- Suite verdicts; xcheck real runs (repo blueprint: expect fails on the old 3.3 lines only; scratch copy: 3.3 and 3.2 pass); by-hand nowrap at 2.2; sheets by eye; build --all; artifacts; report; checkpoint P3.
 
 ## Physical sense, stage by stage (bench stills at 1920 x 1080, light)
 - comb far, near: a comb (spine with grip, teeth hanging down) over a table top; paper bits lie on the table; near: the bits under the teeth are lifted against the tips, the rest stay down; far: tips about 256 px above the table, no bit lifted. Sense: yes.
