@@ -230,6 +230,19 @@ registry's `extras_cfg` names deck ids) and runs by hand with
   `unit11/`. The staging source is unchanged (the teacher's reply: left as it is), so a rebuild from it would bring the old c-1 and k-3
   back.
 
+## Final suites (step 02)
+
+`suite.py 11 1 --theme both --matrix --strict-gaps --small-screens-warn` passes 23 of 23 on the deck md5
+1b309975632f690c2756662783817784:
+- **walk:** 168 of 168 frames at rest in each theme;
+- **zoom:** 550 states in each theme, bare text 0 out; the matrix's 12 cells have 235 states each, with 0 fails and 0 warnings in both
+  themes;
+- **layout:** 0 overlaps;
+- **chem:** 190 in each theme;
+- **xcheck:** 111 of 111.
+
+No small-screen finding to waive, and no change at laptop or projector size.
+
 ## Known limitations
 
 - **For the kit's owner: `audits/xcheck.js` crashes instead of failing.** When a unit6 objective cell has no slide numbers (a

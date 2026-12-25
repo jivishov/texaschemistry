@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 02 (the final step), after the teacher's reply (accept; Slides links on; merge into main allowed after step 02)
+step: 02 accepted (final suite 23 of 23, review 02); next: merge prep, merge main, "11.1 ready to merge", then the merge on the managing session's go-ahead
 waiting_for: nothing (in-session)
 
 ## GATE MESSAGE
