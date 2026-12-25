@@ -255,7 +255,7 @@ S.append(slide('s03','t-launch','Fluoride in High Plains wells','Launch','Readin
 ''' + '\n'.join(f'      <p class="line" id="s03-l{k}"{(" data-label=" + js(l)) if l else ""}>{t}</p>' for k, (t, l) in enumerate(LL)) + f'''
     </div>
     {mcaps('s03-sim', [0], 's03-band')}</div>
-    <div class="card reg" id="s03-tp" data-label="U.S. Geological Survey"><p class="tag">U.S. Geological Survey, 2001</p><p>Most were private household wells.</p><p>4 mg/L is the federal drinking-water standard for public water systems.</p></div>
+    <div class="card reg" id="s03-tp" data-label="U.S. Geological Survey"><p class="tag">U.S. Geological Survey, 2001</p><p>Most were private household wells.</p><p>4 mg/L is the federal standard for public drinking water.</p></div>
     <div class="qrow" id="s03-pr" data-label="predict, write 60 s"><div class="card"><p class="big">A standard must be exact, such as 1.00 mg/L. How could a lab make one?</p><ol class="frames"><li>I think the lab could {GAP} because {GAP}.</li></ol>{bank(["weigh","dissolve","measure","water","flask"])}</div><div class="timer"></div></div>
     <div class="card dq reg" id="s03-dq" data-label="driving question"><p>{DQ1}<br>{DQ2}</p></div>''',
  'The page\'s opener: "On the Texas High Plains, wells draw water from the southern High Plains aquifer. Most of it is the Ogallala. In 2001 the U.S. Geological Survey sampled 48 wells in the southern High Plains of Texas and eastern New Mexico. Most were private household wells. 16 of them had 4 mg/L of fluoride or more. 4 mg/L is the federal drinking-water standard for public water systems." '
@@ -550,11 +550,11 @@ S.append(slide('s14','t-turn two','Warm-up','Warm-up','Reading §8.6.1, §8.6.2'
   dict(show='s14-a2',note='75.0 mL is 0.0750 L. 0.0150 mol ÷ 0.0750 L = 0.200 M (the page\'s we3).'),
   dict(show='s14-a3',note='No. 1 mol of NaCl in 1 kg of water makes about 1.02 L of solution, so about 0.98 M (slide 12).')]))
 # ---------- 15 the molarity of each ion (wide; the rule card first; the columns over b11; the rule card after the prediction; the check alone)
-S.append(slide('s15','t-concept wide','The molarity of each ion','Ions','Reading §8.6.3',f'''{cover('s15-cv',rulecard('s15-rule',['A soluble ionic compound comes apart into its ions in water (Lesson 8.2).']),'rule')}
+S.append(slide('s15','t-concept wide','The molarity of each ion','Ions','Reading §8.6.3',f'''{cover('s15-cv',rulecard('s15-rule',['A soluble ionic compound splits into its ions in water (Lesson 8.2).']),'rule')}
     {sim('s15-sim','ions','A column chart of molarity from 0 to 0.80 M under the equation Na2SO4 gives 2 Na plus and SO4 2 minus. A violet column for Na2SO4 at 0.25 M; dashed empty columns for Na plus and SO4 2 minus. Then Na plus fills with two blocks of 0.25 M each, 0.50 M, and sulfate with one block, 0.25 M. Then the three ion blocks stand together in an all-ions column, 0.75 M.')}
 {band('s15-row','b11',caps('s15',[('0.25 M Na₂SO₄. Each formula unit gives two Na⁺ and one SO₄²⁻.','the compound'),('What is the molarity of the sodium ions?','predict'),
   ('[Na⁺] = 2 × 0.25 M = 0.50 M. [SO₄²⁻] = 0.25 M.','each ion'),('0.50 M + 0.25 M = 0.75 M of ions in all.','all the ions')]),'s15-sim')}
-{cover('s15-cv2',rulecard('s15-rule2',['Multiply the compound\'s molarity by each ion\'s subscript.','Square brackets mean "the molarity of".']),'rule')}
+{cover('s15-cv2',rulecard('s15-rule2',['Each ion: the compound\'s molarity times its subscript.','Square brackets mean "the molarity of".']),'rule')}
 {cover('s15-cv3',card('s15-c1','Sulfate','Sulfate stays whole: one ion. Its charge, 2−, is not a count.','sulfate'),'card')}
 {cover('s15-cq',check('s15','What is [K⁺] in 0.30 M K₂SO₄?',
   ['0.60 M','0.30 M','0.90 M'],False,
@@ -626,7 +626,7 @@ S.append(slide('s18','t-concept wide','Down to a fluoride standard','Dilution','
   ('Then 1.00, 2.00 or 4.00 mL of that, each made up to 100.0 mL.','step 2'),('How many times more dilute than the stock is the 1.00 mg/L standard?','predict'),('10 times, then 100 times: 1,000 times in all.','the factors'),
   ('Add the acid slowly to the water.','acid into water')]),'s18-sim',(0, 1))}
 {cover('s18-cv',card('s18-c1','A tiny mass','A few mg/L would need a tiny mass of solid. That is hard to weigh.','a tiny mass'),'card')}
-{cover('s18-cv2',rulecard('s18-rule',['In a serial dilution, every step divides again. The factors multiply.']),'rule')}
+{cover('s18-cv2',rulecard('s18-rule',['In a serial dilution, each step divides again. The factors multiply.']),'rule')}
 {cover('s18-cq',check('s18','A stock is diluted by a factor of 10, then 5. How many times more dilute than the stock is it?',
   ['15 times','50 times','5 times'],False,
   'B. The factors multiply: 10 × 5 = 50.','B',
@@ -643,7 +643,7 @@ S.append(slide('s18','t-concept wide','Down to a fluoride standard','Dilution','
   dict(hide='s18-cv',show=['s18-sim','s18-row','s18-p1'],stage='s18-sim:step1',focus='s18-sim',note='Step 1 (step 5.9): a pipette with its filler takes 10.0 mL of stock; made up to 100 mL, it is 100 mg/L. 1,000 mg/L × 10.0 ÷ 100 = 100 mg/L. Its dilution factor is 10.'),
   dict(show='s18-p2',stage='s18-sim:step2',note='Step 2: 1.00, 2.00 or 4.00 mL of the 100 mg/L solution, each made up to 100.0 mL: 1.00, 2.00 and 4.00 mg/L, the course\'s standards.'),
   dict(show='s18-p3',note='Prediction: how many times more dilute than the stock is the 1.00 mg/L standard? Students write a number. Collect two; listen for "110" (the factors added).'),
-  dict(hide=['s18-sim','s18-row'],show=['s18-cv2','s18-rule'],note='Students copy the rule card: in a serial dilution, every step divides again. The factors multiply.'),
+  dict(hide=['s18-sim','s18-row'],show=['s18-cv2','s18-rule'],note='Students copy the rule card: in a serial dilution, each step divides again. The factors multiply.'),
   dict(hide='s18-cv2',show=['s18-sim','s18-row','s18-p4'],stage='s18-sim:times',focus='s18-sim',note='10 times, then 100 times: 1,000 times in all for the 1.00 mg/L standard. The 2.00 and 4.00 mg/L standards: 10 × 50 = 500 and 10 × 25 = 250 times.'),
   dict(hide=['s18-sim','s18-row'],show=['s18-cq','s18-check'],note='Hands up for A, B or C. The check stands alone.'),
   dict(show='s18-ans',hide='s18-q',cls={'s18-b':'right','s18-check':'done'},note='The question steps back for the answer line. ' + ans_note('B','the factors multiply: 10 × 5 = 50 times.',[('A','15 times','the factors multiply, they do not add.'),('C','5 times','that is the second step only; each step divides again.')])),
@@ -732,10 +732,10 @@ def checkpoint(sid, title, ref, prompt, read, fr_lines, bank_w, crit, sample, no
 S.append(checkpoint('s21','Checkpoint 1','Objective 8.6.2',
   'You have 3.79 g of KNO₃ and a 250.0 mL volumetric flask. How do you make 0.150 M KNO₃?',
   'Read the question. In what order do the steps go?',
-  [f'Dissolve the solid in about {GAP} of the water.',f'Add water to just below the {GAP}. Add the last of it drop by drop.',f'Then stopper the flask and {GAP}.',f'The mark measures the volume of the {GAP}.'],
+  [f'Dissolve the solid in about {GAP} the water.',f'Fill to just below the {GAP}, then drop by drop.',f'Stopper the flask and {GAP}.',f'The mark measures the volume of the {GAP}.'],
   ['half','mark','top','turn it over to mix','solution','water'],
-  ['dissolving in about half the water?','water to just below the mark, then drop by drop?','stoppering and mixing?','the mark measuring the solution?'],
-  'Dissolve the solid in about half of the water. Add water to just below the mark. Add the last of it drop by drop. Then stopper the flask and turn it over to mix. The mark measures the volume of the solution.',
+  ['about half the water first?','the last water drop by drop?','stoppered and mixed?','the mark measures the solution?'],
+  'Dissolve the solid in about half the water. Fill to just below the mark, then drop by drop. Stopper the flask and turn it over to mix. The mark measures the volume of the solution.',
   ['Read the prompt aloud. Ask: what did the flask show on slide 11? (3.79 g is slide 9\'s mass.)','Compare with the sample. The reading: "The order matters. The solid dissolves first. The flask is filled to the mark afterward. So the mark measures the volume of the solution." (slides 11 and 12). Potassium nitrate is an oxidizer: goggles.'],
   '"add 250 mL of water" (' + mis(1) + ')'))
 S.append(checkpoint('s22','Checkpoint 2','Objective 8.6.3',
@@ -765,7 +765,7 @@ BANK24 = ['fill to the mark','0.400','100','solution','water','moles','volume']
 S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit ticket','Objectives 8.6.1 to 8.6.4',f'''    <div class="stack">
       <div class="phaseA" id="s24-A" data-label="answers">
         <div class="stack">
-{pa('s24-p1',1,Q1,'B',QO1[1],'1.000 mol of NaCl in 1.000 kg of water makes 1021 mL: 0.979 M.','answer 1')}
+{pa('s24-p1',1,Q1,'B',QO1[1],'1.000 mol NaCl in 1.000 kg of water makes 1021 mL: 0.979 M.','answer 1')}
 {pa('s24-p2',2,Q2,'A',QO2[0],'Two Na⁺ for each Na₂SO₄: [Na⁺] = 0.50 M.','answer 2')}
 {pa('s24-p3',3,Q3,'C',QO3[2],'V₂ is the final volume of the whole solution.','answer 3')}
         </div>
@@ -807,8 +807,8 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
   dict(hide=['s24-fr','s24-check','s24-sample'],show='s24-sample2',note='Compare the evidence with the sample; this card replaces the claim.'),
   dict(hide='s24-sample2',show='s24-sample3',note='Compare the reasoning with the sample. Collect the tickets.')]))
 # ---------- 25 rate your learning
-T = [('8.6.1','find a molarity, and the mass to weigh, a hydrate included.','slides 6 to 10'),('8.6.2','make a solution in a volumetric flask, and explain the kilogram of water.','slides 11, 12'),
-     ('8.6.3','find the molarity of each ion.','slides 15, 16'),('8.6.4','use M₁V₁ = M₂V₂, plan a serial dilution, and add acid to water.','slides 17, 18')]
+T = [('8.6.1','find a molarity, and the mass to weigh.','slides 6 to 10'),('8.6.2','make a solution in a volumetric flask.','slides 11, 12'),
+     ('8.6.3','find the molarity of each ion.','slides 15, 16'),('8.6.4','plan a serial dilution, and add acid to water.','slides 17, 18')]
 rt = '\n'.join(f'        <li id="s25-t{k+1}"><span><b class="mono lbl">{a}</b> {b}</span><span class="rev small">Review: {c}</span></li>' for k,(a,b,c) in enumerate(T))
 S.append(slide('s25','t-routine','Rate your learning','Reflect','All objectives',f'''    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
     <p class="tag">I can</p>

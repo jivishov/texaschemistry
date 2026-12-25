@@ -291,7 +291,7 @@ function bottle(g,id,cx,yB,w,h,lv,fill,lines,st){const c=g.ctx,ink=g.c('ink'),t=
   const B=lines.map((L,k)=>runs(g,L,cx,py+6+21+k*42,{px:36}));if(st)st.add(Math.min(w,h));
   geo({kind:'bottle',id,cx,x0:cx-w/2,x1:cx+w/2,yB,top,cap:top-30,level:lv>0?L:null,patch:{x0:cx-pw2/2,x1:cx+pw2/2,y0:py,y1:py+ph},box:{x0:cx-w/2,x1:cx+w/2,y0:top-30,y1:yB}});
   return {B,box:rb(cx-w/2,top-30,w,h+30),mouth:{x:cx,y:top-30}}}
-/* a tag on a string from a flask's neck: "goal: ..." marks a solution not made yet */
+/* a tag on a string from a flask's neck: "goal: 0.150 M KNO₃" marks a solution not made yet */
 function tag(g,F,lines,side){const ink=g.c('ink'),s=chipSize(g,lines,38),x0=side==='left'?F.cx-F.nw/2-60-s.w:F.cx+F.nw/2+60,y0=F.yTop+(F.yJ-F.yTop)*.5-s.h/2;
   g.line(side==='left'?F.cx-F.nw/2:F.cx+F.nw/2,F.yMark+16,side==='left'?x0+s.w:x0,y0+s.h/2,g.c('muted'),3);
   return chipAt(g,lines,x0,y0,g.c('muted'),{px:38,bg:g.c('card')})}

@@ -1,0 +1,89 @@
+Deck 8.6: nowrap text at the 2.2 zoom, by hand (brief step 7). Deck md5 0843271f8752ea0bdb87618513abcf04.
+Scan: scratch nowrap.js on unit8/slides-8-6.html at 1920 x 1080, reduced motion, every frame unzoomed and at every zoom unit
+(the '.' key, as audits/zoom.js steps them), 700 ms for each zoom to settle. In each state it lists:
+ - every footer text (#foot) whose box leaves the viewport;
+ - unzoomed: every text whose white-space does not wrap (its own or an ancestor's) and whose box leaves the slide;
+ - in a re-flowed unit (.zflow): every such nowrap text whose box leaves the viewport or the clone's box.
+
+Result: 878 states; 2634 footer texts, 173 nowrap texts unzoomed, 207 nowrap texts in 72 re-flowed units; 0 off.
+
+Looked at by eye (shots of the re-flowed units at the 2.2 cap): 0001-s4f1-u2, 0002-s5f6-u3, 0006-s8f6-u1, 0023-s19f2-u5, 0033-s21f3-u3, 0042-s24f0-u1, 0049-s24f6-u4, 0052-s25f0-u2.
+Each shows its whole text inside the slide and its card: the option rows of slide 4 and the checks (each option whole, the
+letter beside its value), the legend of slide 5 (badge and word together), the equations of slides 8, 14 and 19 (8.2's EQ():
+each wraps after an '=' and never inside a quantity), slide 21's frames and word bank (the six words whole, the bank on two
+lines at the zoom), slide 24's answer rows and criteria, and slide 25's 'Review: slides 6 to 10' cells and the like (nowrap, whole beside the
+wrapped I-can line). Slide 21's frames on the projected slide (unzoomed, frame 3): four lines and the bank on one line, inside the card.
+
+Every re-flowed unit holding nowrap text (shot: the nowrap texts, | between them):
+  0000-s3f3-u1.png: .
+  0001-s4f1-u2.png: A | 0.50 M | B | 0.25 M | C | 0.75 M
+  0002-s5f6-u3.png: Amounts | M | concentration (M, mg/L) | mol | moles (mol) | g | mass (g) | mL | volume (mL, L) | Ions | + | positive ion | − | negative ion | Liquids | water | 
+  0003-s7f6-u1.png: 0.0420 mol ÷ 0.3000 L = | 0.140 M
+  0004-s7f7-u1.png: A | 0.200 M | B | 0.800 M | C | 5.00 M
+  0005-s7f8-u1.png: A | 0.200 M | B | 0.800 M | C | 5.00 M
+  0006-s8f6-u1.png: 9.01 g ÷ 180.16 g/mol = | 0.05001 mol | ÷ 0.2500 L = | 0.200 M
+  0007-s8f7-u1.png: A | 14.9 M | B | 0.0400 M | C | 0.200 M
+  0008-s8f8-u1.png: A | 14.9 M | B | 0.0400 M | C | 0.200 M
+  0009-s9f5-u1.png: A | 3.73 g | B | 37.3 g | C | 0.0500 g
+  0010-s9f6-u1.png: A | 3.73 g | B | 37.3 g | C | 0.0500 g
+  0011-s14f1-u1.png: .
+  0012-s14f2-u1.png: .
+  0013-s14f3-u1.png: .
+  0014-s14f3-u3.png: 0.0150 mol ÷ 0.0750 L = | 0.200 M
+  0015-s14f4-u1.png: .
+  0016-s14f4-u3.png: 0.0150 mol ÷ 0.0750 L = | 0.200 M
+  0017-s15f7-u1.png: A | 0.60 M | B | 0.30 M | C | 0.90 M
+  0018-s15f8-u1.png: A | 0.60 M | B | 0.30 M | C | 0.90 M
+  0019-s17f9-u1.png: A | 25.0 mL | B | 275 mL | C | 3600 mL
+  0020-s17f10-u1.png: A | 25.0 mL | B | 275 mL | C | 3600 mL
+  0021-s18f7-u1.png: A | 15 times | B | 50 times | C | 5 times
+  0022-s18f8-u1.png: A | 15 times | B | 50 times | C | 5 times
+  0023-s19f2-u5.png: V | 1 | = | 0.300 M × 250.0 mL ÷ 1.50 M = | 50.0 mL
+  0024-s19f3-u8.png: V | 1 | = | 0.300 M × 250.0 mL ÷ 1.50 M = | 50.0 mL
+  0025-s19f4-u8.png: V | 1 | = | 0.300 M × 250.0 mL ÷ 1.50 M = | 50.0 mL
+  0026-s19f4-u9.png: 0.100 M × 10.00 mL ÷ 250.0 mL = | 0.00400 M
+  0027-s19f7-u1.png: 0.600 M × 50.0 mL ÷ 200.0 mL = | 0.150 M
+  0028-s19f8-u1.png: 0.600 M × 50.0 mL ÷ 200.0 mL = | 0.150 M
+  0029-s19f8-u2.png: 100 mg/L × 3.00 mL ÷ 100.0 mL = | 3.00 mg/L
+  0030-s19f9-u1.png: 0.600 M × 50.0 mL ÷ 200.0 mL = | 0.150 M
+  0031-s19f9-u2.png: 100 mg/L × 3.00 mL ÷ 100.0 mL = | 3.00 mg/L
+  0032-s19f9-u3.png: 0.0200 M × 250.0 mL ÷ 0.500 M = | 10.0 mL
+  0033-s21f3-u3.png: , | . | .
+  0034-s21f4-u3.png: , | . | .
+  0035-s21f5-u2.png: , | . | .
+  0036-s22f3-u3.png: .
+  0037-s22f4-u3.png: .
+  0038-s22f5-u2.png: .
+  0039-s23f3-u3.png: . | .
+  0040-s23f4-u3.png: . | .
+  0041-s23f5-u2.png: . | .
+  0042-s24f0-u1.png: B | No, a little less than 1.00 M
+  0043-s24f1-u1.png: A | 0.50 M
+  0044-s24f2-u1.png: C | The final volume of the solution
+  0045-s24f3-u3.png: . | .
+  0046-s24f4-u3.png: . | .
+  0047-s24f5-u3.png: . | . | . | ,
+  0048-s24f6-u3.png: . | . | . | ,
+  0049-s24f6-u4.png: both questions answered | two numbers with units | liters of solution | the moles stay the same
+  0050-s24f7-u3.png: . | . | . | ,
+  0051-s24f7-u4.png: both questions answered | two numbers with units | liters of solution | the moles stay the same
+  0052-s25f0-u2.png: Review: slides 6 to 10
+  0053-s25f0-u3.png: Review: slides 11, 12
+  0054-s25f0-u4.png: Review: slides 15, 16
+  0055-s25f0-u5.png: Review: slides 17, 18
+  0056-s25f1-u2.png: Review: slides 6 to 10
+  0057-s25f1-u3.png: Review: slides 11, 12
+  0058-s25f1-u4.png: Review: slides 15, 16
+  0059-s25f1-u5.png: Review: slides 17, 18
+  0060-s25f2-u2.png: Review: slides 6 to 10
+  0061-s25f2-u3.png: Review: slides 11, 12
+  0062-s25f2-u4.png: Review: slides 15, 16
+  0063-s25f2-u5.png: Review: slides 17, 18
+  0064-s25f3-u2.png: Review: slides 6 to 10
+  0065-s25f3-u3.png: Review: slides 11, 12
+  0066-s25f3-u4.png: Review: slides 15, 16
+  0067-s25f3-u5.png: Review: slides 17, 18
+  0068-s25f4-u2.png: Review: slides 6 to 10
+  0069-s25f4-u3.png: Review: slides 11, 12
+  0070-s25f4-u4.png: Review: slides 15, 16
+  0071-s25f4-u5.png: Review: slides 17, 18

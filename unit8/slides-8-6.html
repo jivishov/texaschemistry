@@ -511,7 +511,7 @@ html.flow #foot,html.flow #prog{display:none}
 /* the checkpoints (slides 21 to 23): a frame's blanks and its words on one line; the bank's chips at 34 px (css-83) */
 #s21 .frames li,#s22 .frames li,#s23 .frames li{font-size:40px}#s21 .gap,#s22 .gap,#s23 .gap{width:3.6em}#s21 .bank span,#s22 .bank span,#s23 .bank span{font-size:34px;padding:0 14px}
 /* checkpoint 1: four frames, one of them long, and a six-word bank, each on its line beside the timer (new in 8.6) */
-#s21 .frames li{font-size:36px}#s21 .bank span{font-size:30px;padding:0 10px}#s21 .bank{gap:6px}
+#s21 .frames li{font-size:36px}#s21 .bank span{font-size:34px;padding:0 10px}#s21 .bank{gap:6px}
 /* slide 24: the driving question stays on screen while students write; the exit ticket tighter (css-83) */
 .t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
 .t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
@@ -1459,7 +1459,7 @@ function bottle(g,id,cx,yB,w,h,lv,fill,lines,st){const c=g.ctx,ink=g.c('ink'),t=
   const B=lines.map((L,k)=>runs(g,L,cx,py+6+21+k*42,{px:36}));if(st)st.add(Math.min(w,h));
   geo({kind:'bottle',id,cx,x0:cx-w/2,x1:cx+w/2,yB,top,cap:top-30,level:lv>0?L:null,patch:{x0:cx-pw2/2,x1:cx+pw2/2,y0:py,y1:py+ph},box:{x0:cx-w/2,x1:cx+w/2,y0:top-30,y1:yB}});
   return {B,box:rb(cx-w/2,top-30,w,h+30),mouth:{x:cx,y:top-30}}}
-/* a tag on a string from a flask's neck: "goal: ..." marks a solution not made yet */
+/* a tag on a string from a flask's neck: "goal: 0.150 M KNO₃" marks a solution not made yet */
 function tag(g,F,lines,side){const ink=g.c('ink'),s=chipSize(g,lines,38),x0=side==='left'?F.cx-F.nw/2-60-s.w:F.cx+F.nw/2+60,y0=F.yTop+(F.yJ-F.yTop)*.5-s.h/2;
   g.line(side==='left'?F.cx-F.nw/2:F.cx+F.nw/2,F.yMark+16,side==='left'?x0+s.w:x0,y0+s.h/2,g.c('muted'),3);
   return chipAt(g,lines,x0,y0,g.c('muted'),{px:38,bg:g.c('card')})}
@@ -1917,7 +1917,7 @@ window.__data86={MM,KG,F86,N,PALE,MARKED,ions:IONS,groups:{pail:[['two/still','t
       <p class="line" id="s03-l1" data-label="the lab">A&nbsp;lab compares each sample with standards of known concentration.</p>
     </div>
     <p class="simcap lbl" id="s03-band-m0" data-cap="s03-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
-    <div class="card reg" id="s03-tp" data-label="U.S. Geological Survey"><p class="tag">U.S. Geological Survey, 2001</p><p>Most were private household wells.</p><p>4&nbsp;mg/L is the federal drinking-water standard for public water systems.</p></div>
+    <div class="card reg" id="s03-tp" data-label="U.S. Geological Survey"><p class="tag">U.S. Geological Survey, 2001</p><p>Most were private household wells.</p><p>4&nbsp;mg/L is the federal standard for public drinking water.</p></div>
     <div class="qrow" id="s03-pr" data-label="predict, write 60 s"><div class="card"><p class="big">A&nbsp;standard must be exact, such as 1.00&nbsp;mg/L. How could a&nbsp;lab make one?</p><ol class="frames"><li>I&nbsp;think the lab could <span class="gap"></span> because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">weigh</span> <span class="term">dissolve</span> <span class="term">measure</span> <span class="term">water</span> <span class="term">flask</span></p></div><div class="timer"></div></div>
     <div class="card dq reg" id="s03-dq" data-label="driving question"><p>How do you make a&nbsp;solution whose concentration you know exactly?<br>How do you dilute it to the level you need?</p></div>
   </div>
@@ -2303,7 +2303,7 @@ window.__data86={MM,KG,F86,N,PALE,MARKED,ions:IONS,groups:{pail:[['two/still','t
 <section class="slide t-concept wide" id="s15" data-period="2" data-title="The molarity of each ion" data-sec="Ions" data-ref="Reading §8.6.3">
   <h2>The molarity of each ion</h2>
   <div class="body">
-    <div class="pcover" id="s15-cv" data-label="rule"><div class="card rule reg" id="s15-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A&nbsp;soluble ionic compound comes apart into its ions in water (Lesson 8.2).</p></div></div>
+    <div class="pcover" id="s15-cv" data-label="rule"><div class="card rule reg" id="s15-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A&nbsp;soluble ionic compound splits into its ions in water (Lesson 8.2).</p></div></div>
     <div class="sim" id="s15-sim" data-sim="ions" aria-label="A column chart of molarity from 0 to 0.80 M under the equation Na2SO4 gives 2 Na plus and SO4 2 minus. A violet column for Na2SO4 at 0.25 M; dashed empty columns for Na plus and SO4 2 minus. Then Na plus fills with two blocks of 0.25 M each, 0.50 M, and sulfate with one block, 0.25 M. Then the three ion blocks stand together in an all-ions column, 0.75 M."></div>
     <div class="ptrow rows b11" id="s15-row" data-label="caption"><div class="stack">
       <p class="caprow" id="s15-p0" data-label="the compound">0.25&nbsp;M Na<sub>2</sub>SO<sub>4</sub>. Each formula unit gives two Na<sup>+</sup> and one SO<sub>4</sub><sup>2−</sup>.</p>
@@ -2311,7 +2311,7 @@ window.__data86={MM,KG,F86,N,PALE,MARKED,ions:IONS,groups:{pail:[['two/still','t
       <p class="caprow" id="s15-p2" data-label="each ion">[Na<sup>+</sup>]&nbsp;=&nbsp;2 × 0.25&nbsp;M&nbsp;=&nbsp;0.50&nbsp;M. [SO<sub>4</sub><sup>2−</sup>]&nbsp;=&nbsp;0.25&nbsp;M.</p>
       <p class="caprow" id="s15-p3" data-label="all the ions">0.50&nbsp;M&nbsp;+&nbsp;0.25&nbsp;M&nbsp;=&nbsp;0.75&nbsp;M of ions in all.</p>
     </div><p class="simcap lbl" id="s15-row-m0" data-cap="s15-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
-    <div class="pcover" id="s15-cv2" data-label="rule"><div class="card rule reg" id="s15-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">Multiply the compound's molarity by each ion's subscript.</p><p class="big">Square brackets mean "the molarity of".</p></div></div>
+    <div class="pcover" id="s15-cv2" data-label="rule"><div class="card rule reg" id="s15-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">Each ion: the compound's molarity times its subscript.</p><p class="big">Square brackets mean "the molarity of".</p></div></div>
     <div class="pcover" id="s15-cv3" data-label="card">      <div class="card" id="s15-c1" data-label="sulfate"><p class="tag">Sulfate</p><p>Sulfate stays whole: one ion. Its charge, 2−, is not a&nbsp;count.</p></div></div>
     <div class="pcover pchk" id="s15-cq" data-label="check">      <div class="card check" id="s15-check" data-label="check">
         <p class="tag">Check</p>
@@ -2417,7 +2417,7 @@ window.__data86={MM,KG,F86,N,PALE,MARKED,ions:IONS,groups:{pail:[['two/still','t
       <p class="caprow" id="s18-p5" data-label="acid into water">Add the acid slowly to the water.</p>
     </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s18-row-m0" data-cap="s18-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s18-row-m1" data-cap="s18-sim" data-k="1" data-label="model caption"></p></div></div>
     <div class="pcover" id="s18-cv" data-label="card">      <div class="card" id="s18-c1" data-label="a tiny mass"><p class="tag">A&nbsp;tiny mass</p><p>A&nbsp;few mg/L would need a&nbsp;tiny mass of solid. That is hard to weigh.</p></div></div>
-    <div class="pcover" id="s18-cv2" data-label="rule"><div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p class="big">In a&nbsp;serial dilution, every step divides again. The factors multiply.</p></div></div>
+    <div class="pcover" id="s18-cv2" data-label="rule"><div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p class="big">In a&nbsp;serial dilution, each step divides again. The factors multiply.</p></div></div>
     <div class="pcover pchk" id="s18-cq" data-label="check">      <div class="card check" id="s18-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q" id="s18-q">A&nbsp;stock is diluted by a&nbsp;factor of 10, then 5. How many times more dilute than the stock is it?</p>
@@ -2434,7 +2434,7 @@ window.__data86={MM,KG,F86,N,PALE,MARKED,ions:IONS,groups:{pail:[['two/still','t
     {show:["s18-p1", "s18-sim", "s18-row"],hide:["s18-cv", "s18-p0"],stage:"s18-sim:step1",focus:"s18-sim",t:0.25,note:"Step 1 (step 5.9): a pipette with its filler takes 10.0 mL of stock; made up to 100 mL, it is 100 mg/L. 1,000 mg/L × 10.0 ÷ 100 = 100 mg/L. Its dilution factor is 10."},
     {show:"s18-p2",hide:["s18-p1"],stage:"s18-sim:step2",t:0.25,note:"Step 2: 1.00, 2.00 or 4.00 mL of the 100 mg/L solution, each made up to 100.0 mL: 1.00, 2.00 and 4.00 mg/L, the course's standards."},
     {show:"s18-p3",hide:["s18-p2"],t:0.5,note:"Prediction: how many times more dilute than the stock is the 1.00 mg/L standard? Students write a number. Collect two; listen for \"110\" (the factors added)."},
-    {show:["s18-rule", "s18-cv2"],hide:["s18-sim", "s18-row"],t:1.0,note:"Students copy the rule card: in a serial dilution, every step divides again. The factors multiply."},
+    {show:["s18-rule", "s18-cv2"],hide:["s18-sim", "s18-row"],t:1.0,note:"Students copy the rule card: in a serial dilution, each step divides again. The factors multiply."},
     {show:["s18-p4", "s18-sim", "s18-row"],hide:["s18-cv2", "s18-p3"],stage:"s18-sim:times",focus:"s18-sim",t:0.25,note:"10 times, then 100 times: 1,000 times in all for the 1.00 mg/L standard. The 2.00 and 4.00 mg/L standards: 10 × 50 = 500 and 10 × 25 = 250 times."},
     {show:["s18-check", "s18-cq"],hide:["s18-sim", "s18-row"],t:0.5,note:"Hands up for A, B or C. The check stands alone."},
     {show:"s18-ans",hide:"s18-q",cls:{"s18-b": "right", "s18-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: the factors multiply: 10 × 5 = 50 times. A (15 times): the factors multiply, they do not add. C (5 times): that is the second step only; each step divides again."},
@@ -2520,9 +2520,9 @@ window.__data86={MM,KG,F86,N,PALE,MARKED,ions:IONS,groups:{pail:[['two/still','t
         <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. In what order do the steps go?</p></div>
         <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
-        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Dissolve the solid in about <span class="gap"></span> of the water.</li><li>Add water to just below the <span class="gapk"><span class="gap"></span>.</span> Add the last of it drop by drop.</li><li>Then stopper the flask and <span class="gapk"><span class="gap"></span>.</span></li><li>The mark measures the volume of the <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">half</span> <span class="term">mark</span> <span class="term">top</span> <span class="term">turn it over to mix</span> <span class="term">solution</span> <span class="term">water</span></p></div>
-        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>dissolving in about half the water?</li><li>water to just below the mark, then drop by drop?</li><li>stoppering and mixing?</li><li>the mark measuring the solution?</li></ul></div>
-        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Dissolve the solid in about half of the water. Add water to just below the&nbsp;mark. Add the last of it drop by drop. Then stopper the flask and turn it over to&nbsp;mix. The mark measures the volume of the solution.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Dissolve the solid in about <span class="gap"></span> the water.</li><li>Fill to just below the <span class="gapk"><span class="gap"></span>,</span> then drop by drop.</li><li>Stopper the flask and <span class="gapk"><span class="gap"></span>.</span></li><li>The mark measures the volume of the <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">half</span> <span class="term">mark</span> <span class="term">top</span> <span class="term">turn it over to mix</span> <span class="term">solution</span> <span class="term">water</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>about half the water first?</li><li>the last water drop by drop?</li><li>stoppered and mixed?</li><li>the mark measures the solution?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Dissolve the solid in about half the water. Fill to just below the mark, then drop by drop. Stopper the flask and turn it over to&nbsp;mix. The mark measures the volume of the solution.</p></div>
       </div>
       <div class="timer"></div>
     </div>
@@ -2600,7 +2600,7 @@ window.__data86={MM,KG,F86,N,PALE,MARKED,ions:IONS,groups:{pail:[['two/still','t
     <div class="stack">
       <div class="phaseA" id="s24-A" data-label="answers">
         <div class="stack">
-      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">1.00&nbsp;mol of salt dissolves in 1.00&nbsp;L of water. Does that make a&nbsp;1.00&nbsp;M solution?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No, a&nbsp;little less than 1.00&nbsp;M</span></li></ol><p class="reason">1.000&nbsp;mol of NaCl in 1.000&nbsp;kg of water makes 1021&nbsp;mL: 0.979&nbsp;M.</p></div>
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">1.00&nbsp;mol of salt dissolves in 1.00&nbsp;L of water. Does that make a&nbsp;1.00&nbsp;M solution?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No, a&nbsp;little less than 1.00&nbsp;M</span></li></ol><p class="reason">1.000&nbsp;mol NaCl in 1.000&nbsp;kg of water makes 1021&nbsp;mL: 0.979&nbsp;M.</p></div>
       <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">A&nbsp;solution is 0.25&nbsp;M Na<sub>2</sub>SO<sub>4</sub>. What is the molarity of its sodium ions?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>0.50&nbsp;M</span></li></ol><p class="reason">Two Na<sup>+</sup> for each Na<sub>2</sub>SO<sub>4</sub>: [Na<sup>+</sup>]&nbsp;=&nbsp;0.50&nbsp;M.</p></div>
       <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Dilution math uses M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub>. Which volume is V<sub>2</sub>?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>The final volume of the solution</span></li></ol><p class="reason">V<sub>2</sub> is the final volume of the whole solution.</p></div>
         </div>
@@ -2651,10 +2651,10 @@ window.__data86={MM,KG,F86,N,PALE,MARKED,ions:IONS,groups:{pail:[['two/still','t
     <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I&nbsp;can teach it</span></div>
     <p class="tag">I&nbsp;can</p>
     <ol class="rate">
-        <li id="s25-t1"><span><b class="mono lbl">8.6.1</b> find a&nbsp;molarity, and the mass to weigh, a&nbsp;hydrate included.</span><span class="rev small">Review: slides 6 to 10</span></li>
-        <li id="s25-t2"><span><b class="mono lbl">8.6.2</b> make a&nbsp;solution in a&nbsp;volumetric flask, and explain the kilogram of water.</span><span class="rev small">Review: slides 11, 12</span></li>
+        <li id="s25-t1"><span><b class="mono lbl">8.6.1</b> find a&nbsp;molarity, and the mass to weigh.</span><span class="rev small">Review: slides 6 to 10</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">8.6.2</b> make a&nbsp;solution in a&nbsp;volumetric flask.</span><span class="rev small">Review: slides 11, 12</span></li>
         <li id="s25-t3"><span><b class="mono lbl">8.6.3</b> find the molarity of each ion.</span><span class="rev small">Review: slides 15, 16</span></li>
-        <li id="s25-t4"><span><b class="mono lbl">8.6.4</b> use M<sub>1</sub>V<sub>1</sub>&nbsp;=&nbsp;M<sub>2</sub>V<sub>2</sub>, plan a&nbsp;serial dilution, and add acid to water.</span><span class="rev small">Review: slides 17, 18</span></li>
+        <li id="s25-t4"><span><b class="mono lbl">8.6.4</b> plan a&nbsp;serial dilution, and add acid to water.</span><span class="rev small">Review: slides 17, 18</span></li>
     </ol>
   </div>
   <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>

@@ -47,7 +47,7 @@ const a=agrees,L_=mL=>mL/1000;
    each of its numbers recomputes from the data above]. Givens are the data's own; every result is recomputed. */
 const NUM=[
   ['s03','In 2001, 48 wells in Texas and New Mexico were sampled.',FL.year===2001&&FL.wells===48],['s03','16 had 4 mg/L of fluoride or more.',FL.high===16&&FL.limit===4],
-  ['s03','Geological Survey, 2001',FL.year===2001],['s03','4 mg/L is the federal drinking-water standard for public water systems.',FL.limit===4],['s03','A standard must be exact, such as 1.00 mg/L.',FL.std[0]===1.00],
+  ['s03','Geological Survey, 2001',FL.year===2001],['s03','4 mg/L is the federal standard for public drinking water.',FL.limit===4],['s03','A standard must be exact, such as 1.00 mg/L.',FL.std[0]===1.00],
   ['s04','1.00 mol of salt dissolves in 1.00 L of water.',KG.mol===1&&KG.water===1000],['s04','Does that make a 1.00 M solution?',KG.flaskM===1],
   ['s04','A Yes, exactly 1.00 M B No, a little less than 1.00 M C No, a little more than 1.00 M',KG.M<KG.flaskM],['s04','A solution is 0.25 M Na₂SO₄.',WE.we10.M===0.25],
   ['s04','A 0.50 M B 0.25 M C 0.75 M',a(ion(.25,2),'0.50')&&a(ion(.25,1),'0.25')&&a(ions(.25,[2,1]),'0.75')],
@@ -123,7 +123,7 @@ const NUM=[
   ['s22','Word bank: whole apart 1 3 12 0.60 2.4',a(ion(IT.r6.M,3),'0.60')&&a(IT.r6.M*12,'2.4')&&3*(1+3)===12],['s22','0.60 M of nitrate?',a(ion(IT.r6.M,3),'0.60')],
   ['s22','Each Al(NO₃)₃ gives 1 Al³⁺ and 3 NO₃⁻.',ion(1,1)===1&&ion(1,3)===3],['s22','So [NO₃⁻] = 3 × 0.20 M = 0.60 M.',a(ion(IT.r6.M,3),'0.60')],
   ['s24','1.00 mol of salt dissolves in 1.00 L of water.',KG.mol===1&&KG.water===1000],['s24','Does that make a 1.00 M solution?',KG.flaskM===1],['s24','No, a little less than 1.00 M',KG.M<KG.flaskM],
-  ['s24','1.000 mol of NaCl in 1.000 kg of water makes 1021 mL: 0.979 M.',a(Math.round(W.kgmL),'1021')&&a(sf3(W.kgM),'0.979')],['s24','A solution is 0.25 M Na₂SO₄.',WE.we10.M===0.25],
+  ['s24','1.000 mol NaCl in 1.000 kg of water makes 1021 mL: 0.979 M.',a(Math.round(W.kgmL),'1021')&&a(sf3(W.kgM),'0.979')],['s24','A solution is 0.25 M Na₂SO₄.',WE.we10.M===0.25],
   ['s24','0.50 M Two Na⁺ for each Na₂SO₄: [Na⁺] = 0.50 M.',a(ion(.25,2),'0.50')],['s24','Word bank: fill to the mark 0.400 100 solution water moles volume',a(W.m4M,'0.400')&&a(W.mid,'100')],
   ['s24','7.46 g of KCl made up to 250.0 mL is 0.400 M.',a(W.m4M,'0.400')],['s24','7.46 g of KCl made up to 250.0 mL is',WE.we4.g===7.46&&WE.we4.mL===250.0],
   ['s24','10.0 mL of 1,000 mg/L made up to 100 mL is 100 mg/L.',a(W.mid,'100')],['s24','10.0 mL of 1,000 mg/L made up to 100 mL is',FL.v1===10.0&&FL.stock===1000&&FL.flask===100]];

@@ -136,7 +136,8 @@ const REG=JSON.parse(fs.readFileSync(path.join(__dirname,'../../../registry.json
     ok(`${sid}: no cue names the outcome while "${q}" is open`,k>=0&&!A.slice(k,o).some(x=>out.test(x.cue)),A.slice(k,o).map(x=>x.cue))}
   /* 6. the checks */
   const csl=[...new Set(CHK.map(c=>c[1]))];
-  ok(`${REG.checks} checks on ${csl.length} slides (${CHK.map(c=>c[0]).join(', ')})`,CHK.length===REG.checks&&eq(ns.map(S=>S.id).filter(id=>of(id).some(x=>Object.values(x.checks).some(c=>c.shown&&!c.ans))),csl));
+  /* the plan's 12 checks; the registry's "checks" counts the slides with a check, as xcheck reads it (7.5's form) */
+  ok(`${CHK.length} checks on ${csl.length} slides, the registry's "checks" ${REG.checks} (${CHK.map(c=>c[0]).join(', ')})`,CHK.length===12&&csl.length===REG.checks&&eq(ns.map(S=>S.id).filter(id=>of(id).some(x=>Object.values(x.checks).some(c=>c.shown&&!c.ans))),csl));
   const HN=await page.evaluate(()=>Object.fromEntries(Deck.slides.map(S=>[S.id,S.el.querySelector('.notes').textContent+' '+S.frames.map(f=>f.note||'').join(' ')])));
   for(const [p,sid,k,it,side] of CHK){const A=of(sid),q=A.findIndex(x=>x.checks[p]&&x.checks[p].shown&&!x.checks[p].ans),a=A.findIndex(x=>x.checks[p]&&x.checks[p].ans);
     const O=await page.evaluate(id=>[...document.querySelectorAll('#'+id+'-check .opt')].map(o=>({id:o.id,ok:o.dataset.ok,t:window.__txt(o.querySelector('span'),null,true),fb:(o.dataset.fb||'').replace(/<[^>]+>/g,'')})),p);
