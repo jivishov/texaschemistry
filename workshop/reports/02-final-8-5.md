@@ -2,7 +2,7 @@
 
 Step: 02 · Lesson: 8.5 · Commit: see the last commit "[implementer] 02: final step for deck 8.5 …" on `claude/workshop-unit8-8-5` (this file is in it)
 
-Brief: `workshop/briefs/02-final-8-5.md`. The implementer agent did every item. Checkpoints: 34c8820c, 9184742b, 9766770d, 9f6049f5, dc522062.
+Brief: `workshop/briefs/02-final-8-5.md`. The implementer agent did every item. Checkpoints: 34c8820c, 9184742b, 9766770d, 9f6049f5, dc522062, ea009a2b, b3419013.
 
 **Status: done. Final suite 23 of 23, both themes, zoom matrix on, `--strict-gaps --small-screens-warn`, 0 warnings. Two contrast fixes on canvas text, both themes (below); the dark suite needed no fix. Small screen, waived by the teacher's rule: none.**
 
@@ -26,7 +26,7 @@ One line changed (line 907): `"s18:15": "Who takes part?"` added to 8.5's `menti
 
 ### 3. Slide 2
 - **The footer.** `gen_slides.py` s02 ref: "Reading §8.5 (an everyday model)" → "Reading §8.5 (everyday model)"; the footer reads "Hook · Reading §8.5 (everyday model)". The plan's sense is kept. The registry's mentions do not use footer text, so no registry change for it.
-  - Check (`artifacts/02/scripts/footzoom.js`: every frame at rest and every zoom unit, `#sec` and `#cue` line counts and each left footer's least slack): before, 10 of 845 states had slide 2's footer on two lines at 1920 × 1080 and again at 1366 × 768 (slack −11 px); after, 0 of 845 at both sizes, slack 24 px (`artifacts/02/footer-zoom.txt`). The other 25 footers never wrap; the tightest is "Hard water · Reading §8.5.4", 5 px, then "Predict · Reading §8.5 Before you read", 22 px.
+  - Check (`artifacts/02/scripts/footzoom.js`: every frame at rest and every zoom unit, `#sec` and `#cue` line counts and each left footer's least slack): before, 10 of 845 states had slide 2's footer on two lines at 1920 × 1080 and again at 1366 × 768 (slack −11 px); after, on the final deck, 0 of 845 at 1920 × 1080 and 1366 × 768 in light and at 1920 × 1080 in dark, slack 24 px (`artifacts/02/footer-zoom.txt`). The other 25 footers never wrap; the tightest is "Hard water · Reading §8.5.4", 5 px, then "Predict · Reading §8.5 Before you read", 22 px.
   - Shots: `artifacts/02/s2f4-zoom-footer-before.png`, `s2f4-zoom-footer-after.png` (full size).
 - **The height-post zoom unit** (`sims.html`, the `ride` painter). The unit now runs from above the post's top down to the chip's foot, about 26 px above the sign's edge, and is 132 px tall or more with `ub`'s 8 px, so `unit()` (which grows a box lower than 130 px about its centre) never grows it down onto the sign; its extra height goes up into the empty sky. With `fitCrops`' pad (12 px at most) the crop ends 5 px or more above the sign's stroke. Before: declared y 72.9 to 169, grown to 55.9 to 185.9, over the sign (top of its stroke 179.5). After: declared 35 to 153.6; unit 27 to 161.6; crop bottom 173.6 or less on every frame (`artifacts/02/scripts/post.js`).
   - Shots by eye at full size: `s2f4-zoom-height-post-before.png` (the sign's top edge at the lower left), `s2f4-zoom-height-post-after.png`, `s2f0-zoom-height-post-after.png`: no part of the sign shows. Some empty sky above the post; accepted.
@@ -47,7 +47,7 @@ One line changed (line 907): `"s18:15": "Who takes part?"` added to 8.5's `menti
 
 ### 5. Dark theme and contrast
 - `suite.py 8 5 --theme dark --strict-gaps --small-screens-warn` (matrix off; `artifacts/02/dark-suite.txt`): **16 of 17**. The one fail is xcheck, which reads `walk-light.json`, and a dark-only run writes none (ENOENT), as in 8.3's step 02; it passes in the final run. Every other audit passed: walk 182 states at rest 182 of 182, zoom 663 states min fill 61% with bare text in 499 re-flowed states 0 out, layout overlap 0, chem 359.
-- **By eye**, dark sheets (`artifacts/02/sheets/deck-contact-dark-*.jpg`, `deck-zoomsheet-dark-*.jpg`) and full-size shots of s6f4 (`tubes` and chips, "25 °C"), s10f4 (`mix`: beakers, ions, the AgCl block), s12f3 (`plate`: gray wells, the yellow PbI₂ well), s17f1 (`mass`: funnel, flask, balance), s18f5 (`hard`: water, Na⁺, patches, the "−" marks), with the tiles of `ride`, `home`, slide 15's strike lines, `lattice`, the road, the heater, Table 4.1 and its outlines, slide 5's legend, the cue chips, the timers and the self-rating rows. Everything reads on its ground.
+- **By eye**, dark sheets (`artifacts/02/sheets/dark-contact-*.jpg`, `dark-zoomsheet-*.jpg`; the dark-only run and the final run drew them byte for byte alike) and full-size shots of s6f4 (`tubes` and chips, "25 °C"), s10f4 (`mix`: beakers, ions, the AgCl block), s12f3 (`plate`: gray wells, the yellow PbI₂ well), s17f1 (`mass`: funnel, flask, balance), s18f5 (`hard`: water, Na⁺, patches, the "−" marks), with the tiles of `ride`, `home`, slide 15's strike lines, `lattice`, the road, the heater, Table 4.1 and its outlines, slide 5's legend, the cue chips, the timers and the self-rating rows. Everything reads on its ground.
 - **Contrast** (`artifacts/02/contrast.txt`, tokens measured in Chromium on the final deck, both themes; `scripts/domcontrast.js`, `scripts/contrast02.py`): every row of `artifacts/01/contrast-8-5.txt` and the 01a soap rows, plus the chips, the canvas pairs, Table 4.1, the icons, the element discs and every DOM text element on every slide's last frame. Text 4.5 : 1, shapes 3 : 1 or an outline that reaches it.
 - **Two fixes** (`sims.html`; neither changes text or layout):
   - `tubes`, the "25 °C" chip: `--temp` text on a `--card` fill with a `--temp` edge (it had the chip's default 10 % `--temp` tint): **4.42 → 5.07 light**, 6.18 → 7.43 dark.
@@ -119,3 +119,121 @@ For the orchestrator. Not acted on.
 2. **Dimmed options** (not-chosen options at opacity 0.4, the kit's shared style) fall to 2.27 light and 2.47 dark. Kit-wide; not 8.5's to change.
 3. **Table 4.1's cell outlines** in `--line` (1.41 to 1.77) are decorative, as in the kit's other tables; the highlight outline (`--accent`) reaches 3 : 1.
 4. **For the kit's owner**: the handoff's "For the kit's owner: zoom crops cut short" proposes, without changing anything, that the zoom audit compare each crop with the painter's declared box where `meta().decl` exists.
+
+## The diffs
+
+As committed (`artifacts/02/`).
+
+### Blueprint (`blueprint-edits.diff`)
+
+```diff
+diff --git a/unit8/blueprint.html b/unit8/blueprint.html
+index 393a6d2d..81d2c9cb 100644
+--- a/unit8/blueprint.html
++++ b/unit8/blueprint.html
+@@ -114 +114 @@ sub,sup{font-size:.72em;line-height:0}
+-  <div><b>Teach</b><span>Teacher decks of 26 slides in Lessons 8.1, 8.2 and 8.3; the other lessons' decks come later. Each lesson's bank holds its eight slide items now, so the deck and the reading share one set of checks.</span></div>
++  <div><b>Teach</b><span>Teacher decks of 26 slides in Lessons 8.1, 8.2, 8.3 and 8.5; the other lessons' decks come later. Each lesson's bank holds its eight slide items now, so the deck and the reading share one set of checks.</span></div>
+@@ -296 +296 @@ sub,sup{font-size:.72em;line-height:0}
+-<thead><tr><th style="width:8%">ID</th><th>Students will</th><th style="width:14%">TEKS</th><th style="width:12%">Reading</th></tr></thead>
++<thead><tr><th style="width:8%">ID</th><th>Students will</th><th style="width:14%">TEKS</th><th style="width:12%">Reading</th><th style="width:12%">Slides</th></tr></thead>
+@@ -298,4 +298,4 @@ sub,sup{font-size:.72em;line-height:0}
+-<tr><td>8.5.1</td><td>Use the solubility rules, with their exceptions, to classify ionic compounds as soluble or insoluble in water.</td><td><span class="tag">C.11(D)</span></td><td>§8.5.1</td></tr>
+-<tr><td>8.5.2</td><td>Predict the products of a double-replacement reaction and whether a precipitate forms, and recognize when no reaction happens.</td><td><span class="tag">C.11(D)</span></td><td>§8.5.2</td></tr>
+-<tr><td>8.5.3</td><td>Write the net ionic equation for a precipitation and name the spectator ions.</td><td><span class="tag">C.11(D)</span></td><td>§8.5.3</td></tr>
+-<tr><td>8.5.4</td><td>Calculate the mass of a precipitate from the mass of a reactant, and explain soap scum and scale in hard water as precipitates.</td><td><span class="tag">C.11(D)</span> <span class="tag">C.9(C)</span> <span class="tag">3(A)</span></td><td>§8.5.4</td></tr>
++<tr><td>8.5.1</td><td>Use the solubility rules, with their exceptions, to classify ionic compounds as soluble or insoluble in water.</td><td><span class="tag">C.11(D)</span></td><td>§8.5.1</td><td>6 to 9</td></tr>
++<tr><td>8.5.2</td><td>Predict the products of a double-replacement reaction and whether a precipitate forms, and recognize when no reaction happens.</td><td><span class="tag">C.11(D)</span></td><td>§8.5.2</td><td>10 to 12</td></tr>
++<tr><td>8.5.3</td><td>Write the net ionic equation for a precipitation and name the spectator ions.</td><td><span class="tag">C.11(D)</span></td><td>§8.5.3</td><td>15, 16</td></tr>
++<tr><td>8.5.4</td><td>Calculate the mass of a precipitate from the mass of a reactant, and explain soap scum and scale in hard water as precipitates.</td><td><span class="tag">C.11(D)</span> <span class="tag">C.9(C)</span> <span class="tag">3(A)</span></td><td>§8.5.4</td><td>17 to 19</td></tr>
+@@ -318 +318,2 @@ sub,sup{font-size:.72em;line-height:0}
+-  <div class="card"><p class="label">Models and missions</p><ul class="small"><li>Models: the rules table, which shows the rule and the exception that decide each compound; a well plate of 16 mixtures of four cation solutions with four anion solutions (predict, then mix); silver chloride forming from its ions in 3D, drawn at their ionic radii with the water left out; soap scum forming in hard water.</li><li>Which rule decides: six compounds, each matched with the rule and exception that decide it</li><li>Will it precipitate: 4 cases (silver nitrate with sodium chloride; barium chloride with sodium sulfate; potassium nitrate with sodium chloride; calcium chloride with sodium carbonate), each starting from 1.00 g of the first compound: a mole count (of the compound, of all its ions, or of one ion), the solid or the net ionic equation, then the mass of the precipitate, or the net ionic equation when none forms</li><li>Hard water: 4 cases (the hardness of San Antonio's Edwards Aquifer water; soap scum; scale in a water heater; washing soda)</li><li>Item bank: 20 items (12 reading, 8 slides)</li></ul></div>
++  <div class="card"><p class="label">Models and missions</p><ul class="small"><li>Models: the rules table, which shows the rule and the exception that decide each compound; a well plate of 16 mixtures of four cation solutions with four anion solutions (predict, then mix); silver chloride forming from its ions in 3D, drawn at their ionic radii with the water left out; soap scum forming in hard water.</li><li>Which rule decides: six compounds, each matched with the rule and exception that decide it</li><li>Will it precipitate: 4 cases (silver nitrate with sodium chloride; barium chloride with sodium sulfate; potassium nitrate with sodium chloride; calcium chloride with sodium carbonate), each starting from 1.00 g of the first compound: a mole count (of the compound, of all its ions, or of one ion), the solid or the net ionic equation, then the mass of the precipitate, or the net ionic equation when none forms</li><li>Hard water: 4 cases (the hardness of San Antonio's Edwards Aquifer water; soap scum; scale in a water heater; washing soda)</li><li>Item bank: 20 items (12 reading, 8 slides)</li>
++<li>Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.</li></ul></div>
+@@ -384,2 +385,2 @@ sub,sup{font-size:.72em;line-height:0}
+-<tr><td><span class="tag">C.11(D)</span></td><td>§8.5.1 to §8.5.4</td><td>8.5: all three tabs</td><td>File 4</td></tr>
+-<tr><td><span class="tag">C.9(C)</span> mass relationships</td><td>§8.5.4</td><td>8.5: Will it precipitate</td><td>File 4</td></tr>
++<tr><td><span class="tag">C.11(D)</span></td><td>§8.5.1 to §8.5.4</td><td>8.5: all three tabs</td><td>File 4</td><td>Deck 8.5, slides 6 to 12, 15 to 19</td></tr>
++<tr><td><span class="tag">C.9(C)</span> mass relationships</td><td>§8.5.4</td><td>8.5: Will it precipitate</td><td>File 4</td><td>Deck 8.5, slides 17 to 19</td></tr>
+@@ -390 +391 @@ sub,sup{font-size:.72em;line-height:0}
+-<p class="small muted">The Slides column lists the slides of each deck that exists (Lessons 8.1, 8.2 and 8.3 so far); each lesson's eight slide items are already tagged with their objective IDs.</p>
++<p class="small muted">The Slides column lists the slides of each deck that exists (Lessons 8.1, 8.2, 8.3 and 8.5 so far); each lesson's eight slide items are already tagged with their objective IDs.</p>
+```
+
+### Registry (`registry.diff`)
+
+```diff
+diff --git a/tools/slides-kit/registry.json b/tools/slides-kit/registry.json
+index 846cd193..0711bc5f 100644
+--- a/tools/slides-kit/registry.json
++++ b/tools/slides-kit/registry.json
+@@ -904,7 +904,7 @@
+         "s09:6": "Three solids in water", "s09:7": "Table 4.1", "s09:8": "Read the exceptions", "s09:3": "Rings and crusts",
+         "s11:21": "Checkpoint 1", "s13:7": "Table 4.1", "s13:8": "Read the exceptions", "s13:2": "Who may ride?", "s13:10": "Mixing two solutions",
+         "s13:11": "Two more clear solutions", "s13:12": "Sixteen wells", "s14:7": "Table 4.1", "s14:9": "Calcium compounds",
+-        "s15:10": "Mixing two solutions", "s18:3": "Rings and crusts", "s19:17": "How much solid?", "s20:21": "Checkpoint 1",
++        "s15:10": "Mixing two solutions", "s18:3": "Rings and crusts", "s18:15": "Who takes part?", "s19:17": "How much solid?", "s20:21": "Checkpoint 1",
+         "s20:22": "Checkpoint 2", "s20:23": "Checkpoint 3", "s21:7": "Table 4.1", "s21:11": "Two more clear solutions", "s22:15": "Who takes part?",
+         "s22:16": "How many of each ion?", "s23:18": "Hard water", "s24:4": "Predict now", "s24:6": "Three solids in water",
+         "s24:11": "Two more clear solutions", "s24:18": "Hard water", "s24:3": "Rings and crusts", "s24:9": "Calcium compounds"
+```
+
+### README (`readme.diff`)
+
+```diff
+diff --git a/tools/slides-kit/README.md b/tools/slides-kit/README.md
+index f21ebfc3..d2b776bf 100644
+--- a/tools/slides-kit/README.md
++++ b/tools/slides-kit/README.md
+@@ -13,6 +13,7 @@ The Unit 3 deck `unit3/slides-3-1.html` (Lesson 3.1, the first Unit 3 deck) is b
+ The Unit 8 deck `unit8/slides-8-1.html` (Lesson 8.1, the first Unit 8 deck; its lesson text is `unit8/lesson-8-1.html`, there is no reading file) is built and audited the same way; `docs/handoff-8-1.md` is its handoff, with the Unit 8 color code.
+ The Unit 8 deck `unit8/slides-8-2.html` (Lesson 8.2, Electrolytes and nonelectrolytes; its lesson text is `unit8/lesson-8-2.html`) is built and audited the same way, on 8.1's parts and color code; `docs/handoff-8-2.md` is its handoff.
+ The Unit 8 deck `unit8/slides-8-3.html` (Lesson 8.3; its lesson text is `unit8/lesson-8-3.html`, there is no reading file) is built and audited the same way; `docs/handoff-8-3.md` is its handoff.
++The Unit 8 deck `unit8/slides-8-5.html` (Lesson 8.5, Solubility rules and precipitates; its lesson text is `unit8/lesson-8-5.html`, there is no reading file) is built and audited the same way; `docs/handoff-8-5.md` is its handoff.
+ 
+ No path in the kit is absolute. `build.py` and `suite.py` find the repo root two folders above themselves (`../..`); the audits get
+ every path from the environment that `suite.py` sets. If the repo moves, nothing in the kit changes. No absolute path remains:
+@@ -33,7 +34,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a
+ | `parts/lessons/<U>-<L>/chem.js` | the lesson's chemistry audit (`meta()` of each placed animation, checked against the reading's data) |
+ | `parts/lessons/<U>-<L>/zoomchecks.js` | optional: the teacher's explicit zoom checks for this deck (`module.exports=(rec,{has,cnt})=>[[name, ok], …]`), run by the zoom audit after its two generic checks |
+ | `parts/lessons/<U>-<L>/scratch.html` | animation test bench: scratch slides of every stage (never in a repo deck) |
+-| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (1.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one, and so do 7.1, 7.2, 7.3 and 3.1, as do 7.4, 8.1, 8.2 and 8.3, and so do 7.5 and 7.6; 4.1's `scratch.html` is hand-written) |
++| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (1.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one, and so do 7.1, 7.2, 7.3 and 3.1, as do 7.4, 8.1, 8.2, 8.3 and 8.5, and so do 7.5 and 7.6; 4.1's `scratch.html` is hand-written) |
+ | `registry.json` | every built deck: file, head strings, periods, checks, markers, audit settings (fields below) |
+ | `build.py` | assembles decks (repo, `--out`, `--scratch`) |
+ | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
+@@ -66,6 +67,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a
+ | `docs/handoff-8-1.md` | the 8.1 handoff (deck facts, timers, the nine animations and what each of their 45 stages shows, the Unit 8 color code with its contrast, the data and where it comes from, the bench, the blueprint form and the lines each later lesson adds, what to copy for 8.2 to 8.6, the layout lessons of the first render) |
+ | `docs/handoff-8-2.md` | the 8.2 handoff (deck facts, timers, the seven animations and what each of their 42 stages shows, the color additions to 8.1's code, the data and where it comes from, the bench and its checks, the layout lessons for 8.3 to 8.6) |
+ | `docs/handoff-8-3.md` | the 8.3 handoff (deck facts, timers, the seven animations and what each of their 46 stages shows, the color code additions (`--temp`, the seven curve tints) with contrast in both themes, the data and its sources, the bench, the blueprint lines, the layout lessons) |
++| `docs/handoff-8-5.md` | the 8.5 handoff (deck facts, timers, the eight animations and what each of their 28 stages shows, the color code additions (`--ppt`, `--pbi2`, `EL.Ag`, `EL.K`, `EL.N`) with contrast in both themes, the data and its sources, the bench and the declared-box crop check, the blueprint lines, what later lessons copy, the layout lessons, and a note for the kit's owner on zoom crops cut short) |
+ 
+ ## Build
+ ```sh
+@@ -95,6 +97,7 @@ python3 build.py 3 1                                   # 3.1 -> unit3/slides-3-1
+ python3 build.py 8 1                                   # 8.1 -> unit8/slides-8-1.html
+ python3 build.py 8 2                                   # 8.2 -> unit8/slides-8-2.html
+ python3 build.py 8 3                                   # 8.3 -> unit8/slides-8-3.html
++python3 build.py 8 5                                   # 8.5 -> unit8/slides-8-5.html
+ python3 build.py --all                                 # every registered deck
+ python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
+ python3 build.py 4 2 --scratch --out /path/outside/scratch42.html   # the 4.2 animation bench (runs gen_scratch.py first)
+@@ -142,6 +145,7 @@ Lesson 3.1 (built, `unit3/slides-3-1.html`): `01-head-31`, `02-runtime`, `02b-sh
+ Lesson 8.1 (built, `unit8/slides-8-1.html`): `01-head-81`, `02-runtime`, `02b-shared`, `sims-81`, `slides-81`, and the CSS marker `css-81` (it has a `css.css`). Its `views/` folder holds the scripts that searched and re-check the fixed 3D views (`check-views.py`); build.py does not read it.
+ Lesson 8.2 (built, `unit8/slides-8-2.html`): `01-head-82`, `02-runtime`, `02b-shared`, `sims-82`, `slides-82`, and the CSS marker `css-82` (it has a `css.css`).
+ Lesson 8.3 (built, `unit8/slides-8-3.html`): `01-head-83`, `02-runtime`, `02b-shared`, `sims-83`, `slides-83`, and the CSS marker `css-83` (it has a `css.css`).
++Lesson 8.5 (built, `unit8/slides-8-5.html`): `01-head-85`, `02-runtime`, `02b-shared`, `sims-85`, `slides-85`, and the CSS marker `css-85` (it has a `css.css`).
+ 
+ ## Test
+ Needs Node with Playwright and Chromium (`require('playwright')`, `chromium.launch()`; in a Claude cloud session both are installed:
+@@ -388,6 +392,9 @@ XCHECK='[{"lesson": "8.2", "blueprint": "../../unit8/blueprint.html", "section":
+ XCHECK='[{"lesson": "8.3", "blueprint": "../../unit8/blueprint.html", "section": "l83", "next": "l84", "form": "unit6",
+   "teks_rows": {"C.11(B)": ["8.3.1", "8.3.3"], "C.11(C)": ["8.3.2", "8.3.4"]}, "objectives": ["8.3.1", "8.3.2", "8.3.3", "8.3.4"]}]' \
+   node audits/xcheck.js --dry          # the same for 8.3
++XCHECK='[{"lesson": "8.5", "blueprint": "../../unit8/blueprint.html", "section": "l85", "next": "l86", "form": "unit6",
++  "teks_rows": {"C.11(D)": ["8.5.1", "8.5.2", "8.5.3", "8.5.4"], "C.9(C)": ["8.5.4"]}, "objectives": ["8.5.1", "8.5.2", "8.5.3", "8.5.4"]}]' \
++  node audits/xcheck.js --dry          # the same for 8.5 (its C.11(D) row and its C.9(C) mass relationships row)
+ ```
+ 
+ ## registry.json
+```
