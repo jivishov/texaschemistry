@@ -11,6 +11,8 @@ The Unit 2 deck `unit2/slides-2-1.html` (Lesson 2.1, the first Unit 2 deck) is b
 The Unit 2 deck `unit2/slides-2-2.html` (Lesson 2.2, the second Unit 2 deck) is built and audited the same way; `docs/handoff-2-2.md` is its handoff.
 The Unit 3 deck `unit3/slides-3-1.html` (Lesson 3.1, the first Unit 3 deck) is built and audited the same way; `docs/handoff-3-1.md` is its handoff.
 The Unit 8 deck `unit8/slides-8-1.html` (Lesson 8.1, the first Unit 8 deck; its lesson text is `unit8/lesson-8-1.html`, there is no reading file) is built and audited the same way; `docs/handoff-8-1.md` is its handoff, with the Unit 8 color code.
+The Unit 8 deck `unit8/slides-8-2.html` (Lesson 8.2, Electrolytes and nonelectrolytes; its lesson text is `unit8/lesson-8-2.html`) is built and audited the same way, on 8.1's parts and color code; `docs/handoff-8-2.md` is its handoff.
+The Unit 8 deck `unit8/slides-8-3.html` (Lesson 8.3; its lesson text is `unit8/lesson-8-3.html`, there is no reading file) is built and audited the same way; `docs/handoff-8-3.md` is its handoff.
 
 No path in the kit is absolute. `build.py` and `suite.py` find the repo root two folders above themselves (`../..`); the audits get
 every path from the environment that `suite.py` sets. If the repo moves, nothing in the kit changes. No absolute path remains:
@@ -31,12 +33,13 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `parts/lessons/<U>-<L>/chem.js` | the lesson's chemistry audit (`meta()` of each placed animation, checked against the reading's data) |
 | `parts/lessons/<U>-<L>/zoomchecks.js` | optional: the teacher's explicit zoom checks for this deck (`module.exports=(rec,{has,cnt})=>[[name, ok], …]`), run by the zoom audit after its two generic checks |
 | `parts/lessons/<U>-<L>/scratch.html` | animation test bench: scratch slides of every stage (never in a repo deck) |
-| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (1.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one, and so do 7.1, 7.2, 7.3 and 3.1, as do 7.4 and 8.1, and so do 7.5 and 7.6; 4.1's `scratch.html` is hand-written) |
+| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (1.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one, and so do 7.1, 7.2, 7.3 and 3.1, as do 7.4, 8.1, 8.2 and 8.3, and so do 7.5 and 7.6; 4.1's `scratch.html` is hand-written) |
 | `registry.json` | every built deck: file, head strings, periods, checks, markers, audit settings (fields below) |
 | `build.py` | assembles decks (repo, `--out`, `--scratch`) |
 | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
 | `audits/` | `lib.js` (shared helpers) and the audits: walk, back, fonts, keys, readability, print, render3d, extras, timing, supgap, zoom, click, layout (with the overlap check), contact, zoomsheet, xcheck (Unit 4, Unit 5 and Unit 6 blueprint forms), units, cycle. Unit 7 decks use the `unit6` form. |
 | `audits/xcheck-unit2.js` | xcheck's Unit 2 blueprint form (`"unit2"`), loaded by `audits/xcheck.js` (below, "The blueprint cross-check") |
+| `audits/fixtures/` | the audit-gap fixtures: two small decks (a play of 2 s and one of 8 s; a nowrap line and its control) and `run.py`, which proves the walk's capture at rest and the zoom audit's bare-text check (below, "The audit gaps") |
 | `split_parts.py` | splits a built deck back into its parts |
 | `docs/handoff-1-1.md` | the 1.1 handoff (deck facts, timers, animations and stages, the Unit 1 color code, the aquarium, the studies lanes, the jar test, the law-and-theory model, the lab, the SDS and the pictograms, captions, limitations, blueprint form) |
 | `docs/handoff-4-1-4-2.md` | the 4.1 and 4.2 handoff (clicker map, animations, limitations) |
@@ -61,6 +64,8 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `docs/handoff-2-2.md` | the 2.2 handoff (deck facts, timers and the clicker map, the six animations and their 35 stages, the plays and the rest-capture rule, the Unit 2 color code with `--neu` and its contrast, the drawn-atom conventions added by 2.2, the Unit 2 form for the shared section `l25`, limitations, what 2.3 to 2.5 reuse) |
 | `docs/handoff-3-1.md` | the 3.1 handoff (deck facts, timers, the eight animations and their stages, the table geometry and the wide layout, the Unit 3 color code with its legend and contrast, the data from the reading (`facts.js`), the bench, limitations, blueprint form) |
 | `docs/handoff-8-1.md` | the 8.1 handoff (deck facts, timers, the nine animations and what each of their 45 stages shows, the Unit 8 color code with its contrast, the data and where it comes from, the bench, the blueprint form and the lines each later lesson adds, what to copy for 8.2 to 8.6, the layout lessons of the first render) |
+| `docs/handoff-8-2.md` | the 8.2 handoff (deck facts, timers, the seven animations and what each of their 42 stages shows, the color additions to 8.1's code, the data and where it comes from, the bench and its checks, the layout lessons for 8.3 to 8.6) |
+| `docs/handoff-8-3.md` | the 8.3 handoff (deck facts, timers, the seven animations and what each of their 46 stages shows, the color code additions (`--temp`, the seven curve tints) with contrast in both themes, the data and its sources, the bench, the blueprint lines, the layout lessons) |
 
 ## Build
 ```sh
@@ -88,6 +93,8 @@ python3 build.py 2 1                                   # 2.1 -> unit2/slides-2-1
 python3 build.py 2 2                                   # 2.2 -> unit2/slides-2-2.html
 python3 build.py 3 1                                   # 3.1 -> unit3/slides-3-1.html
 python3 build.py 8 1                                   # 8.1 -> unit8/slides-8-1.html
+python3 build.py 8 2                                   # 8.2 -> unit8/slides-8-2.html
+python3 build.py 8 3                                   # 8.3 -> unit8/slides-8-3.html
 python3 build.py --all                                 # every registered deck
 python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
 python3 build.py 4 2 --scratch --out /path/outside/scratch42.html   # the 4.2 animation bench (runs gen_scratch.py first)
@@ -133,6 +140,8 @@ Lesson 2.1 (built, `unit2/slides-2-1.html`): `01-head-21`, `02-runtime`, `02b-sh
 Lesson 2.2 (built, `unit2/slides-2-2.html`): `01-head-22`, `02-runtime`, `02b-shared`, `sims-22`, `slides-22`, and the CSS marker `css-22` (it has a `css.css`).
 Lesson 3.1 (built, `unit3/slides-3-1.html`): `01-head-31`, `02-runtime`, `02b-shared`, `sims-31`, `slides-31`, and the CSS marker `css-31` (it has a `css.css`).
 Lesson 8.1 (built, `unit8/slides-8-1.html`): `01-head-81`, `02-runtime`, `02b-shared`, `sims-81`, `slides-81`, and the CSS marker `css-81` (it has a `css.css`). Its `views/` folder holds the scripts that searched and re-check the fixed 3D views (`check-views.py`); build.py does not read it.
+Lesson 8.2 (built, `unit8/slides-8-2.html`): `01-head-82`, `02-runtime`, `02b-shared`, `sims-82`, `slides-82`, and the CSS marker `css-82` (it has a `css.css`).
+Lesson 8.3 (built, `unit8/slides-8-3.html`): `01-head-83`, `02-runtime`, `02b-shared`, `sims-83`, `slides-83`, and the CSS marker `css-83` (it has a `css.css`).
 
 ## Test
 Needs Node with Playwright and Chromium (`require('playwright')`, `chromium.launch()`; in a Claude cloud session both are installed:
@@ -141,6 +150,8 @@ never run `playwright install`). Decks open as `file://` pages.
 python3 suite.py 4 2                          # every audit of 4.2, both themes, matrix off
 python3 suite.py --all --theme both           # every registered deck
 python3 suite.py 4 2 --matrix                 # with the zoom viewport matrix (about 12 min per theme; once per workshop)
+python3 suite.py 7 6 --strict-gaps --small-screens-warn            # every new workshop: the audit gaps fail instead of warning ("The audit gaps")
+python3 suite.py 7 6 --matrix --strict-gaps --small-screens-warn   # the same with the matrix; findings of tablet-size cells only warn
 python3 suite.py 4 2 --only walk,zoom --theme light
 python3 suite.py 4 2 --deck /path/outside/scratch42.html --only walk --theme light   # a deck built with --out or --scratch
 ```
@@ -172,12 +183,43 @@ logs and the sheets a step needs into `workshop/artifacts/NN/` (text logs; JPEG 
 | `BUDGET` | registry `budget` | timing |
 | `KEYS_CFG`, `EXTRAS_CFG` | registry `keys_cfg`, `extras_cfg` | keys, extras |
 | `MATRIX` | `0`, or `1` with `--matrix` (or `MATRIX=1`) | zoom |
+| `STRICT_GAPS` | `0`, or `1` with `--strict-gaps` (or `STRICT_GAPS=1`) | walk, zoom (the audit gaps: warnings, or failures with `1`) |
+| `SMALL_SCREENS_WARN` | `0`, or `1` with `--small-screens-warn` (or `SMALL_SCREENS_WARN=1`) | zoom (every finding of a tablet- or phone-size matrix cell is a warning) |
 | `SLIDES` | registry `extra_slides` (`first,last`) | units, cycle |
 | `XCHECK` | registry `matrix`, `blueprint` (`section`, `next`, `form`, `teks_rows`), `mentions`, `file`, `checks`, `periods`; `unit<U>/blueprint.html`; `<out>/walk-light.json` | xcheck |
 | `EMPTY_MAX` | your environment if set; else `1` for walk and layout on a scratch deck; else the default (one third) | walk, layout |
 
 Run one audit by hand with the same variables, for example
 `DECK=$PWD/../../unit4/slides-4-2.html OUT=<scratchpad>/o DECKNAME=slides-4-2.html node audits/layout.js light`.
+
+### The audit gaps (walk capture time, zoom bare text)
+Two checks were added after the decks up to 8.1 were merged (`workshop/reports/kit-audit-gaps.md` lists what they find on every
+registered deck). By default they print `WARN … [gap A]` or `WARN … [gap B]` lines and the audit's verdict stays what it was
+(`PASS (N gap warnings)`); with `--strict-gaps` (`STRICT_GAPS=1`) they fail. **Every new workshop runs its suites with `--strict-gaps --small-screens-warn`**
+(both: the gaps fail at laptop and projector sizes, and only warn in tablet-size matrix cells; the teacher's rule below).
+- **A, the walk's capture time.** After each press the walk waits the old 1,100 ms (the floor), then until the slide is at rest: no
+  `canvasSim` tween under way on a visible host (test-time instrumentation of `Deck.canvasSim`, as the layout audit's; the runtime is
+  not changed), no lesson play controller running or waiting (an animation's own `playing()`), and no finite CSS animation or
+  transition on the slide (a running timer's bar excepted). A live stage counts as at rest once its tween has ended. A frame still
+  playing 6 s after the press (the ceiling) is shot as it is and named (`not at rest 6 s after the press`; its contact-sheet cell
+  reads NOT AT REST). A frame busy at the floor is also measured there, so the old verdict stands; a check that fails at rest only is
+  a gap A finding. `walk-<theme>.json` gives each press its `settle` (ms from the press to the shot) and, at the ceiling, `busy`.
+- **B, bare text in a re-flowed zoom.** In every re-flowed state of the main pass and of every matrix cell, each visible text node of
+  the clone is measured line by line (`Range.getClientRects()`): a line past the slide's edge, or out of the zoomed unit's box
+  sideways, by more than 2 px is named with slide, frame, unit, cell (`main 1920x1080@1` or `<viewport>@<scale>`), its first words
+  and how far it runs. The element checks see boxes only, so a `nowrap` line (or one joined by no-break spaces) inside a box could
+  run off the screen unseen (7.4's slide 22 in its step 02).
+- **Screen classes** (the teacher's rule: the decks run on a laptop and a projector; tablet sizes matter little, phone sizes not at
+  all). Each matrix cell has a class in `zoom-<theme>.json` and on its verdict line: projector 1920 x 1080 (and the main pass),
+  laptop 1366 x 768 and 1536 x 864, tablet 1024 x 768, phone under 760 px wide (the deck's scrolling page; no cell is one); the
+  device scale factor does not change it. `--small-screens-warn` (`SMALL_SCREENS_WARN=1`) makes every finding of a tablet or phone
+  cell a `WARN … [small screen: tablet]` line, never a failure; the cells themselves are unchanged. 1024 x 768 stays a tablet,
+  though it is also XGA, the size of some older projectors. To count it as a projector (a room with an XGA projector), make
+  `screenClass` in `audits/zoom.js` return `'projector'` for it first, e.g. `(w,h)=>w===1024&&h===768?'projector':w<760?…`; its three
+  cells then fail under `--strict-gaps --small-screens-warn` like the other projector cells.
+- **Fixtures**: `python3 audits/fixtures/run.py [--matrix]` builds the two fixture decks outside the repo and runs the walk and the
+  zoom audit on them (6 cases with `--matrix`); `--before <rev>` runs the audits of an older revision instead (`--before d2ceda2`,
+  main before the gaps were closed: the four gap cases fail, the control passes).
 
 ### The overlap check (layout audit)
 RULES.md sections 3 and 11: nothing visible may overlap on any frame, in either theme. `node audits/layout.js [light|dark]` (default
@@ -340,6 +382,12 @@ XCHECK='[{"lesson": "3.1", "blueprint": "../../unit3/blueprint.html", "section":
 XCHECK='[{"lesson": "8.1", "blueprint": "../../unit8/blueprint.html", "section": "l81", "next": "l82", "form": "unit6",
   "teks_rows": {"C.11(A)": ["8.1.1", "8.1.2", "8.1.3", "8.1.4"]}, "objectives": ["8.1.1", "8.1.2", "8.1.3", "8.1.4"]}]' \
   node audits/xcheck.js --dry          # the same for 8.1 (Unit 8 decks use the Unit 6 form; each lesson adds its deck line, Slides cells and matrix cells after its gate)
+XCHECK='[{"lesson": "8.2", "blueprint": "../../unit8/blueprint.html", "section": "l82", "next": "l83", "form": "unit6",
+  "teks_rows": {"C.11(B)": ["8.2.1", "8.2.2", "8.2.3", "8.2.4"]}, "objectives": ["8.2.1", "8.2.2", "8.2.3", "8.2.4"]}]' \
+  node audits/xcheck.js --dry          # the same for 8.2 (its C.11(B) electrolytes row)
+XCHECK='[{"lesson": "8.3", "blueprint": "../../unit8/blueprint.html", "section": "l83", "next": "l84", "form": "unit6",
+  "teks_rows": {"C.11(B)": ["8.3.1", "8.3.3"], "C.11(C)": ["8.3.2", "8.3.4"]}, "objectives": ["8.3.1", "8.3.2", "8.3.3", "8.3.4"]}]' \
+  node audits/xcheck.js --dry          # the same for 8.3
 ```
 
 ## registry.json
