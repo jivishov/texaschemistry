@@ -1585,10 +1585,10 @@ function buildTransfer(g,S,R,zoneTop,cx){const X=S.X,sc=S.sc;
       for(let lift=0;lift<=220;lift+=10){S.segs[i-1]={kind:k,lift,h0:[h0.x,h0.y],h1:[h1.x,h1.y]};f=segFacts(S,i-1);if(f.hGap>=8){best=lift;break}}
       S.segs[i-1]={kind:k,lift:best,h0:[h0.x,h0.y],h1:[h1.x,h1.y]};f=segFacts(S,i-1);peak=Math.max(peak,f.vPeak)});
     return {xL,xR,peak}};
-  /* d: as wide as the room allows (the left column's drift included), narrowed in 10 px steps until every glide peaks at 396 px/s or
-     less (6.1's cap of 400) */
+  /* d: as wide as the room allows (the left column's drift included), narrowed in 10 px steps until every glide's estimated peak is
+     390 px/s or less (6.1's cap of 400; the estimate runs up to 3% under the bench's measured peak on a curved path, fix round 01a) */
   let d=Math.max(need,S.keys.some(flight)?R.W-2*Math.max(colL+drift,colR):Math.min(780,R.W-colL-colR)),pos=build(d);
-  while(pos.peak>396&&d>need){d=Math.max(need,d-10);pos=build(d)}
+  while(pos.peak>390&&d>need){d=Math.max(need,d-10);pos=build(d)}
   const {xL,xR}=pos;
   /* the arrow's curve (the pass's path) and the badges */
   const pi=S.keys.indexOf('pass');S.arc=pi>0?S.segs[pi-1]:null;

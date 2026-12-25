@@ -48,7 +48,7 @@ Five animations, 44 stages, no live stage; every move is a scripted tween. The d
 Host sizes: slides 6 to 18 use the full-width band layout (`b11`, host 1472 × 687 px); slide 2 is 1472 × 489, slide 3 1472 × 435,
 slide 13's picture 1472 × 412, slide 19's left column 835 × 599. Scale in the pass scenes: 6.1's `K3` (0.968 px per pm; a hydrogen 60
 px across, O 128, N 137, C 147, F 110, Cl 197, Na 321, Ba 416 px), one scale on every slide; the equation size is the largest of 56,
-52, 48, 46, 44 px that fits the room on one line (56 on slides 8, 11, 12, 13, 16, 18 and on 15 after the side room; 46 on slide 9; 44
+52, 48, 46, 44 px (then 42, 40) that fits the room on one line (56 on slides 8, 11, 12, 13, 16, 18 and on 15 after the side room; 46 on slide 9; 44
 for `hf/start` beside the side column; 52 and 48 on slide 19).
 
 | Animation | Stages (move, ms) | What it shows | Slides |
@@ -56,7 +56,7 @@ for `hf/start` beside the side column; 52 and 48 on slide 19).
 | `catch` (3) | still, pass (1600), back (1600) | two figures 700 px apart, the ball (80 px, `--e`); tags "has the ball", "gave the ball"/"took the ball", "took it back"/"gave it back"; no caption | 2 |
 | `cloud` (4) | bottles, gases (2000), cloud (1500), solid (1500) | a fume hood, the two open bottles (concentrated hydrochloric acid, concentrated ammonia solution), the gases as dashed wisps, the white cloud where they meet, the white solid on the floor; caption "A teacher demonstration in a fume hood only." | 3 |
 | `tests` (5) | two, blue (1200), red (1200), zinc (1200), carb (1200) | two beakers, solution 1 and 2; a blue strip turns red in 1 ("acidic"), a red strip turns blue in 2 ("basic"), zinc bubbles ("hydrogen gas"), a carbonate chip in a fresh beaker ("carbon dioxide gas"); the strips hang ready from `two`; caption "A drawing of a lab test. The teacher prepares every solution." | 6 |
-| `lamp` (4) | acid, base (2000), sugar (2000), ions (900) | the conductivity tester over three beakers; the bulb's state above it ("bulb lights", "bulb stays dark"); `ions`: three 124 px close-ups (H₃O⁺ and Cl⁻; Na⁺ and OH⁻; whole sugar molecules); caption "A drawing of a conductivity tester." until `ions`, then "A drawing. Ions carry the current; whole molecules do not." | 7 |
+| `lamp` (4) | acid, base (2000), sugar (2000), ions (900) | the conductivity tester over three beakers; the bulb's state above it ("bulb lights", "bulb stays dark"); `ions`: three 300 px close-ups (H₃O⁺ and Cl⁻; Na⁺ and OH⁻, 124 px ions side by side, each charge badge touching its own ion from above; whole sugar molecules); caption "A drawing of a conductivity tester." until `ions`, then "A drawing. Ions carry the current; whole molecules do not." | 7 |
 | `pass` (28) | hcl: start, pass (2000), ions (800) | HCl(g) + H₂O(l) → H₃O⁺(aq) + Cl⁻(aq); products "hydronium ion", "chloride ion" | 8 |
 | | naoh: crystal, apart (1500) | NaOH(s) → Na⁺(aq) + OH⁻(aq); a 2 × 2 cluster, then the ions apart on a `--water` panel | 8 |
 | | ba: start, apart (1500) | Ba(OH)₂(s) → Ba²⁺(aq) + 2OH⁻(aq); one unit, then Ba²⁺ and two OH⁻ on `--water`, "2 OH⁻" (`--an`) | 9 |
@@ -75,7 +75,8 @@ conjugate tags and brackets only on `hf/pairs`, `hco3/pass` and `mea/pass`.
 0.3 s, then plays on; a scene change, a slide's first frame, Back and reduced motion draw the end state at once. Every move rests for its
 first 6% (under 1 px at 150 ms), then eases: the flights (pass, back) and the `solid` and `apart` moves cruise (a smootherstep rise over
 25% of the time, steady, a smootherstep fall: peak 1.33 times the mean), every other move a quintic smootherstep. Particle spacing is
-searched so that the H⁺ never exceeds 396 px/s on any 1/60 s; its path lifts just enough to clear every sphere it is not bonded to by 8
+searched so that each glide's estimated peak is 390 px/s or less (the bench measures every sphere at 400 px/s or less on any 1/60 s;
+the estimate runs up to 3% under the measure on a curved path, so 396 was too close: fix round 01a); its path lifts just enough to clear every sphere it is not bonded to by 8
 px. Donor and acceptor turn as rigid bodies to the product shapes; NH₃/NH₄⁺, CH₃NH₂/CH₃NH₃⁺ and HCO₃⁻/CO₃²⁻ hold fixed turns (`TURN`,
 found by an orientation search so no hydrogen hides behind its N, C or O). In `ions` the products drift apart (the left one 120 px).
 Tags leave in the first 15% and arrive in the last 15% of a move; labels vanish by 2% and return after 98%; badges ride with their
@@ -183,6 +184,20 @@ state symbols out of check stems and options short, and let the stem step back o
 `<span class="term">` (8.3's markup), so the bank is not read as one long sentence. A zoomed text unit must fill 60% of the screen at
 most x2.2: a caption or a card of two or three words fails (slide 7's first caption and slide 13's thread got a longer line). A table
 whose cells stack (`display:block`) needs a cell max width (1420 px on slide 19, in the 1600 px slide) so a long row still zooms inside the 60 px margins.
+
+Lessons of review 01 (fix round 01a):
+- **A canvas equation must fit its canvas, and its panel.** The pass scenes cache each scene's layout (`passScene`); a layout measured
+  before the web font has loaded keeps the fallback font's widths (wider spaces), so the equation drawn later was wider than its room
+  and cut at both edges (slide 15's side room, opened by hash or after a fast walk). The cache key now holds the font's metrics
+  (`fontKey`), so a scene is laid out again once DM Sans has loaded; the size list ends at 42 and 40 px for a room where 44 does not fit
+  (letters 40 px, subscripts, charges and state symbols 36). `chem.js` asserts every drawn equation 8 px or more inside its panel on
+  every placed frame, with its drawn width equal to a fresh measure (narrowest 17 px, slide 8). The layout audit does not see canvas
+  text cut by a panel that is narrower than its canvas: check it in the lesson's own audit.
+- **Text wrap and superscripts.** `.slide{text-wrap-style:pretty}` and `balance` for captions, cap rows, rule cards and check stems
+  (8.2's rule) leave no one-word last line. A wrapping block that holds a superscript or a subscript keeps 1.3 lines
+  (`#stage .slide …:has(sup)`, above the slides' own line heights; one-line table cells and the exit ticket's one-line starters keep
+  theirs, and a word bank is excluded so its chips do not grow); a word-bank chip that holds a superscript raises it .3em and has 9 px
+  above it, 7 px below a subscript. Check with the review's DOM scan (`workshop/artifacts/01-review/textscan.js`): 0 hits.
 
 ## The teacher's screen rule
 
