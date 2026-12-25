@@ -1,7 +1,7 @@
-turn: teacher
-step: teacher gate (2.3): deck built (step 01 and fix round 01a) and accepted by the orchestrator's review; the final step 02 and the merge wait for the managing session's word
-waiting_for: the managing session (the teacher's word): gate verdict, then "run the final step" and later "merge"
-resume: read workshop/ASSIGNMENT.md, then the GATE MESSAGE below; plan workshop/plan/2-3.md (revision 2); reviews workshop/reviews/01-bench-2-3.md, 01-deck-2-3.md, 01a-fix-2-3.md
+turn: orchestrator
+step: 02 (2.3): the teacher accepted the gate (no deck changes); main e92ceec2 merged into the branch (2d0f8d5f); brief 02 written; the implementer runs the final step
+waiting_for: implementer 02 (in-session agent); then review 02, FINAL.md and the merge into main (released by the teacher's reply, item 2, if the final suite passes and review 02 accepts it)
+resume: read workshop/ASSIGNMENT.md, the GATE MESSAGE below, the teacher's reply in Steps, and workshop/briefs/02-final-2-3.md; the implementer's progress is in workshop/artifacts/02/progress.md and its "[implementer] 02" commits
 
 ## Workshop 2.3 (Average atomic mass)
 
@@ -14,7 +14,16 @@ resume: read workshop/ASSIGNMENT.md, then the GATE MESSAGE below; plan workshop/
 ### Steps
 - **00, 2026-12-25:** setup (this section, ASSIGNMENT.md); lesson sheet `lessons/2-3.md`; plan revision 1, then the fidelity review (own pass and an independent read-only reviewer) and revision 2 (15 changes, listed at the end of plan section 6).
 - **01, 2026-12-25:** brief `briefs/01-deck-2-3.md`. The implementer (in-session, effort xhigh) built the bench (b7d05114); bench review `reviews/01-bench-2-3.md`: the drawings were accepted, four labels moved (3ff63c3e). Then the deck (b9e48928, ef692b65). Deck review `reviews/01-deck-2-3.md`: accepted with six text fixes.
-- **01a, 2026-12-25:** brief `briefs/01a-fix-2-3.md`; fixes in 0543b206; review `reviews/01a-fix-2-3.md`: accepted.
+- **01a, 2026-12-25:** brief `briefs/01a-fix-2-3.md`; fixes in 0543b206; review `reviews/01a-fix-2-3.md`: accepted. Teacher gate written (4326a44a).
+- **Teacher's reply, 2026-12-25 19:25 UTC** (the managing session, in essentials):
+  - "accept. Run the final step. No changes to the deck (md5 5869256e27cef0334d5c8ce315d6b900)."
+  - It recomputed the numbers (27 / 12 = 2.25; 35.4529 u and 3,544.81 u / 100; 24.3051 u; 10.811 u; 63.55 u; the plain mean 35.97 u; 7,576 and 2,424): "All correct."
+  - "Judgment calls 1 to 9 stand"; "Open item 2 (single words on last lines) stays as it is."
+  - Item 1: step 02 as listed, final suite `--theme both --matrix --strict-gaps --small-screens-warn`; the handoff notes the nowrap gap for the kit's owner.
+  - Item 2: merge into main after step 02 without a further gate if the final suite passes and own review accepts it; first merge main into the branch, keep every entry once, rebuild every deck, `--no-ff`; if main moved, repeat.
+  - Item 3: after the merge, record the merge commit, deck md5, final suite and post-gate changes here and in FINAL.md, push, end the turn.
+  - Item 4: the shell rules for every agent; no send_message or send_later.
+- **02, 2026-12-25:** main e92ceec2 (decks 8.5, 9.1, 11.1, 3.2) merged into the branch as 2d0f8d5f. Conflicts: registry.json (33 entries, each once, 2.3 last), log.md (every line kept), ASSIGNMENT.md and status.md (2.3's). `build.py --all`: 33 decks byte-identical. Brief `briefs/02-final-2-3.md`.
 
 ## GATE MESSAGE
 
