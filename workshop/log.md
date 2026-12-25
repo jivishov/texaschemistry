@@ -497,3 +497,4 @@
 2026-12-25 orchestrator merge (3.2): main still 1914f85 (already in the branch); build --all 32 of 32 md5s on 93dae2a; merged --no-ff into main as 18418eb and pushed; deck 2660c64d; final suite 23 of 23; recorded in status.md and FINAL.md.
 2026-12-25 orchestrator 00 (3.3): setup on main e92ceec, branch claude/workshop-unit3-3-3; rejected unit3/slides-3-3.html (25947058) moved unread to unit3/old-slides/; build --all: 32 decks byte-identical; xcheck --dry l33 every item found (three C.5(C) rows); ASSIGNMENT.md and status.md rewritten for 3.3.
 - 2026-12-25 orchestrator 00: lesson sheet and plan 3.3 revision 2 (fidelity review, calls 14 to 23); briefs 01 and 02; step 02 (deck 3.3) started while step 01's suite runs.
+- 2026-12-25 step 01 (teacher's 3.2 fix): suite 23 of 23 both themes with the matrix; review 01 accepted; committed d58ecfd; new 3.2 md5 bd5dacca03b256d8fb71ee3c00f0ebbc.
