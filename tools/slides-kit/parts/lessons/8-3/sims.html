@@ -71,6 +71,7 @@ const chemW=(g,f,px)=>{const ctx=g.ctx;let w=0;const re=/([_^])(\{[^}]*\}|.)/g;l
 const PX=40;
 function chipSize(g,lines,px){px=px||PX;const w=Math.max(...lines.map(L=>L.reduce((a,[t])=>a+tw(g,t,px),0)));return {w:w+36,h:lines.length*(px+6)+14}}
 function chipAt(g,lines,x0,y0,col,o){o=o||{};const px=o.px||PX,{w,h}=chipSize(g,lines,px);g.rrect(x0,y0,w,h,14,o.bg||D.mix(col,g.c('card'),.9),col,3);
+  if(g.mark)g.mark(x0-1.5,y0-1.5,x0+w+1.5,y0+h+1.5,'chip');
   lines.forEach((L,k)=>{const lw=L.reduce((a,[t])=>a+tw(g,t,px),0);let x=x0+(w-lw)/2;const y=y0+10+px/2+3+k*(px+6);L.forEach(([t,c])=>{g.text(t,x,y,px,{align:'left',color:c});x+=tw(g,t,px)})});
   const s=lines.map(L=>L.map(q=>q[0]).join('')).join(' ');said(s);return recL({x0,y0,x1:x0+w,y1:y0+h,w,h},s)}
 /* the smallest primary shape of the last paint, for the 60 px rule */
@@ -116,7 +117,8 @@ function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math
   const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
   wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
   wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
-  const W={circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+  /* mark(): a chip's whole box counts as a label, so no crop slices its edge (the box is a shape to the painter) */
+  const W={mark(x0,y0,x1,y1,s){add(x0,y0,x1,y1,'label',s)},circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
     rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
   const sv=SAID,sr=REC,sc=CTX;SAID=null;REC=null;CTX=ctx;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv;REC=sr;CTX=sc}
   return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}

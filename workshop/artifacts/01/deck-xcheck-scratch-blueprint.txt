@@ -1,0 +1,153 @@
+xcheck on a scratch copy of unit8/blueprint.html with plan section 9's lines (the repo's blueprint unchanged)
+--- dry run (XCHECK_DRY=1)
+xcheck --dry: 8.3, /tmp/claude-0/s/399459348189/scratchpad/xc/blueprint.html, form unit6, section l83 (to l84), no deck
+  deck line: "Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25."
+  section l83: deck 26, checkpoints 20 to 23, predictions 24, exit 24, rating 25
+  objectives: 8.3.1 "6, 7, 12", 8.3.2 "8 to 12, 15", 8.3.3 "16", 8.3.4 "17, 18"
+  matrix: C.11(B) "6, 7, 12, 16", C.11(C) "8 to 12, 15, 17, 18" (2 rows)
+    C.11(B): row "C.11(B) unsaturated, saturated, supersaturated", objectives cell "§8.3.1, §8.3.3"; slides 6, 7, 12, 16; union of 8.3.1, 8.3.3: 6, 7, 12, 16 (equal)
+    C.11(C): row "C.11(C) solid solubility and temperature + C.11(C) gas solubility and temperature", objectives cell "§8.3.2; §8.3.4"; slides 8, 9, 10, 11, 12, 15, 17, 18; union of 8.3.2, 8.3.4: 8, 9, 10, 11, 12, 15, 17, 18 (equal)
+xcheck --dry: every item found; no assertion run against a deck
+--- with the deck (walk-light.json of the full light run)
+  PASS  8.3 blueprint deck line found  (Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.)
+  PASS  8.3 "Deck: 26 slides": deck has 26
+  PASS  8.3 "Checkpoints 20 to 23": the checkpoint routine slide, then three checkpoint slides (titles start with "Checkpoint")  (20 Checkpoint routine, 21 Checkpoint 1, 22 Checkpoint 2, 23 Checkpoint 3)
+  PASS  8.3 "predictions revisited 24, CER exit ticket 24": both are the slide "Predictions and exit ticket"  (24 Predictions and exit ticket)
+  PASS  8.3 "self-rating 25": the slide "Rate your learning"  (25 Rate your learning)
+  PASS  8.3 registry "checks": 11: slides with a check are 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18
+  PASS  8.3 registry "periods" period 1 slides 1 to 13: last period-1 slide is 13, all of 1..13 are period 1
+  PASS  8.3 registry "periods" period 2 slides 14 to 26: first period-2 slide is 14, all of 14..26 are period 2
+  PASS  8.3 objectives table row 8.3.1 found  (slides "6, 7, 12")
+  PASS  8.3.1 → slide 6 (Spoonful after spoonful): exists and carries 8.3.1  (footer "Reading §8.3.1")
+  PASS  8.3.1 → slide 7 (One crystal tells them apart): exists and carries 8.3.1  (footer "Reading §8.3.1")
+  PASS  8.3.1 → slide 12 (Scaling to 100 g of water): exists and carries 8.3.1  (footer "Reading §8.3.1, §8.3.2")
+  PASS  8.3 objectives table row 8.3.2 found  (slides "8 to 12, 15")
+  PASS  8.3.2 → slide 8 (Solubility curves): exists and carries 8.3.2  (footer "Reading §8.3.2")
+  PASS  8.3.2 → slide 9 (Two more curves): exists and carries 8.3.2  (footer "Reading §8.3.2")
+  PASS  8.3.2 → slide 10 (Reading a curve): exists and carries 8.3.2  (footer "Reading §8.3.2")
+  PASS  8.3.2 → slide 11 (A point on the graph): exists and carries 8.3.2  (footer "Reading §8.3.2")
+  PASS  8.3.2 → slide 12 (Scaling to 100 g of water): exists and carries 8.3.2  (footer "Reading §8.3.1, §8.3.2")
+  PASS  8.3.2 → slide 15 (Cooling a saturated solution): exists and carries 8.3.2  (footer "Reading §8.3.2")
+  PASS  8.3 objectives table row 8.3.3 found  (slides "16")
+  PASS  8.3.3 → slide 16 (A hand warmer): exists and carries 8.3.3  (footer "Reading §8.3.3")
+  PASS  8.3 objectives table row 8.3.4 found  (slides "17, 18")
+  PASS  8.3.4 → slide 17 (Oxygen in cold and warm water): exists and carries 8.3.4  (footer "Reading §8.3.4")
+  PASS  8.3.4 → slide 18 (A pond's day and night): exists and carries 8.3.4  (footer "Reading §8.3.4")
+  PASS  8.3 matrix row C.11(B): one row carries "Deck 8.3, slides …" and its objectives cell names 8.3.1, 8.3.3  (1 row; "C.11(B) unsaturated, saturated, supersaturated": "§8.3.1, §8.3.3", slides "6, 7, 12, 16")
+  PASS  8.3 C.11(B) → slide 6 (Spoonful after spoonful): exists and carries one of 8.3.1, 8.3.3  (footer "Reading §8.3.1")
+  PASS  8.3 C.11(B) → slide 7 (One crystal tells them apart): exists and carries one of 8.3.1, 8.3.3  (footer "Reading §8.3.1")
+  PASS  8.3 C.11(B) → slide 12 (Scaling to 100 g of water): exists and carries one of 8.3.1, 8.3.3  (footer "Reading §8.3.1, §8.3.2")
+  PASS  8.3 C.11(B) → slide 16 (A hand warmer): exists and carries one of 8.3.1, 8.3.3  (footer "Reading §8.3.3")
+  PASS  8.3 C.11(B) "slides 6, 7, 12, 16" equal the union of the slides of 8.3.1, 8.3.3  (row 6, 7, 12, 16; union 6, 7, 12, 16)
+  PASS  8.3 matrix row C.11(C): 2 rows carry "Deck 8.3, slides …" and their objectives cells name 8.3.2, 8.3.4  (2 rows; "C.11(C) solid solubility and temperature + C.11(C) gas solubility and temperature": "§8.3.2; §8.3.4", slides "8 to 12, 15, 17, 18")
+  PASS  8.3 C.11(C) → slide 8 (Solubility curves): exists and carries one of 8.3.2, 8.3.4  (footer "Reading §8.3.2")
+  PASS  8.3 C.11(C) → slide 9 (Two more curves): exists and carries one of 8.3.2, 8.3.4  (footer "Reading §8.3.2")
+  PASS  8.3 C.11(C) → slide 10 (Reading a curve): exists and carries one of 8.3.2, 8.3.4  (footer "Reading §8.3.2")
+  PASS  8.3 C.11(C) → slide 11 (A point on the graph): exists and carries one of 8.3.2, 8.3.4  (footer "Reading §8.3.2")
+  PASS  8.3 C.11(C) → slide 12 (Scaling to 100 g of water): exists and carries one of 8.3.2, 8.3.4  (footer "Reading §8.3.1, §8.3.2")
+  PASS  8.3 C.11(C) → slide 15 (Cooling a saturated solution): exists and carries one of 8.3.2, 8.3.4  (footer "Reading §8.3.2")
+  PASS  8.3 C.11(C) → slide 17 (Oxygen in cold and warm water): exists and carries one of 8.3.2, 8.3.4  (footer "Reading §8.3.4")
+  PASS  8.3 C.11(C) → slide 18 (A pond's day and night): exists and carries one of 8.3.2, 8.3.4  (footer "Reading §8.3.4")
+  PASS  8.3 C.11(C) "slides 8 to 12, 15, 17, 18" equal the union of the slides of 8.3.2, 8.3.4  (row 8, 9, 10, 11, 12, 15, 17, 18; union 8, 9, 10, 11, 12, 15, 17, 18)
+  PASS  8.3 rate slide 25: 8.3.1 "Review: 6, 7, 12" are slides that carry 8.3.1 and are in the matrix row (6, 7, 12)  (same set)
+  PASS  8.3 rate slide 25: 8.3.2 "Review: 8 to 12, 15" are slides that carry 8.3.2 and are in the matrix row (8 to 12, 15)  (same set)
+  PASS  8.3 rate slide 25: 8.3.3 "Review: 16" are slides that carry 8.3.3 and are in the matrix row (16)  (same set)
+  PASS  8.3 rate slide 25: 8.3.4 "Review: 17, 18" are slides that carry 8.3.4 and are in the matrix row (17, 18)  (same set)
+  PASS  8.3 s01 mentions slide 3 ("…hat warm water holds less oxygen, which slide 3")  (target: Fish at the surface)
+  PASS  8.3 s01 mentions slide 17 ("…e question, split into three sentences; slides 17 and 18")  (target: Oxygen in cold and warm water)
+  PASS  8.3 s01 mentions slide 18 ("…e question, split into three sentences; slides 17 and 18")  (target: A pond's day and night)
+  PASS  8.3 s01 mentions slide 24 ("…s 17 and 18 answer it; the exit ticket (slide 24")  (target: Predictions and exit ticket)
+  PASS  8.3 s01 mentions slide 1 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: Saturation and solubility curves)
+  PASS  8.3 s01 mentions slide 2 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: A full bus)
+  PASS  8.3 s01 mentions slide 4 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: Predict now)
+  PASS  8.3 s01 mentions slide 5 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: Targets and words)
+  PASS  8.3 s01 mentions slide 6 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: Spoonful after spoonful)
+  PASS  8.3 s01 mentions slide 7 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: One crystal tells them apart)
+  PASS  8.3 s01 mentions slide 8 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: Solubility curves)
+  PASS  8.3 s01 mentions slide 9 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: Two more curves)
+  PASS  8.3 s01 mentions slide 10 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: Reading a curve)
+  PASS  8.3 s01 mentions slide 11 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: A point on the graph)
+  PASS  8.3 s01 mentions slide 12 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: Scaling to 100 g of water)
+  PASS  8.3 s01 mentions slide 13 ("…; 8.6 concentration. Periods. Period 1 (slides 1 to 13")  (target: One picture: where a solution sits)
+  PASS  8.3 s01 mentions slide 14 ("…tion on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26")  (target: Warm-up)
+  PASS  8.3 s01 mentions slide 15 ("…tion on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26")  (target: Cooling a saturated solution)
+  PASS  8.3 s01 mentions slide 16 ("…tion on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26")  (target: A hand warmer)
+  PASS  8.3 s01 mentions slide 19 ("…tion on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26")  (target: Crystals on cooling: I do, we do, you do)
+  PASS  8.3 s01 mentions slide 20 ("…tion on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26")  (target: Checkpoint routine)
+  PASS  8.3 s01 mentions slide 21 ("…tion on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26")  (target: Checkpoint 1)
+  PASS  8.3 s01 mentions slide 22 ("…tion on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26")  (target: Checkpoint 2)
+  PASS  8.3 s01 mentions slide 23 ("…tion on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26")  (target: Checkpoint 3)
+  PASS  8.3 s01 mentions slide 25 ("…tion on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26")  (target: Rate your learning)
+  PASS  8.3 s01 mentions slide 26 ("…tion on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26")  (target: Next)
+  PASS  8.3 s02 mentions slide 6 ("…e same? Take answers and do not sum up; slide 6")  (target: Spoonful after spoonful)
+  PASS  8.3 s03 mentions slide 17 ("…he notebook page. Do not answer it yet: slides 17 and 18")  (target: Oxygen in cold and warm water)
+  PASS  8.3 s03 mentions slide 18 ("…he notebook page. Do not answer it yet: slides 17 and 18")  (target: A pond's day and night)
+  PASS  8.3 s03 mentions slide 24 ("…ides 17 and 18 do, and the exit ticket (slide 24")  (target: Predictions and exit ticket)
+  PASS  8.3 s04 mentions slide 24 ("…onception 4). Keep the three counts for slide 24")  (target: Predictions and exit ticket)
+  PASS  8.3 s04 mentions slide 12 ("…on with extra solid at the bottom.") is slide 12")  (target: Scaling to 100 g of water)
+  PASS  8.3 s04 mentions slide 15 ("…um nitrate can make crystals form.") is slide 15")  (target: Cooling a saturated solution)
+  PASS  8.3 s05 mentions slide 25 ("….3.1 and 8.3.2. They rate themselves on slide 25")  (target: Rate your learning)
+  PASS  8.3 s06 mentions slide 2 ("…Back to the bus on slide 2")  (target: A full bus)
+  PASS  8.3 s07 mentions slide 6 ("…s still leave and join, at equal rates (slide 6")  (target: Spoonful after spoonful)
+  PASS  8.3 s11 mentions slide 7 ("…as saturated, and test with a crystal (slide 7")  (target: One crystal tells them apart)
+  PASS  8.3 s13 mentions slide 6 ("…most that dissolves at one temperature (slide 6")  (target: Spoonful after spoonful)
+  PASS  8.3 s13 mentions slide 2 ("…Nothing stops (slide 6, and the bus on slide 2")  (target: A full bus)
+  PASS  8.3 s13 mentions slide 7 ("…unsaturated, saturated, supersaturated (slide 7")  (target: One crystal tells them apart)
+  PASS  8.3 s13 mentions slide 10 ("…: up from the temperature, then across (slide 10")  (target: Reading a curve)
+  PASS  8.3 s13 mentions slide 11 ("…unsaturated; above it, look for solid (slides 11 and 12")  (target: A point on the graph)
+  PASS  8.3 s13 mentions slide 12 ("…unsaturated; above it, look for solid (slides 11 and 12")  (target: Scaling to 100 g of water)
+  PASS  8.3 s14 mentions slide 6 ("…s retrieve period 1: the bank's u83-r1 (slide 6")  (target: Spoonful after spoonful)
+  PASS  8.3 s14 mentions slide 7 ("…k's u83-r1 (slide 6), the crystal test (slide 7")  (target: One crystal tells them apart)
+  PASS  8.3 s14 mentions slide 11 ("…(slide 7) and a point below its curve (slide 11")  (target: A point on the graph)
+  PASS  8.3 s16 mentions slide 22 ("…and u83-r8 are said here; checkpoint 2 (slide 22")  (target: Checkpoint 2)
+  PASS  8.3 s18 mentions slide 3 ("…. The fish come to the surface. Back to slide 3")  (target: Fish at the surface)
+  PASS  8.3 s18 mentions slide 24 ("…now answered: students will argue it on slide 24")  (target: Predictions and exit ticket)
+  PASS  8.3 s20 mentions slide 21 ("…Routine for slides 21 to 23")  (target: Checkpoint 1)
+  PASS  8.3 s20 mentions slide 22 ("…Routine for slides 21 to 23")  (target: Checkpoint 2)
+  PASS  8.3 s20 mentions slide 23 ("…Routine for slides 21 to 23")  (target: Checkpoint 3)
+  PASS  8.3 s21 mentions slide 6 ("…oud. Ask: what did the counters show on slide 6")  (target: Spoonful after spoonful)
+  PASS  8.3 s22 mentions slide 16 ("…pt aloud. Ask: what did the pouch do on slide 16")  (target: A hand warmer)
+  PASS  8.3 s23 mentions slide 18 ("…what two numbers did the Texas guide on slide 18")  (target: A pond's day and night)
+  PASS  8.3 s24 mentions slide 6 ("…icles leave and join it at equal rates (slide 6")  (target: Spoonful after spoonful)
+  PASS  8.3 s24 mentions slide 4 ("…dicted it. Compare with the counts from slide 4")  (target: Predict now)
+  PASS  8.3 s24 mentions slide 9 ("…(III) sulfate dissolves less when warm (slide 9")  (target: Two more curves)
+  PASS  8.3 s24 mentions slide 17 ("…°C? Answer 3: A, about half: 7.56 mg/L (slide 17")  (target: Oxygen in cold and warm water)
+  PASS  8.3 s24 mentions slide 18 ("…(slide 17), and at night none is made (slide 18")  (target: A pond's day and night)
+  PASS  8.3 every listed mention was found  (60 mentions)
+  PASS  8.3 footer cues "slide N: title": 25 cues, each names the next slide by its number and title
+xcheck: 106 of 106 pass
+--- the scratch blueprint's added lines (diff against unit8/blueprint.html)
+114c114
+<   <div><b>Teach</b><span>Teacher deck of 26 slides in Lesson 8.1; the other lessons' decks come later. Each lesson's bank holds its eight slide items now, so the deck and the reading share one set of checks.</span></div>
+---
+>   <div><b>Teach</b><span>Teacher deck of 26 slides in Lessons 8.1 and 8.3; the other lessons' decks come later. Each lesson's bank holds its eight slide items now, so the deck and the reading share one set of checks.</span></div>
+234c234
+< <thead><tr><th style="width:8%">ID</th><th>Students will</th><th style="width:14%">TEKS</th><th style="width:12%">Reading</th></tr></thead>
+---
+> <thead><tr><th style="width:8%">ID</th><th>Students will</th><th style="width:14%">TEKS</th><th style="width:12%">Reading</th><th style="width:12%">Slides</th></tr></thead>
+236,239c236,239
+< <tr><td>8.3.1</td><td>Describe a saturated solution as a balance between dissolving and crystallizing, and classify a solution as unsaturated, saturated or supersaturated from what an added crystal does.</td><td><span class="tag">C.11(B)</span></td><td>§8.3.1</td></tr>
+< <tr><td>8.3.2</td><td>Read solubility curves to find a solubility, compare substances, classify a solution from its point on the graph, and calculate the mass that crystallizes on cooling.</td><td><span class="tag">C.11(B)</span> <span class="tag">C.11(C)</span> <span class="tag">2(C)</span></td><td>§8.3.2</td></tr>
+< <tr><td>8.3.3</td><td>Explain how a supersaturated solution forms and what happens when it crystallizes, using a sealed hand warmer.</td><td><span class="tag">C.11(B)</span></td><td>§8.3.3</td></tr>
+< <tr><td>8.3.4</td><td>Describe how temperature changes the solubility of a gas, using oxygen data, and explain why fish are stressed in warm, still water.</td><td><span class="tag">C.11(C)</span> <span class="tag">3(A)</span></td><td>§8.3.4</td></tr>
+---
+> <tr><td>8.3.1</td><td>Describe a saturated solution as a balance between dissolving and crystallizing, and classify a solution as unsaturated, saturated or supersaturated from what an added crystal does.</td><td><span class="tag">C.11(B)</span></td><td>§8.3.1</td><td>6, 7, 12</td></tr>
+> <tr><td>8.3.2</td><td>Read solubility curves to find a solubility, compare substances, classify a solution from its point on the graph, and calculate the mass that crystallizes on cooling.</td><td><span class="tag">C.11(B)</span> <span class="tag">C.11(C)</span> <span class="tag">2(C)</span></td><td>§8.3.2</td><td>8 to 12, 15</td></tr>
+> <tr><td>8.3.3</td><td>Explain how a supersaturated solution forms and what happens when it crystallizes, using a sealed hand warmer.</td><td><span class="tag">C.11(B)</span></td><td>§8.3.3</td><td>16</td></tr>
+> <tr><td>8.3.4</td><td>Describe how temperature changes the solubility of a gas, using oxygen data, and explain why fish are stressed in warm, still water.</td><td><span class="tag">C.11(C)</span> <span class="tag">3(A)</span></td><td>§8.3.4</td><td>17, 18</td></tr>
+256c256
+<   <div class="card"><p class="label">Models and missions</p><ul class="small"><li>Models: a saturated solution as particles, leaving and joining a crystal at equal rates; the solubility curves for eleven salts (nine from the CRC, sodium sulfate from USGS Bulletin 717, cerium(III) sulfate from Koppel, 1904) and sugar on its own scale; the curve tool with its beaker; a sealed hand warmer that crystallizes when its disc is clicked; oxygen at five temperatures against the Texas criteria; a pond's oxygen over two days (a simulation from a stated model).</li><li>Reading the curves: six readings from the curve tool</li><li>Saturated or not: 4 cases (a point below, on and above a curve; the crystals that form on cooling)</li><li>Ponds and hand warmers: 4 cases (oxygen at a pond's temperature against the criteria; dawn and afternoon; a hand warmer that does not start; reheating a hand warmer)</li><li>Item bank: 20 items (12 reading, 8 slides)</li></ul></div>
+---
+>   <div class="card"><p class="label">Models and missions</p><ul class="small"><li>Models: a saturated solution as particles, leaving and joining a crystal at equal rates; the solubility curves for eleven salts (nine from the CRC, sodium sulfate from USGS Bulletin 717, cerium(III) sulfate from Koppel, 1904) and sugar on its own scale; the curve tool with its beaker; a sealed hand warmer that crystallizes when its disc is clicked; oxygen at five temperatures against the Texas criteria; a pond's oxygen over two days (a simulation from a stated model).</li><li>Reading the curves: six readings from the curve tool</li><li>Saturated or not: 4 cases (a point below, on and above a curve; the crystals that form on cooling)</li><li>Ponds and hand warmers: 4 cases (oxygen at a pond's temperature against the criteria; dawn and afternoon; a hand warmer that does not start; reheating a hand warmer)</li><li>Item bank: 20 items (12 reading, 8 slides)</li><li>Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.</li></ul></div>
+380,382c380,382
+< <tr><td><span class="tag">C.11(B)</span> unsaturated, saturated, supersaturated</td><td>§8.3.1, §8.3.3</td><td>8.3: Saturated or not, Ponds and hand warmers; 8.4: How much it can hold</td><td>File 4</td></tr>
+< <tr><td><span class="tag">C.11(C)</span> solid solubility and temperature</td><td>§8.3.2</td><td>8.3: Reading the curves, Saturated or not</td><td>File 5</td></tr>
+< <tr><td><span class="tag">C.11(C)</span> gas solubility and temperature</td><td>§8.3.4</td><td>8.3: Ponds and hand warmers</td><td>None</td></tr>
+---
+> <tr><td><span class="tag">C.11(B)</span> unsaturated, saturated, supersaturated</td><td>§8.3.1, §8.3.3</td><td>8.3: Saturated or not, Ponds and hand warmers; 8.4: How much it can hold</td><td>File 4</td><td>Deck 8.3, slides 6, 7, 12, 16</td></tr>
+> <tr><td><span class="tag">C.11(C)</span> solid solubility and temperature</td><td>§8.3.2</td><td>8.3: Reading the curves, Saturated or not</td><td>File 5</td><td>Deck 8.3, slides 8 to 12, 15</td></tr>
+> <tr><td><span class="tag">C.11(C)</span> gas solubility and temperature</td><td>§8.3.4</td><td>8.3: Ponds and hand warmers</td><td>None</td><td>Deck 8.3, slides 17, 18</td></tr>
+390c390
+< <p class="small muted">The Slides column lists the slides of each deck that exists (Lesson 8.1 so far); each lesson's eight slide items are already tagged with their objective IDs.</p>
+---
+> <p class="small muted">The Slides column lists the slides of each deck that exists (Lessons 8.1 and 8.3 so far); each lesson's eight slide items are already tagged with their objective IDs.</p>
