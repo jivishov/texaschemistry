@@ -1,6 +1,6 @@
-turn: teacher (the managing session session_01QHCxikrnbo4yQrit3GAVzQ)
-step: gate (8.6): deck f5d3bc6b built and accepted by own review (reviews 01 and 01a); the final step waits for the teacher's word
-waiting_for: the managing session's reply to the GATE MESSAGE
+turn: implementer (in-session agent)
+step: 02 (8.6): gate accepted by the managing session (no changes); main merged in (c7a0b135); brief 02 issued (final step); then merge prep and the merge, no further gate
+waiting_for: nothing
 resume: read workshop/ASSIGNMENT.md, then this file's newest section; the plan is workshop/plan/8-6.md
 
 ## Workshop 8.6 (Molarity and dilution)
