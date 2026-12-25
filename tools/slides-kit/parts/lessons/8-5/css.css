@@ -1,0 +1,51 @@
+/* ===== Lesson 8.5 deck only (inserted into the shared head at build time); rules copied from parts/lessons/8-3/css.css (css-83) where
+   marked, ids adapted; the rest new for 8.5 ===== */
+/* Unit 8 tokens (docs/handoff-8-1.md, the Unit 8 color code), css-81 lines 6 and 7 byte for byte: fills, never text colors, always
+   with a word: the solvent and the solute. The dark theme's --e as css-81 (from 8.3 dissolved oxygen in mg/L, a concentration) */
+:root{--solvent:#d6eaf6;--solute:#f6e3c0;--npliq:#ecebe4;--ethanol:#e6dcf3;--oil:#efcf5a;--mud:#a9805a;--rock:#c9c4b6}
+:root[data-theme="dark"]{--solvent:#1d3f52;--solute:#54431f;--npliq:#34382f;--ethanol:#40345a;--oil:#8f7420;--mud:#5e442c;--rock:#46463f;--e:#cc99ff}
+/* --temp as css-83 (7.1's token) for "25 °C" only. New in 8.5 (plan 8-5 section 3): --ppt, one neutral gray for every solid that forms
+   (precipitate, scum, scale), a fill, never text, always with an --ink edge of 3 px or more and the word "solid" or the state (s) near
+   it; against EL.Ag #a9b0ba light ΔE 21.2 (CIE76), 18.3 (CIEDE2000), dark 19.0, 16.2; the --ink edge on it 3.24 : 1 light, 3.41 : 1
+   dark. --pbi2, lead(II) iodide's yellow on the well plate (the page's #e8c21a), the only colored solid, never text */
+:root{--temp:#b05500;--ppt:#7a7a7a;--pbi2:#e8c21a}
+:root[data-theme="dark"]{--temp:#ff9a52;--ppt:#808080;--pbi2:#e8c21a}
+/* wide concept slides (css-83): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption (34 px)
+   under them. b<C><M>: C caption-row lines and M model-caption lines; b13 new in 8.5 (slide 18's soap: three model lines) */
+.t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}.t-concept.wide .ptrow.b11{height:106px}
+.t-concept.wide .ptrow.b12{height:150px}.t-concept.wide .ptrow.b21{height:168px}.t-concept.wide .ptrow.b22{height:210px}
+.t-concept.wide .ptrow.b13{height:194px}.t-concept.wide .ptrow.b23{height:256px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack,.ptrow>.capgrp>.stack{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+/* a frame's caption rows stand one under another (the shared .stack overlays its children) (css-83) */
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow .caprow.c40{font-size:40px}
+.ptrow sup{top:-.35em}
+.ptrow>.simcap.blk:not(.on),.capgrp>.simcap.blk:not(.on){display:none}.ptrow>.capgrp{display:flex;flex-direction:column;gap:2px}
+/* the model caption outside the canvas, 34 px (css-83) */
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+/* a big card over a wide slide's picture area (css-83) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+/* slide 3 (t-launch): the room above its caption band (css-83) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* slide 2 (t-hook): the lines over the picture's band (css-83) */
+.t-hook .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}
+/* slide 19 (t-example): the picture 58%, the column 42% (css-83) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w58.yd>.body{grid-template-columns:minmax(0,1fr)}.t-example.w58.yd .leftcol{display:none}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 13 (t-summary tfill): the picture and its caption in the left column, the chain of five steps, then the write card, in a 540 px
+   column right (css-83) */
+.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}
+.s13l{display:flex;flex-direction:column;min-width:0;min-height:0}.s13l>.pcol{flex:1 1 auto}
+.s13r{display:flex;flex-direction:column;min-width:0;min-height:0}.s13r>.blk:not(.on){display:none}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep) (css-83) */
+.gapk{white-space:nowrap}
+.nw{white-space:nowrap}
