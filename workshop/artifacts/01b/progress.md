@@ -20,5 +20,9 @@ Started 20:49 UTC. Time box 1 h (to about 21:49 UTC).
   runs 2 + 2 + 3 (a 6-track grid, chips span 3 or 2; 4 + 3 had dropped its zoom from 2.10 to 1.23); zoomed chips nowrap.
   Final deck 246e4ac5673ff6e13181698c3f071418. `<scratch>/run2.sh` (frames, zorph light and dark, suite2, orphan12x, nowrap12)
   started about 21:44; its log `<scratch>/run2.txt`. Then `arts.sh sheets` (point it at suite2), xc12 on suite2, report.
+- Checkpoint 2 pushed (3dde454b). On 246e4ac5: frames 193 of 193 (13.9's pixel is shot noise; `fcmp2.txt`); zorph light and dark
+  2 findings each, only 1.0 u2; rebuild27 27 of 27. 21:56 suite2 running.
+- 22:35 final: suite2 22 of 23 (xcheck the same 18 lines), xc12 100 of 100, orphan12x 0 of 1120, nowrap12 no flag; zoom shots of
+  the final deck (11) in `zoom/`, zoom sheets in `deck/`; report `workshop/reports/01b-fix-1-2.md`. State: done, final commit next.
 - (earlier) 21:15 checkpoint commit; suite running to `<scratch>/suite` (started about 21:13). Next: xc12 on its walk, orphan12x, nowrap12,
   `arts.sh sheets`, report.
