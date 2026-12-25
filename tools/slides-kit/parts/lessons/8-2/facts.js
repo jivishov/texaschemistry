@@ -77,9 +77,9 @@ const NUM=[['s03','They differ by more than 10,000 times.',W.seaOverDist>10000],
   ['s19','0.200 mol × 2 = 0.400 mol Na⁺',agrees(W.wedo.Na,'0.400')],['s19','K₃PO₄(s) → 3K⁺(aq) + PO₄³⁻(aq): 4 ions',ions('K3PO4')===4&&charge('K3PO4')===0],['s19','0.30 mol × 2 = 0.60 mol Cl⁻',agrees(W.yd.Cl,'0.60')],
   ['s19','Al³⁺: 0.300 mol. SO₄²⁻: 0.450 mol. In all 0.750 mol',agrees(W.yd.Al,'0.300')&&agrees(W.yd.SO4,'0.450')&&agrees(W.yd.all,'0.750')],
   ['s23','At 20 °C, 5% acetic acid reads 1.2 mS/cm. More dilute salt water reads 8.2.',D.crc20.ac5.mS===1.2&&D.crc20.nacl.mS===8.2&&D.crc20.nacl.M<D.crc20.ac5.M],
-  ['s24','Pure water reads about 0.055 µS/cm.',D.pure===0.055],['s24','At 20 °C, dilute KCl read 1.28 mS/cm. Concentrated acetic acid read 1.5.',D.kcl20.mS===1.28&&D.crc20.ac10.mS===1.5],
+  ['s24','Pure water is calculated to read about 0.055 µS/cm.',D.pure===0.055],['s24','At 20 °C, dilute KCl read 1.28 mS/cm. Concentrated acetic acid read 1.5.',D.kcl20.mS===1.28&&D.crc20.ac10.mS===1.5],
   ['s24','Distilled water reads about 1 µS/cm',Math.round(D.distilled)===1],['s24','Seawater reads about 53,100 µS/cm',D.sea===53100]];
-const CAP={scale:'Each gridline is ten times the one before. Tap water’s range gives no temperature.',
+const CAP={scale:'Each gridline is ten times the one before. The tap water range has no stated temperature.',
   cellIons:'A model. Water molecules are left out, and the voltage is held steady. Atom colors show the element, not the charge.',
   cellSugar:'A model. Water molecules are left out. Sugar molecules have no charge.',atoms:'Atom colors show the element, not the charge.',
   cellPure:'A sketch. Water molecules have no overall charge.',dissoc:'A sketch, not to scale. Water molecules are left out. Atom colors show the element, not the charge.',
@@ -104,8 +104,8 @@ S('meter','sugar','sugar water: about 1 µS/cm; no salt reading yet',m=>has(m,'a
 S('meter','salt','0.100 M sodium chloride: 10.7 mS/cm',m=>has(m,'10.7 mS/cm','0.100 M sodium','chloride')&&agrees(W.uS107,'10,700'));
 /* scale: the rows on the log axis */
 const sc=(m,n)=>{const x=X(m);if(!x.rows||x.rows.length!==n)return false;const pos=v=>x.x0+x.dec*(Math.log10(v)+2);
-  return m.gridRatio===10&&x.grid.every((g,i)=>near(g,pos(Math.pow(10,i-2)),.01))&&x.rows.every(r=>(r.v==null||near(r.x,pos(r.v),2))&&(r.lo==null||near(r.xlo,pos(r.lo),2)&&near(r.xhi,pos(r.hi),2)))&&m.caption===CAP.scale};
-S('scale','low','rows 1 and 2 at 0.055 and 1.1 on the log axis (2 px); no tap water yet',m=>sc(m,2)&&has(m,'pure water (calculated)','distilled water')&&none(m,/tap|Goliad/));
+  return m.gridRatio===10&&x.grid.every((g,i)=>near(g,pos(Math.pow(10,i-2)),.01))&&x.rows.every(r=>(r.v==null||near(r.x,pos(r.v),2))&&(r.lo==null||near(r.xlo,pos(r.lo),2)&&near(r.xhi,pos(r.hi),2)))&&m.caption===CAP.scale&&x.titleGap>=24};
+S('scale','low','rows 1 and 2 at 0.055 and 1.1 on the log axis (2 px); no tap water yet; the axis title 24 px or more clear of the 0.01 label',m=>sc(m,2)&&has(m,'pure water (calculated)','distilled water')&&none(m,/tap|Goliad/));
 S('scale','natural','and tap water 50 to 800, Goliad 1,160 on 701 to 1,420',m=>sc(m,4)&&has(m,'tap water','river at Goliad')&&none(m,/sodium|seawater/));
 S('scale','high','and 0.100 M sodium chloride 10,700 and seawater 53,100',m=>sc(m,6)&&has(m,'0.100 M sodium chloride','seawater (computed)')&&eq(m.values,[0.055,1.1,[50,800],1160,10700,53100]));
 /* cell: which way each ion moves, the electrons in the wires */
@@ -121,7 +121,7 @@ S('cell','sugar','switched on, five sugar molecules, no charge, nothing moves, n
 S('cell','solid/still','the slab of 4 x 2 ions, switched off, nothing moves (the prediction stands)',m=>!m.switch&&cell(m,false,false)&&X(m).ions.length===8&&none(m,/held|molten/)&&m.caption===CAP.atoms);
 S('cell','solid','switched on, no ion moves, "solid salt: each ion held in place"; no melt yet',m=>m.switch&&cell(m,false,false)&&has(m,'solid salt: each ion held in place')&&none(m,/molten/)&&m.caption===CAP.atoms);
 S('cell','molten','molten salt at 807 °C, 3.60 S/cm, each ion toward its plate, the electrons in the wires',m=>m.switch&&cell(m,true,true)&&has(m,'molten sodium chloride, 807 °C','3.60 S/cm')&&m.liquid==='molten'&&m.caption===CAP.cellIons);
-S('cell','pure','pure water, switched on, twelve water molecules, no ions, "about 2 in a billion molecules form ions"',m=>m.switch&&m.water===12&&X(m).waters===12&&!(X(m).ions||[]).length&&!(X(m).electrons||[]).length&&has(m,'about 2 in a billion molecules form ions')&&m.caption===CAP.cellPure);
+S('cell','pure','pure water, switched on, eight water molecules 24 px or more apart (atom to atom) inside the tank, no ions, "about 2 in a billion molecules form ions"',m=>m.switch&&m.water===8&&X(m).waters===8&&X(m).waterGap&&X(m).waterGap.gap>=24&&X(m).waterGap.inside&&!(X(m).ions||[]).length&&!(X(m).electrons||[]).length&&has(m,'about 2 in a billion molecules form ions')&&m.caption===CAP.cellPure);
 /* dissoc: ions per unit, atoms, charges, moles */
 const dsum=m=>eq(m.perUnit,{NaCl:2,CaCl2:3,Na2SO4:3})&&eq(m.atoms,{NaCl:2,CaCl2:3,Na2SO4:7})&&eq(m.charge,{NaCl:0,CaCl2:0,Na2SO4:0})&&eq(m.molTotal,{NaCl:2,CaCl2:3})&&m.ratio===1.5&&m.caption===CAP.dissoc
   &&ions('NaCl')===2&&ions('CaCl2')===3&&ions('Na2SO4')===3&&charge('NaCl')===0&&charge('CaCl2')===0&&charge('Na2SO4')===0;

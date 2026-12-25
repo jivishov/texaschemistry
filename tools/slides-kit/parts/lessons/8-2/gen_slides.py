@@ -51,7 +51,10 @@ def nb_text(t):
     t = re.sub(r'(\S) ([÷×−+=→]) ([\d(A-Z])', r'\1&nbsp;\2&nbsp;\3', t)
     t = re.sub(r'(?<![\w&;.])([aAI]) (?=[\w(])', r'\1&nbsp;', t)
     t = re.sub(r'\babout (\d)', r'about&nbsp;\1', t)
+    for k in TAILS: t = t.replace(k, k.replace(' ', '&nbsp;'))
     return t
+# fix round 01a (R1): where the pretty wrap still leaves one word alone on a block's last line, its last words are joined
+TAILS = ['weak one\'s.', 'weak electrolyte?', 'does it give?', 'NaCl give?', 'Three ions.']
 def sup_text(t):
     t = re.sub(f'[{SUPD}]+', lambda m: '<sup>' + m.group(0).translate(str.maketrans(SUPD, '0123456789+−')) + '</sup>', t)
     t = re.sub(f'[{SUBD}]+', lambda m: '<sub>' + m.group(0).translate(str.maketrans(SUBD, '0123456789')) + '</sub>', t)
@@ -681,7 +684,7 @@ S.append(checkpoint('s22','Checkpoint 2','Objective 8.2.3',
   '"two particles, like NaCl" (' + mis(5) + ') and "Cl₂⁻", one ion of two atoms'))
 S.append(checkpoint('s23','Checkpoint 3','Objective 8.2.4',
   'A student says a strong electrolyte is a concentrated solution. Use the data to explain the error.',
-  'Read the question. What do "strong" and "concentrated" each tell?',
+  'Read the question. What do “strong” and “concentrated” each tell?',
   [f'Strong means {GAP} of the substance forms ions.',f'Concentrated means {GAP} of it is in each liter.',f'At 20 °C, 5% acetic acid reads {GAP} mS/cm. More dilute salt water reads {GAP}.'],
   ['all or almost all','a small fraction','much','1.2','8.2'],
   ['what fraction forms ions?','how much is in each liter?','both readings, with the unit?'],
@@ -697,7 +700,7 @@ BANK24 = ['moving ions','electrons','few ions','many dissolved ions','charges','
 S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit ticket','Objectives 8.2.1 to 8.2.4',f'''    <div class="stack">
       <div class="phaseA" id="s24-A" data-label="answers">
         <div class="stack">
-{pa('s24-p1',1,Q1,'B',QO[1],'Pure water reads about 0.055 µS/cm. Its few ions barely conduct.','answer 1')}
+{pa('s24-p1',1,Q1,'B',QO[1],'Pure water is calculated to read about 0.055 µS/cm. Its few ions barely conduct.','answer 1')}
 {pa('s24-p2',2,Q2,'A',QO[0],EQ('CaCl₂(s) → Ca²⁺(aq) + 2Cl⁻(aq)') + ': three ions.','answer 2')}
 {pa('s24-p3',3,Q3,'B',QO[1],'At 20 °C, dilute KCl read 1.28 mS/cm. Concentrated acetic acid read 1.5.','answer 3')}
         </div>

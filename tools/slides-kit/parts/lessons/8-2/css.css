@@ -142,3 +142,7 @@
 .mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
 .t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
+/* fix round 01a: no last line of one word (R1): Chromium's pretty wrap on all slide text, balanced lines in the captions and the rule
+   cards; the exit ticket's bank keeps 12 px between "Word bank:" and its first chip, as the other banks (R7) */
+.slide{text-wrap-style:pretty}.slide .caprow,.slide .simcap,.slide .card.rule p.big{text-wrap-style:balance}
+.t-exit .bank b{margin-right:8px}

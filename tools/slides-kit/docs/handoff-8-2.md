@@ -51,7 +51,7 @@ As in 8.1, no stage runs live: every stage is a still picture, and a change of s
 - `sugar`: sugar water, about 1 µS/cm.
 - `salt`: 0.100 M sodium chloride, 10.7 mS/cm.
 
-**`scale`** (slide 8; caption "Each gridline is ten times the one before. Tap water's range gives no temperature.")
+**`scale`** (slide 8; caption "Each gridline is ten times the one before. The tap water range has no stated temperature."; the axis title "reading in µS/cm, at 25 °C" stands right-aligned 48 px clear of the "0.01" label)
 - `low`: rows for pure water (calculated) 0.055 and distilled water 1.1 on a ten-times axis.
 - `natural`: and tap water 50 to 800 (a range bar), the river at Goliad 1,160.
 - `high`: and 0.100 M sodium chloride 10,700, seawater (computed) 53,100.
@@ -62,7 +62,7 @@ As in 8.1, no stage runs live: every stage is a still picture, and a change of s
 - `sugar`: switched on, five sugar molecules with no charge; nothing moves, no electrons.
 - `solid/still`, `solid`: a slab of 4 × 2 ions; switched on, no ion moves, "solid salt: each ion held in place".
 - `molten`: molten salt at 807 °C, 3.60 S/cm; each ion toward its plate, the electrons in the wires.
-- `pure`: pure water switched on, twelve water molecules, no ions; "about 2 in a billion molecules form ions".
+- `pure`: pure water switched on, eight water molecules four by two, each a bent O with its two H and a clear gap (24 px or more) to the next molecule, no ions; "about 2 in a billion molecules form ions".
 
 **`dissoc`** (slides 11, 12, 15 and 19, in a water pool; caption "A sketch, not to scale. Water molecules are left out." and "Atom colors show the element, not the charge.")
 - `nacl/unit`, `nacl/apart`: one Na⁺ and one Cl⁻ touching, "one formula unit, NaCl"; then apart, "2 ions".
@@ -126,6 +126,9 @@ Every number is the page's: `facts.js` reads `unit8/lesson-8-2.html`, its text a
 13. **No ellipsis character** anywhere (code comments included), and no "..." in text; the runtime's spread syntax is code, not text.
 14. **Equations at zoom.** A dissociation equation in one no-wrap span ran past its card and its option box at zoom (slide 12's "Finish it" card and option C), and the zoom audit does not see it. `EQ()` now makes each side of the arrow its own no-wrap span: at full size the equation stands on one line; on a narrow zoom the products go to the next line, right after "→". Look at every equation on the zoom sheets.
 15. **Tags on predict frames.** The footer's section tag shows on every frame, predict frames included: keep it neutral where the slide asks a prediction ("Conduction" on slides 9 and 10, not "Ions carry the current", plan call 5).
+16. **No last line of one word.** `css.css` sets `text-wrap-style: pretty` on the slide and `balance` on the captions and the rule cards (Chromium 159 supports both); where a block still ends on one word, its last words are joined with `&nbsp;` (`TAILS` in `gen_slides.py`). The review's scan of every frame (a block's last line of one word, or two words of 8 characters at most) then finds only table cells and the rating row. Never smaller type.
+17. **Axis titles.** A two-line axis title right-aligned beside the tick labels reads as one line with the first label ("at 25 °C 0.01"): keep it 24 px or more clear (48 px here); `facts.js` checks the gap on all three stages.
+18. **Packed molecules.** A greedy fill of twelve flat waters in the tank put H atoms against other molecules' O; eight molecules on a 4 x 2 grid, each centered in its cell and turned in turn down and up, keep 24 px or more between molecules (`facts.js` checks the gap and that each atom is in the tank).
 
 ## Rendered (step 01)
 
