@@ -411,8 +411,8 @@ sim85('tubes',['shake/still','shake','amounts'],{'shake/still':{gone:0,am:0},sha
         u.push([uni(rb(x-10,yT,w+20,th),nl),'the '+T.name+' tube'])});
       /* the shelf's front, over the tubes: each tube passes through its hole */
       g.rrect(rx0,shelf,rx1-rx0,18,4,rk,ink,3);
-      /* 25 °C */
-      const tch=chipAt(g,[[['25 °C',g.c('temp')]]],R.x1-tc.w-4,yT+th/2-tc.h/2,g.c('temp'));u.push([tch,'25 °C']);
+      /* 25 °C: --temp text on a --card fill (5.07 : 1 light; the default 10% --temp tint gave 4.42), the edge --temp (brief 02) */
+      const tch=chipAt(g,[[['25 °C',g.c('temp')]]],R.x1-tc.w-4,yT+th/2-tc.h/2,g.c('temp'),{bg:g.c('card')});u.push([tch,'25 °C']);
       return {u,geo:{view:yBase>yC?'tall':'short',tubes:geoT,chip:{x0:r2(tch.x0)},rack:{x0:r2(rx0),x1:r2(rx1),shelf:[r2(shelf),r2(shelf+18)],base:r2(yBase)}}}};
     let cur=null;
     fade(g,vis(1-p.am),()=>{const v=pic(R.y1-24);if(p.am<.5)cur=v});
@@ -660,7 +660,9 @@ function soapIon(g,x,y,st){const c=g.ctx,ink=g.c('ink'),R0=36;
   c.beginPath();c.moveTo(x,y+8);c.lineTo(x-13,y-10);c.moveTo(x,y+8);c.lineTo(x+13,y-10);c.lineWidth=5;c.strokeStyle=ink;c.stroke();
   disc(x-13,y-10,11,EL.O);disc(x+13,y-10,11,EL.O);disc(x,y+8,11,EL.C);
   /* the charge on top of its own head, over the two O: its 44 px box 2 px above the ring (39 px from the head's centre) */
-  const sb=lab(g,'−',x,y-R0-3-SOAP.q-22,{px:44,color:ink});
+  /* with a halo of the water (6 px): unseen on the water, it keeps the mark at 11.2 : 1 (9.6 dark) where it lies on a clump's --ppt
+     patch, where --ink on --ppt alone is 3.2 (brief 02: text 4.5 : 1) */
+  const sb=lab(g,'−',x,y-R0-3-SOAP.q-22,{px:44,color:ink,halo:6,haloColor:g.c('solvent')});
   return {box:uni(rb(x-R0-3,y-R0-3,2*R0+6,2*R0+6+SOAP.tail*SOAP.seg),sb),q:sb,tail:pts.map(q=>[r2(q[0]),r2(q[1])])}}
 sim85('hard',['soft','hard/still','hard','heat/still','heat'],
   {soft:{ca:0,j:0,t:4},'hard/still':{ca:1,j:0,t:4},hard:{ca:1,j:1,t:4},'heat/still':{ca:1,j:1,t:4},heat:{ca:1,j:1,t:16}},
