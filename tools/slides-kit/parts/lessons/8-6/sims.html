@@ -1,0 +1,677 @@
+<script>
+/* ===== Animations for Lesson 8.6, Molarity and dilution (workshop/plan/8-6.md revision 2, section 4). Seven animations, 46 stages:
+   pail 4, wells 2, bench 12, flask 10, ions 7, dil 4, serial 7. Each is a Deck.sim over Deck.canvasSim with named stages, wrapped by
+   sim86 (8.3's sim83, renamed, its contract unchanged). Every stage is one still picture; a change of stage is one eased tween of
+   1,000 ms or less, so nothing runs on its own and no stage is live. Reduced motion shows the end picture of each stage. What leaves
+   fades out over the first 45% of the tween and what arrives fades in over the last 45%; between two scenes the old picture fades out
+   and the new one fades in the same way.
+   Unit 8 color code (docs/handoff-8-1.md, plan 8-6 section 3): concentration (M, mg/L) --e, moles --accent, mass and the balance
+   display --warm, volume --ink, °C --temp, the ions --cat and --an, water --solvent, grains and crystals --solute with an --ink edge,
+   a solution's tint --conc mixed from --solvent (a code: every tinted picture's caption says so), the hook's dye --dye. Labels 36 px or
+   more (tick labels included), primary shapes 60 px or more, everything 12 px or more inside its panel.
+   Glassware is drawn from its parts: every wall has a thickness (an outer and an inner outline with the glass between them); a
+   volumetric flask's bulb and neck are one outline, its one mark on the neck; a pipette is a tube with a bulb and a tapered tip, always
+   with its filler (a rubber bulb) on top. Each object's geometry is recorded in meta().cur.geo, so the bench (scratch-check.js) and the
+   deck check (chem.js) can test that every drawing makes physical sense (plan section 4, "Physical sense").
+   Helpers copied from parts/lessons/8-3/sims.html (its drawing helpers, the room, the panel, the dry render, fitCrops with chipAt's
+   mark, enclose, apart) and adapted; lessons never import each other. ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+const NB='\u00a0';
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;   /* the runtime's ease (02-runtime), for the crossfades */
+/* what leaves fades out by 45% of a tween, what arrives fades in from 55%: v is 1 on the stage that shows the part, 0 where it is gone */
+const vis=v=>clamp((v-.55)/.45,0,1);
+
+/* ---------- lesson data: workshop/lessons/8-6.md, "Data the deck may use"; no other numbers ---------- */
+const MM={KCl:74.55,KNO3:101.10,MgSO4_7H2O:246.47,MgSO4:120.36,NaCl:58.44};          // g/mol, the course's molar masses
+const KG={nacl:58.44,water:1000,rho:1.03621};                                            // §8.6.2: g, g, g/mL at 25 °C (USGS Bulletin 1421-C)
+const F86={stock:1000,v1:10.0,flask:100,mid:100,std:[1.00,2.00,4.00],take:[1.00,2.00,4.00]};   // fluoride (mg/L, mL): EPA 9214 5.8, 5.9; the course's standards
+const fix=(v,dp)=>(Math.round(v*Math.pow(10,dp)+1e-9)/Math.pow(10,dp)).toFixed(dp);
+/* the numbers each stage prints, recomputed (meta: the bench and chem.js test them against facts.js) */
+const N={m1:0.250/0.5000,m4mol:7.46/MM.KCl,m4M:7.46/MM.KCl/0.2500,m7mol:0.150*0.2500,m7g:0.150*0.2500*MM.KNO3,
+  hydmol:0.0500*0.2500,hydg:0.0500*0.2500*MM.MgSO4_7H2O,hydA:0.0500*0.2500*MM.MgSO4,liter:1.00/1.000,half:0.500/0.5000,
+  kgMass:KG.nacl+KG.water,kgmL:(KG.nacl+KG.water)/KG.rho,kgM:1.000/1.021,dilM:2.00*25.00/500.0,dilF:500.0/25.00,dilW:500.0-25.00};
+
+/* ---------- drawing helpers (8.3's) ---------- */
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+let SAID=null,REC=null;   // the canvas texts, and the label boxes, lines and geometry of the last paint (meta: the bench's checks)
+const said=s=>{if(SAID)SAID.push(String(s))};
+const recL=(b,s)=>{if(REC&&b&&g_alpha()>.01)REC.labels.push({x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,s:String(s)});return b};
+const recP=(pts,w,kind,id)=>{if(REC&&pts.length>1&&g_alpha()>.01)REC.lines.push({pts:pts.map(q=>[Math.round(q[0]*100)/100,Math.round(q[1]*100)/100]),w,kind,id:id||null})};
+let CTX=null;const g_alpha=()=>CTX?CTX.globalAlpha:1;
+/* an object's geometry, recorded when it is seen */
+const geo=o=>{if(REC&&g_alpha()>.01)REC.geo.push(JSON.parse(JSON.stringify(o)));return o};
+/* a formula as read: KNO_3 -> KNO₃, SO_4^{2−} -> SO₄²⁻ */
+const SUB='₀₁₂₃₄₅₆₇₈₉',SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','−':'⁻'};
+const uc=f=>String(f).replace(/_(\{[^}]*\}|.)/g,(m,a)=>a.replace(/[{}]/g,'').replace(/\d/g,d=>SUB[d])).replace(/\^(\{[^}]*\}|.)/g,(m,a)=>a.replace(/[{}]/g,'').split('').map(c=>SUP[c]||c).join(''));
+/* a label (36 px, --muted unless o.color), centred on y; returns its em box as the layout audit records it */
+function lab(g,s,x,y,o){o=o||{};const px=o.px||36,w=tw(g,s,px,o.wt),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2;
+  g.text(String(s),x,y,px,{align:al,color:o.color||g.c('muted'),wt:o.wt,halo:o.halo,haloColor:o.haloColor});said(s);return recL({x0,x1:x0+w,y0:y-px/2,y1:y+px/2,w,h:px},s)}
+const chemW=(g,f,px)=>{const ctx=g.ctx;let w=0;const re=/([_^])(\{[^}]*\}|.)/g;let i=0,m;const runs=[];while((m=re.exec(f))){if(m.index>i)runs.push([f.slice(i,m.index),0]);runs.push([m[2].replace(/[{}]/g,''),1]);i=re.lastIndex}if(i<f.length)runs.push([f.slice(i),0]);
+  runs.forEach(([t,k])=>{ctx.font='700 '+(k?Math.round(px*.7):px)+'px '+SANS;w+=ctx.measureText(t).width});return w};
+/* text in parts [text, color, chem]: a part with chem set is drawn by g.chem (subscripts, charges) */
+const pw=(g,q,px)=>q[2]?chemW(g,q[0],px):tw(g,q[0],px);
+const ptxt=L=>L.map(q=>q[2]?uc(q[0]):q[0]).join('');
+function drawParts(g,L,x,y,px){L.forEach(q=>{if(q[2])x+=g.chem(q[0],x,y,px,{align:'left',color:q[1]});else{g.text(q[0],x,y,px,{align:'left',color:q[1]});x+=tw(g,q[0],px)}})}
+/* a label in parts, centred (or o.align) on x */
+function runs(g,L,x,y,o){o=o||{};const px=o.px||36,w=L.reduce((a,q)=>a+pw(g,q,px),0),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2;
+  drawParts(g,L,x0,y,px);const s=ptxt(L);said(s);return recL({x0,x1:x0+w,y0:y-px/2,y1:y+px/2,w,h:px},s)}
+/* a chip: its text in parts, in a rounded box edged in col (the box holds the em box with 18 px to spare each side); lines: one or
+   more part lists, one under another */
+const PX=40;
+function chipSize(g,lines,px){px=px||PX;const w=Math.max(...lines.map(L=>L.reduce((a,q)=>a+pw(g,q,px),0)));return {w:w+36,h:lines.length*(px+6)+14}}
+function chipAt(g,lines,x0,y0,col,o){o=o||{};const px=o.px||PX,{w,h}=chipSize(g,lines,px);g.rrect(x0,y0,w,h,14,o.bg||D.mix(col,g.c('card'),.9),col,3);
+  if(g.mark)g.mark(x0-1.5,y0-1.5,x0+w+1.5,y0+h+1.5,'chip');
+  lines.forEach((L,k)=>{const lw=L.reduce((a,q)=>a+pw(g,q,px),0);drawParts(g,L,x0+(w-lw)/2,y0+10+px/2+3+k*(px+6),px)});
+  const s=lines.map(ptxt).join(' ');said(s);return recL({x0,y0,x1:x0+w,y1:y0+h,w,h},s)}
+/* a chip centred on cx with its top at y0; a chip with its left edge at x0 and its middle at cy */
+const chipC=(g,lines,cx,y0,col,o)=>{const s=chipSize(g,lines,(o||{}).px);return chipAt(g,lines,cx-s.w/2,y0,col,o)};
+const chipL=(g,lines,x0,cy,col,o)=>{const s=chipSize(g,lines,(o||{}).px);return chipAt(g,lines,x0,cy-s.h/2,col,o)};
+/* the smallest primary shape of the last paint, for the 60 px rule */
+function stats(){let m=Infinity,n=0;return {reset(){m=Infinity;n=0},add(d){n++;if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null},get n(){return n}}}
+/* a straight arrow; an arrow along a polyline (its head at the last point); each recorded as a line for the label check */
+function arrow(g,x0,y0,x1,y1,col,lw,hd,id){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=hd||20;g.line(x0,y0,x1-Math.cos(a)*L*.7,y1-Math.sin(a)*L*.7,col,lw);
+  const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill();
+  recP([[x0,y0],[x1,y1]],lw,'arrow',id)}
+function polyArrow(g,pts,col,lw,id){lw=lw||5;for(let i=1;i<pts.length-1;i++)g.line(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],col,lw);const n=pts.length;
+  const a=pts[n-2],b=pts[n-1];const c=g.ctx,sv=REC;REC=null;arrow(g,a[0],a[1],b[0],b[1],col,lw,20);REC=sv;recP(pts,lw,'arrow',id)}
+/* a curved arrow round (cx, cy): an arc of radius r from angle a0 to a1, its head at a1 */
+function arcArrow(g,cx,cy,r,a0,a1,col,lw,id){lw=lw||6;const c=g.ctx,dir=a1>a0?1:-1;c.beginPath();c.arc(cx,cy,r,a0,a1-dir*.12,dir<0);c.lineWidth=lw;c.strokeStyle=col;c.lineCap='round';c.stroke();
+  const x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1),t=a1+dir*Math.PI/2,L=22;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(t-.45),y1-L*Math.sin(t-.45));c.lineTo(x1-L*Math.cos(t+.45),y1-L*Math.sin(t+.45));c.closePath();c.fillStyle=col;c.fill();
+  const pts=[];for(let i=0;i<=12;i++){const a=a0+(a1-a0)*i/12;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}recP(pts,lw,'arrow',id)}
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+/* wrap a label into lines no wider than maxW (36 px) */
+function wrap(g,s,maxW,px){px=px||36;const out=[];let cur='';s.split(' ').forEach(x=>{const n=cur?cur+' '+x:x;if(tw(g,n,px)<=maxW)cur=n;else{if(cur)out.push(cur);cur=x}});if(cur)out.push(cur);return out}
+/* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre (sims-55) */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni=(...bs)=>{bs=bs.filter(Boolean);return {x0:Math.min(...bs.map(b=>b.x0)),y0:Math.min(...bs.map(b=>b.y0)),x1:Math.max(...bs.map(b=>b.x1)),y1:Math.max(...bs.map(b=>b.y1))}};
+const rb=(x,y,w,h)=>({x0:x,y0:y,x1:x+w,y1:y+h});
+/* the room an animation has (6.6's room()): the whole host, or on a wide slide the host left of its side column (.sidecol) and above
+   its band (.ptrow), whichever the frame shows; everything is drawn 12 px or more inside the panel's border (x0 = 16) */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
+  if(host.closest('.sidecol'))mode='col';
+  else if(host.classList.contains('blk')&&!shown(host)){}
+  else if(par){const side=par.querySelector(':scope>.sidecol'),bands=[...par.querySelectorAll(':scope>.ptrow')].filter(shown);
+    if(shown(side)){w=I.w-side.offsetWidth-32;mode='side'}
+    if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight));mode=mode==='side'?'side+band':'band'}}
+  return {w,h,mode,x0:16,y0:16,x1:w-16,y1:h-16,W:w-32,H:h-32}}
+function panel(g,R){g.rrect(3,3,R.w-6,R.h-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+const pfill=g=>D.mix(g.c('card'),g.c('slide'),.5);
+/* the caption lines in the band under a picture: p.simcap[data-cap=host id][data-k=i] get the text of line i */
+function captions(host,lines){const sl=host.closest('.slide');if(!sl)return;sl.querySelectorAll('[data-cap="'+host.id+'"]').forEach(p=>{const k=+p.dataset.k||0;p.textContent=lines[k]||''})}
+/* what the painter draws at a stage, as boxes in host px (6.6's drawn(): a dry render, labels at the context's fillText with the font
+   in use, every other fill and stroke a 'path' box), for the crops */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  /* mark(): a chip's whole box counts as a label, so no crop slices its edge (the box is a shape to the painter) */
+  const W={mark(x0,y0,x1,y1,s){add(x0,y0,x1,y1,'label',s)},circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID,sr=REC,sc=CTX;SAID=null;REC=null;CTX=ctx;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv;REC=sr;CTX=sc}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it (6.6's enclose) */
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+/* no two units start at one corner (the runtime's sameUnit) */
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+/* the crop of a canvas unit (8.1's fitCrops as 8.3 copies it, unchanged): never slices a label; a neighbour's shape an edge cuts is
+   left out where it can be; then the unit gets its pad, given times the zoom the runtime will use; no two units start at one corner. */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+
+/* ---------- the wrapper every animation uses (8.3's sim83, renamed; it also records the objects' geometry) ----------
+   paint(g, p, I, R, st) draws a stage's picture in room R (its panel is already drawn), reports its primary shapes with st.add(px) and
+   returns its zoom sub-units as a list of [box, label] pairs. cap(stage) gives the caption lines of the band; facts(stage) the meta()
+   facts; scene(stage) names the picture a stage belongs to: between stages of two scenes the old picture fades out over the first 45%
+   of the tween and the new one fades in over the last 45% (each drawn with its own stage's numbers). dur: ms per stage, 1,000 or less. */
+function sim86(name,stages,params,paint,o){o=o||{};
+  D.sim(name,function(host){
+    const st=stats(),P={};stages.forEach(s=>P[s]=Object.assign({},params[s]));let last={},U0=[],capOf=null;
+    if(o.cap)captions(host,o.cap(stages[0]));
+    function draw(g,p,I){st.reset();const sd=[],rc={labels:[],lines:[],geo:[]};SAID=sd;REC=rc;CTX=g.ctx;const R=room(host,I);panel(g,R);
+      const k=I.k==null?1:I.k,cross=!!(o.scene&&k<1&&I.from&&I.from!==I.stage&&o.scene(I.from)!==o.scene(I.stage));let U=[];
+      try{if(cross){const e=ease(k);fade(g,1-clamp(e/.45,0,1),()=>paint(g,Object.assign({},P[I.from]),Object.assign({},I,{stage:I.from,k:1}),R,st));
+          fade(g,clamp((e-.55)/.45,0,1),()=>{U=paint(g,Object.assign({},P[I.stage]),Object.assign({},I,{k:1}),R,st)||[]})}
+        else U=paint(g,p,I,R,st)||[]}finally{SAID=null;REC=null;CTX=null}
+      if(!I.dry&&g.ctx.canvas.parentNode===host&&o.cap&&capOf!==I.stage){capOf=I.stage;captions(host,o.cap(I.stage))}
+      U0=U;if(!I.dry)last={stage:I.stage,k,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],Rb:{x0:R.x0,y0:R.y0,x1:R.x1,y1:R.y1},texts:sd.slice(),minShape:st.min,shapes:st.n,labels:rc.labels,lines:rc.lines,geo:rc.geo}}
+    const boxes=(p,I)=>drawn(draw,p,Object.assign({},I));
+    const span=(B,R)=>{if(!B.length)return null;const u=uni(...B);return {x0:Math.max(R.x0,u.x0),y0:Math.max(R.y0,u.y0),x1:Math.min(R.x1,u.x1),y1:Math.min(R.y1,u.y1)}};
+    const dur=s=>typeof o.dur==='object'?o.dur[s]:o.dur||700;
+    return D.canvasSim(host,{stages,params:P,draw,dur:o.dur||700,
+      bounds:(p,I)=>{const u=span(boxes(p,I),room(host,I));return u?{x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}:null},
+      units:(p,I)=>{const B=boxes(p,I),U=U0.filter(Boolean).map(([b,l])=>ub(b,l,8));return fitCrops(apart(enclose(U,B)),B,host)},
+      meta:(p,s,I)=>{let fits=null,nofit=null;if(I&&I.w&&I.h){const R=room(host,I),B=boxes(p,Object.assign({stage:s},I));const out=B.filter(b=>!(b.t==='path'||b.x0>=R.x0-1&&b.y0>=R.y0-1&&b.x1<=R.x1+1&&b.y1<=R.y1+1));fits=!out.length;nofit=out.slice(0,4).map(b=>({t:b.t,s:b.s,x0:Math.round(b.x0),y0:Math.round(b.y0),x1:Math.round(b.x1),y1:Math.round(b.y1)}))}
+        return Object.assign({stage:s,live:false,dur:dur(s),caption:o.cap?o.cap(s).filter(Boolean).join(' '):null},o.facts?o.facts(s,p,last.stage===s?last:null):{},{cur:last.stage===s?Object.assign({},last,{fits,nofit}):null})}})})}
+
+/* ---------- 8.6's glassware and objects ----------
+   Each draws itself and returns (and records, through geo) its geometry: the outer and inner outlines, the base, the rim, the level.
+   The glass between the two outlines is a pale tint; the inside of an empty vessel the panel's own fill. */
+const GLASS=g=>D.mix(g.c('card'),g.c('line'),.6);
+const tint=(g,s)=>s<=0?g.c('solvent'):D.mix(g.c('solvent'),g.c('conc'),clamp(s,0,1));
+/* the serial chain's tints: from 1 mg/L (0.25) to 1,000 mg/L (1), even steps for even factors, so the five read in order */
+const tintC=c=>.25+.75*Math.log10(c)/3;
+/* a label beside a straight arrow from a0 to a1, centred off its middle on the side above it, gap px clear of the line */
+function alongLab(g,s,a0,a1,gap){const dx=a1[0]-a0[0],dy=a1[1]-a0[1],L=Math.hypot(dx,dy)||1;let nx=dy/L,ny=-dx/L;if(ny>0){nx=-nx;ny=-ny}
+  const w=tw(g,s,36),D0=w/2*Math.abs(nx)+18*Math.abs(ny)+gap+2.5;return lab(g,s,(a0[0]+a1[0])/2+nx*D0,(a0[1]+a1[1])/2+ny*D0,{color:g.c('ink')})}
+const dyed=(g,s)=>s<=0?g.c('solvent'):D.mix(g.c('solvent'),g.c('dye'),clamp(s,0,1));
+const benchLine=(g,R,y)=>{g.line(R.x0+4,y,R.x1-4,y,g.c('ink'),4);return geo({kind:'bench',y,x0:R.x0+4,x1:R.x1-4})};
+/* the inner volume (px³) up to the mark of a vflask of bulb radius rb, taken as a solid of revolution: the inner sphere, less the cap
+   its flat foot cuts off, plus the neck's cylinder from the bulb up to the mark (the same sizes vflask draws) */
+function fvol(rb){const t=Math.max(5,Math.round(rb*.055)),nw=Math.max(44,Math.round(rb*.36)),nwi=nw-2*t,rbi=rb-t,yc=-rb*.82,yBi=-t;
+  const yJ=yc-Math.sqrt(rb*rb-nw*nw/4),yJi=yc-Math.sqrt(rbi*rbi-nwi*nwi/4),nl=rb*1.45,yMark=yJ-nl+nl*.36,hc=rbi-(yBi-yc);
+  return 4/3*Math.PI*rbi**3-Math.PI*hc*hc*(3*rbi-hc)/3+Math.PI*(nwi/2)**2*(yJi-yMark)}
+/* the volume (px³) below a level y in a vflask of geometry G (vflask's level inputs), as a solid of revolution; and atFrac(fr), a level
+   function for vflask's o.level: the level that leaves fr of the volume up to the mark (a flask that has given some of its contents away) */
+function vbelow(G,y){const r=G.rbi,P=(a,b)=>Math.PI*(r*r*(b-a)-((b-G.yc)**3-(a-G.yc)**3)/3);
+  return y>=G.yJi?P(y,G.yBi):P(G.yJi,G.yBi)+Math.PI*(G.nwi/2)**2*(G.yJi-y)}
+const atFrac=fr=>G=>{if(fr>=1)return G.yMark;const V=fr*vbelow(G,G.yMark);let a=G.yMark,b=G.yBi;for(let i=0;i<50;i++){const m=(a+b)/2;if(vbelow(G,m)>V)a=m;else b=m}return (a+b)/2};
+/* a volumetric flask standing on yB: a round bulb (radius rb) with a flat foot, a long neck, one mark on the neck. o.level: the y of the
+   liquid's lowest point (in the neck, the meniscus curves down to it); o.fill its color; o.print the volume printed on the bulb (on a
+   white patch, as real flasks carry it); o.stopper. The neck is 0.36 of the bulb's radius wide (44 px or more), 1.45 of it long; the
+   mark 0.36 of the way down the neck. */
+function vflask(g,id,cx,yB,rb,o,st){o=o||{};const c=g.ctx,ink=g.c('ink');
+  const t=Math.max(5,Math.round(rb*.055)),nw=Math.max(44,Math.round(rb*.36)),nwi=nw-2*t,yc=yB-rb*.82,rbi=rb-t,yBi=yB-t;
+  const yJ=yc-Math.sqrt(rb*rb-nw*nw/4),yJi=yc-Math.sqrt(rbi*rbi-nwi*nwi/4),nl=rb*1.45,yTop=yJ-nl,yMark=Math.round(yTop+nl*.36);
+  const shape=(r,h,yb)=>{const hb=Math.sqrt(r*r-(yb-yc)*(yb-yc)),yj=yc-Math.sqrt(r*r-h*h);
+    c.moveTo(cx-h,yTop);c.lineTo(cx-h,yj);c.arc(cx,yc,r,Math.atan2(yj-yc,-h),Math.atan2(yb-yc,-hb),true);c.lineTo(cx+hb,yb);c.arc(cx,yc,r,Math.atan2(yb-yc,hb),Math.atan2(yj-yc,h),true);c.lineTo(cx+h,yTop)};
+  c.save();c.beginPath();shape(rb,nw/2,yB);c.closePath();c.fillStyle=GLASS(g);c.fill();c.restore();
+  c.save();c.beginPath();shape(rbi,nwi/2,yBi);c.closePath();c.fillStyle=pfill(g);c.fill();c.clip();
+  const G0={yTop,yMark,yJ,yJi,yc,yBi,rb,rbi,nwi},lv0=typeof o.level==='function'?o.level(G0):o.level;
+  const lv=lv0!=null&&o.fill&&lv0<yBi-1?Math.max(lv0,yTop+6):null,inNeck=lv!=null&&lv<yJi,m=inNeck?Math.min(7,nwi*.2):0;
+  if(lv!=null){c.beginPath();if(inNeck){c.moveTo(cx-rb-2,lv-m);c.lineTo(cx-nwi/2-1,lv-m);c.quadraticCurveTo(cx,lv+m,cx+nwi/2+1,lv-m);c.lineTo(cx+rb+2,lv-m)}else{c.moveTo(cx-rb-2,lv);c.lineTo(cx+rb+2,lv)}
+    c.lineTo(cx+rb+2,yB+2);c.lineTo(cx-rb-2,yB+2);c.closePath();c.fillStyle=o.fill;c.fill();
+    c.beginPath();if(inNeck){c.moveTo(cx-nwi/2-1,lv-m);c.quadraticCurveTo(cx,lv+m,cx+nwi/2+1,lv-m)}else{c.moveTo(cx-rb,lv);c.lineTo(cx+rb,lv)}c.lineWidth=2;c.strokeStyle=ink;c.stroke()}
+  c.restore();
+  c.save();c.lineJoin='round';c.beginPath();shape(rb,nw/2,yB);c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.beginPath();shape(rbi,nwi/2,yBi);c.lineWidth=2;c.stroke();c.restore();
+  g.line(cx-nw/2,yTop,cx-nwi/2,yTop,ink,3);g.line(cx+nwi/2,yTop,cx+nw/2,yTop,ink,3);
+  g.line(cx-nw/2,yMark,cx+nw/2,yMark,ink,3);
+  /* the printed volume on a white patch, low on the bulb (below the half-full level) where it fits inside the inner outline, else a
+     little lower than the centre, else not printed */
+  let pr=null;if(o.print){const pw2=tw(g,o.print,36)+14,fits=py=>{const dy=Math.max(Math.abs(py-14-yc),Math.abs(py+14-yc)),dz=Math.max(Math.abs(py-24-yc),Math.abs(py+24-yc));
+      return rbi*rbi-dy*dy>0&&Math.sqrt(rbi*rbi-dy*dy)>=pw2/2+2&&Math.sqrt(rbi*rbi-dz*dz)>=pw2/2-10+2},py=[yc+rb*.38,yc+rb*.12].find(fits);
+    if(py!=null){g.rrect(cx-pw2/2,py-24,pw2,48,10,g.c('card'),g.c('line'),2);lab(g,o.print,cx,py,{color:ink});pr={x0:cx-pw2/2,x1:cx+pw2/2,y0:py-24,y1:py+24,r:10,s:o.print}}}
+  /* the stopper (o.stopper: its alpha): a ground plug inside the neck's top, its head above the mouth */
+  let sp=null;if(o.stopper>.01)fade(g,o.stopper,()=>{const top=yTop-30,bot=yTop+30;c.save();c.beginPath();c.moveTo(cx-nwi/2+1,yTop-4);c.lineTo(cx+nwi/2-1,yTop-4);c.lineTo(cx+nwi/2-4,bot);c.lineTo(cx-nwi/2+4,bot);c.closePath();
+      c.fillStyle=D.mix(g.c('rock'),g.c('card'),.2);c.fill();c.lineWidth=2;c.strokeStyle=ink;c.stroke();c.restore();g.rrect(cx-nw/2-8,top,nw+16,28,8,D.mix(g.c('rock'),g.c('card'),.2),ink,3);sp={x0:cx-nwi/2+1,x1:cx+nwi/2-1,bot,top,head:{x0:cx-nw/2-8,x1:cx+nw/2+8,y0:top,y1:top+28}}});
+  if(st)st.add(2*rb);
+  return geo({kind:'flask',id,cx,yB,yBi,rb,t,nw,nwi,yc,rbi,yTop,yJ,yJi,yMark,level:lv,men:m,atMark:lv!=null&&Math.abs(lv-yMark)<.5,nominal:o.nominal||null,print:pr,stopper:sp,box:{x0:cx-rb,x1:cx+rb,y0:sp?sp.top:yTop,y1:yB}})}
+/* a volumetric pipette standing vertical at x, its tip at yTip: a tapered tip, a lower tube, the bulb, an upper tube with its mark, and
+   the filler (a rubber bulb, 60 px) on top. o.low: tip to the bulb's foot; o.full: the stock up to the mark, in o.fill */
+function pipette(g,id,x,yTip,o,st){o=o||{};const c=g.ctx,ink=g.c('ink'),tube=14,low=o.low||110,bh=o.bh||60,bw=o.bw||38,up=o.up||30,fr=30;
+  const yB0=yTip-low,yB1=yB0-bh,yT=yB1-up,yMk=yB1-up*.5,yTp=yTip-34,col=yT-12,fcy=col-fr+4;
+  const outer=e=>{c.beginPath();c.moveTo(x-2+e,yTip);c.lineTo(x-tube/2+e,yTp);c.lineTo(x-tube/2+e,yB0);c.bezierCurveTo(x-bw/2+e,yB0-6,x-bw/2+e,yB1+6,x-tube/2+e,yB1);c.lineTo(x-tube/2+e,yT);
+    c.lineTo(x+tube/2-e,yT);c.lineTo(x+tube/2-e,yB1);c.bezierCurveTo(x+bw/2-e,yB1+6,x+bw/2-e,yB0-6,x+tube/2-e,yB0);c.lineTo(x+tube/2-e,yTp);c.lineTo(x+2-e,yTip);c.closePath()};
+  c.save();outer(0);c.fillStyle=GLASS(g);c.fill();outer(4);c.fillStyle=pfill(g);c.fill();
+  if(o.full&&o.fill){outer(4);c.clip();c.fillStyle=o.fill;c.fillRect(x-bw,yMk,2*bw,yTip-yMk+2)}c.restore();
+  c.save();c.lineJoin='round';outer(0);c.lineWidth=2.5;c.strokeStyle=ink;c.stroke();c.restore();
+  g.line(x-tube/2,yMk,x+tube/2,yMk,ink,3);
+  g.rrect(x-11,col,22,14,4,g.c('muted'),ink,2);g.circle(x,fcy,fr,g.c('muted'),ink,3);if(st)st.add(2*fr);
+  return geo({kind:'pipette',id,x,yTip,tipW:4,tube,yB0,yB1,yT,bw,filler:{cx:x,cy:fcy,r:fr},box:{x0:x-fr,x1:x+fr,y0:fcy-fr,y1:yTip}})}
+/* a dropper above a neck: a tube with a tapered tip and a rubber bulb (60 px) on top */
+function dropper(g,id,x,yTip,st){const c=g.ctx,ink=g.c('ink'),w=18,L=70,yT=yTip-L,fr=30,fcy=yT-fr+6;
+  c.save();c.beginPath();c.moveTo(x-3,yTip);c.lineTo(x-w/2,yTip-36);c.lineTo(x-w/2,yT);c.lineTo(x+w/2,yT);c.lineTo(x+w/2,yTip-36);c.lineTo(x+3,yTip);c.closePath();c.fillStyle=GLASS(g);c.fill();c.lineWidth=2.5;c.strokeStyle=ink;c.stroke();c.restore();
+  g.circle(x,fcy,fr,g.c('muted'),ink,3);if(st)st.add(2*fr);
+  return geo({kind:'dropper',id,x,yTip,w,yT,filler:{cx:x,cy:fcy,r:fr},box:{x0:x-fr,x1:x+fr,y0:fcy-fr,y1:yTip}})}
+/* a balance on yB: the body, its display (o.reading in --warm), the pan on a post */
+function balance(g,id,x,yB,w,reading,st){const ink=g.c('ink'),h=110,top=yB-h,panY=top-30;
+  g.rrect(x,top,w,h,16,g.c('card2'),ink,3);g.rrect(x+w*.17,top+22,w*.66,62,10,g.c('card'),ink,2);
+  const L=lab(g,reading,x+w/2,top+53,{px:44,color:g.c('warm')});
+  g.rrect(x+w/2-10,top-18,20,18,3,g.c('metal'),ink,2);g.rrect(x+w/2-115,panY,230,12,6,g.c('metal'),ink,2);if(st)st.add(Math.min(w,h));
+  geo({kind:'balance',id,x0:x,x1:x+w,yB,top,panY,panX0:x+w/2-115,panX1:x+w/2+115,reading,box:{x0:x,x1:x+w,y0:panY,y1:yB}});
+  return {L,box:rb(x,panY,w,yB-panY),pan:{x:x+w/2,y:panY}}}
+/* a weighing boat on a pan: a shallow tray; n grains (or crystals) heaped in it */
+const GR=[[0,0],[1,0],[2,0],[3,0],[4,0],[.5,1],[1.5,1],[2.5,1],[3.5,1],[1,2],[2,2],[3,2],[1.5,3],[2.5,3]];
+function boat(g,id,cx,yPan,n,o){o=o||{};const c=g.ctx,ink=g.c('ink'),wT=150,wB=110,h=34,y0=yPan-h;
+  const s=o.crystal?22:16;const k=Math.min(GR.length,n);for(let i=0;i<k;i++){const [u,v]=GR[i],gx=cx+(u-2)*(s+2),gy=yPan-6-s/2-v*(s-1);g.rrect(gx-s/2,gy-s/2,s,s,o.crystal?4:3,g.c('solute'),ink,2)}
+  c.save();c.beginPath();c.moveTo(cx-wT/2,y0);c.lineTo(cx-wB/2,yPan);c.lineTo(cx+wB/2,yPan);c.lineTo(cx+wT/2,y0);c.lineWidth=4;c.strokeStyle=ink;c.lineJoin='round';c.stroke();c.restore();
+  return geo({kind:'boat',id,cx,x0:cx-wT/2,x1:cx+wT/2,yBottom:yPan,yTop:y0,grains:k,box:{x0:cx-wT/2,x1:cx+wT/2,y0:Math.min(y0,yPan-6-s-3*(s-1)),y1:yPan}})}
+/* an open beaker on yB with a spout; the liquid up to level y; o.lines: a beaker's rough graduation lines (no numbers); o.print */
+function beaker(g,id,x,yB,w,h,lv,fill,o,st){o=o||{};const c=g.ctx,ink=g.c('ink'),t=6,r=18,yT=yB-h;
+  const path=(e,yt)=>{c.beginPath();c.moveTo(x+e,yt);c.lineTo(x+e,yB-r);c.quadraticCurveTo(x+e,yB-e,x+r,yB-e);c.lineTo(x+w-r,yB-e);c.quadraticCurveTo(x+w-e,yB-e,x+w-e,yB-r);c.lineTo(x+w-e,yt)};
+  c.save();path(0,yT);c.closePath();c.fillStyle=GLASS(g);c.fill();path(t,yT);c.closePath();c.fillStyle=pfill(g);c.fill();
+  const L=lv!=null&&fill?Math.max(lv,yT+8):null;if(L!=null){path(t,yT);c.closePath();c.clip();c.fillStyle=fill;c.fillRect(x,L,w,yB-L);g.line(x,L,x+w,L,ink,2)}c.restore();
+  c.save();c.lineJoin='round';path(0,yT);c.lineWidth=3;c.strokeStyle=ink;c.stroke();path(t,yT);c.lineWidth=2;c.stroke();c.restore();
+  g.line(x-14,yT-6,x+t,yT,ink,3);g.line(x+w,yT,x+w+8,yT-3,ink,3);
+  if(o.lines)for(let i=1;i<=4;i++){const y=yB-t-(h-t)*i/5;g.line(x+w-t-34,y,x+w-t-6,y,ink,3)}
+  if(o.print){lab(g,o.print,x+w/2,yT+44,{color:ink})}
+  if(st)st.add(Math.min(w,h));
+  return geo({kind:'beaker',id,x0:x,x1:x+w,yB,yTop:yT,ix0:x+t,ix1:x+w-t,level:L,box:{x0:x-14,x1:x+w+8,y0:yT-8,y1:yB}})}
+/* a bottle on yB: a body with rounded shoulders, a neck and a cap; the liquid up to lv (0 to 1 of the body); a label patch */
+function bottle(g,id,cx,yB,w,h,lv,fill,lines,st){const c=g.ctx,ink=g.c('ink'),t=6,sh=yB-h*.78,nw=w*.36,ny=yB-h*.9,top=yB-h;
+  const path=e=>{c.beginPath();c.moveTo(cx-nw/2+e,top);c.lineTo(cx-nw/2+e,ny);c.quadraticCurveTo(cx-w/2+e,ny,cx-w/2+e,sh);c.lineTo(cx-w/2+e,yB-16);c.quadraticCurveTo(cx-w/2+e,yB-e,cx-w/2+16,yB-e);
+    c.lineTo(cx+w/2-16,yB-e);c.quadraticCurveTo(cx+w/2-e,yB-e,cx+w/2-e,yB-16);c.lineTo(cx+w/2-e,sh);c.quadraticCurveTo(cx+w/2-e,ny,cx+nw/2-e,ny);c.lineTo(cx+nw/2-e,top);c.closePath()};
+  c.save();path(0);c.fillStyle=GLASS(g);c.fill();path(t);c.fillStyle=pfill(g);c.fill();const L=yB-t-(yB-t-sh)*lv;if(lv>0&&fill){path(t);c.clip();c.fillStyle=fill;c.fillRect(cx-w/2,L,w,yB-L);g.line(cx-w/2,L,cx+w/2,L,ink,2)}c.restore();
+  c.save();c.lineJoin='round';path(0);c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();
+  g.rrect(cx-nw/2-6,top-30,nw+12,32,6,g.c('metal'),ink,3);
+  const ph=lines.length*42+12,pw2=Math.max(...lines.map(L=>L.reduce((a,q)=>a+pw(g,q,36),0)))+24,py=(sh+yB)/2-ph/2;g.rrect(cx-pw2/2,py,pw2,ph,10,g.c('card'),g.c('line'),2);
+  const B=lines.map((L,k)=>runs(g,L,cx,py+6+21+k*42,{px:36}));if(st)st.add(Math.min(w,h));
+  geo({kind:'bottle',id,cx,x0:cx-w/2,x1:cx+w/2,yB,top,cap:top-30,level:lv>0?L:null,patch:{x0:cx-pw2/2,x1:cx+pw2/2,y0:py,y1:py+ph},box:{x0:cx-w/2,x1:cx+w/2,y0:top-30,y1:yB}});
+  return {B,box:rb(cx-w/2,top-30,w,h+30),mouth:{x:cx,y:top-30}}}
+/* a tag on a string from a flask's neck: "goal: 0.150 M KNO₃" marks a solution not made yet */
+function tag(g,F,lines,side){const ink=g.c('ink'),s=chipSize(g,lines,38),x0=side==='left'?F.cx-F.nw/2-60-s.w:F.cx+F.nw/2+60,y0=F.yTop+(F.yJ-F.yTop)*.5-s.h/2;
+  g.line(side==='left'?F.cx-F.nw/2:F.cx+F.nw/2,F.yMark+16,side==='left'?x0+s.w:x0,y0+s.h/2,g.c('muted'),3);
+  return chipAt(g,lines,x0,y0,g.c('muted'),{px:38,bg:g.c('card')})}
+
+/* ---------- pail (slide 2): the hook, no chemistry, nothing to drink ----------
+   A porch floor; a small bucket and a big bucket (clear, tapered walls, a handle meeting the rim at both ends) holding water to the same
+   height; over each rim a bottle cap of dyed plant food, tilted; "one capful" over each. two: each capful pours inside its rim and
+   spreads: the small bucket deep, the big one pale (1,000 ms). top/still: the deep small bucket beside an empty second big bucket, the
+   first big bucket at the left with its pale mix. top: the small bucket empty; the second big bucket holds pale mix to the first one's
+   level, the same tint (1,000 ms); "still one capful". The tint of a mix is its strength: one capful in the bucket's volume of water. */
+const PAIL={big:{wT:290,wB:226,h:190},small:{wT:170,wB:132,h:128},water:88,wall:6};
+const fru=(B,lv)=>{const r1=(B.wB-2*PAIL.wall)/2,r2=(B.wB-2*PAIL.wall+(B.wT-B.wB)*lv/B.h)/2;return Math.PI*lv/3*(r1*r1+r1*r2+r2*r2)};
+const PALE=fru(PAIL.small,PAIL.water)/fru(PAIL.big,PAIL.water);   /* the big bucket's mix against the small one's: the volume ratio */
+function bucket(g,id,cx,yF,B,lvH,fill,st){const c=g.ctx,ink=g.c('ink'),t=PAIL.wall,yT=yF-B.h,x0=cx-B.wT/2,x1=cx+B.wT/2;
+  const at=(y,e)=>{const q=(yF-y)/B.h;return [cx-(B.wB/2+(B.wT-B.wB)/2*q)+e,cx+(B.wB/2+(B.wT-B.wB)/2*q)-e]};
+  const path=e=>{const [a0,a1]=at(yT,e),[b0,b1]=at(yF-e,e);c.beginPath();c.moveTo(a0,yT);c.lineTo(b0,yF-e);c.lineTo(b1,yF-e);c.lineTo(a1,yT)};
+  c.save();path(0);c.closePath();c.fillStyle=GLASS(g);c.fill();path(t);c.closePath();c.fillStyle=pfill(g);c.fill();
+  const yL=yF-t-lvH;if(lvH>0.5){path(t);c.closePath();c.clip();c.fillStyle=fill;c.fillRect(x0,yL,B.wT,yF-yL);g.line(x0,yL,x1,yL,ink,2)}c.restore();
+  c.save();c.lineJoin='round';path(0);c.lineWidth=3;c.strokeStyle=ink;c.stroke();path(t);c.lineWidth=2;c.stroke();c.restore();
+  g.line(x0-4,yT,x1+4,yT,ink,6);
+  const ry=B.wT*.2,ap=yT-ry;c.save();c.beginPath();c.moveTo(x0,yT);c.bezierCurveTo(x0+B.wT*.05,yT-ry*4/3,x1-B.wT*.05,yT-ry*4/3,x1,yT);c.lineWidth=5;c.strokeStyle=g.c('metal');c.stroke();c.restore();
+  g.circle(x0,yT,7,g.c('metal'),ink,2);g.circle(x1,yT,7,g.c('metal'),ink,2);if(st)st.add(B.h);
+  return geo({kind:'bucket',id,cx,yF,rimY:yT,x0,x1,ix0:at(yT,t)[0],ix1:at(yT,t)[1],handle:{x0,y0:yT,x1,y1:yT,apex:ap},level:lvH>0.5?yL:null,lvH:Math.round(lvH*100)/100,box:{x0:x0-7,x1:x1+7,y0:ap-2,y1:yF}})}
+/* a bottle cap at (x, y), tilted by a (radians, negative tips its lip to the left); full: the plant food in it, its surface level */
+function cap(g,id,x,y,a,full,fill){const c=g.ctx,ink=g.c('ink'),w=60,h=36,base=c.getTransform();
+  c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.rect(-w/2,-h/2,w,h-3);c.fillStyle=GLASS(g);c.fill();c.beginPath();c.rect(-w/2+4,-h/2,w-8,h-4);c.save();c.clip();
+  if(full>0){c.setTransform(base);c.fillStyle=fill;c.fillRect(x-60,y-4+(1-full)*24,120,80)}c.restore();
+  c.beginPath();c.moveTo(-w/2,-h/2);c.lineTo(-w/2,h/2-6);c.quadraticCurveTo(-w/2,h/2,-w/2+6,h/2);c.lineTo(w/2-6,h/2);c.quadraticCurveTo(w/2,h/2,w/2,h/2-6);c.lineTo(w/2,-h/2);
+  c.lineWidth=5;c.strokeStyle=ink;c.lineJoin='round';c.stroke();c.restore();
+  const P=(u,v)=>[x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a)],K=[P(-w/2,-h/2),P(w/2,-h/2),P(-w/2,h/2),P(w/2,h/2)],lip=K[0];
+  return geo({kind:'cap',id,x,y,a,lipX:lip[0],lipY:lip[1],bottom:Math.max(...K.map(q=>q[1])),top:Math.min(...K.map(q=>q[1])),box:{x0:Math.min(...K.map(q=>q[0])),x1:Math.max(...K.map(q=>q[0])),y0:Math.min(...K.map(q=>q[1])),y1:Math.max(...K.map(q=>q[1]))}})}
+sim86('pail',['two/still','two','top/still','top'],
+  {'two/still':{pour:0,lvS:1,lv2:0},two:{pour:1,lvS:1,lv2:0},'top/still':{pour:1,lvS:1,lv2:0},top:{pour:1,lvS:0,lv2:1}},
+  function(g,p,I,R,st){const s=I.stage,ink=g.c('ink'),top=s.startsWith('top'),U=[],yF=R.y1-56,W=PAIL.water;
+    geo({kind:'floor',y:yF});g.line(R.x0+4,yF,R.x1-4,yF,ink,4);
+    const name=(b,t)=>lab(g,t,b.cx,yF+32,{color:ink});
+    if(!top){const xs=R.x0+R.W*.3,xb=R.x0+R.W*.68;
+      const S=bucket(g,'small',xs,yF,PAIL.small,W,dyed(g,p.pour),st),B=bucket(g,'big',xb,yF,PAIL.big,W,dyed(g,p.pour*PALE),st);
+      [[S,PAIL.small],[B,PAIL.big]].forEach(([b,d],i)=>{const cx=b.x0+d.wT*.68,cy=b.handle.apex-44,a=lerp(-.35,-2.0,p.pour),k=I.k==null?1:I.k;
+        const C=cap(g,'cap-'+b.id,cx,cy,a,1-p.pour,dyed(g,1));
+        if(k>.12&&k<.88&&p.pour>.05&&p.pour<.95)fade(g,Math.sin(Math.PI*(k-.12)/.76),()=>{g.line(C.lipX,C.lipY,C.lipX,b.level+2,dyed(g,1),8);geo({kind:'pour',cap:C.id,into:b.id,x:C.lipX,y0:C.lipY,y1:b.level+2})});
+        const ch=chipL(g,[[['one capful',ink]]],cx+44,cy,g.c('muted'));
+        U.push([uni(b.box,C.box,ch,name(b,i?'big bucket':'small bucket')),i?'the big bucket':'the small bucket'])})}
+    else{const x1=R.x0+R.W*.17,xs=R.x0+R.W*.47,x2=R.x0+R.W*.8;
+      const B1=bucket(g,'big',x1,yF,PAIL.big,W,dyed(g,PALE),st),S=bucket(g,'small',xs,yF,PAIL.small,W*p.lvS,dyed(g,1),st),
+        B2=bucket(g,'big2',x2,yF,PAIL.big,W*p.lv2,dyed(g,lerp(1,PALE,p.lv2)),st);
+      U.push([uni(B1.box,name(B1,'big bucket')),'the big bucket']);U.push([uni(S.box,name(S,'small bucket')),'the small bucket']);
+      let ch=null;fade(g,vis(p.lv2),()=>{ch=chipC(g,[[['still one capful',ink]]],x2,B2.handle.apex-80,g.c('muted'))});
+      U.push([uni(B2.box,ch,name(B2,'second big bucket')),'the second big bucket'])}
+    return U},
+  {dur:{'two/still':500,two:1000,'top/still':900,top:1000},scene:s=>s.startsWith('top')?'top':'two',cap:()=>['An everyday model: a dyed plant food in water.'],
+   facts:s=>({capfuls:{small:1,big:1},tints:{small:s==='two/still'?0:1,big:s==='two/still'?0:PALE,big2:s==='top'?PALE:null},pale:PALE})});
+
+/* ---------- wells (slide 3): the data, then a lab bench ----------
+   sample: 48 small well icons (a well head over a short pipe) in an 8 x 6 grid, 16 of them marked (an --e ring, the head in --e), the
+   rest --muted; "16 of 48: 4 mg/L of fluoride or more". Not a map: each icon is one well, not its place. lab (900 ms): the scene changes
+   to a lab bench: three 100.0 mL volumetric flasks at their marks, --conc at three strengths, "1.00 mg/L", "2.00 mg/L", "4.00 mg/L";
+   a sample bottle "well water", "? mg/L". */
+const MARKED=[1,4,6,9,12,15,18,22,25,27,30,33,37,40,43,46];
+const atMark=G=>G.yMark;
+sim86('wells',['sample','lab'],{sample:{},lab:{}},
+  function(g,p,I,R,st){const s=I.stage,ink=g.c('ink'),e=g.c('e'),U=[];
+    if(s==='sample'){const px=96,py=Math.min(74,(R.H-12)/6),gx=R.x0+46,gy=R.y0+(R.H-5*py)/2,icons=[];
+      for(let i=0;i<48;i++){const x=gx+(i%8)*px,y=gy+Math.floor(i/8)*py,mk=MARKED.includes(i),col=mk?e:g.c('muted');
+        g.rrect(x-30,y-20,60,28,8,col,ink,2);g.rrect(x-7,y+8,14,18,3,col,ink,2);if(mk)g.rrect(x-38,y-28,76,62,14,null,e,5);st.add(60);
+        icons.push({x,y,marked:mk,box:{x0:x-38,x1:x+38,y0:y-28,y1:y+34}})}
+      geo({kind:'grid',cols:8,rows:6,icons,box:{x0:gx-38,x1:gx+7*px+38,y0:gy-28,y1:gy+5*py+34}});
+      const ch=chipL(g,[[['16 of 48:',ink]],[['4 mg/L',e],[' of fluoride or more',ink]]],gx+7*px+86,R.y0+R.H/2,e);
+      U.push([rb(gx-40,gy-30,7*px+80,5*py+66),'the 48 wells']);U.push([ch,'16 of 48'])}
+    else{const yL=R.y1-4;benchLine(g,R,yL);
+      [[1.00,.25],[2.00,.5],[4.00,1]].forEach(([v,k],i)=>{const cx=R.x0+R.W*(.13+.24*i),F=vflask(g,'std'+(i+1),cx,yL,95,{level:atMark,fill:tint(g,k),print:'100.0 mL',nominal:100},st);
+        const ch=chipC(g,[[[fix(v,2)+' mg/L',e]]],cx,F.yTop-74,e);U.push([uni(F.box,ch),fix(v,2)+' mg/L'])});
+      const B=bottle(g,'sample',R.x0+R.W*.86,yL,250,280,.72,g.c('solvent'),[[['well water',ink]]],st);
+      const ch=chipC(g,[[['? mg/L',e]]],R.x0+R.W*.86,B.mouth.y-80,e);U.push([uni(B.box,ch),'the well water'])}
+    return U},
+  {dur:{sample:500,lab:900},scene:s=>s,cap:s=>s==='sample'?['U.S. Geological Survey, 2001. Each icon is one well, not its place. The fluoride occurs naturally.']:['Fluoride solutions are colorless. The tint is a code for concentration.'],
+   facts:s=>s==='sample'?{icons:48,marked:MARKED.length,standards:null,sample:null}:{icons:0,marked:0,standards:F86.std.slice(),tints:[.25,.5,1],sample:'?'}});
+
+/* ---------- a column of chips: items [lines, edge color], left-aligned at x0, centred as a block on cy (gap 12 px); a: each item's alpha */
+/* an item's text: its lines, or one line (a list of parts) taken as its only line */
+const asLines=L=>typeof L[0][0]==='string'?[L]:L;
+function chipCol(g,items,x0,cy,a){const S=items.map(([L])=>chipSize(g,asLines(L))),H=S.reduce((q,s)=>q+s.h,0)+12*(items.length-1);let y=cy-H/2;const B=[];
+  items.forEach(([L,col],i)=>{const al=a?a[i]:1,y0=y;fade(g,al,()=>B.push(chipAt(g,asLines(L),x0,y0,col)));y+=S[i].h+12});return B}
+const chipW=(g,items)=>Math.max(...items.map(([L])=>chipSize(g,asLines(L)).w));
+/* a jar of crystals on yB: glass walls, a lid, the crystals heaped inside */
+function jar(g,id,x,yB,w,h,st){const c=g.ctx,ink=g.c('ink'),t=6,yT=yB-h;
+  const path=e=>{c.beginPath();c.moveTo(x+e,yT);c.lineTo(x+e,yB-14);c.quadraticCurveTo(x+e,yB-e,x+14,yB-e);c.lineTo(x+w-14,yB-e);c.quadraticCurveTo(x+w-e,yB-e,x+w-e,yB-14);c.lineTo(x+w-e,yT)};
+  c.save();path(0);c.closePath();c.fillStyle=GLASS(g);c.fill();path(t);c.closePath();c.fillStyle=pfill(g);c.fill();c.restore();
+  const s=26;for(let r=0;r<4;r++)for(let i=0;i<5-(r>1?1:0);i++){const cx=x+t+10+s/2+i*(s+2)+(r>1?s/2:0),cy=yB-t-4-s/2-r*(s-2);if(cx+s/2<x+w-t-4)g.rrect(cx-s/2,cy-s/2,s,s,4,g.c('solute'),ink,2)}
+  c.save();c.lineJoin='round';path(0);c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();g.rrect(x-6,yT-22,w+12,24,6,g.c('metal'),ink,3);if(st)st.add(Math.min(w,h));
+  return geo({kind:'jar',id,x0:x,x1:x+w,yB,yTop:yT,lid:yT-22,box:{x0:x-6,x1:x+w+6,y0:yT-22,y1:yB}})}
+
+/* ---------- bench (slides 6 to 10): one painter for molarity from moles, from grams, and the mass to weigh ----------
+   A bench line, a balance (its display in --warm), a weighing boat on its pan, volumetric flasks (round bulb, long neck, one mark, the
+   volume printed on the bulb), a jar, chips. words: two 250.0 mL flasks at the mark, --conc pale and deep, "dilute?", "concentrated?".
+   liter: a 1 L flask at the mark, clear; "1.00 mol of solute", "1.000 L of solution", "1.00 M". half/still: a 500.0 mL flask beside it,
+   smaller (its bulb's radius the 1 L's times the cube root of 1/2): "0.500 mol", "0.5000 L", "? M"; half: "1.00 M". m1/still: a 500.0 mL
+   flask at the mark, "0.250 mol KCl"; m1: "500.0 mL = 0.5000 L", "0.500 M KCl" (we1). m4/still: the balance "7.46 g" with KCl grains in
+   the boat, an empty 250.0 mL flask; m4 (1,000 ms): the grains go into the flask and it is filled to the mark (the balance, set to zero
+   with the boat, reads 0.00 g again); an arrow boat to flask "7.46 g ÷ 74.55 g/mol = 0.1001 mol", then "0.400 M KCl" (we4). m7/still: an
+   empty 250.0 mL flask tagged "goal: 0.150 M KNO₃", the balance "0.00 g" with the empty boat, "? g to weigh"; m7: "0.0375 mol", the
+   balance "3.79 g" with grains in the boat (we7). hyd/still: a jar of crystals "MgSO₄·7H₂O, 246.47 g/mol", "MgSO₄ alone: 120.36 g/mol",
+   an empty 250.0 mL flask tagged "goal: 0.0500 M MgSO₄", the balance "0.00 g", "? g to weigh"; hyd: the balance "3.08 g", "MgSO₄ alone:
+   1.50 g" (we8). An empty flask never carries a molarity: only a goal tag. */
+const BG={words:['words'],liter:['liter','half/still','half'],m1:['m1/still','m1'],m4:['m4/still','m4'],m7:['m7/still','m7'],hyd:['hyd/still','hyd']};
+const bscene=s=>Object.keys(BG).find(k=>BG[k].includes(s));
+const BAL='The balance was set to zero with the empty boat.';
+sim86('bench',['words','liter','half/still','half','m1/still','m1','m4/still','m4','m7/still','m7','hyd/still','hyd'],
+  {words:{h5:0,a:0},liter:{h5:0,a:0},'half/still':{h5:1,a:0},half:{h5:1,a:1},'m1/still':{a:0},m1:{a:1},'m4/still':{a:0},m4:{a:1},'m7/still':{a:0},m7:{a:1},'hyd/still':{a:0},hyd:{a:1}},
+  function(g,p,I,R,st){const s=I.stage,sc=bscene(s),ink=g.c('ink'),e=g.c('e'),mol=g.c('accent'),mu=g.c('muted'),U=[],yL=R.y1-4;benchLine(g,R,yL);
+    const A=vis(p.a),Z=vis(1-p.a);
+    if(sc==='words'){[[.3,.22,'dilute?'],[.66,1,'concentrated?']].forEach(([fx,k,t],i)=>{const cx=R.x0+R.W*fx,F=vflask(g,'f'+(i+1),cx,yL,100,{level:atMark,fill:tint(g,k),print:'250.0 mL',nominal:250},st);
+        const ch=chipC(g,[[[t,ink]]],cx,F.yTop-74,mu);U.push([uni(F.box,ch),t.replace('?','')])});return U}
+    if(sc==='liter'){const r1=Math.min(128,(R.H-20)/3.3),r5=r1*Math.cbrt(.5);
+      const F1=vflask(g,'L1',R.x0+24+r1,yL,r1,{level:atMark,fill:g.c('solvent'),print:'1 L',nominal:1000},st);
+      const I1=[[[['1.00 mol',mol],[' of solute',ink]],mol],[[['1.000 L of solution',ink]],ink],[[['1.00 M',e]],e]];
+      const x1=F1.cx+r1+36,B1=chipCol(g,I1,x1,F1.yc-r1*.2);U.push([uni(F1.box,...B1),'the 1 L flask']);
+      const cx2=Math.max(x1+chipW(g,I1)+60+r5,R.x0+R.W*.62);
+      fade(g,vis(p.h5),()=>{const F2=vflask(g,'L5',cx2,yL,r5,{level:atMark,fill:g.c('solvent'),print:'500.0 mL',nominal:500},st);
+        const I2=[[[['0.500 mol',mol]],mol],[[['0.5000 L',ink]],ink],[[['? M',e]],e],[[['1.00 M',e]],e]],x2=F2.cx+r5+36;
+        const B2=chipCol(g,I2.slice(0,3),x2,F1.yc-r1*.2,[1,1,Z]);fade(g,A,()=>B2.push(chipAt(g,asLines(I2[3][0]),x2,B2[1].y1+12,e)));U.push([uni(F2.box,...B2),'the 500.0 mL flask'])});
+      return U}
+    if(sc==='m1'){const r=Math.min(140,(R.H-40)/3.45),F=vflask(g,'m1',R.x0+R.W*.34,yL,r,{level:atMark,fill:g.c('solvent'),print:'500.0 mL',nominal:500},st);
+      const It=[[[['0.250 mol',mol],[' KCl',ink]],mol],[[['500.0 mL = 0.5000 L',ink]],ink],[[['0.500 M',e],[' KCl',ink]],e]];
+      const B=chipCol(g,It,F.cx+r+40,F.yc-r*.3,[1,A,A]);U.push([uni(F.box,...B),'the flask and its chips']);return U}
+    /* the balance scenes: the balance at the left, the flask right of the middle */
+    /* the flask's bulb radius from the room's height: m4's flask stands 60 px or more below its arrow (at R.y0 + 104); m7's fills the room;
+       hyd's stays 100 (its chips beside it) */
+    const bx=R.x0+16,bw=320,bc=bx+bw/2,r=sc==='m4'?Math.min(118,(yL-R.y0-164)/3.25):sc==='m7'?Math.min(125,(R.H-60)/3.3):100,cx=R.x0+R.W*.62;
+    if(sc==='m4'){const Bl=balance(g,'bal',bx,yL,bw,p.a<.5?'7.46 g':'0.00 g',st);fade(g,Z,()=>boat(g,'boat',bc,Bl.pan.y,14));if(Z<=.01)boat(g,'boat',bc,Bl.pan.y,0);
+      const F=vflask(g,'m4',cx,yL,r,{level:G=>lerp(G.yBi,G.yMark,p.a),fill:g.c('solvent'),print:'250.0 mL',nominal:250},st);
+      let ch=null,ch2=null;fade(g,A,()=>{const yA=R.y0+104,b0=[bc,Bl.pan.y-46];polyArrow(g,[b0,[bc,yA],[F.cx,yA],[F.cx,F.yTop-10]],ink,5,'boat to flask');geo({kind:'arrow',from:'boat',to:'m4',pts:[b0,[F.cx,F.yTop-10]]});
+        ch=chipC(g,[[['7.46 g',g.c('warm')],[' ÷ 74.55 g/mol = ',ink],['0.1001 mol',mol]]],(bc+F.cx)/2,yA-74,ink);
+        ch2=chipL(g,[[['0.400 M',e],[' KCl',ink]]],F.cx+r+40,F.yc-r*.3,e)});
+      U.push([uni(Bl.box,rb(bc-75,Bl.pan.y-40,150,40)),'the balance']);U.push([uni(F.box,ch2),'the flask']);if(ch)U.push([ch,'grams to moles']);return U}
+    const Bl=balance(g,'bal',bx,yL,bw,sc==='m7'?(p.a<.5?'0.00 g':'3.79 g'):(p.a<.5?'0.00 g':'3.08 g'),st);
+    fade(g,A,()=>boat(g,'boat',bc,Bl.pan.y,sc==='m7'?12:10,{crystal:sc==='hyd'}));if(A<=.01)boat(g,'boat',bc,Bl.pan.y,0);
+    const F=vflask(g,sc,cx,yL,r,{print:'250.0 mL',nominal:250},st);
+    const T=tag(g,F,sc==='m7'?[[['goal: ',ink],['0.150 M',e],[' KNO_3',ink,1]]]:[[['goal: ',ink],['0.0500 M',e],[' MgSO_4',ink,1]]],'right');
+    const yq=Bl.pan.y-34-24-30;let q=null;fade(g,Z,()=>{q=chipC(g,[[['? g',g.c('warm')],[' to weigh',ink]]],bc,yq-30,mu)});
+    if(sc==='m7')fade(g,A,()=>{q=chipC(g,[[['0.0375 mol',mol]]],bc,yq-30,mol)});
+    U.push([uni(Bl.box,q),'the balance']);U.push([uni(F.box,T),'the flask and its goal']);
+    if(sc==='hyd'){const jx=bx+bw+36,jw=160,J=jar(g,'jar',jx,yL,jw,170,st),jc=jx+jw/2;
+      const c1=chipC(g,[[['MgSO_4·7H_2O',ink,1]],[['246.47 g/mol',ink]]],jc,J.lid-24-106,ink),c2=chipC(g,[[['MgSO_4',ink,1],[' alone:',ink]],[['120.36 g/mol',ink]]],jc,c1.y0-12-106,mu);
+      U.push([uni(J.box,c1),'the crystals']);U.push([c2,'MgSO₄ alone']);
+      let c3=null;fade(g,A,()=>{c3=chipAt(g,[[['MgSO_4',ink,1],[' alone: ',ink],['1.50 g',g.c('warm')]]],F.cx+F.rb+24,T.y1+24,mu)});if(c3)U.push([c3,'MgSO₄ alone: 1.50 g'])}
+    return U},
+  {dur:{words:500,liter:900,'half/still':900,half:800,'m1/still':500,m1:800,'m4/still':500,m4:1000,'m7/still':500,m7:900,'hyd/still':500,hyd:900},scene:bscene,
+   cap:s=>s==='words'?['The tint is a code for concentration.']:/^(m4|m7|hyd)/.test(s)?[BAL]:[],
+   facts:s=>({scene:bscene(s),chips:{liter:N.liter,half:N.half,m1:N.m1,m4mol:N.m4mol,m4M:N.m4M,m7mol:N.m7mol,m7g:N.m7g,hydmol:N.hydmol,hydg:N.hydg,hydA:N.hydA},
+     reading:{'m4/still':'7.46 g',m4:'0.00 g','m7/still':'0.00 g',m7:'3.79 g','hyd/still':'0.00 g',hyd:'3.08 g'}[s]||null,
+     made:{words:true,liter:true,'half/still':true,half:true,'m1/still':true,m1:true,'m4/still':false,m4:true,'m7/still':false,m7:false,'hyd/still':false,hyd:false}[s]})});
+
+/* ---------- flask (slides 11 to 13): the procedure for 250.0 mL of the we4 solution, then the 1 kg case ----------
+   parts: a large 250.0 mL volumetric flask, "round bulb", "long neck", "the mark" with leaders; a 250 mL beaker with rough lines, "a
+   beaker's lines are a rough guide". weigh: the balance "7.46 g", KCl grains in the boat, the empty flask. half (1,000 ms): the boat
+   empty (the balance reads 0.00 g), grains on the flask's bottom, water to about half the bulb. swirl (1,000 ms): curved arrows round
+   the bulb; the grains gone. near (1,000 ms): the level up the neck to just below the mark; a round inset magnifies the neck: the
+   meniscus curving down, its lowest point below the mark; "the mark", "meniscus". mark (900 ms): a dropper above the neck's mouth; the
+   inset: the meniscus's lowest point on the mark. mix (900 ms): a stopper in the neck; two curved arrows "turn over several times";
+   "0.400 M KCl". kg/still: the scene changes: a large beaker of water, "1.000 kg of water", the balance with a boat "58.44 g NaCl =
+   1.000 mol". kg (1,000 ms): the grains gone into the beaker; "1058.44 g", "÷ 1.03621 g/mL at 25 °C", "= 1021 mL", "1.000 mol ÷ 1.021 L =
+   0.979 M". flask1 (900 ms): a 1 L volumetric flask at the mark, "1.000 L", "1.00 M". */
+const FL=['parts','weigh','half','swirl','near','mark','mix'];
+/* the level: 0 empty, 1 about half the bulb, 2 just below the mark, 3 on the mark */
+const lvY=(G,v)=>{const K=[G.yBi,G.yc,G.yMark+12,G.yMark];v=clamp(v,0,3);const i=Math.min(2,Math.floor(v));return lerp(K[i],K[i+1],v-i)};
+sim86('flask',['parts','weigh','half','swirl','near','mark','mix','kg/still','kg','flask1'],
+  {parts:{bk:1,bal:0,gb:0,gf:0,lv:0,sw:0,ins:0,dr:0,mx:0,fx:.36},weigh:{bk:0,bal:1,gb:1,gf:0,lv:0,sw:0,ins:0,dr:0,mx:0,fx:.5},half:{bk:0,bal:1,gb:0,gf:1,lv:1,sw:0,ins:0,dr:0,mx:0,fx:.5},
+   swirl:{bk:0,bal:0,gb:0,gf:0,lv:1,sw:1,ins:0,dr:0,mx:0,fx:.5},near:{bk:0,bal:0,gb:0,gf:0,lv:2,sw:0,ins:1,dr:0,mx:0,fx:.32},mark:{bk:0,bal:0,gb:0,gf:0,lv:3,sw:0,ins:1,dr:1,mx:0,fx:.32},
+   mix:{bk:0,bal:0,gb:0,gf:0,lv:3,sw:0,ins:0,dr:0,mx:1,fx:.4},'kg/still':{kg:0,f1:0},kg:{kg:1,f1:0},flask1:{kg:1,f1:1}},
+  function(g,p,I,R,st){const s=I.stage,ink=g.c('ink'),e=g.c('e'),mol=g.c('accent'),mu=g.c('muted'),U=[],yL=R.y1-4;benchLine(g,R,yL);
+    if(FL.includes(s)){const rb0=Math.min(118,(R.H-24)/3.35),narrow=R.W<1000,fx=narrow&&(s==='near'||s==='mark')?.24:narrow&&s==='mix'?.32:p.fx,cx=R.x0+R.W*fx;
+      /* the balance and its boat (weigh, half) */
+      let Bl=null;if(p.bal>.01)fade(g,vis(p.bal),()=>{Bl=balance(g,'bal',R.x0+16,yL,320,p.gb>.5?'7.46 g':'0.00 g',st);fade(g,vis(p.gb),()=>boat(g,'boat',R.x0+176,Bl.pan.y,14));if(p.gb<=.01)boat(g,'boat',R.x0+176,Bl.pan.y,0)});
+      if(Bl)U.push([uni(Bl.box,rb(R.x0+101,Bl.pan.y-40,150,40)),'the balance']);
+      const F=vflask(g,'flask',cx,yL,rb0,{level:G=>p.lv>.001?lvY(G,p.lv):null,fill:g.c('solvent'),print:'250.0 mL',nominal:250,stopper:vis(p.mx)},st);
+      /* the grains on the flask's bottom (half) */
+      fade(g,vis(p.gf),()=>{for(let i=0;i<7;i++)g.rrect(cx-3*17+i*17-8,F.yBi-17,16,16,3,g.c('solute'),ink,2);geo({kind:'grains',in:'flask',y0:F.yBi-17,y1:F.yBi-1,x0:cx-59,x1:cx+59})});
+      const L=[];
+      fade(g,vis(p.bk),()=>{/* the parts, each label beside what it names with a leader */
+        const a=lab(g,'round bulb',cx-rb0-30,F.yc,{align:'right',color:ink});leader(g,cx-rb0-24,F.yc,cx-rb0+2,F.yc);
+        const b=lab(g,'long neck',cx-F.nw/2-40,(F.yTop+F.yMark)/2+40,{align:'right',color:ink});leader(g,cx-F.nw/2-34,(F.yTop+F.yMark)/2+40,cx-F.nw/2+2,(F.yTop+F.yMark)/2+40);
+        const m=lab(g,'the mark',cx+F.nw/2+40,F.yMark,{align:'left',color:ink});leader(g,cx+F.nw/2+34,F.yMark,cx+F.nw/2-2,F.yMark);
+        L.push(a,b,m);const bkx=R.x0+R.W*.72,K=beaker(g,'beaker',bkx,yL,200,230,null,null,{lines:true,print:'250 mL'},st);
+        const w1=lab(g,'a beaker\'s lines',bkx+100,K.yTop-90,{color:ink}),w2=lab(g,'are a rough guide',bkx+100,K.yTop-48,{color:ink});U.push([uni(K.box,w1,w2),'the beaker'])});
+      /* swirl: curved arrows round the bulb */
+      fade(g,vis(p.sw),()=>{arcArrow(g,cx,F.yc,rb0+34,2.5,3.8,ink,6,'swirl left');arcArrow(g,cx,F.yc,rb0+34,-.65,.65,ink,6,'swirl right')});
+      /* the dropper (mark) */
+      if(p.dr>.01)fade(g,vis(p.dr),()=>dropper(g,'dropper',cx,F.yTop-12,st));
+      /* the inset (near, mark): the neck around the mark, magnified */
+      let IN=null;if(p.ins>.01)fade(g,vis(p.ins),()=>{IN=inset(g,F,R,narrow)});
+      /* mix: the stopper is in; two curved arrows */
+      let mx=null;fade(g,vis(p.mx),()=>{const cy=(F.yTop+F.yB)/2,rr=(F.yB-F.yTop)/2+24;arcArrow(g,cx,cy,rr,3.55,4.35,ink,6,'turn left');arcArrow(g,cx,cy,rr,-.25,.55,ink,6,'turn right');
+        const lx=cx+rr+24,t1=lab(g,'turn over',lx,cy-30,{align:'left',color:ink}),t2=lab(g,'several times',lx,cy+12,{align:'left',color:ink});
+        const ch=chipAt(g,[[['0.400 M',e],[' KCl',ink]]],lx,cy+58,e);mx=uni(t1,t2,ch)});
+      U.push([uni(F.box,...L,mx),'the flask']);if(IN)U.push([IN,'the neck, magnified']);
+      return U}
+    /* the 1 kg case, on one scale: the 1 L flask of flask1 (its bulb radius rbF from the room's height, 100 at most, recorded as the scale)
+       holds 1,000 mL; the beaker's water is drawn as a cylinder holding about 1,000 mL on that scale (kg/still), then 1,021 mL (kg): its
+       inner width 158 px, its height set by the volume (a tall-form beaker) */
+    const kg=p.kg,f1=p.f1,rbF=Math.min(100,(R.H-160)/3.25),bkx=R.x0+380,bkw=170,wi=bkw-12,hmL=mL=>fvol(rbF)*mL/1000/(Math.PI*(wi/2)**2),bkh=Math.round(hmL(1021)/.62);
+    geo({kind:'scale',id:'kg',rb:rbF});let Bl=null;fade(g,vis(1-f1),()=>{Bl=balance(g,'bal',R.x0+16,yL,300,kg<.5?'58.44 g':'0.00 g',st);fade(g,vis(1-kg),()=>boat(g,'boat',R.x0+166,Bl.pan.y,14));if(kg>.99)boat(g,'boat',R.x0+166,Bl.pan.y,0);
+      const c=chipC(g,[[['58.44 g',g.c('warm')],[' NaCl',ink,1]],[['= ',ink],['1.000 mol',mol]]],R.x0+166,Bl.pan.y-176,mu);U.push([uni(Bl.box,c),'the sodium chloride'])});
+    const K=beaker(g,'beaker',bkx,yL,bkw,bkh,yL-6-hmL(lerp(1000,N.kgmL,kg)),g.c('solvent'),{},st);
+    const LW=[[['1.000 kg',g.c('warm')]],[['of water',ink]]],ck=chipC(g,LW,bkx+bkw/2,K.yTop-18-chipSize(g,LW).h,g.c('warm'));U.push([uni(K.box,ck),'the beaker of water']);
+    const It=[[[['1058.44 g',g.c('warm')]],g.c('warm')],[[['÷ 1.03621 g/mL at ',ink],['25 °C',g.c('temp')]],ink],[[['= 1021 mL',ink]],ink],[[['1.000 mol',mol],[' ÷ 1.021 L = ',ink],['0.979 M',e]],e]];
+    const B=chipCol(g,It,bkx+bkw+50,Math.min(K.yTop+bkh*.42,yL-150),It.map(()=>vis(kg)));if(B.length)U.push([uni(...B),'the volume and the molarity']);
+    /* flask1: the 1 L flask where the balance stood, its two chips over its neck */
+    fade(g,vis(f1),()=>{const F=vflask(g,'one-liter',R.x0+110,yL,rbF,{level:atMark,fill:g.c('solvent'),print:'1 L',nominal:1000},st);
+      const c2=chipC(g,[[['1.00 M',e]]],F.cx,F.yTop-12-60,e),c1=chipC(g,[[['1.000 L',ink]]],F.cx,c2.y0-12-60,ink);U.push([uni(F.box,c1,c2),'the 1 L flask'])});
+    return U},
+  {dur:{parts:500,weigh:900,half:1000,swirl:1000,near:1000,mark:900,mix:900,'kg/still':900,kg:1000,flask1:900},scene:s=>FL.includes(s)?'flask':'kg',
+   cap:s=>FL.includes(s)?['A 250.0 mL volumetric flask. KCl solution is colorless.']:s==='kg/still'?[]:['Density from USGS Bulletin 1421-C, 1977.'],
+   facts:s=>({level:{parts:'empty',weigh:'empty',half:'below',swirl:'below',near:'below',mark:'on',mix:'on','kg/still':null,kg:null,flask1:'on'}[s],
+     kg:{mass:N.kgMass,mL:N.kgmL,M:N.kgM},reading:{weigh:'7.46 g',half:'0.00 g','kg/still':'58.44 g',kg:'0.00 g'}[s]||null})});
+const leader=(g,lx,ly,tx,ty)=>{g.line(lx,ly,tx,ty,g.c('muted'),3);recP([[lx,ly],[tx,ty]],3,'leader')};
+/* the inset: a circle of radius ir magnifying the neck around its mark Z times; the glass, the mark, the liquid and its meniscus (its
+   lowest point on the flask's level); labels "the mark" and "meniscus" with leaders inside it; two leaders from the neck to it */
+function inset(g,F,R,narrow){const c=g.ctx,ink=g.c('ink'),ir=narrow?Math.min(190,R.x1-4-(F.cx+F.rb+40)-0)/1:Math.min(230,R.H/2-8),icx=narrow?R.x1-4-ir:R.x0+R.W*.7,icy=R.y0+Math.max(ir+4,R.H*.44);
+  const Z=ir/70,ncx=icx-ir*.42,X=x=>ncx+(x-F.cx)*Z,Y=y=>icy+(y-F.yMark)*Z;
+  leader(g,F.cx,F.yMark-30,icx-ir*.2,icy-ir*.98);leader(g,F.cx,F.yMark+30,icx-ir*.2,icy+ir*.98);g.circle(F.cx,F.yMark,30,null,g.c('muted'),3);
+  c.save();c.beginPath();c.arc(icx,icy,ir,0,Math.PI*2);c.fillStyle=pfill(g);c.fill();c.clip();
+  /* the true level, magnified (below the circle while the water is still low: the clip hides it). The "meniscus" label stands no lower
+     than the near stage puts it, its leader ends at the true meniscus, and it shows only while the meniscus is inside the circle */
+  const lv=F.level,m=Math.max(F.men,4)*Z,xl=X(F.cx-F.nwi/2),xr=X(F.cx+F.nwi/2),yl=Math.max(Y(lv),icy-ir*.5),ylab=Math.min(yl,Y(F.yMark+12)),seenM=clamp((icy+ir*.6-yl)/40,0,1);
+  c.beginPath();c.moveTo(xl,yl-m);c.quadraticCurveTo(ncx,yl+m,xr,yl-m);c.lineTo(xr,Math.max(yl,icy+ir)+4);c.lineTo(xl,Math.max(yl,icy+ir)+4);c.closePath();c.fillStyle=g.c('solvent');c.fill();
+  c.beginPath();c.moveTo(xl,yl-m);c.quadraticCurveTo(ncx,yl+m,xr,yl-m);c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+  [[X(F.cx-F.nw/2),xl],[xr,X(F.cx+F.nw/2)]].forEach(([a,b])=>{c.fillStyle=GLASS(g);c.fillRect(a,icy-ir-4,b-a,2*ir+8);g.line(a,icy-ir-4,a,icy+ir+4,ink,3);g.line(b,icy-ir-4,b,icy+ir+4,ink,3)});
+  c.restore();g.line(X(F.cx-F.nw/2),icy,X(F.cx+F.nw/2),icy,ink,5);g.circle(icx,icy,ir,null,ink,5);
+  /* a label left-aligned right of the neck, moved left if it would reach within 8 px of the circle */
+  const inX=(s,y)=>{const w=tw(g,s,36),dy=Math.max(Math.abs(y-18-icy),Math.abs(y+18-icy));return Math.min(X(F.cx+F.nw/2)+26,icx+Math.sqrt(Math.max(0,(ir-8)**2-dy*dy))-w)};
+  const ta=inX('the mark',icy-30),a=lab(g,'the mark',ta,icy-30,{align:'left',color:ink});leader(g,ta-4,icy-22,X(F.cx+F.nw/2)+4,icy-2);
+  let b=null;fade(g,seenM,()=>{const tb=inX('meniscus',ylab+46);b=lab(g,'meniscus',tb,ylab+46,{align:'left',color:ink});leader(g,tb-4,ylab+38,(ncx+xr)/2+8,yl+4)});
+  geo({kind:'inset',cx:icx,cy:icy,r:ir,Z,markY:icy,menLow:Math.round((yl)*100)/100,men:m,labels:['the mark','meniscus'],box:{x0:icx-ir,x1:icx+ir,y0:icy-ir,y1:icy+ir}});
+  return uni(rb(icx-ir,icy-ir,2*ir,2*ir),a,b)}
+
+/* ---------- ions (slides 15, 16): molarity as stacked columns on one vertical scale ----------
+   0 to 0.80 M, ticked at 0.10 M, the axis title "molarity (M)" written across above the axis. The compound's column (--e) at the left;
+   each ion's column built from blocks, each block as tall as the compound's molarity, as many blocks as the ion's subscript (--cat for the
+   positive ion, --an for the negative); an "all ions" column stacks every block. The equation at the top. Slots are dashed outlines of
+   the whole scale (they tell nothing of the answer) with a "?". */
+const IONS={na2so4:{eq:'Na_2SO_4 → 2Na^+ + SO_4^{2−}',f:'Na_2SO_4',M:0.25,dp:2,ions:[['Na^+',2,'cat'],['SO_4^{2−}',1,'an']]},
+  alcl3:{eq:'AlCl_3 → Al^{3+} + 3Cl^−',f:'AlCl_3',M:0.150,dp:3,ions:[['Al^{3+}',1,'cat'],['Cl^−',3,'an']]},
+  total:{eq:'(NH_4)_2SO_4 → 2NH_4^+ + SO_4^{2−}',f:'(NH_4)_2SO_4',M:0.120,dp:3,ions:[['NH_4^+',2,'cat'],['SO_4^{2−}',1,'an']]}};
+const ionsOf=s=>s.split('/')[0]==='all'?'na2so4':s.split('/')[0];
+sim86('ions',['na2so4/still','na2so4','all','alcl3/still','alcl3','total/still','total'],
+  {'na2so4/still':{f:0,all:0,slot:0},na2so4:{f:1,all:0,slot:0},all:{f:1,all:1,slot:0},'alcl3/still':{f:0,all:0,slot:0},alcl3:{f:1,all:0,slot:0},'total/still':{f:0,all:0,slot:1},total:{f:1,all:1,slot:1}},
+  function(g,p,I,R,st){const s=I.stage,C=IONS[ionsOf(s)],ink=g.c('ink'),e=g.c('e'),U=[];
+    const ax=R.x0+100,yT=R.y0+84,yA=R.y1-44,H=yA-yT,y=v=>yA-v/0.80*H,cw=120,xs=[ax+170,ax+480,ax+790,ax+1100].map(x=>Math.min(x,R.x1-200));
+    const eqB=(()=>{const w=chemW(g,C.eq,44),x0=R.x0+R.W/2-w/2;g.chem(C.eq,x0,R.y0+32,44,{align:'left',color:ink});said(uc(C.eq));return recL({x0,x1:x0+w,y0:R.y0+10,y1:R.y0+54},uc(C.eq))})();
+    const at=lab(g,'molarity (M)',R.x0+4,R.y0+32,{align:'left',color:e});
+    for(let k=0;k<=8;k++){const v=k/10,yy=y(v);if(k)g.line(ax,yy,R.x1-8,yy,D.mix(g.c('line'),g.c('card'),.3),2);g.line(ax-10,yy,ax,yy,ink,4);lab(g,k?fix(v,2):'0',ax-16,yy,{align:'right',color:ink})}
+    g.line(ax,yA,ax,yT-8,ink,4);g.line(ax,yA,R.x1-8,yA,ink,4);
+    /* a block: drawn 1.5 px inside its pitch, so its 3 px edge fills the pitch exactly (the shape, with its edge, is the pitch high) */
+    const blk=(x,v0,col,sts)=>{const top=y(v0+C.M),bot=y(v0);g.rrect(x-cw/2,top+1.5,cw,bot-top-3,4,g.c(col),ink,3);if(sts)st.add(Math.min(cw,bot-top));return {x,top,bot,h:bot-top}};
+    /* the compound */
+    g.rrect(xs[0]-cw/2,y(C.M)+1.5,cw,y(0)-y(C.M)-3,4,e,ink,3);st.add(Math.min(cw,y(0)-y(C.M)));
+    const cl=runs(g,[[C.f,ink,1],[' '+fix(C.M,C.dp)+' M',e]],xs[0],R.y1-20);
+    const cols=[{id:'compound',x:xs[0],M:C.M,blocks:[{top:y(C.M),bot:y(0),h:y(0)-y(C.M)}],top:y(C.M),bot:y(0)}];U.push([uni(rb(xs[0]-cw/2,y(C.M),cw,y(0)-y(C.M)),cl),'the compound']);
+    const F=vis(p.f),Q=vis(1-p.f),slot=(x,lbl)=>{g.ctx.save();g.ctx.setLineDash([12,10]);g.ctx.lineWidth=3;g.ctx.strokeStyle=g.c('muted');g.ctx.strokeRect(x-cw/2,yT,cw,H);g.ctx.restore();return lab(g,'?',x,yT+H/2,{px:48,color:g.c('muted')})};
+    C.ions.forEach(([f,n,col],i)=>{const x=xs[i+1],lb=runs(g,[[f,ink,1]],x,R.y1-20),B=[];let ch=null;
+      fade(g,Q,()=>slot(x));
+      fade(g,F,()=>{for(let j=0;j<n;j++)B.push(blk(x,j*C.M,col,true));ch=chipC(g,[[['[',ink],[f,ink,1],['] = ',ink],[fix(n*C.M,C.dp)+' M',e]]],x,y(n*C.M)-16-60,e)});
+      if(B.length)cols.push({id:uc(f),x,M:n*C.M,n,blocks:B,top:y(n*C.M),bot:y(0)});U.push([uni(rb(x-cw/2,yT,cw,H),lb,ch),uc(f)])});
+    /* the all ions column */
+    const xa=xs[3],tot=C.ions.reduce((q,[,n])=>q+n,0);
+    if(p.all>.01||p.slot>.01){let la=null,ch=null;const B=[];fade(g,Math.max(vis(p.all),p.slot),()=>{la=lab(g,'all ions',xa,R.y1-20,{color:ink})});
+      fade(g,vis(p.slot)*Q,()=>slot(xa));
+      /* every block of the ions, stacked one after another in the all-ions column (each fades in, the next a little later) */
+      if(p.all>.01){let v0=0,idx=0;C.ions.forEach(([f,n,col],i)=>{for(let j=0;j<n;j++){const yy=v0,a=clamp((p.all-.15*idx)/.55,0,1);
+          fade(g,a,()=>{const b=blk(xa,yy,col,p.all>.99);if(p.all>.99)B.push(b)});v0+=C.M;idx++}});
+        fade(g,vis(p.all),()=>{const L=s==='all'?[[[fix(tot*C.M,2)+' M',e],[' of ions in all',ink]]]:[[[fix(tot*C.M,3)+' M',e]]],w=chipSize(g,L).w;
+          ch=chipAt(g,L,Math.min(xa-w/2,R.x1-4-w),y(tot*C.M)-16-60,e)})}
+      if(B.length)cols.push({id:'all ions',x:xa,M:tot*C.M,n:tot,blocks:B,top:y(tot*C.M),bot:y(0)});U.push([uni(rb(xa-cw/2,yT,cw,H),la,ch),'all ions'])}
+    geo({kind:'columns',scale:{v0:0,v1:0.80,y0:yA,y1:yT},compoundM:C.M,cols,box:{x0:R.x0+4,x1:R.x1-8,y0:R.y0+1,y1:R.y1}});
+    U.push([uni(eqB,rb(R.x0+R.W/2-200,R.y0,400,46)),'the equation']);U.push([uni(at,rb(ax-90,yT-20,120,H+40)),'the scale']);
+    return U},
+  {dur:{'na2so4/still':500,na2so4:1000,all:900,'alcl3/still':500,alcl3:1000,'total/still':500,total:1000},scene:s=>ionsOf(s),
+   cap:()=>['Column heights show molarity. Each block is the compound\'s molarity.'],
+   facts:s=>{const C=IONS[ionsOf(s)],fill=!s.endsWith('/still'),allOn=s==='all'||s==='total';return {compound:C.f,M:C.M,ions:C.ions.map(([f,n])=>({ion:uc(f),n,M:fill?n*C.M:null})),
+     total:allOn?C.ions.reduce((q,[,n])=>q+n,0)*C.M:null,slots:fill?0:C.ions.length+(s==='total/still'?1:0)}}});
+
+/* ---------- dil (slide 17): the same particles in more water, then a pipette and a flask ----------
+   same/still: one 300 px square outlined "100 mL" at the left of a row of four, 8 solute particles (60 px --solute discs, an --ink edge,
+   no charges) in it, the other three squares dashed and empty. same (1,000 ms): the outline grows over the row, "400 mL"; the particles
+   move apart, 2 in each square; "8 particles after" ("8 particles before", under the first square, from same/still). pipette (900 ms): the scene changes: a bottle "stock:
+   2.00 M KCl" (--conc deep); a 25.00 mL volumetric pipette with its filler, vertical, its tip inside the neck of an empty 500.0 mL
+   flask; "V₁ = 25.00 mL", "M₁ = 2.00 M". fill (1,000 ms): the pipette lifted away, the flask filled to the mark, --conc pale (one
+   twentieth of the stock's strength); "V₂ = 500.0 mL", "M₂ = 0.100 M", and in --muted "water added: about 475 mL". */
+const PT0=[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]];
+sim86('dil',['same/still','same','pipette','fill'],{'same/still':{sp:0},same:{sp:1},pipette:{fl:0},fill:{fl:1}},
+  function(g,p,I,R,st){const s=I.stage,ink=g.c('ink'),e=g.c('e'),U=[];
+    if(s==='same/still'||s==='same'){const S=Math.min(300,(R.W-40)/4,(R.H-190)),x0=R.x0+(R.W-4*S)/2,y0=R.y0+76,k=clamp(p.sp,0,1),wv=S+3*S*k,pr=Math.min(30,S/9);
+      for(let i=1;i<4;i++){g.ctx.save();g.ctx.setLineDash([12,10]);g.ctx.lineWidth=3;g.ctx.strokeStyle=g.c('muted');g.ctx.beginPath();g.ctx.rect(x0+i*S,y0,S,S);g.ctx.stroke();g.ctx.restore()}
+      g.ctx.save();g.ctx.fillStyle=D.mix(g.c('solvent'),pfill(g),.15);g.ctx.fillRect(x0,y0,wv,S);g.ctx.restore();
+      for(let i=1;i<4;i++)if(x0+i*S<x0+wv-2){g.ctx.save();g.ctx.setLineDash([12,10]);g.line(x0+i*S,y0+4,x0+i*S,y0+S-4,g.c('muted'),3,[12,10]);g.ctx.restore()}
+      g.rrect(x0,y0,wv,S,10,null,ink,5);
+      const P=PT0.map(([u,v],i)=>{const sx=x0+S*(.125+.25*u),sy=y0+S*(.3+.4*v),q=Math.floor(i/2),tx=x0+q*S+S*(i%2?.72:.28),ty=y0+S*(i%2?.7:.3);return [lerp(sx,tx,k),lerp(sy,ty,k)]});
+      P.forEach(([x,y])=>{g.circle(x,y,pr,g.c('solute'),ink,3);st.add(2*pr)});
+      const L0=lab(g,k>.5?'400 mL':'100 mL',x0+wv/2,y0-32,{color:ink});
+      geo({kind:'sketch',x0,y0,x1:x0+wv,y1:y0+S,S,particles:P.map(([x,y])=>({x,y,r:pr})),squares:4,box:{x0,x1:x0+wv,y0:y0-50,y1:y0+S}});
+      const B=[chipC(g,[[['8 particles before',ink]]],x0+S/2+60,y0+S+20,g.c('muted'))];fade(g,vis(p.sp),()=>{B.push(chipC(g,[[['8 particles after',ink]]],x0+3.5*S-60,y0+S+20,g.c('muted')))});
+      U.push([uni(rb(x0,y0,4*S,S),L0),'the sketch']);B.forEach((b,i)=>U.push([b,i?'after':'before']));return U}
+    const yL=R.y1-4;benchLine(g,R,yL);const r5=Math.min(110,(R.H-198)/3.27),cx=R.x0+R.W*.42;
+    const Bt=bottle(g,'stock',R.x0+140,yL,230,250,.7,tint(g,1),[[['stock:',ink]],[['2.00 M',e],[' KCl',ink]]],st);U.push([Bt.box,'the stock']);
+    const F=vflask(g,'flask',cx,yL,r5,{level:G=>lerp(G.yBi,G.yMark,p.fl),fill:tint(g,lerp(1,.3,p.fl)),print:'500.0 mL',nominal:500},st);
+    let Pp=null;fade(g,vis(1-p.fl),()=>{Pp=pipette(g,'pipette',cx,F.yTop+34,{low:72,full:true,fill:tint(g,1),bh:58,up:26},st)});
+    const xc=cx+r5+50,I1=[[[['V_1',ink,1],[' = 25.00 mL',ink]],ink],[[['M_1',ink,1],[' = ',ink],['2.00 M',e]],e]];
+    const B1=chipCol(g,I1,xc,F.yTop+20);let B2=[];
+    fade(g,vis(p.fl),()=>{const x2=xc+chipW(g,I1)+30;B2=chipCol(g,[[[['V_2',ink,1],[' = 500.0 mL',ink]],ink],[[['M_2',ink,1],[' = ',ink],['0.100 M',e]],e]],x2,F.yTop+20);
+      B2.push(chipAt(g,[[['water added: about 475 mL',g.c('muted')]]],xc,B1[1].y1+24,g.c('muted')))});
+    U.push([uni(F.box,Pp?Pp.box:null),'the flask']);U.push([uni(...B1,...B2),'the volumes and molarities']);return U},
+  {dur:{'same/still':500,same:1000,pipette:900,fill:1000},scene:s=>s.startsWith('same')?'same':'flask',
+   cap:s=>s.startsWith('same')?['A sketch. Each square is 100 mL. Real solutions hold far more particles.']:['The tint is a code. KCl solutions are colorless.'],
+   facts:s=>s.startsWith('same')?{particles:{before:8,after:8},perSquare:s==='same'?2:null,squares:s==='same'?4:1}:{M1:2.00,V1:25.00,V2:500.0,M2:s==='fill'?N.dilM:null,factor:N.dilF,water:s==='fill'?N.dilW:null}});
+
+/* ---------- serial (slides 18, 19): a serial dilution down to the fluoride standards; acid into water; the example ----------
+   Flasks in a chain on a bench; arrows from source to target, each labeled with the volume it carries. One pipette, on step1 only
+   (vertical, its filler on top, its tip inside the target's neck); step2's three transfers are arrows only. All five flasks are 100 mL
+   flasks, drawn the same size; one that gives some of its contents stands below its mark by that volume (atFrac). stock: "stock" over "1,000 mg/L" over "fluoride" (--conc deepest; from step2 "stock" over "1,000 mg/L"). step1 (1,000 ms): "10.0 mL" to a second
+   flask "100 mg/L", "÷ 10: a factor of 10". step2 (1,000 ms): from the 100 mg/L flask, arrows "1.00 mL", "2.00 mL", "4.00 mL" to three
+   flasks "1.00 mg/L", "2.00 mg/L", "4.00 mg/L"; no factor chips (the prediction stands on this stage). times (800 ms): "÷ 100", "÷ 50",
+   "÷ 25" at the three arrows' ends; under the standards "10 × 100 =" over "1,000 times", and so on. acid (900 ms): the scene changes: a
+   volumetric flask with water to about half its bulb; a pipette with its filler, "a concentrated acid", its tip inside the neck and above
+   the water; "acid into water, slowly". No numbers, no acid name. ex/ido: a bottle "stock: 1.50 M KNO₃", a pipette with its filler
+   "? mL" in the neck of an empty 250.0 mL flask tagged "goal: 0.300 M KNO₃" (we14). ex/wedo: a bottle "stock: 1.00 M", "10.00 mL" to a
+   100.0 mL flask "? M", "10.00 mL" to a 250.0 mL flask "? M" (we15). The example's solutions are drawn clear (no tint, no caption). */
+const SER=['stock','step1','step2','times'];
+const sscene=s=>SER.includes(s)?'chain':s==='acid'?'acid':'ex';
+sim86('serial',['stock','step1','step2','times','acid','ex/ido','ex/wedo'],
+  {stock:{s1:0,s2:0,tm:0},step1:{s1:1,s2:0,tm:0},step2:{s1:1,s2:1,tm:0},times:{s1:1,s2:1,tm:1},acid:{},'ex/ido':{},'ex/wedo':{}},
+  function(g,p,I,R,st){const s=I.stage,sc=sscene(s),ink=g.c('ink'),e=g.c('e'),mu=g.c('muted'),U=[];
+    if(sc==='chain'){const rf=56,yL=R.y1-136,s2=clamp(p.s2,0,1);benchLine(g,R,yL);
+      const xS=lerp(R.x0+R.W*.2,R.x0+120,s2),xM=lerp(R.x0+R.W*.56,R.x0+400,s2),xT=[R.x0+720,R.x0+1010,R.x0+1300].map(x=>Math.min(x,R.x1-110));
+      const lines=(x,L)=>L.map((q,k)=>runs(g,q,x,yL+26+k*42,{px:36}));
+      const FS=vflask(g,'stock',xS,yL,rf,{level:atFrac(1-F86.v1/F86.flask*clamp(p.s1,0,1)),fill:tint(g,tintC(F86.stock)),nominal:100},st);
+      const ls=lines(xS,s2>.5?[[['stock',ink]],[['1,000 mg/L',e]]]:[[['stock',ink]],[['1,000 mg/L',e]],[['fluoride',ink]]]);U.push([uni(FS.box,...ls),'the stock']);
+      if(p.s1>.01){const a=vis(p.s1);fade(g,a,()=>{const FM=vflask(g,'mid',xM,yL,rf,{level:atFrac(1-F86.take.reduce((a,b)=>a+b,0)/F86.flask*s2),fill:tint(g,tintC(F86.mid)),nominal:100},st),lm=lines(xM,[[['100 mg/L',e]]]);
+        const a0=[FS.cx+FS.rb*.72,FS.yc-FS.rb*.69],a1=[FM.cx-FM.nw/2-4,FM.yTop+(FM.yMark-FM.yTop)*.5];arrow(g,a0[0],a0[1],a1[0],a1[1],ink,5,20,'stock to 100');geo({kind:'arrow',from:'stock',to:'mid',pts:[a0,a1]});
+        const al=alongLab(g,'10.0 mL',a0,a1,10);
+        let pp=null,ch=null;fade(g,vis(1-s2),()=>{pp=pipette(g,'pipette',FM.cx,FM.yTop+14,{low:60,bh:50,bw:34,up:22},st);ch=chipAt(g,[[['÷ 10: a factor of 10',ink]]],FM.cx+FM.rb+30,FM.yc-30,mu)});
+        U.push([uni(FM.box,...lm,pp?pp.box:null),'the 100 mg/L flask']);U.push([al,'10.0 mL']);if(ch)U.push([ch,'a factor of 10']);
+        if(s2>.01)fade(g,vis(s2),()=>{const H=[36,86,136],V=['1.00 mL','2.00 mL','4.00 mL'];
+          xT.forEach((x,i)=>{const v=F86.std[i],FT=vflask(g,'std'+(i+1),x,yL,rf,{level:atMark,fill:tint(g,tintC(v)),nominal:100},st);
+            const yh=FM.yTop-H[i],xs=FM.cx+12-12*i,pts=[[xs,FM.yTop-6],[xs,yh],[x,yh],[x,FT.yTop-8]];polyArrow(g,pts,ink,5,'to standard '+(i+1));geo({kind:'arrow',from:'mid',to:'std'+(i+1),pts:[pts[0],pts[3]]});
+            const lx=i===0?(xs+x)/2:(xT[i-1]+x)/2,lb=lab(g,V[i],lx,yh-24,{color:ink});
+            const tl=[[[fix(v,2)+' mg/L',e]]];let fc=null;
+            fade(g,vis(p.tm),()=>{const L=[[['÷ '+[100,50,25][i],ink]]];fc=chipAt(g,L,x-FT.nw/2-14-chipSize(g,L).w,FT.yTop+18,mu);
+              tl.push([['10 × '+[100,50,25][i]+' =',ink]],[[['1,000','500','250'][i]+' times',ink]])});
+            const lt=lines(x,tl);U.push([uni(FT.box,...lt,fc),fix(v,2)+' mg/L']);U.push([lb,V[i]])})})})}
+      return U}
+    const yL=s==='ex/wedo'?R.y1-52:R.y1-4;benchLine(g,R,yL);
+    if(sc==='acid'){const r=Math.min(90,(R.H-200)/3.3),cx=R.x0+R.W*.36,F=vflask(g,'flask',cx,yL,r,{level:G=>G.yc,fill:g.c('solvent')},st);
+      const P=pipette(g,'pipette',cx,F.yTop+30,{low:Math.max(70,F.yTop-R.y0-170),bh:52,bw:36,up:24,full:true,fill:g.c('solvent')},st);
+      const la=lab(g,'a concentrated acid',cx+60,(P.yB0+P.yB1)/2,{align:'left',color:ink});leader(g,cx+56,(P.yB0+P.yB1)/2,cx+P.bw/2+4,(P.yB0+P.yB1)/2);
+      const lw=lab(g,'acid into water, slowly',cx+r+40,F.yc,{align:'left',color:ink});
+      U.push([uni(F.box,P.box,la),'the flask and the pipette']);U.push([lw,'acid into water']);return U}
+    if(s==='ex/ido'){const B=bottle(g,'stock',R.x0+130,yL,220,250,.7,g.c('solvent'),[[['stock:',ink]],[['1.50 M',e],[' KNO_3',ink,1]]],st);
+      const r=100,cx=R.x0+R.W*.5,F=vflask(g,'flask',cx,yL,r,{print:'250.0 mL',nominal:250},st);
+      const P=pipette(g,'pipette',cx,F.yTop+30,{low:110,bh:56,bw:36,up:24},st),pl=lab(g,'? mL',cx-30,(P.yB0+P.yB1)/2,{align:'right',color:ink});
+      const T=tag(g,F,[[['goal:',ink]],[['0.300 M',e],[' KNO_3',ink,1]]],'right');
+      U.push([B.box,'the stock']);U.push([uni(F.box,P.box,pl,T),'the flask, the pipette and the goal']);return U}
+    /* ex/wedo */
+    const yb=yL;
+    const B=bottle(g,'stock',R.x0+100,yb,180,240,.7,g.c('solvent'),[[['stock:',ink]],[['1.00 M',e]]],st);
+    const F1=vflask(g,'f100',R.x0+R.W*.42,yb,95,{level:atFrac(1-10.00/100.0),fill:g.c('solvent'),print:'100.0 mL',nominal:100},st),F2=vflask(g,'f250',R.x0+R.W*.78,yb,Math.min(122,95*Math.cbrt(2.5)),{level:atMark,fill:g.c('solvent'),print:'250.0 mL',nominal:250},st);
+    const L1=lab(g,'? M',F1.cx,yb+30,{color:e}),L2=lab(g,'? M',F2.cx,yb+30,{color:e});
+    const hA=Math.min(B.mouth.y,F1.yTop)-60,pA=[[B.mouth.x,B.mouth.y-6],[B.mouth.x,hA],[F1.cx,hA],[F1.cx,F1.yTop-8]];polyArrow(g,pA,ink,5,'stock to 100.0 mL');geo({kind:'arrow',from:'stock',to:'f100',pts:[pA[0],pA[3]],src:'bottle'});
+    const hB=F2.yTop-50,pB=[[F1.cx+14,F1.yTop-6],[F1.cx+14,hB],[F2.cx,hB],[F2.cx,F2.yTop-8]];polyArrow(g,pB,ink,5,'100.0 mL to 250.0 mL');geo({kind:'arrow',from:'f100',to:'f250',pts:[pB[0],pB[3]]});
+    const a1=lab(g,'10.00 mL',(B.mouth.x+F1.cx)/2,hA-24,{color:ink}),a2=lab(g,'10.00 mL',(F1.cx+F2.cx)/2+10,hB-24,{color:ink});
+    U.push([B.box,'the stock']);U.push([uni(F1.box,L1),'the 100.0 mL flask']);U.push([uni(F2.box,L2),'the 250.0 mL flask']);U.push([a1,'10.00 mL']);U.push([a2,'10.00 mL, again']);return U},
+  {dur:{stock:500,step1:1000,step2:1000,times:800,acid:900,'ex/ido':500,'ex/wedo':800},scene:sscene,
+   cap:s=>SER.includes(s)?['U.S. EPA Method 9214, steps 5.8 and 5.9, then the course\'s standards.','Fluoride solutions are colorless. The tint is a code.']:s==='acid'?['In this course, a concentrated acid is diluted only on paper.']:[],
+   facts:s=>{const c=F86.stock*F86.v1/F86.flask,std=F86.take.map(v=>c*v/100);return SER.includes(s)?{stock:F86.stock,mid:s==='stock'?null:c,standards:/step2|times/.test(s)?std:null,
+     factors:s==='times'?[F86.flask/F86.v1,...F86.take.map(v=>100/v)]:null,total:s==='times'?F86.take.map(v=>F86.flask/F86.v1*100/v):null}:s==='acid'?{numbers:0}:
+     s==='ex/ido'?{M1:1.50,V2:250.0,M2:0.300,V1:0.300*250.0/1.50}:{M1:1.00,step1:1.00*10.00/100.0,step2:1.00*10.00/100.0*10.00/250.0}}});
+
+window.__data86={MM,KG,F86,N,PALE,MARKED,ions:IONS,groups:{pail:[['two/still','two','top/still','top']],wells:[['sample','lab']],
+  bench:[['words','liter','half/still','half'],['m1/still','m1'],['m4/still','m4'],['m7/still','m7'],['hyd/still','hyd']],
+  flask:[['parts','weigh','half','swirl','near','mark','mix'],['kg/still','kg','flask1']],ions:[['na2so4/still','na2so4','all'],['alcl3/still','alcl3','total/still','total']],
+  dil:[['same/still','same','pipette','fill']],serial:[['stock','step1','step2','times','acid'],['ex/ido','ex/wedo']]}};
+})();
+</script>

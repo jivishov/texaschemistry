@@ -1,0 +1,749 @@
+<script>
+/* ===== Animations for Lesson 2.3, Average atomic mass (workshop/plan/2-3.md revision 2, section 4; brief 01 A1 and A2). Seven
+   animations, 24 stages: baskets (start, tally, avg), tile (tile, parts), amu (c12, parts), massSpec (parts, beam, count), spectrum
+   (cl, cu, cl-avg, mg, mg-avg, b, b-avg), isoJar (jar, sort, avg), massLine (cl-avg, cu-q, cu, sum). Each is a Deck.sim over
+   Deck.canvasSim with named stages; every stage is a full parameter set, so Back replays it exactly; stage changes are 700 ms tweens,
+   except the two plays (massSpec beam from parts, isoJar sort from jar), which run on the play controller below for PLAY_MS (1 s) from
+   their own start stage (from any other stage a play stage is a 700 ms tween); under reduced motion every stage is its end state. A
+   stage that moves opens at rest on its own frame and plays on the next press; a press during a play lets it finish, rests 0.3 s, then
+   goes on. No live stage. Every play lasts 1 s, so it is at rest when the walk audit captures the frame, 1.1 s after the press.
+   Unit 2 color code (plan section 3, 2.1's with 2.2's --neu): positive charge --cat with "+" (protons, the "+" plate, the ions' "+");
+   negative charge and electrons --an with "−" (electrons, the "−" plate); no charge --neu (neutrons, a count disc's neutron part); mass
+   --warm (isotopic masses, the 12 u bar, the mass line's axis, the weighted-average pointer, every average written as a result); counts
+   and ratios --e bold (atom and ion counts, percents, the spectrum's bars, the hook's counts and points); the ion beam --accent; atoms
+   CPK with the symbol (lesson constants: chlorine #35c635, copper #c88033, magnesium #86b81e, boron #ffb5b5; symbol ink by luminance);
+   chlorine-37 in the jar is a chlorine disc with a 4 px --ink ring, never another color or size; the plain mean and the hook's
+   "halfway" a dashed 4 px --muted line; the hook's average a solid --ink pointer; apparatus and objects --card2 with 3 px --ink
+   outlines (the spectrometer's chamber and plates, the detector, the jar, the backboard, the tile, the basketballs and their seams);
+   the magnet a --muted region; the detector's spots --glow; labels, captions and "Simulation only." --muted; no --ok or --bad.
+   A mark or label inside a tinted fill uses a fixed ink that keeps 3 : 1 against that fill in both themes (6.3's rule).
+   Physical sense (plan section 4, "Geometry"): the hoop in front view with the rim centered under the board's inner rectangle, its top
+   at the rectangle's bottom edge, sized as a real rim to board and ball; the spectrometer's beam straight through the slits, curved only
+   inside the magnet, straight after it along the tangent, the lighter isotope bending more; the jar's walls closed but for its mouth,
+   every disc inside. meta() reports the coordinates each drawing used, and scratch-check.js asserts every rule from them.
+   Labels 36 px or more, shapes 60 px or more (plan call 9's exceptions: the jar's 100 discs and the traveling ions 48 px, electrons
+   30 px or more in radius as 2.2's); no label crosses another or cuts a shape; every drawing 12 px inside its panel.
+   Every fraction, product, sum, average, plain mean, count of 10,000, bar position and height, dot position and area, marker position
+   and the hook's 27, 12 and 2.25 are computed here from the lesson sheet's data (workshop/lessons/2-3.md, "Data the deck may use");
+   only those data are typed in.
+   The canvas helpers (text runs, chips, the status badge, the zoom crops, the room, the panel, the play controller, the word chips,
+   the signed discs, mkSim) and the drawn-atom helpers (nucleons(), ePos, the count disc, atom(), the cloud) are copied from
+   parts/lessons/2-2/sims.html; the chip's crop mark from parts/lessons/8-3/sims.html (chipAt); lessons never import each other. ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+const RAD=Math.PI/180,TAU=Math.PI*2;
+const SUBD='₀₁₂₃₄₅₆₇₈₉';
+/* ---------- drawing helpers (6.4's, copied; from sims-55 and adapted: every text run goes through g.text, so a formula's subscripts are
+   real 36 px text with their own boxes) ---------- */
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+let SAID=null;
+const FRE=/((?<![A-Za-z])[A-Z][A-Za-z()]*\d[A-Za-z0-9()]*)/g;
+const uniF=s=>String(s).replace(FRE,m=>m.replace(/\d/g,d=>SUBD[d]));                                    // "2H2O" -> "2H₂O"
+const said=(g,s)=>{if(SAID&&g.ctx.globalAlpha>.5)SAID.push(uniF(s))};
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+const SUBPX=px=>Math.max(36,Math.round(px*.7));
+/* runs of a formula: its letters, then its digits as subscripts (36 px or more, the baseline 0.3 em lower) */
+const fRuns=(f,px,col)=>String(f).split(/(\d+)/).filter(x=>x).map(t=>/^\d+$/.test(t)?{t,px:SUBPX(px),dy:.3*px,col:col||'ink',k:'s'}:{t,px,dy:0,col:col||'ink',k:'f'});
+/* runs of a mixed line: words, and formulas inside it written with digits ("aluminum oxide (Al2O3)"; a leading coefficient stays) */
+function textRuns(s,px,col){const out=[];String(s).split(FRE).forEach((t,i)=>{if(!t)return;if(i%2)fRuns(t,px,col).forEach(r=>out.push(r));else out.push({t,px,dy:0,col:col||'ink',k:'w'})});return out}
+const runsW=(g,R)=>R.reduce((a,r)=>a+tw(g,r.t,r.px,r.wt),0);
+/* the vertical extent of runs about their baseline (em boxes as the layout audit records them: top .8 em above, .2 em below) */
+const runsV=R=>({up:Math.max(...R.map(r=>.8*r.px-r.dy)),dn:Math.max(...R.map(r=>.2*r.px+r.dy))});
+/* draws runs from x on the baseline yb in their tokens (or col); returns each run's box */
+function drawRuns(g,R,x,yb,col){const out=[];R.forEach(r=>{const w=tw(g,r.t,r.px,r.wt),c=col||g.c(r.col);
+  if(r.t.trim())g.text(r.t,x,yb+r.dy,r.px,{align:'left',base:'alphabetic',color:c,wt:r.wt});out.push({t:r.t,k:r.k,x0:x,x1:x+w,y0:yb+r.dy-.8*r.px,y1:yb+r.dy+.2*r.px});x+=w});return out}
+/* a text line centred on y (its letters' em box centred there); align left, right or center about x; returns its box */
+function line(g,s,x,y,px,col,o){o=o||{};const R=textRuns(s,px),w=runsW(g,R),x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x,yb=y+.3*px;
+  said(g,s);drawRuns(g,R,x0,yb,col);const v=runsV(R);return {x0,x1:x0+w,y0:yb-v.up,y1:yb+v.dn,w}}
+const lineW=(g,s,px)=>runsW(g,textRuns(s,px));
+/* a label line (36 px, --muted unless o.color) and plain text (--ink) */
+const lab=(g,s,x,y,o)=>{o=o||{};return line(g,s,x,y,o.px||36,o.color||g.c('muted'),o)};
+const say=(g,s,x,y,px,o)=>{o=o||{};return line(g,s,x,y,px,o.color||g.c('ink'),o)};
+/* a chip: the value inside a rounded box in its quantity's colour; the box holds every run's em box with 10 px to spare */
+const chipW=(g,s,px)=>runsW(g,textRuns(s,px||40))+36;
+const chipH=(s,px)=>{const v=runsV(textRuns(s,px||40));return Math.round(v.up+v.dn+20)};
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,R=textRuns(s,px),w=runsW(g,R)+36,v=runsV(R),h=v.up+v.dn+20,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,y0=y-h/2;
+  said(g,s);g.rrect(x0,y0,w,h,14,D.mix(col,g.c('card'),o.mixK||.86),col,3);if(g.mark)g.mark(x0-1.5,y0-1.5,x0+w+1.5,y0+h+1.5,'chip');
+  drawRuns(g,R,x0+18,y0+10+v.up,col);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+/* a status badge ("simulated readings"): --muted, a dashed outline and a small gauge icon (a reading that is calculated) */
+const tagW=(g,s)=>tw(g,s,36)+84;
+function tag(g,s,x,y,o){o=o||{};const w=tagW(g,s),h=60,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,c=g.ctx,col=g.c('muted');said(g,s);
+  g.rrect(x0,y-h/2,w,h,30,D.mix(col,g.c('card'),.9),null);c.save();c.setLineDash([9,6]);c.beginPath();c.roundRect(x0,y-h/2,w,h,30);c.lineWidth=3;c.strokeStyle=col;c.stroke();c.restore();
+  c.save();c.strokeStyle=col;c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(x0+36,y+9,15,Math.PI,2*Math.PI);c.stroke();c.beginPath();c.moveTo(x0+36,y+9);c.lineTo(x0+45,y-3);c.stroke();c.restore();
+  g.text(s,x0+60,y+2,36,{align:'left',color:col});return {x0,x1:x0+w,y0:y-h/2,y1:y+h/2,w,h}}
+/* a struck value: a line through it in --bad */
+function strike(g,b){g.line(b.x0-6,b.y1-8,b.x1+6,b.y0+8,g.c('bad'),5)}
+/* an arrow (shaft and head) */
+function arrow(g,x0,y0,x1,y1,col,lw){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=18;g.line(x0,y0,x1-Math.cos(a)*6,y1-Math.sin(a)*6,col,lw);
+  const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
+/* the smallest primary shape of the last paint (spheres, bricks, boxes, balances, containers), for the 60 px rule */
+function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null}}}
+/* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre (sims-55) */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni2=(a,b)=>a&&b?{x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}:a||b;
+/* what the painter draws at a stage, as boxes in host px (sims-55 drawn(): a dry render recording labels and shapes the way the
+   layout audit's instrument records them); the panel's own background is left out. 6.6 (brief 03): every label is recorded where it is
+   drawn, at the context's fillText, with the font in use and the transform applied (its ink box), so a formula's runs and subscripts, a
+   sphere's symbol and a badge's lines each have their own box; every other fill and stroke is recorded as a 'path' box (its path's
+   points, the line width added), for the crops (fitCrops) only */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  /* mark() (8.3's chipAt): a chip's whole box counts as a label, so no crop slices its edge (the box is a shape to the painter) */
+  const W={mark(x0,y0,x1,y1,s){add(x0,y0,x1,y1,'label',s)},badge(x,y,txt,col,r){const R=r||36;add(x-R,y-R,x+R,y+R);return g.badge(x,y,txt,col,r)},
+    circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it: the unit grows to hold it, 4 px clear (sims-55). 6.6 (brief
+   03): the boxes are those whose centre lies inside the unit as planned (one pass), so a unit grown to hold its own drawing does not go
+   on to take in a neighbour's; paths are left to fitCrops */
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+/* the runtime tells zoom units apart by their top-left corner (2 px): a unit that starts where another does (a whole and its first
+   part) grows 6 px on each side until no two corners meet */
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+/* 6.6 (brief 03): the crop of a canvas unit (its rect and the runtime's clip pad) never slices a label: each label drawn on the canvas is
+   wholly inside the crop or wholly outside it, CL px clear (2 px on the screen at the smallest scale the canvas is drawn at, and never
+   under 2 host px). A unit's own boxes are those whose centre lies inside it as planned (a unit lists its tags and readings in its plan
+   rect; its own shapes include the paths it holds whole as laid out). A label an edge cuts is left out where one edge can move in
+   without cutting the unit's own labels (and, first choice, its own shapes) and the unit keeps the 242 x 126 px it needs to fill 60% of
+   the slide at 4x; a label that is nobody's (a formula's run beside its own name) is taken in whole; a label of another unit that cannot
+   be left out is taken in whole too and named in u.cut (a sign shared by two parts of a setup line).
+   A neighbour's shape (an outline, a bar, an arc, a bracket) an edge cuts is left out the same way where it can be (rule C), never
+   taken in. Then the unit gets its pad: up to 12 host px (the runtime's default), stopping CL px before the nearest label outside and
+   at the nearest shape outside; the runtime reads pad in screen px and divides it by its zoom, so the pad is given times the zoom the
+   runtime will use (its own formula: z = min(4, (SW - 48 - 2 pad) / w, (SH - 48 - 2 pad) / h)). Last, no two units may start at one
+   corner (the runtime's sameUnit): one of them moves an edge 3 px where no label is cut.
+   2.3 (V3 by hand): an edge never moves in through a pointer or a dashed line the unit holds (its own paths) to leave a neighbour's
+   label out (a thin path: 12 px or less across); the label is taken in whole instead, so a marker's unit keeps its whole line down to
+   the axis. */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;let q=leave(L,CL,true);if(!q){const q2=leave(L,CL,false);q=q2&&ownP.some(b=>!inR(b,q2,0)&&Math.min(b.x1-b.x0,b.y1-b.y0)<=12)?null:q2}
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    /* the crop's corners are rounded (16 px): a label of the unit's own in a corner stays inside the arc, CL px clear; else the unit
+       grows 8 px up or down (or sideways) where that cuts no label */
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  /* no two units start at one corner */
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+/* the room an animation has: the whole host, or on a wide slide the host left of its side column (.sidecol) and above its band
+   (.ptrow), whichever the frame shows (sims-55, 6.1; a 6.2 scene slide shows both); in the side column itself ('col') the whole host.
+   2.3: a caption band set in the top right corner (.ptrow.dr, slides 6 and 8, whose drawings need the whole height) leaves the room its
+   whole size and is named in R.cut (host px, 16 px clear of the band), which the drawing keeps out of ('band-r').
+   Everything is drawn 12 px or more inside the panel's border (x0 = 16) */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full',cut=null;
+  if(host.closest('.sidecol'))mode='col';
+  /* an animation the frame hides keeps the whole host: it paints nothing anyone sees, and never past its edge */
+  else if(host.classList.contains('blk')&&!shown(host)){}
+  else if(par){const side=par.querySelector(':scope>.sidecol'),all=[...par.querySelectorAll(':scope>.ptrow')].filter(shown),bands=all.filter(b=>!b.classList.contains('dr')),dr=all.filter(b=>b.classList.contains('dr'));
+    if(shown(side)){w=I.w-side.offsetWidth-32;mode='side'}
+    if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight));mode=mode==='side'?'side+band':'band'}
+    else if(dr.length&&mode==='full'){const b=dr[0];cut={x0:I.w-b.offsetWidth-16,y0:0,x1:I.w,y1:b.offsetHeight+16};mode='band-r'}}
+  return {w,h,mode,x0:18,y0:18,x1:w-18,y1:h-18,W:w-36,H:h-36,cut}}
+/* the panel; 2.3: with a caption band in the top right corner, the panel steps around it (its border 16 px from the band, the corners
+   rounded) */
+function panel(g,R){const pf=D.mix(g.c('card'),g.c('slide'),.5);g.rrect(3,3,R.w-6,R.h-6,22,pf,g.c('line'),2);
+  if(R.cut){const c=g.ctx,k=R.cut,rr=22,X1=R.w-3,yb=k.y1+rr+2,xa=k.x0-rr-2;c.save();c.fillStyle=g.c('slide');c.fillRect(xa,0,R.w-xa,yb);
+    const P=()=>{c.moveTo(xa,3);c.lineTo(k.x0-rr,3);c.arcTo(k.x0,3,k.x0,3+rr,rr);c.lineTo(k.x0,k.y1-rr);c.arcTo(k.x0,k.y1,k.x0+rr,k.y1,rr);c.lineTo(X1-rr,k.y1);c.arcTo(X1,k.y1,X1,k.y1+rr,rr);c.lineTo(X1,yb)};
+    c.beginPath();P();c.lineTo(xa,yb);c.closePath();c.fillStyle=pf;c.fill();c.beginPath();P();c.strokeStyle=g.c('line');c.lineWidth=2;c.stroke();c.restore()}}
+const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
+
+/* ---------- lesson data (workshop/lessons/2-3.md, "Data the deck may use"; the reading's ISO23 and JAR, NIST and IUPAC): only these
+   are typed in; every fraction, product, sum, average, plain mean, count and position is computed from them ---------- */
+const ISO23={
+  Cl:{name:'chlorine',Z:17,iso:[{a:35,m:34.968853,p:75.76},{a:37,m:36.965903,p:24.24}]},
+  Mg:{name:'magnesium',Z:12,iso:[{a:24,m:23.985042,p:78.99},{a:25,m:24.985837,p:10.00},{a:26,m:25.982593,p:11.01}]},
+  B:{name:'boron',Z:5,iso:[{a:10,m:10.012937,p:19.9},{a:11,m:11.009305,p:80.1}]},
+  Cu:{name:'copper',Z:29,iso:[{a:63,m:62.929598,p:69.15},{a:65,m:64.927790,p:30.85}]}};
+/* the jar of 100 chlorine atoms (the reading's JAR.Cl) */
+const JAR_CL=[76,24];
+/* the particle masses in u (proton, neutron, electron) */
+const MP=1.007276,MN=1.008665,ME=0.000549;
+/* carbon-12: 6 protons, 6 neutrons, 6 electrons; exactly 12 u */
+const C12=[6,6,6],C12U=12;
+/* the hook's game: 9 two-point and 3 three-point baskets */
+const GAME=[[2,9],[3,3]];
+/* CPK colors (plan section 3; the shared table has none): chlorine, copper, magnesium (the Unit 4 to 8 decks'), boron (Jmol) */
+const CPK={Cl:'#35c635',Cu:'#c88033',Mg:'#86b81e',B:'#ffb5b5'};
+/* the tile (the reading's opener): chlorine's atomic number and its printed atomic mass */
+const TILE={Z:17,sym:'Cl',name:'Chlorine',mass:'35.45'};
+/* the spectrometer's sample: 10,000 chlorine ions */
+const IONS_N=10000;
+/* ---------- computed ---------- */
+const frac=i=>i.p/100;
+const avgOf=s=>ISO23[s].iso.reduce((a,i)=>a+frac(i)*i.m,0);
+const meanOf=s=>ISO23[s].iso.reduce((a,i)=>a+i.m,0)/ISO23[s].iso.length;
+const f2=v=>v.toFixed(2),f4=v=>v.toFixed(4);
+const fmt2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const isoName=(s,i)=>ISO23[s].name+'-'+ISO23[s].iso[i].a;
+const NOSCALE='Not to scale. A real nucleus is far too small to see.';
+const JARCAP='Not to scale. A real sample has far more atoms.';
+const MSCAP='Simplified. The bend is exaggerated, and the real beam is invisible.';
+/* ---------- the play controller: a press during a play lets it finish, rests 0.3 s at its end, then goes on; Back and reduced
+   motion are the runtime's (the stage set at once) ---------- */
+const REST=300,RMQ=matchMedia('(prefers-reduced-motion: reduce)');
+/* the length of every play: 1 s, so a play has ended (and painted its end) before the walk's capture 1.1 s after the press (R1, step 02) */
+const PLAY_MS=1000;
+function playCtl(api,PLAY,DUR){
+  const set0=api.set.bind(api),get0=api.get.bind(api),act0=api.active.bind(api);let run=null,pend=null;
+  const now=()=>performance.now(),cancel=()=>{if(pend){clearTimeout(pend.t);pend=null}run=null};
+  /* a press that waited for a play: a play whose own start stage was skipped (two presses during a play) shows that stage at once first */
+  const start=(s,waited)=>{let f=get0();if(waited&&PLAY[s]&&PLAY[s]!==f&&!RMQ.matches){set0(PLAY[s],true);f=PLAY[s]}set0(s);run=PLAY[s]===f&&!RMQ.matches?{s,from:f,end:now()+(DUR[s]||700)}:null};
+  api.set=function(s,instant){const t=now();if(run&&t>=run.end)run=null;
+    if(instant){const cur=pend?pend.s:run?run.s:null;
+      /* the runtime sets every animation on every frame: a frame that keeps this stage lets the play go on; Back ends it at once */
+      if(cur!=null&&s===cur){const C0=D.cur&&{s:D.cur.s,f:D.cur.f};queueMicrotask(()=>{const C=D.cur;if(C0&&C&&C.s===C0.s&&C.f<C0.f){cancel();set0(s,true)}});return}
+      cancel();set0(s,true);return}
+    if(pend){clearTimeout(pend.t);pend=null}
+    if(run){const s2=s;pend={s:s2,t:setTimeout(()=>{pend=null;run=null;start(s2,true)},Math.max(0,run.end-t)+REST)};return}
+    start(s)};
+  api.get=()=>pend?pend.s:get0();
+  api.active=v=>{if(!v)cancel();act0(v)};
+  api.playing=()=>({run:run&&now()<run.end?run.s:null,pending:pend?pend.s:null});
+  return api}
+/* seeded numbers (mulberry32) */
+function rng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
+const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+/* a #rrggbb of any color string; its relative luminance; the fixed ink for a mark inside a fill (6.3's rule) */
+let HX=null;const hex=s=>{if(!HX)HX=document.createElement('canvas').getContext('2d');HX.fillStyle='#000';HX.fillStyle=s;return HX.fillStyle};
+const lumOf=s=>{const h=hex(s),q=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*q[0]+.7152*q[1]+.0722*q[2]};
+/* 2.3: the ink that stands out more on the fill (2.2's rule switched at 0.3; the even point of the two contrasts is 0.207, so copper's
+   #c88033 takes the dark ink, 5.3:1, not white, 3.2:1) */
+const inkOn=f=>lumOf(f)>.207?'#10201c':'#ffffff';
+const dark=()=>document.documentElement.dataset.theme==='dark';
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+/* a label wrapped to a width: words joined while the line fits (36 px unless px) */
+function wrapLab(g,s,maxW,px){px=px||36;const W=String(s).split(' '),L=[];let cur='';W.forEach(w=>{const t=cur?cur+' '+w:w;if(cur&&lineW(g,t,px)>maxW){L.push(cur);cur=w}else cur=t});if(cur)L.push(cur);return L}
+/* a word chip: --ink on --card2 with a 2 px --line outline, one or more lines (36 px) */
+function wchip(g,lines,x,y,o){o=o||{};lines=[].concat(lines);const px=o.px||36,lh=Math.round(px*1.22),w=Math.max(...lines.map(t=>lineW(g,t,px)))+(o.padX||36),h=lines.length*lh+16;
+  const x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,y0=o.top?y:y-h/2;g.rrect(x0,y0,w,h,14,g.c('card2'),g.c('line'),2);
+  lines.forEach((t,i)=>line(g,t,x0+w/2,y0+8+lh*i+lh/2,px,o.color||g.c('ink'),{align:'center'}));return {x0,y0,x1:x0+w,y1:y0+h,w,h}}
+const wchipW=(g,lines,o)=>Math.max(...[].concat(lines).map(t=>lineW(g,t,(o&&o.px)||36)))+((o&&o.padX)||36);
+const wchipH=(lines,o)=>[].concat(lines).length*Math.round(((o&&o.px)||36)*1.22)+16;
+/* a line of colored runs [[text, token or color], and so on] at px, left x or centred, on y (middle); returns its box */
+function runs(g,R,x,y,px,o){o=o||{};const ws=R.map(r=>tw(g,r[0],px,o.wt)),w=ws.reduce((a,b)=>a+b,0);let x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x;const xs=x0;
+  R.forEach((r,i)=>{if(r[0].trim()){const c=/^#|^rgb/.test(r[1])?r[1]:g.c(r[1]);g.text(r[0],x0,y,px,{align:'left',color:c,wt:o.wt})}x0+=ws[i]});return {x0:xs,x1:xs+w,y0:y-px/2,y1:y+px/2,w}}
+const runsWd=(g,R,px)=>R.reduce((a,r)=>a+tw(g,r[0],px),0);
+/* a mixed chip: colored runs inside a neutral chip */
+function rchipN(g,R,x,y,o){o=o||{};const px=o.px||40,w=runsWd(g,R,px)+36,h=px+22,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2;
+  g.rrect(x0,y-h/2,w,h,14,g.c('card2'),g.c('line'),2);runs(g,R,x0+18,y,px);return {x0,y0:y-h/2,x1:x0+w,y1:y+h/2,w,h}}
+/* a disc with a sign or symbol in the fixed ink its fill needs */
+function sdisc(g,x,y,r,fill,sym,o){o=o||{};g.circle(x,y,r,fill,o.edge||null,o.lw||3);if(sym)g.text(sym,x,y+(o.dy||1),o.px||Math.max(36,Math.round(r*1.05)),{color:o.ink||inkOn(fill)})}
+const electron=(g,x,y,r,col)=>sdisc(g,x,y,r||30,col||g.c('an'),'−',{edge:D.mix(col||g.c('an'),'#000000',.35),lw:3});
+/* the generic animation: the room and the panel, the play's progress, the stage's facts, the units for zoom, the texts drawn */
+function mkSim(host,o){let last={},dry=null;
+  const scene=s=>o.scene?o.scene(s):'one',P=s=>Object.assign({},typeof o.params==='function'?o.params(s):o.params[s]);
+  function draw(g,p,I){g.ctx.save();try{draw1(g,p,I)}finally{g.ctx.restore()}}   /* no canvas state leaks from one paint into the next */
+  function draw1(g,p,I){const R=room(host,I);panel(g,R);const st=stats(),U=[],T=[];
+    const G=new Proxy(g,{get:(t,k)=>k==='text'?function(s,...a){if(t.ctx.globalAlpha>.01)T.push(String(s));return t.text(s,...a)}:t[k]});
+    const play=!!(o.play&&o.play[I.stage]===I.from&&I.k<1&&!I.dry);
+    const X={R,st,U,T,play,k:play?I.k:1,I,unit:(b,label,pad)=>U.push(ub(b,label,pad==null?8:pad))};
+    let f;
+    if(!I.dry&&I.k<1&&I.from&&I.from!==I.stage&&scene(I.from)!==scene(I.stage)){
+      /* a change of scene: the old picture goes at once (the frame that changes the scene may change the room too) and the new one
+         fades in; a play runs from the press, fading in over its first quarter */
+      const pl=!!(o.play&&o.play[I.stage]===I.from);g.ctx.save();g.ctx.globalAlpha=Math.max(0,Math.min(1,pl?I.k/.25:I.k));
+      if(pl){X.play=true;X.k=I.k;f=o.draw(G,P(I.stage),I,X)||{}}
+      else{X.play=false;X.k=1;f=o.draw(G,P(I.stage),Object.assign({},I,{from:I.stage,k:1}),X)||{}}
+      g.ctx.restore()}
+    else f=o.draw(G,p,I,X)||{};
+    const rec={R,room:R.mode,units:U,minShape:st.min,facts:f,texts:T,fits:f.fits!==false};if(I.dry)dry=rec;else last=rec}
+  /* 2.2: a play's length only when it is entered from its own start (o.play); from any other stage it is a tween (700 ms) */
+  let from0=null;const dur=o.play&&typeof o.dur==='object'?new Proxy(o.dur,{get:(t,s)=>o.play[s]&&o.play[s]!==from0?700:t[s]}):o.dur;
+  const api=D.canvasSim(host,{stages:o.stages,params:o.params,dur,draw,
+    units:(p,I)=>{const B=drawn(draw,p,I),U0=(dry?dry.units:[]).map(u=>Object.assign({},u));return fitCrops(apart(enclose(U0,B)),B,host)},
+    meta:(p,s)=>Object.assign({stage:s,room:last.room,R:last.R?[Math.round(last.R.w),Math.round(last.R.h)]:null,cut:last.R&&last.R.cut?[Math.round(last.R.cut.x0),Math.round(last.R.cut.y1)]:null,fits:last.fits,minShape:last.minShape,texts:last.texts,
+      units:(last.units||[]).length,live:false},last.facts||{},o.meta?o.meta(p,s,last):{})});
+  const set1=api.set.bind(api),get1=api.get.bind(api);api.set=function(s,i){from0=get1();return set1(s,i)};
+  return playCtl(api,o.play||{},typeof o.dur==='object'?o.dur:{})}
+const DUR=(stages,play,ms)=>Object.fromEntries(stages.map(s=>[s,s in play?play[s]:(ms||700)]));
+/* the status badge, the model caption and a label wrapped to a width */
+const BADGE='Simulation only.';
+const capWrap=(g,s,maxW)=>wrapLab(g,s,maxW);
+function caption(g,s,x,y,maxW,o){o=o||{};const L=capWrap(g,s,maxW);L.forEach((t,i)=>lab(g,t,x,y+i*42,{align:o.align||'center'}));return {lines:L,h:36+(L.length-1)*42}}
+
+/* ---------- the drawn atom (copied from parts/lessons/2-2/sims.html: 2.1's drawn-atom conventions, the reading's nucleons(); 2.3: the
+   cloud's radius is the drawing's own, Rc, so the atom takes the size its room allows) ---------- */
+const NRB=30,ER=30,EDGE=1.5,E_GAP=16,E_CLEAR=12;
+const r1=v=>Math.round(v*10)/10;
+/* the reading's nucleons(): sunflower packing (radius c·√(i + 0.5), angle i·2.39996), protons and neutrons interleaved evenly */
+function nucleons(p,n,rb){const N=p+n,c=2*rb*.56,out=[];
+  for(let i=0;i<N;i++){const r=c*Math.sqrt(i+.5),a=i*2.39996,pr=Math.floor((i+1)*p/N)>Math.floor(i*p/N);out.push({x:r*Math.cos(a),y:r*Math.sin(a),pr})}
+  return {list:out,R:c*Math.sqrt(N)+rb}}
+const nucR=(N,rb)=>2*rb*.56*Math.sqrt(N)+rb;
+/* the electrons: a golden-angle sunflower over the whole band from the nucleus (16 px clear) to the cloud's edge, never on one or two
+   radii (the reading draws "dots where they are likely to be found, not as points on a path"); nudged apart where two discs would come
+   closer than E_CLEAR px (2.2's ePos) */
+function ePos(e,rIn,rOut,D){D=Math.max(D||e,e);const P=[];for(let k=0;k<e;k++){const a=k*2.39996+.7,r=rIn+(rOut-rIn)*(k+.5)/D;P.push([r*Math.cos(a),r*Math.sin(a)])}
+  const need=2*(ER+EDGE)+E_CLEAR+.5;
+  for(let it=0;it<600;it++){let moved=false;
+    for(let i=0;i<e;i++)for(let j=i+1;j<e;j++){const dx=P[j][0]-P[i][0],dy=P[j][1]-P[i][1],d=Math.hypot(dx,dy)||1e-6;
+      if(d<need){const m=(need-d)/2+.05,ux=dx/d,uy=dy/d;P[i][0]-=ux*m;P[i][1]-=uy*m;P[j][0]+=ux*m;P[j][1]+=uy*m;moved=true}}
+    P.forEach(q=>{const r=Math.hypot(q[0],q[1]),rr=Math.max(rIn,Math.min(rOut,r));if(r>0&&rr!==r){q[0]*=rr/r;q[1]*=rr/r}});if(!moved)break}
+  return P}
+/* the band an atom's electrons keep: 16 px clear of the nucleus (its outer nucleons' edge), inside the cloud of radius Rc */
+const eBand=(nR,Rc)=>[nR+EDGE+E_GAP+ER+EDGE,Rc-ER-EDGE-2];
+/* a proton, a neutron, an electron: 60 px discs with "+" and "−" in the fixed ink by luminance (2.2's) */
+function sign(g,x,y,r,fill,s){const c=g.ctx,a=Math.round(r*.5);c.save();c.strokeStyle=inkOn(fill);c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(x-a,y);c.lineTo(x+a,y);
+  if(s==='+'){c.moveTo(x,y-a);c.lineTo(x,y+a)}c.stroke();c.restore()}
+function proton(g,x,y,r){r=r||NRB;const f=g.c('cat');sdisc(g,x,y,r,f,'+',{edge:D.mix(f,'#000000',.3),px:40})}
+function neutron(g,x,y,r){r=r||NRB;const f=g.c('neu');g.circle(x,y,r,f,D.mix(f,'#000000',.3),3)}
+function eDisc(g,x,y,r){r=r||ER;electron(g,x,y,r,g.c('an'))}
+/* a count disc (2.2's): split --cat and --neu by the counts, the proton part first from the top */
+function countDisc(g,x,y,r,p,n){const c=g.ctx,a0=-Math.PI/2,a1=a0+TAU*p/(p+n);
+  c.save();c.beginPath();c.moveTo(x,y);c.arc(x,y,r,a0,a1);c.closePath();c.fillStyle=g.c('cat');c.fill();c.beginPath();c.moveTo(x,y);c.arc(x,y,r,a1,a0+TAU);c.closePath();c.fillStyle=g.c('neu');c.fill();c.restore();
+  g.circle(x,y,r,null,g.c('ink'),3);return {a0:r1(a0/RAD),a1:r1(a1/RAD),share:p/(p+n)}}
+/* the cloud: 2.1's quantum-model gradient of --an (0.6 at the center, 0.22 at 0.55 of the radius, 0 at the edge) */
+function cloud(g,x,y,R){const c=g.ctx,an=hex(g.c('an')),rg=D.util.rgba;c.save();
+  const gr=c.createRadialGradient(x,y,8,x,y,R);gr.addColorStop(0,rg(an,.6));gr.addColorStop(.55,rg(an,.22));gr.addColorStop(1,rg(an,0));c.fillStyle=gr;c.beginPath();c.arc(x,y,R,0,TAU);c.fill();c.restore()}
+/* a drawn atom at (x, y) with the cloud's radius Rc: o = {p, n, e, rb}. Returns the discs drawn and the geometry the meta reports */
+function atom(g,X,x,y,Rc,o){const rb=o.rb||NRB,N=o.p+o.n,L=nucleons(o.p,o.n,rb),nR=L.R,[rIn,rOut]=eBand(nR,Rc),out={x:r1(x),y:r1(y),Rc:r1(Rc),rb,band:[r1(rIn),r1(rOut)],nucleons:[],electrons:[]};
+  cloud(g,x,y,Rc);
+  L.list.forEach(q=>{const qx=x+q.x,qy=y+q.y;(q.pr?proton:neutron)(g,qx,qy,rb);out.nucleons.push({x:r1(qx),y:r1(qy),r:rb,p:q.pr?1:0})});X.st.add(2*rb);
+  ePos(o.e,rIn,rOut,o.e).forEach(([ex,ey])=>{eDisc(g,x+ex,y+ey,ER);out.electrons.push([r1(x+ex),r1(y+ey)])});if(o.e)X.st.add(2*ER);
+  out.nucR=r1(nR);out.discR=ER+EDGE;
+  const E=out.electrons;let ee=Infinity,en=Infinity;E.forEach((a,i)=>{E.forEach((b,j)=>{if(j>i)ee=Math.min(ee,Math.hypot(a[0]-b[0],a[1]-b[1])-2*(ER+EDGE))});en=Math.min(en,Math.hypot(a[0]-x,a[1]-y)-(nR+EDGE)-(ER+EDGE))});
+  out.eeGap=isFinite(ee)?r1(ee):null;out.enGap=isFinite(en)?r1(en):null;out.radii=E.map(a=>r1(Math.hypot(a[0]-x,a[1]-y)));
+  return out}
+/* the least clear space between any label box and any disc drawn (electrons, nucleons), for the meta */
+function labelGap(A,labels){let m=Infinity;labels.forEach(b=>{const discs=[...A.electrons.map(e=>[e[0],e[1],ER+EDGE]),...A.nucleons.map(q=>[q.x,q.y,q.r+EDGE])];
+  discs.forEach(([cx,cy,r])=>{const nx=clamp(cx,b.x0,b.x1),ny=clamp(cy,b.y0,b.y1);m=Math.min(m,Math.hypot(nx-cx,ny-cy)-r)})});return isFinite(m)?r1(m):null}
+/* a leader line from a label's edge to a point, routed straight; returns its ends */
+function leader(g,x0,y0,x1,y1){g.line(x0,y0,x1,y1,g.c('muted'),3);return [r1(x0),r1(y0),r1(x1),r1(y1)]}
+const ptSeg=(s,p)=>{const [ax,ay,bx,by]=s,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?((p[0]-ax)*dx+(p[1]-ay)*dy)/L:0;t=clamp(t,0,1);return Math.hypot(p[0]-ax-t*dx,p[1]-ay-t*dy)};
+/* the least distance from a segment to any electron's center, less the disc (for a leader's clearance) */
+const segGap=(s,E)=>Math.min(...E.map(e=>ptSeg(s,e)-(ER+EDGE)));
+/* the leader with the most clear space to the electrons: from (x0, y0) to the edge of a disc of radius rr about (cx, cy), over the
+   angles given (degrees) */
+function bestLeader(A,x0,y0,cx,cy,rr,angles){let best=null;angles.forEach(d=>{const a=d*RAD,s=[x0,y0,cx+rr*Math.cos(a),cy+rr*Math.sin(a)],gp=A.electrons.length?segGap(s,A.electrons):99;
+  if(!best||gp>best.gap)best={s,gap:r1(gp),deg:d}});return best}
+const range=(a,b,st)=>{const o=[];for(let v=a;v<=b+1e-9;v+=st)o.push(v);return o};
+/* ---------- 2.3's own drawing helpers ---------- */
+const within=(b,R)=>b.x0>=R.x0-.5&&b.y0>=R.y0-.5&&b.x1<=R.x1+.5&&b.y1<=R.y1+.5;
+const meets=(a,b)=>!!(a&&b&&a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1);
+/* the clear space between two boxes (negative where they overlap) */
+const sepB=(a,b)=>Math.max(a.x0-b.x1,b.x0-a.x1,a.y0-b.y1,b.y0-a.y1);
+/* the layout fits its room: every box inside the room and out of a top-right band's corner (R.cut) */
+const fitsR=(R,B)=>{const k=R.cut&&{x0:R.cut.x0-14,y0:-1e9,x1:1e9,y1:R.cut.y1+14};return B.filter(Boolean).every(b=>within(b,R)&&!meets(b,k))};
+const fmtT=v=>String(+v.toFixed(2));
+const edgeOf=f=>D.mix(f,'#000000',.35);
+/* an atom of an element: its CPK disc with its symbol in the fixed ink its fill needs (r the outer radius, keyline included) */
+function cpkDisc(g,x,y,r,el,o){o=o||{};const f=CPK[el],lw=o.ring?4:o.soft?2:3;g.circle(x,y,r-lw/2,f,o.ring?g.c('ink'):o.soft?D.mix(f,'#000000',.18):edgeOf(f),lw);
+  if(o.sym!==false)g.text(el,x,y+1,o.px||Math.max(36,Math.round(r*.8)),{color:inkOn(f)})}
+/* a pointer: a solid triangle whose tip touches (x, y), pointing up (dir 1) or down (dir -1) */
+function tri(g,x,y,dir,col,w,h){w=w||14;h=h||24;const c=g.ctx;c.save();c.fillStyle=col;c.beginPath();c.moveTo(x,y);c.lineTo(x-w,y+dir*h);c.lineTo(x+w,y+dir*h);c.closePath();c.fill();c.restore()}
+function dash(g,x0,y0,x1,y1,col,lw,d){const c=g.ctx;c.save();c.setLineDash(d||[10,8]);c.lineCap='butt';c.strokeStyle=col;c.lineWidth=lw||4;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.restore()}
+
+/* ====================================================================================================================================
+   1. baskets (slide 2, the hook), projector-first. Left: a hoop in front view, as people picture one: the backboard face-on with its
+   inner rectangle, the rim a flat ellipse centered under the rectangle with its top edge at the rectangle's bottom edge, the net
+   hanging from the rim and narrowing, one basketball just above the rim. start: the two kinds of basket (word chips). tally: the game,
+   two rows, each a label then its balls with the points under each; no total. avg: the totals as chips in the line "27 points ÷ 12
+   baskets = 2.25" right of the second row, and under the tally a number line from 2 to 3 (ticks every 0.25) with the halfway mark (a
+   dashed --muted line) and the average's pointer (a solid --ink triangle). The chips go over the first half of the change into tally
+   and the rows come over its second half, so no two labels ever stand at one place.
+   The hoop's sizes: a real board is 72 × 42 in with a 24 × 18 in inner rectangle 6 in above its bottom edge, an 18 in rim and a 9.4 in
+   ball. The ball here is 90 px (the plan's least) and the rim 1.9 times it (the real ratio), so the rim is 0.34 of the board's width
+   (the real 0.25 would make the board too wide for the hook's room; the plan allows 0.2 to 0.35); the inner rectangle is scaled from the
+   rim (24 to 18) and the board's height and the rectangle's place from the board (42 and 6 in of 72) */
+const BK_ST=['start','tally','avg'];
+const BK_PTS=GAME.reduce((a,[v,n])=>a+v*n,0),BK_N=GAME.reduce((a,[,n])=>a+n,0),BK_AVG=BK_PTS/BK_N,BK_HALF=(GAME[0][0]+GAME[1][0])/2;
+const BK={Wb:500,ball:90,gap:10,ry:16,netH:130,ROW:146,GAPR:16,PITCH:74};
+BK.Dr=Math.round(BK.ball*1.9);
+/* a basketball: a --card2 disc with a 3 px --ink outline and --ink seams (r the outer radius) */
+function ball(g,x,y,r){g.circle(x,y,r-1.5,g.c('card2'),g.c('ink'),3);const c=g.ctx,lw=Math.max(2,Math.round(r/15));c.save();c.beginPath();c.arc(x,y,r-3,0,TAU);c.clip();
+  c.strokeStyle=g.c('ink');c.lineWidth=lw;c.beginPath();c.moveTo(x,y-r);c.lineTo(x,y+r);c.moveTo(x-r,y);c.lineTo(x+r,y);
+  c.moveTo(x-r*.7,y-r*.75);c.quadraticCurveTo(x-r*.22,y,x-r*.7,y+r*.75);c.moveTo(x+r*.7,y-r*.75);c.quadraticCurveTo(x+r*.22,y,x+r*.7,y+r*.75);c.stroke();c.restore()}
+const hoopH=()=>{const Bh=BK.Wb*42/72;return Math.max(Bh,Bh-Bh*6/42+BK.ry+BK.netH+BK.ry*.6+2)};
+function hoop(g,x0,y0){const {Wb,Dr}=BK,Bh=Wb*42/72,rw=Dr*24/18,rh=Dr*18/18,cx=x0+Wb/2,rB=y0+Bh-Bh*6/42,rx0=cx-rw/2,RX=Dr/2,RY=BK.ry,cy=rB+RY,NH=BK.netH,ink=g.c('ink'),mu=g.c('muted'),c=g.ctx;
+  g.rrect(x0,y0,Wb,Bh,10,g.c('card2'),ink,3);g.rrect(rx0,rB-rh,rw,rh,3,null,ink,3);
+  /* the net: seven strands from the rim's front half to a ring 0.55 as wide, crossed at half height */
+  const th=[0,1,2,3,4,5,6].map(i=>Math.PI-i*Math.PI/6),P=(k,dy,ky)=>th.map(t=>[cx+RX*k*Math.cos(t),cy+dy+RY*ky*Math.sin(t)]);
+  const top=P(1,0,1),mid=P(.775,NH*.5,.8),bot=P(.55,NH,.6);
+  c.save();c.strokeStyle=mu;c.lineWidth=3;c.lineCap='round';c.lineJoin='round';c.beginPath();
+  for(let i=0;i<7;i++){c.moveTo(...top[i]);c.lineTo(...mid[i]);c.lineTo(...bot[i])}
+  for(let i=0;i<6;i++){c.moveTo(...top[i]);c.lineTo(...mid[i+1]);c.moveTo(...top[i+1]);c.lineTo(...mid[i]);c.moveTo(...mid[i]);c.lineTo(...bot[i+1]);c.moveTo(...mid[i+1]);c.lineTo(...bot[i])}
+  c.stroke();c.beginPath();c.ellipse(cx,cy+NH,RX*.55,RY*.6,0,0,Math.PI);c.stroke();c.restore();
+  /* the rim, in front of the board's lower half */
+  c.save();c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.ellipse(cx,cy,RX,RY,0,0,TAU);c.stroke();c.restore();
+  /* the ball, centered over the rim and clear of it */
+  const br=BK.ball/2,by=rB-BK.gap-br;ball(g,cx,by,br);
+  const geo={board:{x0:r1(x0),y0:r1(y0),w:r1(Wb),h:r1(Bh)},rect:{x0:r1(rx0),y0:r1(rB-rh),w:r1(rw),h:r1(rh)},rim:{cx:r1(cx),cy:r1(cy),rx:r1(RX),ry:r1(RY),top:r1(cy-RY),lw:3},
+    net:{y0:r1(cy),y1:r1(cy+NH+RY*.6),top:[r1(cx-RX),r1(cx+RX)],bottom:[r1(cx-RX*.55),r1(cx+RX*.55)],mid:[r1(cx-RX*.775),r1(cx+RX*.775)],strands:7},ball:{cx:r1(cx),cy:r1(by),r:br}};
+  return {geo,box:{x0:x0-2,y0:y0-2,x1:x0+Wb+2,y1:Math.max(y0+Bh,cy+NH+RY*.6)+3}}}
+D.sim('baskets',(host)=>mkSim(host,{stages:BK_ST,dur:DUR(BK_ST,{},700),
+  params:{start:{t:0,a:0},tally:{t:1,a:0},avg:{t:1,a:1}},
+  draw(g,p,I,X){const {R,st}=X,ink=g.c('ink'),E=g.c('e'),HH=hoopH(),hx=R.x0+6,hy=R.y0+Math.max(0,(R.H-HH)/2);
+    const H=hoop(g,hx,hy);st.add(BK.ball);const B=[H.box];X.unit(H.box,'the hoop');
+    const rx=hx+BK.Wb+40,RH=BK.ROW,aC=clamp(1-2*p.t,0,1),aR=clamp(2*p.t-1,0,1),aA=p.a;
+    const f={counts:GAME.map(([,n])=>n),points:GAME.map(([v])=>v),hoop:H.geo,shown:[],rows:[],total:null,baskets:null,avg:null,half:null,line:null};
+    if(aC>.01)fade(g,aC,()=>GAME.forEach(([v],j)=>{const t=v+'-point basket',b=wchip(g,t,rx,R.y0+RH/2+j*(RH+BK.GAPR),{align:'left'});B.push(b);X.unit(b,'the '+t);if(aC>.5)f.shown.push(t)}));
+    let rowL=[];if(aR>.01)fade(g,aR,()=>GAME.forEach(([v,n],j)=>{const y0=R.y0+j*(RH+BK.GAPR),t=v+'-point baskets: '+n,l=say(g,t,rx,y0+18,36),by=y0+36+8+30;rowL[j]=l;
+      for(let i=0;i<n;i++){const x=rx+30+i*BK.PITCH;ball(g,x,by,30);g.text(String(v),x,by+30+6+18,36,{color:E})}st.add(60);
+      const b={x0:rx-2,y0:y0,x1:Math.max(l.x1,rx+n*BK.PITCH-BK.PITCH+60)+2,y1:y0+RH};B.push(b);X.unit(b,'the '+v+'-point baskets');
+      if(aR>.5){f.shown.push(t);f.rows.push({label:t,balls:n,each:v,ballD:60,y:r1(by)})}}));
+    if(aA>.01)fade(g,aA,()=>{
+      /* the line, right of the second row's balls and 24 px clear of its label (V3: that row's zoom ends before the line): the totals as --e chips */
+      const y2=R.y0+(RH+BK.GAPR)+36+8+30;let x=Math.max(rx+GAME[1][1]*BK.PITCH+30,(rowL[1]?rowL[1].x1:rx+lineW(g,GAME[1][0]+'-point baskets: '+GAME[1][1],36))+24);
+      const c1=chip(g,BK_PTS+' points',x,y2,E,{px:36,align:'left'}),d1=say(g,'÷',c1.x1+16,y2,36),c2=chip(g,BK_N+' baskets',d1.x1+16,y2,E,{px:36,align:'left'}),e1=say(g,'= '+fmtT(BK_AVG),c2.x1+16,y2,36);
+      const eb={x0:c1.x0-2,y0:c1.y0-2,x1:e1.x1+2,y1:c1.y1+2};B.push(eb);X.unit(eb,'the average');
+      /* the number line: 2 to 3 points, ticks every 0.25 */
+      const nb0=R.y0+2*RH+BK.GAPR+10,ay=Math.min(nb0+166,R.y1-58),nx0=rx+30,nx1=R.x1-30,xv=v=>nx0+(v-GAME[0][0])*(nx1-nx0)/(GAME[1][0]-GAME[0][0]);
+      g.line(nx0,ay,nx1,ay,ink,4);const ticks=[],TB=[];for(let v=GAME[0][0];v<=GAME[1][0]+1e-9;v+=.25){g.line(xv(v),ay,xv(v),ay+12,ink,3);TB.push(lab(g,fmtT(v),xv(v),ay+36,{align:'center'}));ticks.push(fmtT(v))}
+      /* the two labels side by side at one height above the line, sharing no horizontal extent: the average's over its pointer (in two
+         lines where one would reach the halfway mark), ending 24 px or more left of the halfway mark; "halfway" right of its mark's top, level with "average: 2.25" */
+      const px2=xv(BK_AVG),hx2=xv(BK_HALF),tA='average: '+fmtT(BK_AVG)+' points per basket',lim=hx2-24;
+      const LA=lineW(g,tA,36)<=lim-rx?[tA]:['average: '+fmtT(BK_AVG),'points per basket'],aw=Math.max(...LA.map(t=>lineW(g,t,36))),acx=clamp(px2,rx+aw/2,lim-aw/2);
+      const AL=LA.map((t,i)=>say(g,t,acx,nb0+18+i*42,36,{align:'center'})),ab={x0:Math.min(...AL.map(b=>b.x0)),y0:AL[0].y0,x1:Math.max(...AL.map(b=>b.x1)),y1:AL[AL.length-1].y1};
+      const hy=nb0+18;dash(g,hx2,ay-3,hx2,hy,g.c('muted'),4);const hl=lab(g,'halfway: '+fmtT(BK_HALF),hx2+16,hy,{align:'left'});
+      tri(g,px2,ay-3,-1,ink,13,24);g.line(px2,ay-27,px2,ab.y1+6,ink,4);
+      const nl={x0:nx0-24,y0:nb0-2,x1:Math.max(nx1+24,hl.x1+2),y1:ay+56};B.push(nl);X.unit(nl,'the number line');
+      if(aA>.5){f.total=BK_PTS;f.baskets=BK_N;f.avg=BK_AVG;f.half=BK_HALF;f.line=BK_PTS+' points ÷ '+BK_N+' baskets = '+fmtT(BK_AVG);const bx=b=>[b.x0,b.y0,b.x1,b.y1].map(r1);
+        f.numberLine={x0:r1(nx0),x1:r1(nx1),from:GAME[0][0],to:GAME[1][0],ticks,y:r1(ay),pointerX:r1(px2),halfX:r1(hx2),pointerV:r1((px2-nx0)/(nx1-nx0)*(GAME[1][0]-GAME[0][0])*100)/100+GAME[0][0],
+          avgLines:LA,avgBox:bx(ab),halfBox:bx(hl),tickBoxes:TB.map(bx),pointer:[r1(ab.y1+6),r1(ay-3)],mark:[r1(hy),r1(ay-3)]}}});
+    f.fits=fitsR(R,B);return f}}));
+
+/* ====================================================================================================================================
+   2. tile (slide 3, the reading's opener): tile: chlorine's periodic table tile (--card2, 3 px --ink): "17" (--e) top left, "Cl", the
+   name, "35.45" (--warm), centered. parts: the tile moves left over the first half of the change and, over its second half, two count
+   discs come in (2.2's count disc: one disc split --cat and --neu in the proportion of the counts), "chlorine-35" and "chlorine-37",
+   each with the chips "17 protons" and "18 neutrons" or "20 neutrons" (--e), and the not-to-scale caption */
+const TL_ST=['tile','parts'],TW=340,THH=400,TCR=80;
+const TL_ISO=ISO23.Cl.iso.map(i=>({a:i.a,p:TILE.Z,n:i.a-TILE.Z}));
+function tileCard(g,x,y){const ink=g.c('ink');g.rrect(x,y,TW,THH,14,g.c('card2'),ink,3);
+  g.text(String(TILE.Z),x+22,y+52,56,{align:'left',color:g.c('e')});g.text(TILE.sym,x+TW/2,y+190,150,{color:ink});
+  g.text(TILE.name,x+TW/2,y+300,44,{color:ink});g.text(TILE.mass,x+TW/2,y+356,52,{color:g.c('warm')});said(g,TILE.mass);return {x0:x-2,y0:y-2,x1:x+TW+2,y1:y+THH+2}}
+D.sim('tile',(host)=>mkSim(host,{stages:TL_ST,dur:DUR(TL_ST,{},700),
+  params:{tile:{k:0},parts:{k:1}},
+  draw(g,p,I,X){const {R,st}=X,E=g.c('e'),ink=g.c('ink'),GW=Math.max(...TL_ISO.map(d=>Math.max(chipW(g,d.n+' neutrons',40),tw(g,'chlorine-'+d.a,40)))),GAP=60,TG=90;
+    const WALL=TW+TG+2*GW+GAP,xl=R.x0+Math.max(0,(R.W-WALL)/2),xc=R.x0+(R.W-TW)/2,av=R.H-54,ty=R.y0+Math.max(0,(av-THH)/2),mv=easeIO(clamp(2*p.k,0,1));
+    const tx=xc+(xl-xc)*mv,tb=tileCard(g,tx,ty);st.add(TW);const B=[tb];X.unit(tb,'the tile');
+    const f={tile:{Z:TILE.Z,sym:TILE.sym,name:TILE.name,mass:TILE.mass,w:TW,h:THH,x:r1(tx),px:{Z:56,sym:150,name:44,mass:52}},discs:[],caption:null};
+    const aP=clamp(2*p.k-1,0,1);
+    if(aP>.01)fade(g,aP,()=>{const GH=40+14+2*TCR+16+60+10+60,gy=R.y0+Math.max(0,(av-GH)/2);
+      TL_ISO.forEach((d,j)=>{const cx=xl+TW+TG+GW/2+j*(GW+GAP),nm='chlorine-'+d.a,nb=say(g,nm,cx,gy+20,40,{align:'center'}),cy=gy+40+14+TCR;
+        const cd=countDisc(g,cx,cy,TCR,d.p,d.n);st.add(2*TCR);const c1=chip(g,d.p+' protons',cx,cy+TCR+16+30,E,{px:40}),c2=chip(g,d.n+' neutrons',cx,cy+TCR+16+60+10+30,E,{px:40});
+        const ub={x0:Math.min(nb.x0,c1.x0,c2.x0,cx-TCR)-4,y0:nb.y0-4,x1:Math.max(nb.x1,c1.x1,c2.x1,cx+TCR)+4,y1:c2.y1+4};B.push(ub);X.unit(ub,nm);
+        if(aP>.5)f.discs.push({name:nm,p:d.p,n:d.n,A:d.p+d.n,r:TCR,cx:r1(cx),cy:r1(cy),catDeg:r1(cd.a1-cd.a0),share:Math.round(cd.share*1e4)/1e4,chips:[d.p+' protons',d.n+' neutrons']})});
+      const cb=lab(g,NOSCALE,R.x0+R.W/2,R.y1-18,{align:'center'});B.push(cb);X.unit(cb,'the caption');if(aP>.5)f.caption=NOSCALE});
+    f.fits=fitsR(R,B);return f}}));
+
+/* ====================================================================================================================================
+   3. amu (slide 6): c12: a carbon-12 atom, 2.2's drawing (atom(): 6 protons and 6 neutrons packed by nucleons() at 60 px, 6 electrons
+   spread by ePos over the band from the nucleus to the cloud's edge, the cloud gradient), as large as its room allows, with the leader
+   label "nucleus (drawn far too large)" and the not-to-scale caption; under the whole atom, as wide as it, a bar of 12 equal segments
+   (--warm tint, 3 px --ink) labeled "the whole carbon-12 atom: exactly 12 u", with a bracket over its last segment labeled "1 u: one twelfth of
+   the atom's mass" (12 segments against 18 particles: the bar measures the atom's mass, not its particles). parts: right of the atom,
+   three particle discs, each a disc with its name beside it and a --warm chip under: a proton "about 1 u", a neutron "about 1 u", an
+   electron "almost 0 u". The slide's caption band stands in the top right corner (R.cut), so the atom takes the whole height */
+const AM_ST=['c12','parts'];
+const AM_PART=[['proton','about 1 u',MP],['neutron','about 1 u',MN],['electron','almost 0 u',ME]];
+D.sim('amu',(host)=>mkSim(host,{stages:AM_ST,dur:DUR(AM_ST,{},700),
+  params:{c12:{k:0},parts:{k:1}},
+  draw(g,p,I,X){const {R,st}=X,ink=g.c('ink'),W=g.c('warm'),Rc=Math.min(300,(R.H-96)/2),cx=R.x0+Rc+2,cy=R.y0+Rc+1,A=atom(g,X,cx,cy,Rc,{p:C12[0],n:C12[1],e:C12[2]});
+    const B=[{x0:cx-Rc,y0:cy-Rc,x1:cx+Rc,y1:cy+Rc}],L=[];X.unit({x0:cx-Rc-4,y0:cy-Rc-2,x1:cx+Rc+4,y1:cy+Rc+4},'the carbon-12 atom');
+    /* the bar: 12 equal segments under the whole atom */
+    const bx0=cx-Rc,bx1=cx+Rc,by0=cy+Rc+32,bh=60,sw=(bx1-bx0)/12;g.rrect(bx0,by0,bx1-bx0,bh,6,D.mix(W,g.c('card'),dark()?.62:.6),ink,3);
+    /* the last segment, the one the bracket names, a stronger tint */
+    const k0=bx1-sw;g.ctx.save();g.ctx.fillStyle=D.mix(W,g.c('card'),dark()?.45:.25);g.ctx.beginPath();g.ctx.roundRect(k0,by0+1.5,sw-1.5,bh-3,[0,5,5,0]);g.ctx.fill();g.ctx.restore();
+    for(let k=1;k<12;k++)g.line(bx0+k*sw,by0,bx0+k*sw,by0+bh,ink,2);st.add(bh);
+    /* the bracket over the last segment */
+    const yb=by0-18;g.line(k0+3,yb,bx1-3,yb,ink,3);g.line(k0+3,yb,k0+3,by0-4,ink,3);g.line(bx1-3,yb,bx1-3,by0-4,ink,3);
+    const lx=bx1+24,b1=say(g,"1 u: one twelfth of the atom's mass",lx,yb-2,36),b2=say(g,'the whole carbon-12 atom: exactly '+C12U+' u',lx,by0+bh/2,36);g.line(bx1+2,yb,lx-8,yb,ink,3);
+    L.push(b1,b2);B.push(b1,b2,{x0:bx0-2,y0:yb-2,x1:bx1+2,y1:by0+bh+2});X.unit({x0:bx0-4,y0:Math.min(yb,b1.y0)-4,x1:Math.max(b1.x1,b2.x1)+4,y1:by0+bh+4},'the 12 u bar');
+    /* the nucleus's leader label, below the caption band's corner */
+    const y1=Math.max(cy-170,(R.cut?R.cut.y1:R.y0)+34),nb=say(g,'nucleus (drawn far too large)',lx,y1,36),ld=bestLeader(A,lx-12,y1,cx,cy,A.nucR+8,range(-60,20,5));leader(g,...ld.s);
+    L.push(nb);B.push(nb);X.unit({x0:cx-A.nucR-8,y0:cy-A.nucR-8,x1:cx+A.nucR+8,y1:cy+A.nucR+8},'the nucleus');
+    const CL=wrapLab(g,NOSCALE,Math.min(500,R.x1-lx)),cl=CL.map((t,i)=>lab(g,t,lx,y1+46+i*42,{align:'left'}));L.push(...cl);B.push(...cl);
+    X.unit({x0:lx-4,y0:nb.y0-4,x1:Math.max(nb.x1,...cl.map(b=>b.x1))+4,y1:cl[cl.length-1].y1+4},'the label and the caption');
+    /* the particles: a disc, its name beside it, its chip under */
+    const parts=[],aP=clamp(2*p.k-1,0,1);
+    if(aP>.01)fade(g,aP,()=>{const py=y1+46+(CL.length-1)*42+18+30+36,PW=Math.min(280,(R.x1-lx)/3);
+      AM_PART.forEach(([nm,ct,m],i)=>{const x=lx+i*PW;(nm==='proton'?proton:nm==='neutron'?neutron:eDisc)(g,x+30,py,30);st.add(60);
+        const t=say(g,nm,x+72,py,36),c=chip(g,ct,x,py+30+14+28,W,{px:36,align:'left'}),u={x0:x-4,y0:py-34,x1:Math.max(t.x1,c.x1)+4,y1:c.y1+4};B.push(u);L.push(t,c);X.unit(u,'the '+nm);
+        if(aP>.5)parts.push({name:nm,chip:ct,mass:m,disc:[r1(x+30),r1(py),30]})})});
+    const segX=[...Array(12).keys()].map(k=>r1(bx0+(k+.5)*sw));
+    return {p:C12[0],n:C12[1],e:C12[2],atom:A,atomW:r1(2*Rc),bar:{x0:r1(bx0),x1:r1(bx1),y0:r1(by0),h:bh,w:r1(bx1-bx0),segments:12,segW:r1(sw),segX,bracket:[r1(k0),r1(bx1)]},
+      labels:["1 u: one twelfth of the atom's mass",'the whole carbon-12 atom: exactly '+C12U+' u','nucleus (drawn far too large)'],leader:{s:ld.s.map(r1),gap:ld.gap},labelGap:labelGap(A,L),
+      caption:NOSCALE,parts,masses:{MP,MN,ME},fits:fitsR(R,B)}}}));
+
+/* ====================================================================================================================================
+   4. massSpec (slide 7): the reading's figure "A mass spectrometer, simplified", drawn the way the instrument works. Left to right: the
+   sample inlet into a chamber ("1 ionize"), its exit hole on the beam's line; two parallel plates, each with a slit on the beam's line,
+   the first "+" (--cat), the second "−" (--an) ("2 accelerate": the positive ions leave the "+" plate toward the "−" plate); the magnet,
+   a --muted region ("magnet", "3 bend"); a detector plate ("4 detect"). parts: at rest, no beam, no path, no word on the bend. beam
+   (plays, 1 s): the beam (--accent, 6 px) runs straight from the chamber through the hole and both slits into the magnet; inside the
+   magnet it splits into two circular arcs, each tangent to the incoming line at the entry point (the arc's center straight below it),
+   chlorine-35's radius the smaller; at the magnet's edge each path leaves along its arc's tangent and runs straight to the detector's
+   face. Chlorine ions (48 px CPK discs with "+", plan call 9, three chlorine-35 to each chlorine-37) travel the paths during the play;
+   at rest the paths stay drawn with "chlorine-35 bends more" and "chlorine-37 bends less" and two --glow spots on the detector. count:
+   at each spot its count of 10,000 ions, computed ("7,576 chlorine-35", "2,424 chlorine-37"), and "10,000 ions counted" beside the
+   detector. The badge on every stage; the caption "Simplified. The bend is exaggerated, and the real beam is invisible." */
+const MS_ST=['parts','beam','count'],MS_PLAY={beam:'parts'};
+/* the radii (px) of chlorine-35 and chlorine-37: exaggerated (the caption says so), the lighter the smaller */
+const MS_R=[560,1000];
+/* the ions in the play: emitted over its first half, each crossing in 45% of it; three chlorine-35 to each chlorine-37 */
+const MS_ION=[0,0,0,1,0,0,0,1],MS_TRAVEL=.45,MS_EMIT=.5;
+function msGeo(R){const x=R.x0,yb=R.y0+150,c0=x+12,c1=x+142,p1=x+230,p2=x+300,PW=16,m0=x+390,WM=270,m1=m0+WM,d0=x+940,DW=24,sx=c0+76;
+  const paths=ISO23.Cl.iso.map((iso,i)=>{const r=MS_R[i],th=Math.asin(WM/r),X=[m1,yb+r*(1-Math.cos(th))],H=[d0,X[1]+(d0-m1)*Math.tan(th)];
+    /* samples of the path every 3 px of length: the straight line in, the arc, the straight line out */
+    const pts=[[sx,yb]];for(let xx=sx+3;xx<m0;xx+=3)pts.push([xx,yb]);pts.push([m0,yb]);const na=Math.ceil(r*th/3);
+    for(let k=1;k<=na;k++){const ph=th*k/na;pts.push([m0+r*Math.sin(ph),yb+r*(1-Math.cos(ph))])}
+    const Lo=Math.hypot(H[0]-X[0],H[1]-X[1]),no=Math.ceil(Lo/3);for(let k=1;k<=no;k++)pts.push([X[0]+(H[0]-X[0])*k/no,X[1]+(H[1]-X[1])*k/no]);
+    const cum=[0];for(let k=1;k<pts.length;k++)cum.push(cum[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));
+    return {a:iso.a,r,th,C:[m0,yb+r],E:[m0,yb],X,dir:[Math.cos(th),Math.sin(th)],H,pts,cum,L:cum[cum.length-1]}});
+  return {yb,sx,ch:{x0:c0,x1:c1,y0:yb-70,y1:yb+70,hole:[yb-16,yb+16],inlet:[c0+26,c0+54,yb-122]},plates:[{x0:p1,x1:p1+PW,y0:yb-90,y1:yb+90,slit:[yb-16,yb+16],sign:'+'},{x0:p2,x1:p2+PW,y0:yb-90,y1:yb+90,slit:[yb-16,yb+16],sign:'−'}],
+    mag:{x0:m0,x1:m1,y0:yb-40,y1:yb+100},det:{x0:d0,x1:d0+DW,y0:yb+70,y1:yb+270},paths,tx:d0+DW+50}}
+/* a point at length s along a path, and its direction */
+function along(P,s){s=clamp(s,0,P.L);let lo=0,hi=P.cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P.cum[m]<=s)lo=m;else hi=m}
+  const a=P.pts[lo],b=P.pts[hi],t=(s-P.cum[lo])/Math.max(1e-6,P.cum[hi]-P.cum[lo]);return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+function beamTo(g,P,s,col){const c=g.ctx;c.save();c.strokeStyle=col;c.lineWidth=6;c.lineCap='butt';c.lineJoin='round';c.beginPath();c.moveTo(...P.pts[0]);
+  for(let k=1;k<P.pts.length&&P.cum[k]<=s;k++)c.lineTo(...P.pts[k]);if(s<P.L)c.lineTo(...along(P,s));c.stroke();c.restore()}
+/* a chlorine ion: a 48 px CPK disc with "+" (strokes) */
+function clIon(g,x,y){const f=CPK.Cl;g.circle(x,y,22.5,f,edgeOf(f),3);sign(g,x,y,22.5,f,'+')}
+function spectrometer(g,G){const ink=g.c('ink'),c=g.ctx,{ch,plates,mag,det,yb}=G;
+  /* the chamber: --card2, its outline open at the inlet (the sample comes in at the top) and at the exit hole on the beam's line */
+  c.save();c.fillStyle=g.c('card2');c.fillRect(ch.x0,ch.y0,ch.x1-ch.x0,ch.y1-ch.y0);c.fillRect(ch.inlet[0],ch.inlet[2],ch.inlet[1]-ch.inlet[0],ch.y0-ch.inlet[2]+2);
+  c.strokeStyle=ink;c.lineWidth=3;c.lineJoin='miter';c.beginPath();c.moveTo(ch.x1,ch.hole[0]);c.lineTo(ch.x1,ch.y0);c.lineTo(ch.inlet[1],ch.y0);c.lineTo(ch.inlet[1],ch.inlet[2]);
+  c.moveTo(ch.inlet[0],ch.inlet[2]);c.lineTo(ch.inlet[0],ch.y0);c.lineTo(ch.x0,ch.y0);c.lineTo(ch.x0,ch.y1);c.lineTo(ch.x1,ch.y1);c.lineTo(ch.x1,ch.hole[1]);c.stroke();c.restore();
+  /* the plates, each in two parts with a slit between them on the beam's line; the sign above */
+  plates.forEach(P=>{const col=g.c(P.sign==='+'?'cat':'an');g.rrect(P.x0,P.y0,P.x1-P.x0,P.slit[0]-P.y0,3,col,ink,2);g.rrect(P.x0,P.slit[1],P.x1-P.x0,P.y1-P.slit[1],3,col,ink,2);
+    g.text(P.sign,(P.x0+P.x1)/2,P.y0-30,48,{color:col})});
+  /* the magnet: a --muted region */
+  g.rrect(mag.x0,mag.y0,mag.x1-mag.x0,mag.y1-mag.y0,10,D.mix(g.c('muted'),g.c('card'),.8),g.c('muted'),3);
+  /* the detector: a plate whose left edge is its face */
+  g.rrect(det.x0,det.y0,det.x1-det.x0,det.y1-det.y0,4,g.c('card2'),ink,3)}
+D.sim('massSpec',(host)=>mkSim(host,{stages:MS_ST,play:MS_PLAY,dur:DUR(MS_ST,{beam:PLAY_MS}),
+  params:{parts:{b:0,c:0},beam:{b:1,c:0},count:{b:1,c:1}},
+  draw(g,p,I,X){const {R,st}=X,ink=g.c('ink'),E=g.c('e'),acc=g.c('accent'),G=msGeo(R),{ch,plates,mag,det,yb,paths}=G,B=[],f={};
+    spectrometer(g,G);st.add(ch.x1-ch.x0);st.add(mag.y1-mag.y0);st.add(det.y1-det.y0);st.add(plates[0].y1-plates[0].y0);
+    /* the parts' labels: the steps under the parts, "magnet" inside its region */
+    const row=yb+130,l1=lab(g,'1 ionize',(ch.x0+ch.x1)/2,row,{align:'center',color:ink}),l2=lab(g,'2 accelerate',(plates[0].x0+plates[1].x1)/2,row,{align:'center',color:ink}),
+      l3=lab(g,'3 bend',(mag.x0+mag.x1)/2,row,{align:'center',color:ink}),l4=lab(g,'4 detect',det.x1,det.y1+26,{align:'right',color:ink}),lm=lab(g,'magnet',mag.x0+14,mag.y1-22,{align:'left'});
+    B.push(l1,l2,l3,l4,{x0:ch.x0-2,y0:ch.inlet[2]-2,x1:det.x1+2,y1:det.y1+2});
+    X.unit({x0:ch.x0-6,y0:ch.inlet[2]-6,x1:ch.x1+6,y1:l1.y1+4},'1 ionize');X.unit({x0:l2.x0-4,y0:plates[0].y0-60,x1:l2.x1+4,y1:l2.y1+4},'2 accelerate');
+    X.unit({x0:mag.x0-6,y0:mag.y0-6,x1:mag.x1+6,y1:l3.y1+4},'3 bend');
+    /* the beam: in the play from the press, else fading in with the stage */
+    const k=X.play?X.k:1,bA=X.play?1:p.b,head=X.play?clamp(k/MS_TRAVEL,0,1):1;
+    if(bA>.01)fade(g,bA,()=>{paths.forEach(P=>beamTo(g,P,head*P.L,acc));
+      if(head>=1)paths.forEach(P=>{const a=Math.atan2(P.dir[1],P.dir[0]),[hx,hy]=P.H,c=g.ctx;c.save();c.fillStyle=acc;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx-20*Math.cos(a-.42),hy-20*Math.sin(a-.42));c.lineTo(hx-20*Math.cos(a+.42),hy-20*Math.sin(a+.42));c.closePath();c.fill();c.restore()})});
+    /* the ions, during the play only */
+    const ions=[];if(X.play)MS_ION.forEach((iso,j)=>{const u=(k-j*MS_EMIT/(MS_ION.length-1))/MS_TRAVEL;if(u>0&&u<1){const P=paths[iso],q=along(P,u*P.L);clIon(g,q[0],q[1]);st.add(48);ions.push({iso:P.a,at:q.map(r1)})}});
+    /* the spots: --glow on the detector's face, where the ions land */
+    const sA=X.play?clamp((k-MS_TRAVEL)/.1,0,1):p.b;
+    if(sA>.01)fade(g,sA,()=>paths.forEach(P=>{const c=g.ctx,[hx,hy]=P.H,gl=hex(g.c('glow')),gr=c.createRadialGradient(hx,hy,4,hx,hy,34);gr.addColorStop(0,D.util.rgba(gl,.9));gr.addColorStop(1,D.util.rgba(gl,0));
+      c.save();c.fillStyle=gr;c.beginPath();c.arc(hx,hy,34,0,TAU);c.fill();c.fillStyle=g.c('glow');c.beginPath();c.ellipse((det.x0+det.x1)/2,hy,(det.x1-det.x0)/2-3,20,0,0,TAU);c.fill();c.restore()}));
+    /* the paths' labels at rest, then the counts */
+    const lA=X.play?clamp((k-.75)/.2,0,1):clamp(2*p.b-1,0,1),cA=p.c,tx=G.tx,cnt=ISO23.Cl.iso.map(i=>Math.round(IONS_N*frac(i)));
+    const P35=paths[0],P37=paths[1],lab37=P37.H[1]-22,lab35=P35.H[1]-22;let dl=null;
+    if(lA>.01)fade(g,lA,()=>{const a=say(g,'chlorine-37 bends less',tx,lab37,36),b=say(g,'chlorine-35 bends more',tx,lab35,36);B.push(a,b);dl={x0:tx-4,y0:a.y0-4,x1:Math.max(a.x1,b.x1)+4,y1:b.y1+4}});
+    let cc=null;if(cA>.01)fade(g,cA,()=>{const a=chip(g,fmt(cnt[1])+' chlorine-37',tx,lab37+52,E,{px:40,align:'left'}),b=chip(g,fmt(cnt[0])+' chlorine-35',tx,lab35+52,E,{px:40,align:'left'}),
+      t=chip(g,fmt(IONS_N)+' ions counted',tx,lab37-62,E,{px:40,align:'left'});B.push(a,b,t);cc={x0:tx-4,y0:t.y0-4,x1:Math.max(a.x1,b.x1,t.x1)+4,y1:b.y1+4}});
+    const du=uni2(uni2(uni2({x0:Math.min(det.x0-30,l4.x0-4),y0:det.y0-8,x1:det.x1+8,y1:l4.y1+4},dl),cc),null);X.unit(du,'4 detect'+(cc?', with the counts':''));
+    /* the badge and the caption */
+    const bg=tag(g,BADGE,R.x1,R.y0+30,{align:'right'}),cap=lab(g,MSCAP,R.x0+R.W/2,R.y1-18,{align:'center'});B.push(bg,cap);X.unit(cap,'the caption');
+    X.unit({x0:ch.x0-8,y0:Math.min(ch.inlet[2],plates[0].y0-60)-8,x1:Math.max(det.x1+8,dl?dl.x1:0,cc?cc.x1:0),y1:Math.max(l4.y1,cc?cc.y1:0)+8},'the whole instrument');
+    const geo=P=>({a:P.a,r:P.r,thDeg:r1(P.th/RAD),C:P.C.map(r1),E:P.E.map(r1),X:P.X.map(r1),dir:P.dir.map(v=>Math.round(v*1e4)/1e4),H:P.H.map(r1),
+      out:[r1(P.H[0]-P.X[0]),r1(P.H[1]-P.X[1])],arcBox:[r1(P.E[0]),r1(P.E[1]),r1(P.X[0]),r1(P.X[1])],samples:P.pts.filter((q,i)=>i%6===0).map(q=>q.map(r1))});
+    Object.assign(f,{badge:BADGE,caption:MSCAP,beam:bA>.5&&head>=1,beamShown:bA>.01,paths:bA>.5?paths.map(geo):[],ions,spots:sA>.5?paths.map(P=>P.H.map(r1)):[],
+      spotGap:r1(Math.abs(P35.H[1]-P37.H[1])),chamber:{x0:ch.x0,x1:ch.x1,y0:ch.y0,y1:ch.y1,hole:ch.hole},plates:plates.map(P=>({x0:P.x0,x1:P.x1,y0:P.y0,y1:P.y1,slit:P.slit,sign:P.sign})),
+      magnet:{x0:mag.x0,x1:mag.x1,y0:mag.y0,y1:mag.y1},detector:{x0:det.x0,x1:det.x1,y0:det.y0,y1:det.y1,face:det.x0},beamY:yb,start:[G.sx,yb],
+      pathLabels:lA>.5?['chlorine-35 bends more','chlorine-37 bends less']:[],counts:cA>.5?{'chlorine-35':cnt[0],'chlorine-37':cnt[1],total:IONS_N}:null,radii:MS_R.slice()});
+    f.fits=fitsR(R,B);return f}}));
+
+/* ====================================================================================================================================
+   5. spectrum (slides 7 and 9): a mass spectrum, the reading's spectrum reader as a scripted chart: the horizontal axis "mass (u)" from
+   0.5 u below the lightest isotope to 0.5 u above the heaviest (ticks every 1 u), the vertical axis "abundance (%)" from 0 to 100 (ticks
+   every 20); one bar per isotope (--e) centered at its isotopic mass, as tall as its percent, the percent above it; under the axis, in
+   rows: the tick labels, each bar's two-decimal mass (--warm) and its name (two lines, "magnesium" over "-25", where the names of bars
+   1 u apart would meet). The -avg stages add the average above the axis, inside the plot: a solid --warm arrow, its tip on the axis at
+   the computed average, and beside its top the label "average 35.45 u". An element's change is a new picture (the old goes at once, the
+   new fades in); a stage's average fades in */
+const SP_ST=['cl','cu','cl-avg','mg','mg-avg','b','b-avg'],SP_EL={cl:'Cl',cu:'Cu','cl-avg':'Cl',mg:'Mg','mg-avg':'Mg',b:'B','b-avg':'B'},SP_PD={Cl:2,Mg:2,B:1,Cu:2};
+const pctS=(s,i)=>i.p.toFixed(SP_PD[s]);
+function chart(g,X,R,s,aAv){const El=ISO23[s],ink=g.c('ink'),mu=g.c('muted'),E=g.c('e'),Wm=g.c('warm'),st=X.st,B=[],c=g.ctx;
+  const u0=Math.min(...El.iso.map(i=>i.m))-.5,u1=Math.max(...El.iso.map(i=>i.m))+.5,yl=tw(g,'100',36)+16,x0=R.x0+yl+8,x1=R.x1-4,pxu=(x1-x0)/(u1-u0),xm=m=>x0+(m-u0)*pxu;
+  const xs=El.iso.map(i=>xm(i.m)),names=El.iso.map((i,k)=>isoName(s,k)),nw=names.map(t=>tw(g,t,36)),two=xs.some((x,k)=>k&&x-xs[k-1]<(nw[k]+nw[k-1])/2+16);
+  const ya=R.y1-(two?210:168),yt=R.y0+66,H=ya-yt,yv=v=>ya-v/100*H;
+  /* the grid and the axes */
+  for(let v=20;v<=100;v+=20)g.line(x0,yv(v),x1,yv(v),g.c('line'),2);
+  g.line(x0,yt-8,x0,ya,ink,3);for(let v=0;v<=100;v+=20){g.line(x0-10,yv(v),x0,yv(v),ink,3);lab(g,String(v),x0-14,yv(v),{align:'right'})}
+  g.line(x0,ya,x1,ya,ink,3);const T=[];for(let u=Math.ceil(u0);u<=u1;u++){g.line(xm(u),ya,xm(u),ya+12,ink,3);T.push(lab(g,String(u),xm(u),ya+44,{align:'center'}))}
+  const at=lab(g,'abundance (%)',R.x0,R.y0+18,{align:'left'});
+  const mw=tw(g,'mass (u)',36),mx=T.length&&T[0].x0>R.x0+mw+16?R.x0:R.x1-mw,mt=lab(g,'mass (u)',mx,ya+44,{align:'left'});B.push(at,mt,...T);
+  /* the bars, their percents, masses and names */
+  const bars=[],UB=[],bw=clamp(Math.round(pxu*.4),60,88),OB=[at,mt],TX=new Set([at,mt]);
+  El.iso.forEach((i,k)=>{const x=xs[k],h=i.p/100*H,top=ya-h;g.rrect(x-bw/2,top,bw,h,4,E,null);st.add(bw);
+    const pl=line(g,pctS(s,i)+'%',x,top-26,36,E,{align:'center'}),ml=line(g,f2(i.m)+' u',x,ya+104,36,Wm,{align:'center'});
+    const nl=two?[say(g,ISO23[s].name+'-',x,ya+148,36,{align:'center'}),say(g,String(i.a),x,ya+190,36,{align:'center'})]:[say(g,names[k],x,ya+148,36,{align:'center'})];
+    B.push(pl,ml,...nl);OB.push({x0:x-bw/2,y0:top,x1:x+bw/2,y1:ya},pl);TX.add(pl);const u={x0:Math.min(x-bw/2,pl.x0,ml.x0,...nl.map(b=>b.x0))-4,y0:pl.y0-4,x1:Math.max(x+bw/2,pl.x1,ml.x1,...nl.map(b=>b.x1))+4,y1:nl[nl.length-1].y1+4};X.unit(u,names[k],4);UB.push(X.U[X.U.length-1]);
+    bars.push({name:names[k],m:i.m,p:i.p,cx:r1(x),w:bw,top:r1(top),h:r1(h),pct:pctS(s,i)+'%',mass:f2(i.m)+' u',pctBox:[pl.x0,pl.y0,pl.x1,pl.y1].map(r1)})});
+  /* the average (the -avg stages): a solid --warm arrow above the axis, inside the plot, its tip on the axis at the computed average and
+     100 px or longer; its label beside the arrow's top, 16 px or more clear of every bar, percent and axis title and 48 px over or under a text it shares columns with (a label under the axis
+     would stand in a column with an isotope's mass and name). The shortest arrow that clears them wins, right of the arrow first; a
+     place whose label crosses no grid line first; and before that (V3), a place 4 px or more clear of every bar's unit as planned, so
+     that no bar's zoom takes the label in; a grid line it crosses is broken under it (8 px either side) */
+  let avg=null;const v=avgOf(s),xa=xm(v),t='average '+f2(v)+' u',w=lineW(g,t,36),gy=[20,40,60,80,100].map(yv);
+  const clearU=b=>UB.every(u=>sepB(b,{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})>=4);
+  let A=null;for(const unitOk of [true,false]){for(const gridOk of [true,false]){for(let L=110;L<=H&&!A;L+=2)for(const right of [true,false]){const lx=right?xa+18:xa-18-w;
+      const b={x0:lx,y0:ya-L-18,x1:lx+w,y1:ya-L+18};
+      if(b.x0<x0+16||b.x1>x1||b.y0<yt-18||!OB.every(o=>sepB(b,o)>=16&&(!TX.has(o)||Math.max(b.x0-o.x1,o.x0-b.x1)>=16||Math.max(b.y0-o.y1,o.y0-b.y1)>=48))||(gridOk&&gy.some(y=>y>b.y0-6&&y<b.y1+6))||(unitOk&&!clearU(b)))continue;A={L,right,lx};break}if(A)break}if(A)break}
+  if(!A)A={L:110,right:true,lx:xa+18};
+  if(aAv>.01)fade(g,aAv,()=>{const yTop=ya-A.L;tri(g,xa,ya-2,-1,Wm,12,24);g.line(xa,ya-24,xa,yTop,Wm,4);
+    const pf=D.mix(g.c('card'),g.c('slide'),.5);gy.forEach(y=>{if(y>yTop-24&&y<yTop+24)g.line(A.lx-8,y,A.lx+w+8,y,pf,4)});const al=line(g,t,A.lx,yTop,36,Wm,{align:'left'});B.push(al);X.unit({x0:Math.min(xa-16,al.x0)-4,y0:Math.min(yTop,al.y0)-4,x1:Math.max(xa+16,al.x1)+4,y1:ya+4},'the average');
+    if(aAv>.5)avg={v,x:r1(xa),label:t,side:A.right?'right':'left',tip:r1(ya-2),top:r1(yTop),len:A.L,labelBox:[al.x0,al.y0,al.x1,al.y1].map(r1)}});
+  X.unit({x0:R.x0-4,y0:R.y0-4,x1:R.x1+4,y1:R.y1+4},'the chart');
+  return {el:s,bars,axis:{x0:r1(x0),x1:r1(x1),u0,u1,pxu:Math.round(pxu*1e3)/1e3,ya:r1(ya),yt:r1(yt),H:r1(H)},titles:[at,mt].map(b=>[b.x0,b.y0,b.x1,b.y1].map(r1)),grid:gy.map(r1),avg,twoLineNames:two,fits:fitsR(R,B)}}
+D.sim('spectrum',(host)=>mkSim(host,{stages:SP_ST,dur:DUR(SP_ST,{},700),
+  params:Object.fromEntries(SP_ST.map(s=>[s,{av:/-avg$/.test(s)?1:0}])),scene:s=>SP_EL[s],
+  draw(g,p,I,X){return chart(g,X,X.R,SP_EL[I.stage],p.av)}}));
+
+/* ====================================================================================================================================
+   6. isoJar (slide 8): the reading's isotope jar, projector-first. A jar (--card2, 3 px --ink walls, shoulders, a neck and an open
+   mouth at the top) holding 100 chlorine discs (#35c635, 48 px, plan call 9, no symbol) in a 10 × 10 grid, 24 of them ringed (4 px
+   --ink), placed by a fixed seed; beside the jar a key (a 60 px "Cl" disc "chlorine-35" and a ringed one "chlorine-37", with the
+   chips "76 chlorine-35" and "24 chlorine-37") and the caption "Not to scale. A real sample has far more atoms." jar: the mixed jar.
+   sort (plays, 1 s): every disc glides from its cell to its sorted cell, the 76 chlorine-35 filling the grid first and the 24
+   chlorine-37 the last rows; the same 100 discs, every one inside the jar all the way (the grid's cells lie in the jar's body, a convex
+   region). avg: beside the jar, the four lines of the jar's average (masses --warm, counts --e). Wide rooms (the caption band in the
+   top right corner) put the key in rows and the caption beside the jar; the side column's room stacks the key and puts the caption
+   under the jar */
+const IJ_ST=['jar','sort','avg'],IJ_PLAY={sort:'jar'},JP=50,JR=24,JN=JAR_CL[0]+JAR_CL[1];
+/* the ringed discs: 24 of the 100 cells by a fixed seed (a shuffle by mulberry32) */
+const IJ_RING=(()=>{const r=rng(2303),idx=[...Array(JN).keys()];for(let i=JN-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return new Set(idx.slice(0,JAR_CL[1]))})();
+/* each disc's sorted cell: the chlorine-35 discs in their order to the first 76 cells, the chlorine-37 discs to the last 24 */
+const IJ_END=(()=>{const e=[];let a=0,b=JAR_CL[0];for(let d=0;d<JN;d++)e[d]=IJ_RING.has(d)?b++:a++;return e})();
+const IJ_PROD=ISO23.Cl.iso.map((i,k)=>JAR_CL[k]*i.m),IJ_SUM=IJ_PROD[0]+IJ_PROD[1],IJ_AVG=IJ_SUM/JN;
+const IJ_LINES=[[[JAR_CL[0]+'','e'],[' × ','ink'],[ISO23.Cl.iso[0].m.toFixed(6)+' u','warm'],[' = ','ink'],[fmt2(IJ_PROD[0])+' u','warm']],
+  [[JAR_CL[1]+'','e'],[' × ','ink'],[ISO23.Cl.iso[1].m.toFixed(6)+' u','warm'],[' = ','ink'],[fmt2(IJ_PROD[1])+' u','warm']],
+  [[fmt2(IJ_PROD[0])+' u','warm'],[' + ','ink'],[fmt2(IJ_PROD[1])+' u','warm'],[' = ','ink'],[fmt2(IJ_SUM)+' u','warm']],
+  [[fmt2(IJ_SUM)+' u','warm'],[' ÷ ','ink'],[JN+' atoms','e'],[' = ','ink'],[f2(IJ_AVG)+' u','warm']]];
+const JAR_H=64+9*JP+2*JR+8+1.5+3;
+function jarGeo(x0,yTop){const IW=9*JP+2*JR+8,L=x0+6,Rr=L+IW+3,NW=Math.round(IW*.62),mid=(L+Rr)/2,yN=yTop+34,yS=yTop+64;
+  return {L,Rr,IW,NW,nl:mid-NW/2,nr:mid+NW/2,yTop,yN,yS,yBot:yS+4+2*JR+9*JP+4+1.5,rc:24,lip:10,gx0:L+1.5+4+JR,gy0:yS+4+JR}}
+const cellXY=(J,c)=>[J.gx0+(c%10)*JP,J.gy0+Math.floor(c/10)*JP];
+/* the jar's outline as commands, from the left lip round the bottom to the right lip (M move, L line, Q quadratic curve, A a quarter arc
+   about its center from angle a0 to a1): drawn by jarPath and handed to meta() so the check samples the same outline */
+function jarCmds(J){const T=Math.PI/2;return [['M',J.nl-J.lip,J.yTop],['L',J.nl,J.yTop],['L',J.nl,J.yN],['Q',J.L,J.yN,J.L,J.yS],['L',J.L,J.yBot-J.rc],['A',J.L+J.rc,J.yBot-J.rc,J.rc,2*T,T],
+  ['L',J.Rr-J.rc,J.yBot],['A',J.Rr-J.rc,J.yBot-J.rc,J.rc,T,0],['L',J.Rr,J.yS],['Q',J.Rr,J.yN,J.nr,J.yN],['L',J.nr,J.yTop],['L',J.nr+J.lip,J.yTop]]}
+function jarPath(c,J,closed){c.beginPath();jarCmds(J).forEach(([k,...a])=>{if(k==='M')c.moveTo(a[0],a[1]);else if(k==='L')c.lineTo(a[0],a[1]);else if(k==='Q')c.quadraticCurveTo(a[0],a[1],a[2],a[3]);
+  else c.arc(a[0],a[1],a[2],a[3],a[4],true)});if(closed)c.closePath()}
+/* a jar disc: chlorine's CPK fill, 48 px across; chlorine-37 with a 4 px --ink ring in place of the keyline */
+function jarDisc(g,x,y,ring){const f=CPK.Cl;if(ring)g.circle(x,y,JR-2,f,g.c('ink'),4);else g.circle(x,y,JR-1,f,D.mix(f,'#000000',.18),2)}
+D.sim('isoJar',(host)=>mkSim(host,{stages:IJ_ST,play:IJ_PLAY,dur:DUR(IJ_ST,{sort:PLAY_MS}),
+  params:{jar:{s:0,av:0},sort:{s:1,av:0},avg:{s:1,av:1}},
+  draw(g,p,I,X){const {R,st}=X,ink=g.c('ink'),E=g.c('e'),c=g.ctx,yTop=R.y0+Math.max(0,(R.H-(JAR_H+14+36))/2),J=jarGeo(R.x0,yTop),B=[];
+    /* the jar's inside, then the discs, then the walls (open at the mouth) */
+    c.save();c.fillStyle=g.c('card2');jarPath(c,J,true);c.fill();c.restore();
+    const k=X.play?easeIO(clamp(X.k/.95,0,1)):p.s,discs=[];
+    for(let d=0;d<JN;d++){const a=cellXY(J,d),b=cellXY(J,IJ_END[d]),x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,ring=IJ_RING.has(d);jarDisc(g,x,y,ring);discs.push([r1(x),r1(y),ring?1:0])}
+    st.add(2*JR);
+    c.save();c.strokeStyle=ink;c.lineWidth=3;c.lineJoin='round';c.lineCap='round';jarPath(c,J,false);c.stroke();c.restore();st.add(J.IW);
+    const jb={x0:J.nl-J.lip-3,y0:J.yTop-3,x1:J.Rr+3,y1:J.yBot+3};jb.x0=Math.min(jb.x0,J.L-3);B.push(jb);X.unit(jb,'the jar');
+    /* the key: rows beside the jar where the room is wide, else stacked */
+    const kx=J.Rr+30,cw=Math.max(...JAR_CL.map((n,i)=>chipW(g,n+' '+isoName('Cl',i),36))),nw=Math.max(...[0,1].map(i=>tw(g,isoName('Cl',i),36))),wide=R.x1-kx>=60+16+nw+24+cw;
+    const ky0=(R.cut?R.cut.y1:R.y0)+50,KB=[],key=[];
+    [0,1].forEach(i=>{const nm=isoName('Cl',i),ct=JAR_CL[i]+' '+nm,ky=wide?ky0+i*84:R.y0+70+i*180;
+      cpkDisc(g,kx+30,ky,30,'Cl',{ring:i===1,soft:true,px:36});st.add(60);const nb=say(g,nm,kx+72,ky,36);
+      const cb=wide?chip(g,ct,nb.x1+24,ky,E,{px:36,align:'left'}):chip(g,ct,kx,ky+30+14+28,E,{px:36,align:'left'});KB.push(nb,cb,{x0:kx,y0:ky-30,x1:kx+60,y1:ky+30});key.push({name:nm,ring:i===1,chip:ct})});
+    const kb={x0:kx-4,y0:Math.min(...KB.map(b=>b.y0))-4,x1:Math.max(...KB.map(b=>b.x1))+4,y1:Math.max(...KB.map(b=>b.y1))+4};B.push(kb);X.unit(kb,'the key');
+    /* the caption: beside the jar, at the room's foot, where it fits; else under the jar */
+    const capW=tw(g,JARCAP,36),side=R.x1-kx>=capW,cb=side?lab(g,JARCAP,kx,R.y1-18,{align:'left'}):lab(g,JARCAP,R.x0,J.yBot+14+18,{align:'left'});B.push(cb);X.unit(cb,'the caption');
+    /* the jar's average (avg): four lines under the key */
+    let lines=null;
+    if(p.av>.01)fade(g,p.av,()=>{const y0=kb.y1+40,L=IJ_LINES.map((Rn,i)=>runs(g,Rn,kx,y0+i*58,40));IJ_LINES.forEach(Rn=>said(g,Rn.map(r=>r[0]).join('')));
+      const lb={x0:kx-4,y0:y0-24,x1:Math.max(...L.map(b=>b.x1))+4,y1:y0+3*58+24};B.push(lb);X.unit(lb,'the lines');if(p.av>.5)lines=IJ_LINES.map(Rn=>Rn.map(r=>r[0]).join(''))});
+    const ring=discs.filter(d=>d[2]).length;
+    return {discs,counts:{'chlorine-35':JN-ring,'chlorine-37':ring},jar:{L:J.L,R:J.Rr,yTop:r1(J.yTop),yNeck:r1(J.yN),yShoulder:r1(J.yS),yBot:r1(J.yBot),rc:J.rc,wall:3,mouth:[r1(J.nl),r1(J.nr)],lip:J.lip,
+        interior:{x0:J.L+1.5,x1:J.Rr-1.5,y0:r1(J.yS),y1:r1(J.yBot-1.5),rc:J.rc-1.5},outline:jarCmds(J).map(([k,...a])=>[k,...a.map(v=>Math.round(v*1000)/1000)])},discR:JR,key,caption:JARCAP,keyLayout:wide?'rows':'stacked',captionAt:side?'beside':'under',
+      products:IJ_PROD,total:IJ_SUM,avg:IJ_AVG,lines,sortK:r1(k*1000)/1000,fits:fitsR(R,B)&&(p.av<.01||wide)}}}));
+
+/* ====================================================================================================================================
+   7. massLine (slides 10 and 12): the reading's figure "Chlorine on a mass line", projector-first: a horizontal axis in u (--warm, ticks
+   every 0.5 u, whole numbers labeled); one CPK dot per isotope at its isotopic mass, sitting on the axis, its area in proportion to its
+   abundance (the larger 120 px across), with its name, two-decimal mass (--warm) and percent (--e) above it. cl-avg: chlorine with
+   the plain mean (a dashed --muted line up from the axis, "plain mean 35.97 u" above everything) and the weighted average (a solid
+   --warm pointer under the axis, "average atomic mass 35.45 u" below it): the two labels on opposite sides of the axis, 24 px or more
+   from every other label. cu-q: copper's two dots and "average = ?" with no marker, at the panel's top left in a gutter left of the
+   axis (copper's scene keeps it), so its place names no value. cu: copper with both markers. sum: cl-avg with three callouts right
+   of the line, each a label line then a word chip */
+const ML_ST=['cl-avg','cu-q','cu','sum'];
+const ML_P={'cl-avg':{el:'Cl',mk:1,co:0},'cu-q':{el:'Cu',mk:0,co:0},cu:{el:'Cu',mk:1,co:0},sum:{el:'Cl',mk:1,co:1}};
+const ML_CO=[['isotopic masses','read from the mass spectrum'],['each mass × its fraction, then add','a weighted average'],[null,'a decimal that describes the mix']];
+function mline(g,X,R0,s,o){const El=ISO23[s],ink=g.c('ink'),Wm=g.c('warm'),E=g.c('e'),mu=g.c('muted'),st=X.st,B=[],LB=[],pmax=Math.max(...El.iso.map(i=>i.p)),RB=60;
+  const lb=(b,item)=>{LB.push({item,box:[b.x0,b.y0,b.x1,b.y1].map(r1)});return b};
+  /* copper's scene keeps a gutter at the panel's left for "average = ?" (cu-q), outside the axis's span so its place names no value */
+  const QT='average = ?',gut=o.gut?lineW(g,QT,36)+32:0;
+  const u0=Math.min(...El.iso.map(i=>i.m))-.5,u1=Math.max(...El.iso.map(i=>i.m))+.5,ax0=R0.x0+4+gut,ax1=R0.x1-4,pxu=(ax1-ax0)/(u1-u0),xm=m=>ax0+(m-u0)*pxu;
+  const BLK=36+24+130+2*RB+3+114,ya=R0.y0+Math.max(0,(R0.y1-R0.y0-BLK)/2)+36+24+130+2*RB+3;
+  /* the axis, its ticks every 0.5 u, the whole numbers labeled */
+  g.line(ax0,ya,ax1,ya,Wm,4);const T=[];for(let u=Math.ceil(u0*2)/2;u<=u1+1e-9;u+=.5){g.line(xm(u),ya,xm(u),ya+(u%1?8:14),Wm,3);if(!(u%1))T.push(lb(lab(g,String(u),xm(u),ya+34,{align:'center'}),'the axis'))}B.push(...T);
+  const cl=(b,w)=>clamp(b,R0.x0+w/2,R0.x1-w/2);
+  /* the dots and their labels */
+  const dots=[],tops=[];
+  El.iso.forEach((i,k)=>{const r=RB*Math.sqrt(i.p/pmax),x=xm(i.m),y=ya-3-r;cpkDisc(g,x,y,r,s,{px:36});st.add(2*r);
+    const L=[[isoName(s,k),ink],[f2(i.m)+' u',Wm],[pctS(s,i)+'%',E]],w=Math.max(...L.map(l=>tw(g,l[0],36))),lx=cl(x,w),yb=y-r-10-18;
+    const bs=L.map((l,j)=>lb(line(g,l[0],lx,yb-(2-j)*42,36,l[1],{align:'center'}),isoName(s,k)));B.push(...bs,{x0:x-r,y0:y-r,x1:x+r,y1:y+r});tops.push(bs[0].y0);
+    X.unit({x0:Math.min(x-r,...bs.map(b=>b.x0))-4,y0:bs[0].y0-4,x1:Math.max(x+r,...bs.map(b=>b.x1))+4,y1:ya+4},isoName(s,k));
+    dots.push({name:isoName(s,k),m:i.m,p:i.p,cx:r1(x),cy:r1(y),r:r1(r),d:r1(2*r),area:Math.round(Math.PI*r*r)})});
+  /* the markers: the plain mean's label 24 px over the dots' labels, the average's 24 px under the tick labels */
+  const mean=meanOf(s),avg=avgOf(s),out={mean:null,avg:null,q:false};
+  if(o.mk>.01)fade(g,o.mk,()=>{const xp=xm(mean),t1='plain mean '+f2(mean)+' u',yt=Math.min(...tops)-42,w1=tw(g,t1,36),b1=lab(g,t1,cl(xp,w1),yt,{align:'center'});dash(g,xp,ya-3,xp,yt+22,mu,4);
+    const xa=xm(avg),t2='average atomic mass '+f2(avg)+' u',w2=tw(g,t2,36);tri(g,xa,ya+3,1,Wm,14,24);g.line(xa,ya+27,xa,ya+70,Wm,4);const b2=line(g,t2,cl(xa,w2),ya+96,36,Wm,{align:"center"});
+    B.push(b1,b2);if(o.mk>.5){lb(b1,'the plain mean');lb(b2,'the average')}X.unit({x0:b1.x0-4,y0:b1.y0-4,x1:b1.x1+4,y1:ya+4},'the plain mean');X.unit({x0:Math.min(b2.x0,xa-16)-4,y0:ya-4,x1:Math.max(b2.x1,xa+16)+4,y1:b2.y1+4},'the average atomic mass');
+    if(o.mk>.5){out.mean={v:mean,x:r1(xp),label:t1,side:'above',labelBox:[r1(b1.y0),r1(b1.y1)]};out.avg={v:avg,x:r1(xa),label:t2,side:'below',labelBox:[r1(b2.y0),r1(b2.y1)]}}});
+  if(o.q){const b=lb(lab(g,QT,R0.x0,R0.y0+18,{align:'left',color:ink}),'the question');B.push(b);X.unit(b,'the question');out.q=true;out.qBox=[b.x0,b.y0,b.x1,b.y1].map(r1)}
+  X.unit({x0:R0.x0-4,y0:Math.min(...tops)-(o.mk>.01?76:4),x1:R0.x1+4,y1:ya+118},'the mass line');
+  return Object.assign(out,{el:s,dots,axis:{x0:r1(ax0),x1:r1(ax1),u0,u1,pxu:Math.round(pxu*1e3)/1e3,ya:r1(ya)},labels:LB,boxes:B})}
+D.sim('massLine',(host)=>mkSim(host,{stages:ML_ST,dur:DUR(ML_ST,{},700),
+  params:Object.fromEntries(ML_ST.map(s=>[s,{mk:ML_P[s].mk}])),scene:s=>s==='sum'?'sum':ML_P[s].el,
+  draw(g,p,I,X){const {R}=X,s=I.stage,P=ML_P[s],CW=360,R0=P.co?{x0:R.x0,y0:R.y0,x1:R.x1-CW-30,y1:R.y1}:R;
+    const f=mline(g,X,R0,P.el,{mk:p.mk,q:s==='cu-q',gut:P.el==='Cu'}),B=f.boxes;delete f.boxes;
+    /* the summary's callouts: a label line (wrapped), then a word chip (wrapped) */
+    if(P.co){const x=R.x1-CW,items=ML_CO.map(([l,ch])=>{const L=l?wrapLab(g,l,CW):[f2(avgOf(P.el))+' u'],C=wrapLab(g,ch,CW-36);return {L,C,h:L.length*42-6+12+wchipH(C)}}),H=items.reduce((a,b)=>a+b.h,0)+28*(items.length-1);
+      let y=R.y0+Math.max(0,(R.H-H)/2);f.callouts=[];
+      items.forEach((it,i)=>{const lb=it.L.map((t,j)=>lab(g,t,x,y+18+j*42,{align:'left',color:i===2?g.c('warm'):g.c('ink')})),yc=y+it.L.length*42-6+12,cb=wchip(g,it.C,x,yc,{align:'left',top:true});
+        const u={x0:x-4,y0:y-4,x1:Math.max(cb.x1,...lb.map(b=>b.x1))+4,y1:cb.y1+4};B.push(...lb,cb);X.unit(u,'the callout: '+it.L.join(' '));[...lb,cb].forEach(b=>f.labels.push({item:'the callout: '+it.L.join(' '),box:[b.x0,b.y0,b.x1,b.y1].map(r1)}));f.callouts.push({label:it.L.join(' '),chip:it.C.join(' ')});y=u.y1+24})}
+    f.fits=fitsR(R,B);return f}}));
+})();
+</script>
