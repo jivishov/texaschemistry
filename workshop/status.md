@@ -1,6 +1,6 @@
-turn: orchestrator
-step: 00 (setup, lesson sheet, plan)
-waiting_for: nothing; the orchestrator writes lessons/8-5.md and plan/8-5.md, reviews the plan and starts the build
+turn: implementer
+step: 01 (animations and deck, one lean step; brief briefs/01-deck-8-5.md)
+waiting_for: the in-session implementer (extra-high effort) to finish P1 to P3 and write reports/01-deck-8-5.md; then the orchestrator reviews
 resume: read this file, ASSIGNMENT.md, plan/8-5.md and the newest brief and report; continue from the step named above.
 
 ## Workshop 8.5 (Solubility rules and precipitates)
