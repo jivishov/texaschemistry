@@ -1558,16 +1558,16 @@ function buildTransfer(g,S,R,zoneTop,cx){const X=S.X,sc=S.sc;
   const dE=uni(ext(X.D),ext(X.CB)),aE=uni(ext(X.A),ext(X.CA));
   const wet0=sc!=='gas'&&sc!=='gasSum',rowsOf=ks=>Math.max(...ks.map(k=>{const t=tagsOf(k);return Math.max(t.L.length,t.R.length)}));
   const fitsRows=n=>{const t=Math.min(boxOf(place(X.D,0,0,null,'x')).y0,boxOf(place(X.A,0,0,null,'x')).y0,boxOf(place(X.CB,0,0,null,'x')).y0,boxOf(place(X.CA,0,0,null,'x')).y0),
-    b=Math.max(boxOf(place(X.D,0,0,null,'x')).y1,boxOf(place(X.A,0,0,null,'x')).y1,boxOf(place(X.CB,0,0,null,'x')).y1,boxOf(place(X.CA,0,0,null,'x')).y1);return b-t+(wet0?72+(n-1)*LH:55+(n-1)*LH)+(wet0?8:0)<=R.y1-zoneTop};
+    b=Math.max(boxOf(place(X.D,0,0,null,'x')).y1,boxOf(place(X.A,0,0,null,'x')).y1,boxOf(place(X.CB,0,0,null,'x')).y1,boxOf(place(X.CA,0,0,null,'x')).y1);return b-t+(wet0?71+(n-1)*LH:55+(n-1)*LH)+(wet0?9:0)<=R.y1-zoneTop};
   S.layoutKeys=/^side/.test(R.mode)?[S.keys[0]]:S.keys.includes('roles')&&!fitsRows(rowsOf(S.keys))?S.keys.filter(k=>k!=='roles'):S.keys;
   let tagW={L:0,R:0},nl=0;S.layoutKeys.forEach(k=>{const t=tagsOf(k);tagW.L=Math.max(tagW.L,...t.L.map(l=>tagLineW(g,l)));tagW.R=Math.max(tagW.R,...t.R.map(l=>tagLineW(g,l)));nl=Math.max(nl,t.L.length,t.R.length)});
-  const dc=(dE.x0+dE.x1)/2,ac=(aE.x0+aE.x1)/2,colL=Math.max(dE.x1-dE.x0,tagW.L)/2,colR=Math.max(aE.x1-aE.x0,tagW.R)/2;
+  const WPAD=wet0?4+BOXIN+BOXM:0,dc=(dE.x0+dE.x1)/2,ac=(aE.x0+aE.x1)/2,colL=Math.max(dE.x1-dE.x0+2*WPAD,tagW.L)/2,colR=Math.max(aE.x1-aE.x0+2*WPAD,tagW.R)/2;
   const drift=S.keys.includes('ions')?120:0,gap=48,need=colL+colR+gap;
   /* vertical: the tag lines end at the room's bottom (ww keeps the chip's row under them), so the picture fills its room; the slack
      stands between the equation and the particles, where the H⁺'s arc and the charge badges go */
   const top=Math.min(dE.y0,aE.y0),bot=Math.max(dE.y1,aE.y1),wet=sc!=='gas'&&sc!=='gasSum';
-  let yc=wet?R.y1-72-(nl-1)*LH-bot:R.y1-55-(nl-1)*LH-bot;if(yc+top<zoneTop+(wet?8:0))yc=zoneTop+(wet?8:0)-top;
-  if(wet){S.waterBox={x0:R.x0+4,x1:R.x1-4,y0:zoneTop-2,y1:yc+bot+6};S.tagY=S.waterBox.y1+36}
+  let yc=wet?R.y1-71-(nl-1)*LH-bot:R.y1-55-(nl-1)*LH-bot;if(yc+top<zoneTop+(wet?BOXIN+BOXM-2:0))yc=zoneTop+(wet?BOXIN+BOXM-2:0)-top;
+  if(wet){S.waterBox={x0:R.x0+4,x1:R.x1-4,y0:zoneTop-2,y1:yc+bot+BOXIN+BOXM};S.tagY=S.waterBox.y1+30}
   const hOf=F=>F.atoms.find(a=>a.id==='h');
   /* the frames with the two columns d apart (symmetric about the room's centre), the moving H's arcs (their lift the least, in 10 px
      steps, that clears every sphere the H is not bonded to by 8 px at every sample) */
@@ -1589,6 +1589,7 @@ function buildTransfer(g,S,R,zoneTop,cx){const X=S.X,sc=S.sc;
      390 px/s or less (6.1's cap of 400; the estimate runs up to 3% under the bench's measured peak on a curved path, fix round 01a) */
   let d=Math.max(need,S.keys.some(flight)?R.W-2*Math.max(colL+drift,colR):Math.min(780,R.W-colL-colR)),pos=build(d);
   while(pos.peak>390&&d>need){d=Math.max(need,d-10);pos=build(d)}
+  while(wet&&d>need){const bm=boxMargin(S);if(!bm||bm.min>=BOXM||!/ (left|right)$/.test(bm.at))break;d=Math.max(need,d-4);pos=build(d)}   // review 01a, R6
   const {xL,xR}=pos;
   /* the arrow's curve (the pass's path) and the badges */
   const pi=S.keys.indexOf('pass');S.arc=pi>0?S.segs[pi-1]:null;
@@ -1620,7 +1621,7 @@ function buildIonic(g,S,R,zoneTop,cx){const sc=S.sc,wb={x0:R.x0+4,x1:R.x1-4,y0:z
   if(sc==='naoh'){const yc=wb.y1-6-(rB('Na+')+54),cc=cx-150,P0=[['Na+',-235,0],['OH-s',0,-70],['OH-s2',0,70],['Na+',235,0]],P1=[['Na+',-500,0],['OH-s',-170,-30],['OH-s2',170,30],['Na+',500,0]];   // the two OH⁻ 30 px off the line, so they pass 8 px clear
     const c0=unit(P0,cc,yc,'crystal',()=>'ink'),c1=unit(P1,cx,yc,'apart',()=>'ink');
     S.frames=[Object.assign(c0,{key:'crystal',label:{lines:['solid NaOH: the ions','are already there'],x:cc+235+rB('Na+')+30,y:yc}}),Object.assign(c1,{key:'apart',water:true,tagOff:16})];S.anchors={yc,unit:cc}}
-  else{const yc=wb.y1-6-(rB('Ba^2+')+42),cc=cx-140,P0=[['OH-L',-280,0],['Ba^2+',0,0],['OH-R',280,0]],P1=[['OH-L',-480,0],['Ba^2+',0,0],['OH-R',480,0]];
+  else{const yc=wb.y1-BOXIN-BOXM-2-rB('Ba^2+'),cc=cx-140,P0=[['OH-L',-280,0],['Ba^2+',0,0],['OH-R',280,0]],P1=[['OH-L',-480,0],['Ba^2+',0,0],['OH-R',480,0]];
     const tc=sp=>sp.startsWith('OH')?'an':'ink',c0=unit(P0,cc,yc,'start',tc),c1=unit(P1,cx,yc,'apart',tc),ux=boxOf(c0.atoms).x1+30;
     S.frames=[Object.assign(c0,{key:'start',label:{lines:[{f:'Ba(OH)2'},'one formula unit'],x:ux,y:yc}}),Object.assign(c1,{key:'apart',water:true,eqHi:'2OH-',tagOff:16})];c1.groups[1].tagAt={dx:250,dy:150};S.anchors={yc,unit:cc}}   // Ba²⁺'s tag at its lower right (no room under a 416 px ion)
   S.frames.forEach(F=>placeBadges(g,S,F));S.fits=true}
@@ -1653,6 +1654,16 @@ function stateAt(S,kf){const n=S.keys.length,a=clamp(Math.floor(kf+1e-9),0,n-1),
     return {id:p.id,e:p.e,r:p.r,x,y,z:lerp(p.z,q.z,u),a:byId.has(p.id)?lerp(p.a,q.a,u):p.a*(1-u),g:u<.5?p.g:q.g}});
   F1.atoms.forEach(q=>{if(!ids.has(q.id))atoms.push(Object.assign({},q,{a:q.a*clamp((u-.55)/.45,0,1)}))});
   return {a,b,u,F0,F1,atoms,moving:u>0&&u<1}}
+/* the spheres against the water box (review 01a, R6): the least margin between a sphere's edge and the box's inner edge (its rect inset by
+   the 3 px ink border) over every frame drawn in water and 40 samples of every move into such a frame, the moving H's path included */
+const BOXIN=3,BOXM=8;
+function boxMarginAt(S,i){const wb=S.waterBox;if(!wb||(S.X.ionic&&!S.frames[i].water))return null;
+  const I={x0:wb.x0+BOXIN,x1:wb.x1-BOXIN,y0:wb.y0+BOXIN,y1:wb.y1-BOXIN};let m=1e9,at='',n=0;
+  const chk=(A,lab)=>A.forEach(p=>{if(p.a!=null&&p.a<.05)return;n++;const v=[p.x-p.r-I.x0,I.x1-p.x-p.r,p.y-p.r-I.y0,I.y1-p.y-p.r],j=v.indexOf(Math.min(...v));
+    if(v[j]<m){m=v[j];at=lab+' '+p.e+'('+p.id+') '+['left','right','top','bottom'][j]}});
+  chk(S.frames[i].atoms,S.keys[i]);if(i>0)for(let s=1;s<40;s++)chk(stateAt(S,i-1+s/40).atoms,S.keys[i-1]+'>'+S.keys[i]+'@'+s);
+  return {min:Math.round(m*10)/10,at,n}}
+function boxMargin(S){let best=null;S.keys.forEach((k,i)=>{if(S.layoutKeys&&!S.layoutKeys.includes(k))return;const b=boxMarginAt(S,i);if(b&&(!best||b.min<best.min))best=b});return best}
 /* the least gaps of a segment (sampled at 41 moments): between spheres of different groups and of the moving H, against the least of
    8 px and their gaps at the two keys (bonded overlaps stay bonded overlaps); the H against spheres it is not bonded to at either end */
 function segFacts(S,i){const n=40,F0=S.frames[i],F1=S.frames[i+1];if(!F0||!F1)return {};
@@ -1767,6 +1778,7 @@ D.sim('pass',function(host){
         const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
       meta:(p,s)=>passMeta(s,last.stage===s?last:null,M)}})});
 function roomFits(S,R){const FR=S.frames.filter(F=>!S.layoutKeys||S.layoutKeys.includes(F.key)),all=[].concat(...FR.map(F=>F.atoms));const b=boxOf(all);let ok=b.x0>=R.x0-.5&&b.x1<=R.x1+.5&&b.y0>=R.y0-.5&&b.y1<=R.y1+.5;
+  const bm=boxMargin(S);if(bm&&bm.min<BOXM-.05)ok=false;   // review 01a, R6: the spheres inside the water box, not only the room
   FR.forEach(F=>{F.badges.forEach(x=>{if(x.x==null)ok=false});F.groups.forEach(gr=>{if(!gr.tags||!gr.tags.length)return;const t=tagPos(F,gr.id);if(t.y+(gr.tags.length-1)*LH+20>R.y1+.5)ok=false})});return ok}
 /* meta(): the stage's facts for chem.js and the bench (plan section 4, brief B1 and B2) */
 function passMeta(s,cur,M){const c=passKey(s),X=RX9[c.sc],sc=c.sc,g=g0(),k=X.keys[c.key];
@@ -1782,6 +1794,7 @@ function passMeta(s,cur,M){const c=passKey(s),X=RX9[c.sc],sc=c.sc,g=g0(),k=X.key
     sizes:Object.fromEntries([...new Set(F.atoms.map(a=>a.e))].map(e=>[e,Math.round(2*COV[e]*K3*100)/100])).valueOf(),
     geometry:X.ionic?null:Object.fromEntries([X.D,X.A,X.CB,X.CA].map(x=>[x,geomOf(x)])),
     move:seg?{ms:MS9[k]||700,kind:seg.kind||k,ease:glide(k)?'cruise':'smootherstep',peakF:seg.peakF,lift:seg.lift==null?null:seg.lift,least:seg.least,leastPair:seg.leastPair,hGap:seg.hGap,hPath:seg.hPath,hPeak:seg.hPeak,farPath:seg.farPath,vPeak:seg.vPeak}:null,
+    boxFit:boxMarginAt(S,c.key),
     eqFit:(()=>{const Rr=S.R,w=S.Le.w,x0=Rr.x0+Rr.W/2-w/2;return {x0,x1:x0+w,y0:S.eqY,y1:S.eqY+S.Le.h,panelW:Rr.w,panelH:Rr.h,w,wFresh:eqLay(g,S.E,{states:S.states,px:S.px}).w,px:S.px}})(),
     ions_mol:sc==='ba'?ions('Ba(OH)2','0.25'):null,inLayout:!S.layoutKeys||S.layoutKeys.includes(k),eqPx:S.px,cur:cur?cur:null}}
 

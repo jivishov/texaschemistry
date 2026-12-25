@@ -72,6 +72,13 @@ const show=(x,dp)=>{let s=(x.n*10n**BigInt(Math.max(0,dp-x.d))).toString().padSt
   const eqBad=eqs.filter(e=>e.min<8||e.stale>.5),eqMin=eqs.reduce((a,e)=>e.min<a.min?e:a,{min:Infinity});
   ok(`every drawn equation fits its panel with 8 px or more at each side (${eqs.length} frames, ${new Set(eqs.map(e=>e.key)).size} stages; narrowest ${eqMin.min===Infinity?'-':eqMin.min.toFixed(1)+' px at '+eqMin.at+' '+eqMin.key+' ('+eqMin.px+' px type)'})`,
     eqs.length>=28&&!eqBad.length&&new Set(eqs.map(e=>e.key)).size===28,eqBad.slice(0,8));
+  /* 1c. every sphere of every placed frame drawn in a water box is 8 px or more inside the box's inner edge (its rect inset by the 3 px
+     border), at the frame's key and at 39 samples of the move into it, the moving H's path included (review 01a, R6); the 21 stages
+     drawn in water: hcl 3, naoh apart, ba apart, nh3w 4, hf 5, ww 3, hco3 2, mea 2 */
+  const wets=inst.filter(x=>x.h.meta&&x.h.meta.boxFit).map(x=>({at:x.at,key:x.key,min:x.h.meta.boxFit.min,where:x.h.meta.boxFit.at,n:x.h.meta.boxFit.n}));
+  const wBad=wets.filter(w=>!(w.min>=8)),wMin=wets.reduce((a,w)=>w.min<a.min?w:a,{min:Infinity});
+  ok(`every sphere drawn in a water box stands 8 px or more inside it (${wets.length} frames, ${new Set(wets.map(w=>w.key)).size} stages, ${wets.reduce((a,w)=>a+w.n,0)} sphere positions; narrowest ${wMin.min===Infinity?'-':wMin.min+' px at '+wMin.at+' '+wMin.key+', '+wMin.where})`,
+    wets.length>0&&!wBad.length&&new Set(wets.map(w=>w.key)).size===21,wBad.slice(0,8));
   /* 2. the canvas text: no forbidden word, every sentence 14 words or fewer, no number on the hook, the cloud or the lamp */
   const ct=[];inst.forEach(x=>x.h.texts.forEach(t=>ct.push({at:x.at,sim:x.h.sim,t})));
   ok(`canvas text: no forbidden word or ellipsis (${ct.length} texts)`,!ct.some(x=>F.forbidden(x.t).length),ct.filter(x=>F.forbidden(x.t).length));
