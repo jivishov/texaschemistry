@@ -498,7 +498,8 @@ D.sim('tug',function(host){
   /* sum (review 01 P3): the sketch as large as its column allows (discs up to 108 px), the pull links 8 px solid --pull over the discs on a
      14 px casing of the panel's color, the push lines 4 px dashed --prot on an 8 px casing */
   function drawSum(g,R,lb){const ink=g.c('ink'),r=Math.min(54,Math.floor((R.H-140)/8.93),Math.floor((R.W-40)/10)),cx=R.x0+R.W/2,cy=R.y0+R.H/2,S=sketch(cx,cy,19,8,r),ps=S.discs.map((d,i)=>[d,i]).filter(([d])=>d[2]==='p');
-    const hi=ps.reduce((b,x)=>!b||x[0][0]<b[0][0]-1||Math.abs(x[0][0]-b[0][0])<=1&&Math.abs(x[0][1]-cy)<Math.abs(b[0][1]-cy)?x:b,null),h=hi[0],sp=2*r+4;
+    /* the ringed proton: the one nearest the centre (six touching neighbours, its push lines fanning out on every side; review 01 P3) */
+    const hi=ps.reduce((b,x)=>!b||Math.hypot(x[0][0]-cx,x[0][1]-cy)<Math.hypot(b[0][0]-cx,b[0][1]-cy)-.5?x:b,null),h=hi[0],sp=2*r+4;
     drawSketch(g,S,st);g.circle(h[0],h[1],r+8,null,ink,4);
     const nb=S.discs.filter(d=>d!==h&&Math.hypot(d[0]-h[0],d[1]-h[1])<=sp+1);
     const pan=D.mix(g.c('card'),g.c('slide'),.5);
@@ -728,16 +729,16 @@ D.sim('chart',function(host){
 /* ======================================================================================================================================
    evens: even numbers among the stable nuclei (slide 18)
    ====================================================================================================================================== */
-/* all: one bar "244 stable nuclides (IAEA)" (--ink outline, --card2, 84 px thick), in the middle of the room. split: from rest over 1.2 s
-   the bar divides into three stacked bars 130 px apart, lengths in proportion, labelled "even-even (even protons, even neutrons): 140"
+/* all: one bar "244 stable nuclides (IAEA)" (--ink outline, --card2, 96 px thick), in the middle of the room. split: from rest over 1.2 s
+   the bar divides into three stacked bars 160 px apart, lengths in proportion, labelled "even-even (even protons, even neutrons): 140"
    (--ink at 0.85), "one even, one odd: 100" (--card2), "odd-odd (odd protons, odd neutrons): 4" (--card2, a short bar with its label
-   beside it); every count from CHART. oo: the four odd-odd stable nuclei (80 px discs) with every nucleon drawn (2, 6, 10, 14), each with
+   beside it); every count from CHART. oo: the four odd-odd stable nuclei (88 px discs) with every nucleon drawn (2, 6, 10, 14), each with
    its name, across the room (the bars step back: their counts are the frame's line); caption "Every nucleon drawn; not to scale."
    Review 01 P5: the bars and the nuclei fill the room (the plan's 60 px bars and 60 px discs scaled up; the type stays 36 px). */
 const EVENS_ST=['all','split','oo'];
 const evensCap=s=>s==='oo'?'Every nucleon drawn; not to scale.':null;
 const OO=CH.oo.map(c=>NUC.nuclide(c.Z+c.N,c.Z)).sort((a,b)=>a.A-b.A);
-const EVB={thick:84,pitch:130,r:40};
+const EVB={thick:96,pitch:160,r:44};
 D.sim('evens',function(host){
   const st=stats(),params={};EVENS_ST.forEach((s,i)=>params[s]={s:i});let last={};const setCap=capFor(host,evensCap);
   const LABS=()=>['even-even (even protons, even neutrons): '+CH.ee.length,'one even, one odd: '+CH.one,'odd-odd (odd protons, odd neutrons): '+CH.oo.length];
@@ -767,7 +768,7 @@ D.sim('evens',function(host){
     if(s==='oo'){let x=R.x0+L.gap;const U=L.S.map(o=>{const b=box4(x-8,L.oy-o.h/2-8,x+o.w+8,L.oy+L.hmax/2+12+36+8);x+=o.w+L.gap;return b});return {u:U,labs:L.S.map(o=>o.n.label+' with its name'),all:uni(...U)}}
     const bars=box4(L.x0-8,L.rows[0]-EVB.thick/2-8,L.x0+L.L+20+L.lw+8,L.rows[2]+EVB.thick/2+8);return {u:[bars],labs:['the bars with their labels'],all:bars}}
   return D.canvasSim(host,{stages:EVENS_ST,params,draw,dur:{all:1,split:1200,oo:1},
-    bounds:(p,I)=>bnd(parts(room(host,I),I.stage).all,4),
+    bounds:(p,I)=>{const R=room(host,I);return bnd(box4(R.x0,R.y0,R.x1,R.y1),0)},
     units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>ub(b,P.labs[i],2)))},
     meta:(p,s)=>({stage:s,live:false,total:CH.stable.length,ee:CH.ee.length,one:CH.one,oo:CH.oo.length,ooNames:OO.map(n=>n.label),bars:s==='all'?1:s==='split'?3:0,
       labels:s==='all'?[num(CH.stable.length)+' stable nuclides (IAEA)']:s==='split'?LABS():OO.map(n=>n.label),
