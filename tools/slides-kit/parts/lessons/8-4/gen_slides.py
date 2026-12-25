@@ -89,7 +89,7 @@ def unitkeep(h):
     return re.sub(r'<span class="gap"></span> ((?:cm|mm)<sup>2</sup>|mg/L|°C|g)(?![\w/])([.,;:?!]?)', r'<span class="nw"><span class="gap"></span> \1\2</span>', h)
 # on slide 19 a value and "per 100 g" stay whole ("225 g per 100 g", "____ g per 100 g"; review 01, fix 3)
 def perkeep(h):
-    return re.sub(r'((?:\d[\d.,]*&nbsp;g)|(?:<span class="gap"></span> g)) per 100&nbsp;g', r'<span class="nw">\1 per 100&nbsp;g</span>', h)
+    return re.sub(r'(\(?)((?:\d[\d.,]*&nbsp;g)|(?:<span class="gap"></span> g)) per 100&nbsp;g(\)?)', r'<span class="nw">\1\2 per 100&nbsp;g\3</span>', h)
 def slide(sid, cls, title, sec, ref, body, notes, fr):
     per = '1' if int(sid[1:]) <= 13 else '2'
     body = gapkeep(nb_html(body))
