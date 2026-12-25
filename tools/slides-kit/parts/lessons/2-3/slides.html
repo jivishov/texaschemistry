@@ -1,0 +1,527 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-iso" viewBox="0 0 160 120"><circle cx="40" cy="50" r="14" class="f-cat"/><circle cx="60" cy="50" r="14" class="f-neu"/><circle cx="40" cy="72" r="14" class="f-neu"/><circle cx="60" cy="72" r="14" class="f-cat"/><circle cx="104" cy="44" r="14" class="f-cat"/><circle cx="124" cy="44" r="14" class="f-neu"/><circle cx="104" cy="66" r="14" class="f-neu"/><circle cx="124" cy="66" r="14" class="f-cat"/><circle cx="114" cy="86" r="14" class="f-neu"/></symbol>
+<symbol id="ic-massnum" viewBox="0 0 160 120"><circle cx="38" cy="50" r="13" class="f-cat"/><circle cx="58" cy="50" r="13" class="f-neu"/><circle cx="38" cy="70" r="13" class="f-neu"/><circle cx="58" cy="70" r="13" class="f-cat"/><path d="M80 60h14" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M104 40v40M116 40v40M128 40v40M140 40v40" class="k-e" stroke-width="7" stroke-linecap="round"/></symbol>
+<symbol id="ic-amu" viewBox="0 0 160 120"><rect x="14" y="56" width="132" height="34" class="f-card2 k-ink" stroke-width="3"/><rect x="14" y="56" width="11" height="34" class="f-warm"/><path d="M25 56v34M36 56v34M47 56v34M58 56v34M69 56v34M80 56v34M91 56v34M102 56v34M113 56v34M124 56v34M135 56v34" class="k-ink" stroke-width="2"/><rect x="14" y="56" width="132" height="34" fill="none" class="k-ink" stroke-width="3"/><path d="M14 46v-10h11v10" fill="none" class="k-warm" stroke-width="4" stroke-linejoin="round"/></symbol>
+<symbol id="ic-spec" viewBox="0 0 160 120"><rect x="58" y="16" width="56" height="88" rx="8" class="f-muted" opacity=".35"/><path d="M8 60h50" class="k-acc" stroke-width="6" stroke-linecap="round"/><path d="M58 60a40 40 0 0 0 40 -28" fill="none" class="k-acc" stroke-width="6"/><path d="M58 60a64 64 0 0 0 52 -22" fill="none" class="k-acc" stroke-width="6"/><rect x="134" y="8" width="14" height="64" rx="4" class="f-card2 k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-mspec" viewBox="0 0 160 120"><path d="M24 12v92h124" fill="none" class="k-ink" stroke-width="5" stroke-linecap="round"/><rect x="50" y="28" width="26" height="76" class="f-e"/><rect x="104" y="78" width="26" height="26" class="f-e"/></symbol>
+<symbol id="ic-mwork" viewBox="0 0 160 120"><path d="M62 10h36M70 10v62a10 10 0 0 0 20 0V10" fill="none" class="k-ink" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M71 44h18v28a9 9 0 0 1 -18 0Z" class="f-e"/><circle cx="118" cy="72" r="20" fill="none" class="k-acc" stroke-width="6"/><path d="M132 87l16 16" class="k-acc" stroke-width="9" stroke-linecap="round"/></symbol>
+<symbol id="ic-mmix" viewBox="0 0 160 120"><path d="M58 10h44v12q18 8 18 26v54q0 8 -8 8H48q-8 0 -8 -8V48q0 -18 18 -26Z" class="f-card2 k-ink" stroke-width="4" stroke-linejoin="round"/><circle cx="62" cy="60" r="10" fill="#35c635"/><circle cx="84" cy="60" r="10" fill="#35c635"/><circle cx="106" cy="60" r="10" fill="#35c635" class="k-ink" stroke-width="4"/><circle cx="62" cy="84" r="10" fill="#35c635"/><circle cx="84" cy="84" r="10" fill="#35c635" class="k-ink" stroke-width="4"/><circle cx="106" cy="84" r="10" fill="#35c635"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Average atomic mass" data-sec="Lesson 2.3" data-ref="Reading §2.3">
+  <h2>Average atomic mass</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>Every atom is built from whole particles.</p><p>So why is the atomic mass on the periodic table a decimal?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The reading's own question, in full: "If every atom is built from whole particles, why is the atomic mass on the periodic table a decimal?" (19 words; the deck prints it as two sentences). Slide 3 asks it; the exit ticket (slide 17) answers it. <b>Order of the unit.</b> 2.1 atomic models; 2.2 inside the atom: particles, isotopes, ions; 2.3 average atomic mass (this deck); 2.4 light and the quantized atom; 2.5 arranging electrons. <b>Pacing: one period.</b> All 19 slides take about 46.5 minutes: the hook and the launch; the atomic mass unit and the mass spectrometer (objective 2.3.1); the weighted average and its worked examples (2.3.2); why the periodic table shows a decimal, and isotope ratios (2.3.3); the summary, three checkpoints, the exit ticket and the rating. The missions follow: Spectrum lab, Isotopes at work and Mix lab. <b>Out of core, never shown.</b> Moles, molar mass and grams per mole (Unit 5); the gram masses 1.66 × 10⁻²⁴ g and 6 × 10⁻²³ g as numbers to compute with (said once, never computed); the spectrometer's physics (voltage, field strength, radius formulas); neon's data (the missions); alpha decay and helium's origin; the airport drift method beyond the reading's sentence; bonding and compounds. <b>Simulation.</b> The mass spectrometer (slide 7) is a simplified drawing labeled "Simulation only.": the bend is exaggerated, and the real beam is invisible. <b>Honors.</b> The reading's box "Find the abundance from the average" is in slide 10's notes only: never on screen, never assessed. <b>Sources</b> (the reading's own): NIST Atomic Weights and Isotopic Compositions; IUPAC CIAAW standard atomic weights; OpenStax Chemistry 2e, 2.3; NobelPrize.org on Francis W. Aston, Chemistry 1922; Cawley and Flenker (2008) on carbon isotope ratios in doping control. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"One period. Read the driving question aloud, both sentences; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="Points per basket" data-sec="Hook" data-ref="Reading §2.3 opener">
+  <h2>Points per basket</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="baskets" aria-label="A basketball hoop in front view: the backboard, the rim, the net and a ball just above the rim; the chips 2-point basket and 3-point basket. Then two rows of balls: 2-point baskets: 9, nine balls, and 3-point baskets: 3, three balls, the points under each. Then the chips 27 points and 12 baskets, and a number line from 2 to 3 points with a dashed mark at halfway: 2.5 and a pointer at average: 2.25 points per basket."></div>
+    <div class="stack card band" id="s02-row" data-label="caption">
+      <p class="line" id="s02-l0" data-label="two kinds of basket">A player scores only 2-point and 3-point baskets.</p>
+      <p class="line" id="s02-l1" data-label="the game">In one game, she makes 9&nbsp;two-point baskets and 3&nbsp;three-point baskets.</p>
+      <p class="line" id="s02-l2" data-label="predict">What is her average number of points per basket?</p>
+      <p class="line" id="s02-l3" data-label="the average"><span class="nw">27&nbsp;points&nbsp;÷&nbsp;12&nbsp;baskets =</span> <span class="nw">2.25&nbsp;points per basket.</span></p>
+    </div>
+    <div class="pcover ptime" id="s02-cv" data-label="think 30 s"><div class="card prompt reg" id="s02-th" data-label="think 30 s"><p class="tag">Think</p><p class="big">No basket is worth&nbsp;2.25&nbsp;points.</p><p class="big">So how can the average&nbsp;be&nbsp;2.25?</p></div><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The deck's own hook (plan call 3), at a kid's level: every basket is a whole number of points, yet the average is a decimal, and the more common kind pulls it below halfway. The totals (27 points, 12 baskets) appear only with the answer, so the class works them out first. The 3 to 1 mix is chlorine's: about three chlorine-35 atoms for every chlorine-37 (said on slide 8). Do not resolve the think question: slide 10 comes back to it.</aside>
+  <script>Deck.frames('s02',[
+    {show:["s02-l0", "s02-sim", "s02-row"],stage:"s02-sim:start",focus:"s02-sim",t:0.25,note:"A player scores only 2-point and 3-point baskets: the hoop and the two kinds of basket. Ask: can one basket be worth 2.5 points? No: every basket is a whole number of points."},
+    {show:"s02-l1",hide:"s02-l0",stage:"s02-sim:tally",t:0.25,note:"In one game, she makes 9 two-point baskets and 3 three-point baskets: one ball per basket, its points under it. No totals yet: the class works them out."},
+    {show:"s02-l2",hide:"s02-l1",t:0.5,note:"Prediction: what is her average number of points per basket? Students write a number. Collect three answers; do not judge. Listen for \"2.5\", halfway between 2 and 3 (the plain mean, ag2): ask whether the answer could be below it."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:avg",t:0.5,note:"The answer: 9 × 2 = 18 and 3 × 3 = 9, so 27 points in 12 baskets; 27 ÷ 12 = 2.25 points per basket. The pointer sits at 2.25, below the dashed halfway mark at 2.5: there are three times as many 2-point baskets, so they pull the average toward 2."},
+    {show:["s02-th", "s02-cv"],hide:["s02-sim", "s02-row"],timer:30,t:0.5,note:"Think, 30 seconds, alone: no basket is worth 2.25 points. So how can the average be 2.25? Collect two ideas after the timer; do not resolve it. Slide 10 comes back to it."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Why 35.45?" data-sec="Launch" data-ref="Reading §2.3 opener">
+  <h2>Why 35.45?</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="tile" aria-label="Chlorine&#x27;s periodic table tile: 17 at the top left, the symbol Cl, the name Chlorine and 35.45. Then beside it two count discs, chlorine-35 with the chips 17 protons and 18 neutrons, and chlorine-37 with 17 protons and 20 neutrons; the caption Not to scale. A real nucleus is far too small to see."></div>
+    <div class="card band" id="s03-band" data-label="caption"><div class="stack">
+      <p class="line" id="s03-l0" data-label="the tile">The periodic table lists chlorine's atomic mass&nbsp;as&nbsp;35.45.</p>
+      <p class="line" id="s03-l1" data-label="the nuclei">Every chlorine atom has 17&nbsp;protons and 18 or&nbsp;20&nbsp;neutrons.<br>An atom cannot have part of a neutron.</p>
+    </div></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p class="tag">Driving question</p><p>Every atom is built from whole particles.</p><p>So why is the atomic mass on the periodic table a decimal?</p></div>
+    <div class="qrow" id="s03-st" data-label="think 30 s"><div><ol class="frames"><li>I think the decimal comes from <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><span class="term">part of a neutron</span> <span class="term">the electrons</span> <span class="term">rounding</span> <span class="term">different atoms</span></p></div><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: "The periodic table says chlorine has an atomic mass of 35.45. But a chlorine atom has 17 protons and 18 or 20 neutrons. An atom cannot have part of a neutron. So the decimal must come from somewhere else." Its next sentence, "It comes from how chlorine atoms are mixed in nature.", is the lesson's answer: do not say it yet. Lesson 2.2's bridge: chlorine-35 and chlorine-37 both exist. The starter's bank is the students' first guesses; do not resolve the question here: the exit ticket (slide 17) closes it.</aside>
+  <script>Deck.frames('s03',[
+    {show:["s03-l0", "s03-sim", "s03-band"],stage:"s03-sim:tile",focus:"s03-sim",t:0.25,note:"Chlorine's tile: atomic number 17, the symbol Cl, the name and 35.45. The periodic table lists chlorine's atomic mass as 35.45. Ask: what could that number be measured in? Do not answer yet (slide 6)."},
+    {show:"s03-l1",hide:"s03-l0",stage:"s03-sim:parts",t:0.25,note:"Two count discs from Lesson 2.2: chlorine-35 has 17 protons and 18 neutrons; chlorine-37 has 17 protons and 20 neutrons. An atom cannot have part of a neutron. The caption: not to scale. Listen for \"it has 18.45 neutrons\"."},
+    {show:["s03-dq", "s03-st"],hide:["s03-sim", "s03-band"],timer:30,t:0.5,note:"Read the driving question, both sentences: every atom is built from whole particles; so why is the atomic mass on the periodic table a decimal? Students copy it. Thirty seconds with the starter and the bank; collect two answers, do not correct. Listen for \"part of a neutron\" and \"rounding\"."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §2.3 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="card prompt"><p>A&nbsp;=&nbsp;1&nbsp;finger, B&nbsp;=&nbsp;2, C&nbsp;=&nbsp;3.</p></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q"><span class="isn">Chlorine-35</span> has 35&nbsp;protons and neutrons. Is its mass exactly 35&nbsp;atomic mass units?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Yes, exactly 35</span></li><li class="opt"><b>B</b><span>No, a little less than 35</span></li><li class="opt"><b>C</b><span>No, it is 35.45</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Chlorine's 35.45 on the periodic table is the mass of what?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>The average of a mix of chlorine atoms</span></li><li class="opt"><b>B</b><span>One typical chlorine atom</span></li><li class="opt"><b>C</b><span>The heaviest chlorine atom</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">How is chlorine's 35.45 found from its isotopes' masses?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Average the mass numbers, 35 and&nbsp;37.</span></li><li class="opt"><b>B</b><span>Add the two masses and divide&nbsp;by&nbsp;2.</span></li><li class="opt"><b>C</b><span>Count each mass by how common it is.</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 17 returns all three answers. The questions are the reading's anticipation guide statements ag4, ag1 and ag2 as A, B or C, in that order, so that no question's words answer another (ag2's would name the average that ag1 asks about). ag3 (the average is pulled toward the most abundant isotope) would state slide 8's answer, and ag5 (a mass spectrometer shows the share of each isotope) is a yes-or-no: both are said as true statements on slide 17. Question 3's option A is the bank's m-r6 mass-number distractor.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"yes, exactly 35\" (the mass number taken for the mass: ag4)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.5,note:"Count hands. Listen for \"one typical chlorine atom\" (ag1: the listed mass taken for the mass of one atom)."},
+    {show:"s04-q3",hide:"s04-q2",t:0.5,note:"Count hands. Listen for \"add the two masses and divide by 2\" (the plain mean: ag2). Keep the counts for slide 17."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §2.3 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card ican-c" id="s05-ican" data-label="targets 2.3.1 and 2.3.2"><p class="tag">I can</p><ul class="ican tg">
+        <li><b>2.3.1</b><span>Read isotopic masses and percent abundances from a mass spectrum. Tell isotopic mass apart from mass number.</span></li>
+        <li><b>2.3.2</b><span>Calculate average atomic mass as a weighted average. The fractions must add&nbsp;up&nbsp;to&nbsp;1.</span></li></ul></div>
+      <div class="card ican-c" id="s05-ican2" data-label="target 2.3.3"><p class="tag">I can</p><ul class="ican tg">
+        <li><b>2.3.3</b><span>Explain why average atomic mass is a decimal, and what that number describes.</span></li></ul></div>
+      <div class="words w2" id="s05-wa" data-label="words 1 and 2">
+        <div class="wcard" id="s05-w1" data-label="isotope"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two small nuclei of red-orange protons and gray neutrons, the second with one more neutron"><use href="#ic-iso"/></svg><p class="t">isotope <span class="es">(isótopo)</span></p><p class="m">atoms of one element with different numbers of neutrons</p></div>
+        <div class="wcard" id="s05-w2" data-label="mass number"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a small nucleus beside four count marks"><use href="#ic-massnum"/></svg><p class="t">mass number <span class="es">(número másico)</span></p><p class="m">the number of protons plus neutrons in a nucleus</p></div>
+      </div>
+      <div class="words w2" id="s05-wb" data-label="words 3 and 4">
+        <div class="wcard" id="s05-w3" data-label="atomic mass unit"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a bar of twelve equal parts with the first part marked"><use href="#ic-amu"/></svg><p class="t">atomic mass unit <span class="es">(unidad de masa atómica)</span></p><p class="m">a unit for atom masses, u: one twelfth of a <span class="isn">carbon-12</span> atom's mass</p></div>
+        <div class="wcard" id="s05-w4" data-label="mass spectrometer"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beam bending in two paths through a magnet onto a detector"><use href="#ic-spec"/></svg><p class="t">mass spectrometer <span class="es">(espectrómetro de masas)</span></p><p class="m">an instrument that sorts ions by their mass</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-cat">+</i>positive charge</span><span><i class="i-an">−</i>negative charge</span><span><i class="i-g">g</i>mass</span><span><i class="i-n">#</i>count or whole-number ratio</span><span><svg class="larr" viewBox="0 0 64 30" aria-hidden="true"><path d="M4 15h46" class="k-acc" stroke-width="7" stroke-linecap="round"/><path d="M44 4l16 11-16 11Z" class="f-acc"/></svg>probe, beam or alpha particle</span><span><i class="i-atom">O</i>atom (CPK color = element)</span><p class="lcap lbl">Atom colors show the element, not the charge.</p></div>
+  </div>
+  <aside class="notes">The targets are the reading's target lines (plan call 4): 2.3.1 printed as two sentences; 2.3.2 the reading's line; 2.3.3 cut to "Explain why average atomic mass is a decimal, and what that number describes." because the reading's line ("pulled toward the most abundant isotope", "no single atom has that mass") states the answers of slide 8's first check and slide 10's two checks. The word meanings are the glossary's, cut; the Spanish is the glossary's. The mass spectrometer's meaning drops "and measures how many of each there are" (slide 7's check reads the counts). Isotopic mass, mass spectrum, percent abundance, average atomic mass, weighted average and isotope ratio take their Spanish on the card after their evidence (slides 6, 7, 8 and 11). The Unit 2 color code, 2.1's six entries word for word: positive charge red-orange with "+", negative charge and electrons blue with "−", mass amber, counts violet (purple in the dark theme), probes and beams teal, atoms in CPK colors with the symbol on every sphere. The neutron's gray is Lesson 2.2's.</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.25,note:"The three targets of the lesson, in two parts. Read targets 2.3.1 and 2.3.2: reading a mass spectrum, and calculating a weighted average. Students copy them."},
+    {show:"s05-ican2",hide:"s05-ican",t:0.25,note:"Read target 2.3.3: why average atomic mass is a decimal, and what that number describes. Students copy it. They rate themselves on slide 18."},
+    {show:"s05-wa",hide:"s05-ican2",t:0.25,note:"Choral reading: English term, then the Spanish cognate. From Lesson 2.2: isotopes are atoms of one element with different numbers of neutrons. The mass number is the number of protons plus neutrons in a nucleus."},
+    {show:"s05-wb",hide:"s05-wa",t:0.5,note:"New words. The atomic mass unit, written u and read \"atomic mass unit\": one twelfth of a carbon-12 atom's mass (slide 6). A mass spectrometer is an instrument that sorts ions by their mass (slide 7)."},
+    {show:"s05-leg",t:0.25,note:"The color code for all of Unit 2, from Lesson 2.1: positive red-orange with +, negative blue with −, mass amber, counts violet, probes and beams teal, atoms in CPK colors. Read the caption: atom colors show the element, not the charge. In this lesson every isotopic mass is amber and every percent violet."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Weighing atoms" data-sec="The unit" data-ref="Reading §2.3.1">
+  <h2>Weighing atoms</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="amu" aria-label="A carbon-12 atom: 6 protons and 6 neutrons in the nucleus, labeled nucleus (drawn far too large), and 6 electrons in its cloud; the caption Not to scale. Under the atom, as wide as the atom, a bar of 12 equal parts labeled the whole carbon-12 atom: exactly 12 u, with a bracket over one part labeled 1 u: one twelfth of the atom&#x27;s mass. Then beside the atom three particles: a proton, about 1 u; a neutron, about 1 u; an electron, almost 0 u."></div>
+    <div class="ptrow rows dr dr4" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="carbon-12">One atom's mass in grams is a tiny number.<br>So chemists compare every atom with <span class="isn">carbon-12</span>, exactly&nbsp;12&nbsp;u.</p>
+      <p class="caprow" id="s06-p1" data-label="the particles">A proton and a neutron are each about&nbsp;1&nbsp;u.<br>An electron adds almost nothing to the mass.</p>
+    </div></div>
+    <div class="mtw" id="s06-tw" data-label="the table">
+      <table class="tbl itab" id="s06-tbl" data-label="the table"><thead><tr><th>Isotope</th><th>Mass number</th><th>Isotopic mass <span class="es">(masa isotópica)</span></th></tr></thead><tbody>
+        <tr id="s06-r1"><td><span class="isn">carbon-12</span></td><td class="cnum">12</td><td class="gram">12&nbsp;u exactly</td></tr>
+        <tr id="s06-r2"><td><span class="isn">chlorine-35</span></td><td class="cnum">35</td><td class="gram">34.968853&nbsp;u</td></tr>
+        <tr id="s06-r3"><td><span class="isn">chlorine-37</span></td><td class="cnum">37</td><td class="gram">36.965903&nbsp;u</td></tr>
+      </tbody></table>
+    </div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q"><span class="isn">Copper-65</span> has mass number 65 and isotopic mass 64.927790&nbsp;u. Which statement about <span class="isn">copper-65</span> is correct?</p>
+        <ol class="opts col1" id="s06-opts" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="Close values are not the same quantity. Mass numbers give a slightly wrong average."><b>A</b><span>They are the same; 64.927790 rounds&nbsp;to&nbsp;65.</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. One is a count of particles. The other is a mass in u."><b>B</b><span>65 counts protons and neutrons. 64.927790&nbsp;u is a measured mass.</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="Particles always come in whole numbers. The decimal is the mass in u."><b>C</b><span>The atom has 64.927790&nbsp;protons and neutrons.</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. One is a count of particles. The other is a mass in u.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s06-cv" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Key idea</p><p class="big">Mass number counts the protons and neutrons.</p><p class="big">Isotopic mass is the measured mass, in u.</p><p class="big">Use isotopic masses to calculate an average.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.3.1: "In grams, the mass of one atom is a tiny number. So chemists use a special unit, the atomic mass unit (u). A carbon-12 atom has a mass of exactly 12 u. That is the standard. The masses of all other atoms are compared with carbon-12." (std: "1 u is one twelfth of the mass of a carbon-12 atom, about 1.66 × 10⁻²⁴ g"; "a chlorine atom is about 6 × 10⁻²³ g": said once, never computed.) The particles (std): a proton is 1.007276 u and a neutron 1.008665 u, both close to 1 u; an electron is only 0.000549 u; a proton has about 1,836 times the mass of an electron. Why isotopic masses are not whole numbers (Honors boundary, one sentence only): protons and neutrons are each a little more than 1 u, and when a nucleus forms a little mass is released as energy; only carbon-12 is exact, because the unit is based on it. The bar of 12 parts measures the whole atom's mass, not its particles: 12 parts against 18 particles, so it never says that each particle is exactly 1 u (plan revision 2). The table is the reading's ("Mass number (a count) | Isotopic mass (measured)"). The check is the slide item m-s-mn; it stands alone. Checkpoint 1 (slide 14) asks the bank's m-r3.</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:c12",focus:"s06-sim",t:0.25,note:"A carbon-12 atom, its nucleus drawn far too large (the label and the caption: not to scale). One atom's mass in grams is a tiny number: a chlorine atom is about 6 × 10⁻²³ g; say it once, never compute with it. So chemists compare every atom with carbon-12, exactly 12 u: the bar under the atom, as wide as the whole atom. 1 u is one twelfth of the atom's mass, about 1.66 × 10⁻²⁴ g. Ask the bank's m-r1 aloud: how is the atomic mass unit defined? As one twelfth of the mass of a carbon-12 atom. Not as the mass of one proton (1.007276 u, slightly more than 1 u), not as one hydrogen atom (early chemists compared with hydrogen; hydrogen-1 is 1.007825 u) and not as one gram (far too large). Then the slide item m-s-amu: why is carbon-12 exactly 12 u, when chlorine-35 is 34.968853 u? Because the unit is defined from carbon-12. Not because its particles are perfectly round, and not because it was measured more carefully: it is the standard."},
+    {show:"s06-p1",hide:"s06-p0",stage:"s06-sim:parts",t:0.25,note:"Three particles beside the atom: a proton is about 1 u (1.007276 u), a neutron about 1 u (1.008665 u), an electron almost 0 u (0.000549 u). A proton has about 1,836 times the mass of an electron, so electrons add almost nothing to the mass."},
+    {show:"s06-tw",hide:["s06-sim", "s06-row"],t:0.5,note:"The reading's table. Recall Predict now question 1 (slide 4): is chlorine-35's mass exactly 35 atomic mass units? The mass number, 35, is a count of protons and neutrons; the isotopic mass (masa isotópica), 34.968853 u, is measured, a little less than 35. Only carbon-12 is a whole number, 12 u exactly, because the unit is based on it. Listen for \"35 u exactly\" (ag4)."},
+    {show:["s06-check", "s06-cq"],hide:"s06-tw",t:1.0,note:"Hands up for A, B or C. The check stands alone. Listen for \"they are the same, it rounds to 65\" and \"64.927790 protons and neutrons\" (a decimal count)."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). B is right: 65 counts protons and neutrons, and 64.927790 u is a measured mass: one is a count of particles, the other a mass in u. A (they are the same): close values are not the same quantity; mass numbers give a slightly wrong average. C (64.927790 protons and neutrons): particles always come in whole numbers; the decimal is the mass in u."},
+    {show:["s06-rule", "s06-cv"],hide:"s06-cq",t:1.0,note:"Students copy the key idea: mass number counts the protons and neutrons. Isotopic mass is the measured mass, in u. Use isotopic masses to calculate an average (slide 9)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="The mass spectrometer" data-sec="Spectrometer" data-ref="Reading §2.3.1">
+  <h2>The mass spectrometer</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="massSpec" aria-label="A mass spectrometer, simplified, left to right: the sample enters a chamber labeled 1 ionize; two plates with slits, + then −, labeled 2 accelerate; the magnet, 3 bend; a detector plate, 4 detect; the badge Simulation only. Then the beam runs straight through both slits and splits in the magnet into two curved paths, chlorine-35 bends more and chlorine-37 bends less, each running straight to its own spot on the detector. Then the counts at the spots: 7,576 chlorine-35 and 2,424 chlorine-37, and 10,000 ions counted."></div>
+    <div class="sim" id="s07-sim2" data-sim="spectrum" aria-label="A mass spectrum: the axis mass (u) and the axis abundance (%), one violet bar per isotope with its percent above it and its name and mass under the axis. Chlorine: chlorine-35 at 34.97 u, 75.76%; chlorine-37 at 36.97 u, 24.24%. Then copper: copper-63 at 62.93 u, 69.15%; copper-65 at 64.93 u, 30.85%."></div>
+    <div class="ptrow rows d1" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="the spectrometer">A mass spectrometer gives atoms a +1 charge and makes them move fast.</p>
+      <p class="caprow" id="s07-p1" data-label="predict">A magnet bends the moving ions.<br>Which chlorine isotope will bend more?</p>
+      <p class="caprow" id="s07-p2" data-label="the beam">Light ions bend more than heavy ones.<br>So <span class="isn">chlorine-35</span> bends more than <span class="isn">chlorine-37</span>.</p>
+      <p class="caprow" id="s07-p3" data-label="the count">The detector counts the ions of each isotope.</p>
+      <p class="caprow" id="s07-p4" data-label="the mass spectrum">The counts make a graph called a mass spectrum <span class="es">(espectro de masas)</span>.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s07-side">
+      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">Copper's spectrum: 62.93&nbsp;u at 69.15% and 64.93&nbsp;u at&nbsp;30.85%. Which statement is correct?</p>
+        <ol class="opts col1" id="s07-opts" data-lay="col"><li class="opt" id="s07-a" data-ok="1" data-fb="Right. Position gives the isotopic mass, and height gives the share of atoms."><b>A</b><span>About 69 of every 100&nbsp;copper atoms have a mass&nbsp;of&nbsp;62.93&nbsp;u.</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="A bar&#x27;s height is not a mass. &lt;span class=&quot;isn&quot;&gt;Copper-63&lt;/span&gt; is the lighter isotope, just more common."><b>B</b><span><span class="isn">Copper-63</span> atoms are 69.15% heavier than <span class="isn">copper-65</span> atoms.</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="Each atom is wholly one isotope. The percent counts how many atoms are &lt;span class=&quot;isn&quot;&gt;copper-63&lt;/span&gt;."><b>C</b><span>Each copper atom is 69.15% <span class="isn">copper-63</span>.</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. Position gives the isotopic mass, and height gives the share of atoms.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+    <div class="pcover" id="s07-cv" data-label="rule"><div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Key idea</p><p class="big">Each bar on the graph is one isotope.</p><p class="big">Its position shows the isotopic mass.</p><p class="big">Its height shows the percent abundance <span class="es">(abundancia porcentual)</span>, the share of atoms.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.3.1: "A mass spectrometer measures isotopic masses. It gives atoms a charge, makes them move fast and bends them with a magnet. Light ions bend more than heavy ones. So each isotope hits a different spot, and a detector counts them." (std: "Strictly, the bend depends on an ion's mass divided by its charge. Here every ion carries the same +1 charge": Honors boundary.) Francis Aston built one of the first in 1919; he showed that many elements are mixtures of isotopes and won the 1922 Nobel Prize in Chemistry. The drawing is a simulation ("Simulation only."), simplified as its caption says: the paths curve only inside the magnet and run straight before and after it, through slits in the plates, and the real beam is invisible. The counts of 10,000 ions are the deck's, computed from the abundances. Mass spectrometers at work (the reading): crime labs use them to identify drugs and poisons; health labs test the blood of newborn babies; the Curiosity rover uses one on Mars; airport explosive detectors mostly use a similar method that sorts ions as they drift through air. The check is the slide item m-s-read, beside copper's spectrum.</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-p0", "s07-sim", "s07-row"],stage:"s07-sim:parts",focus:"s07-sim",t:0.25,note:"A mass spectrometer, left to right: the sample enters the chamber where atoms get a +1 charge (1 ionize); two plates with slits make the ions move fast (2 accelerate); the magnet (3 bend); the detector (4 detect). The badge: simulation only."},
+    {show:"s07-p1",hide:"s07-p0",t:0.5,note:"Prediction: a magnet bends the moving ions. Which chlorine isotope will bend more, chlorine-35 or chlorine-37? Hands up for each. Listen for \"the heavier one bends more\"."},
+    {show:"s07-p2",hide:"s07-p1",stage:"s07-sim:beam",t:0.5,note:"The beam runs straight through both slits, then splits in the magnet: light ions bend more than heavy ones, so chlorine-35 bends more than chlorine-37. After the magnet each path runs straight to the detector. A press during the play lets it finish. Ask the next prediction aloud: which spot will count more ions?"},
+    {show:"s07-p3",hide:"s07-p2",stage:"s07-sim:count",t:0.25,note:"The detector counts the ions of each isotope: of 10,000 ions counted, 7,576 are chlorine-35 and 2,424 chlorine-37. The prediction's answer: the chlorine-35 spot, about three of every four ions."},
+    {show:["s07-p4", "s07-sim2"],hide:["s07-p3", "s07-sim"],stage:"s07-sim2:cl",focus:"s07-sim2",t:0.25,note:"The counts make a graph called a mass spectrum (espectro de masas). Each bar is one isotope: its position on the axis is the isotopic mass (34.97 u, 36.97 u), its height the percent of atoms (75.76%, 24.24%); together they make 100%. Ask the bank's m-r2 aloud: the bar at 34.97 u reaches 75.76%; what does its height tell you? 75.76% of chlorine atoms are chlorine-35. Not \"a chlorine-35 atom has a mass of 75.76 u\" (the mass is read from the axis), not \"75.76% of each atom\" (each atom is wholly one isotope) and not \"75.76% heavier\" (the height is not a mass comparison)."},
+    {show:["s07-check", "s07-side"],hide:"s07-row",stage:"s07-sim2:cu",t:1.0,note:"Hands up for A, B or C. The check stands beside copper's spectrum: 62.93 u at 69.15% and 64.93 u at 30.85%. Listen for \"the height is the mass\" and \"69.15% of each atom\"."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-a": "right", "s07-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). A is right: about 69 of every 100 copper atoms have a mass of 62.93 u: position gives the isotopic mass, and height gives the share of atoms. B (69.15% heavier): a bar's height is not a mass; copper-63 is the lighter isotope, just more common. C (69.15% copper-63): each atom is wholly one isotope; the percent counts how many atoms are copper-63."},
+    {show:["s07-rule", "s07-cv"],hide:["s07-sim2", "s07-side"],t:1.0,note:"Students copy the key idea: each bar on the graph is one isotope. Its position shows the isotopic mass. Its height shows the percent abundance (abundancia porcentual), the share of atoms."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="The weighted average" data-sec="Weighted average" data-ref="Reading §2.3.2">
+  <h2>The weighted average</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="isoJar" aria-label="A jar with a neck and an open mouth holding 100 green chlorine atoms in a 10 by 10 grid, 24 of them ringed; beside it the key: chlorine-35, a green disc with Cl, and chlorine-37, a ringed green disc with Cl, the chips 76 chlorine-35 and 24 chlorine-37; the caption Not to scale. A real sample has far more atoms. Then the atoms sort: the 76 chlorine-35 fill the grid first and the 24 chlorine-37 the last rows. Then beside the jar four lines: 76 × 34.968853 u = 2,657.63 u; 24 × 36.965903 u = 887.18 u; 2,657.63 u + 887.18 u = 3,544.81 u; 3,544.81 u ÷ 100 atoms = 35.45 u."></div>
+    <div class="ptrow rows dr dr2" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="the jar">Imagine a jar of 100&nbsp;chlorine atoms: 76&nbsp;<span class="isn">chlorine-35</span> and&nbsp;24&nbsp;<span class="isn">chlorine-37</span>.</p>
+      <p class="caprow" id="s08-p1" data-label="the average">Add all 100&nbsp;masses, then divide&nbsp;by&nbsp;100.</p>
+    </div></div>
+    <div class="sidecol col acc w560" id="s08-side">
+      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">This jar holds 76&nbsp;<span class="isn">chlorine-35</span> and&nbsp;24&nbsp;<span class="isn">chlorine-37</span>. Where does its average mass sit, and why?</p>
+        <ol class="opts col1" id="s08-opts" data-lay="col"><li class="opt" id="s08-a" data-ok="0" data-fb="A heavier isotope does not count for more. &lt;span class=&quot;isn&quot;&gt;Chlorine-37&lt;/span&gt; atoms are the fewer kind."><b>A</b><span>Above 35.97&nbsp;u: the heavier atoms count more.</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="Halfway is the plain mean of the two masses. It fits only equally common isotopes."><b>B</b><span>At 35.97&nbsp;u: halfway between the two masses.</span></li><li class="opt" id="s08-c" data-ok="1" data-fb="Right. &lt;span class=&quot;isn&quot;&gt;Chlorine-35&lt;/span&gt; atoms outnumber &lt;span class=&quot;isn&quot;&gt;chlorine-37&lt;/span&gt; about three to one, so they count more."><b>C</b><span>Below 35.97&nbsp;u: <span class="isn">chlorine-35</span> atoms are more common.</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">C. <span class="isn">Chlorine-35</span> atoms outnumber <span class="isn">chlorine-37</span> about three to one, so they count more.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Key idea</p><p class="big">The table shows the average atomic mass <span class="es">(masa atómica promedio)</span>.</p><p class="big">It is a weighted average <span class="es">(promedio ponderado)</span>.</p><p class="big">Each mass counts by its fraction of the atoms.</p><p class="fml" data-zoom="none"><span class="nw">average =</span> <span class="nw">(mass₁ × fraction₁) + (mass₂ × fraction₂) + and so on</span></p></div></div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08r-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08r-q"><span class="isn">Chlorine-37</span> is 24.24% of chlorine atoms. Which number goes into the calculation?</p>
+        <ol class="opts" id="s08r-opts" data-lay="row"><li class="opt" id="s08r-a" data-ok="0" data-fb="Using the percent makes the answer 100 times too large."><b>A</b><span>24.24</span></li><li class="opt" id="s08r-b" data-ok="1" data-fb="Right. Divide the percent by 100 to get 0.2424. All the fractions add up to 1."><b>B</b><span>0.2424</span></li><li class="opt" id="s08r-c" data-ok="0" data-fb="That divides by 10, not by 100. Percent means out of every hundred."><b>C</b><span>2.424</span></li><li class="opt" id="s08r-d" data-ok="0" data-fb="37 is &lt;span class=&quot;isn&quot;&gt;chlorine-37&#x27;s&lt;/span&gt; mass number, not a fraction. The weight is the fraction of atoms."><b>D</b><span>37</span></li></ol>
+        <div class="af"><p class="ans" id="s08r-ans" data-label="answer">B. Divide the percent by 100 to get&nbsp;0.2424. All the fractions add&nbsp;up&nbsp;to&nbsp;1. <span class="aeq"><span class="nw">0.7576&nbsp;+&nbsp;0.2424 =</span> <span class="nw">1</span></span></p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §2.3.2: "Imagine a jar of 100 chlorine atoms: 76 chlorine-35 and 24 chlorine-37. To find the average, add up all their masses and divide by 100. Or, the short way: multiply each mass by its fraction of the atoms, then add. This is a weighted average." (std: "the real 75.76% and 24.24%, rounded to whole atoms".) The jar's lines: 76 × 34.968853 u = 2,657.63 u; 24 × 36.965903 u = 887.18 u; 2,657.63 u + 887.18 u = 3,544.81 u; 3,544.81 u ÷ 100 atoms = 35.45 u. "Change each percent to a fraction: divide by 100. So 75.76% becomes 0.7576. All the fractions must add up to 1. Check this first." The check m-s-mean is the slide's prediction, asked as a check beside the jar; its options carry their reasons, because slide 3's tile already shows 35.45 (plan revision 2). The formula line ends "+ and so on" (the reading writes an ellipsis). "Plain mean" is the reading's word. The second check is the bank's m-r5; it stands alone.</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-p0", "s08-sim", "s08-row"],stage:"s08-sim:jar",focus:"s08-sim",t:0.25,note:"Imagine a jar of 100 chlorine atoms: 76 chlorine-35 and 24 chlorine-37. Both isotopes share chlorine's green; chlorine-37 carries a dark ring. The caption: not to scale; a real sample has far more atoms. The hook's mix again: about three to one (slide 2)."},
+    {show:["s08-check", "s08-side"],hide:"s08-row",t:1.0,note:"Hands up for A, B or C, with the reason. The jar stands beside the check. A student who remembers the tile's 35.45 (slide 3) is right: ask why the jar gives it. Listen for \"halfway, 35.97 u\" (ag2, the plain mean) and \"the heavier atoms count more\"."},
+    {show:"s08-ans",hide:"s08-q",stage:"s08-sim:sort",cls:{"s08-c": "right", "s08-check": "done"},t:0.5,note:"The jar sorts itself: the 76 chlorine-35 fill the grid first, the 24 chlorine-37 the last rows; the same 100 atoms, none leaves. The question steps back for the answer line (the 35-word budget). C is right: below 35.97 u: chlorine-35 atoms outnumber chlorine-37 about three to one, so they count more. The jar gives 35.45 u. A (above 35.97 u): a heavier isotope does not count for more; chlorine-37 atoms are the fewer kind. B (at 35.97 u): halfway is the plain mean of the two masses; it fits only equally common isotopes."},
+    {show:["s08-p1", "s08-row"],hide:["s08-side", "s08-p0"],stage:"s08-sim:avg",t:0.25,note:"Add all 100 masses, then divide by 100: 76 × 34.968853 u = 2,657.63 u and 24 × 36.965903 u = 887.18 u; together 3,544.81 u; ÷ 100 atoms = 35.45 u. The hook did the same: 27 points ÷ 12 baskets."},
+    {show:["s08-rule", "s08-cv"],hide:["s08-sim", "s08-row"],t:1.0,note:"Students copy the key idea: the table shows the average atomic mass (masa atómica promedio). It is a weighted average (promedio ponderado). Each mass counts by its fraction of the atoms. Read the formula line as \"the first isotope's mass times its fraction, plus the second's, and so on\". The reading's grade weights: tests count 70% and homework 30%, so a 90 on tests and a 60 on homework give 0.70 × 90 + 0.30 × 60 = 81, not the plain mean of 75. The difference: a teacher picks grade weights; for isotopes, nature sets them: the weight is the share of atoms."},
+    {show:["s08r-check", "s08-cq"],hide:"s08-cv",t:1.0,note:"Hands up for A, B, C or D. The check stands alone. Listen for \"24.24\" (the percent itself) and \"37\" (the mass number)."},
+    {show:"s08r-ans",cls:{"s08r-b": "right", "s08r-check": "done"},t:0.5,note:"B is right: divide the percent by 100 to get 0.2424; all the fractions add up to 1: 0.7576 + 0.2424 = 1. A (24.24): using the percent makes the answer 100 times too large. C (2.424): that divides by 10, not by 100; percent means out of every hundred. D (37): 37 is chlorine-37's mass number, not a fraction; the weight is the fraction of atoms. Then ask the bank's m-r7 aloud: boron is 19.9% boron-10 and 80.1% boron-11; which numbers are ready to multiply by the isotopic masses? 0.199 and 0.801, which add up to 1. Not 19.9 and 80.1 (percents: an answer 100 times too large, 1,081 u), not 0.5 and 0.5 (equal weights are a plain mean, but boron-11 is four times as common) and not 10 and 11 (the mass numbers)."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w55" id="s09" data-period="1" data-title="Average atomic mass: I do, we do, you do" data-sec="Practice" data-ref="Reading §2.3.2">
+  <h2>Average atomic mass: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s09-sim" data-sim="spectrum" aria-label="A mass spectrum: the axis mass (u) and the axis abundance (%), one violet bar per isotope with its percent, name and mass. Chlorine, then an arrow at average 35.45 u; magnesium&#x27;s three bars, then an arrow at average 24.31 u; boron&#x27;s two bars, then an arrow at average 10.81 u."></div>
+    </div></div>
+    <div class="col acc cnt" id="s09-col">
+      <div class="card head reg" id="s09-h" data-label="the steps"><p class="tag">Steps</p><p>1. Change each percent to a fraction by dividing&nbsp;by&nbsp;100.</p><p>2. Check that the fractions add&nbsp;up&nbsp;to&nbsp;1.</p><p>3. Multiply each isotope's mass by its fraction.</p><p>4. Add the products to get the average.</p></div>
+      <div class="card crow" id="s09-i" data-label="I do"><p class="tag">I do</p><p class="ev" id="s09-i-ev"><span class="il"><span class="isn">Chlorine-35</span>: 34.968853&nbsp;u at&nbsp;75.76%.</span> <span class="il"><span class="isn">Chlorine-37</span>: 36.965903&nbsp;u at&nbsp;24.24%.</span></p><p class="st" id="s09-i1" data-label="the fractions"><span class="nw">0.7576&nbsp;+&nbsp;0.2424 =</span> <span class="nw">1</span></p><p class="st" id="s09-i2" data-label="the products"><span class="nw">0.7576&nbsp;×&nbsp;34.968853&nbsp;u =</span> <span class="nw">26.4924&nbsp;u</span></p><p class="st" id="s09-i3" data-label="the products"><span class="nw">0.2424&nbsp;×&nbsp;36.965903&nbsp;u =</span> <span class="nw">8.9605&nbsp;u</span></p><p class="st" id="s09-i4" data-label="the sum"><span class="nw">26.4924&nbsp;u&nbsp;+&nbsp;8.9605&nbsp;u =</span> <span class="nw">35.4529&nbsp;u, about 35.45&nbsp;u</span></p><p class="st" id="s09-i5" data-label="the sense check">close to <span class="isn">chlorine-35</span>, the more common isotope</p></div>
+      <div class="card crow" id="s09-w" data-label="we do"><p class="tag">We do</p><p class="ev" id="s09-w-ev"><span class="il"><span class="isn">Magnesium-24</span>: 23.985042&nbsp;u at&nbsp;78.99%.</span> <span class="il"><span class="isn">Magnesium-25</span>: 24.985837&nbsp;u at&nbsp;10.00%.</span> <span class="il"><span class="isn">Magnesium-26</span>: 25.982593&nbsp;u at&nbsp;11.01%.</span></p><p class="st" id="s09-w1" data-label="the fractions"><span class="nw">0.7899&nbsp;+&nbsp;0.1000&nbsp;+&nbsp;0.1101 =</span> <span class="nw">1</span></p><p class="st" id="s09-w2" data-label="the products">18.9458&nbsp;u, 2.4986&nbsp;u and 2.8607&nbsp;u</p><p class="st" id="s09-w3" data-label="the sum"><span class="nw">18.9458&nbsp;u&nbsp;+&nbsp;2.4986&nbsp;u&nbsp;+&nbsp;2.8607&nbsp;u =</span> <span class="nw">24.3051&nbsp;u, about 24.31&nbsp;u</span></p><p class="st" id="s09-w4" data-label="the sense check">close to <span class="isn">magnesium-24</span>, the most common isotope</p></div>
+      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">You do</p>
+        <p class="q" id="s09-q"><span class="il"><span class="isn">Boron-10</span>: 10.012937&nbsp;u at&nbsp;19.9%.</span> <span class="il"><span class="isn">Boron-11</span>: 11.009305&nbsp;u at&nbsp;80.1%.</span> Work out boron's average atomic mass in your notebook.</p>
+        <ol class="opts g22" id="s09-opts" data-lay="g22"><li class="opt" id="s09-a" data-ok="0" data-fb="10.51 u is the plain mean of the two masses. &lt;span class=&quot;isn&quot;&gt;Boron-11&lt;/span&gt; is far more common than &lt;span class=&quot;isn&quot;&gt;boron-10&lt;/span&gt;."><b>A</b><span>10.51&nbsp;u</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="10.80 u comes from the mass numbers 10 and 11. Use the isotopic masses to calculate."><b>B</b><span>10.80&nbsp;u</span></li><li class="opt" id="s09-c" data-ok="1" data-fb="Right. 1.9926 u + 8.8185 u = 10.8111 u, about 10.81 u. It is closer to &lt;span class=&quot;isn&quot;&gt;boron-11&lt;/span&gt;, 80.1% of the atoms."><b>C</b><span>10.81&nbsp;u</span></li><li class="opt" id="s09-d" data-ok="0" data-fb="The percents were not divided by 100 here. That makes the answer 100 times too large."><b>D</b><span>1,081&nbsp;u</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">C. <span class="nw">1.9926&nbsp;u&nbsp;+&nbsp;8.8185&nbsp;u =</span> <span class="nw">10.8111&nbsp;u, about 10.81&nbsp;u</span>. It is closer to <span class="isn">boron-11</span>, 80.1% of the atoms.</p><p class="fb" aria-live="polite"></p></div><div class="timer"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §2.3.2 worked examples: Watch (chlorine: "0.7576 + 0.2424 = 1"; "0.7576 × 34.968853 = 26.4924 u and 0.2424 × 36.965903 = 8.9605 u"; "26.4924 + 8.9605 = 35.4529, so the average is 35.45 u"; "It lies between the two masses and close to chlorine-35, the more common isotope."), Finish it (magnesium: "0.7899 + 0.1000 + 0.1101 = 1"; 18.9458 u, 2.4986 u and 2.8607 u; "24.3051, so 24.31 u: close to magnesium-24, the most common isotope"; the hint "Fill in both boxes, then check.") and On your own (boron, the check: its options are numbers only, 10.51 u the plain mean, 10.80 u from the mass numbers, 10.81 u, and 1,081 u from undivided percents, so only the calculation tells 10.81 u from 10.80 u; its question "which isotope is it closer to?" is answered on the answer frame). The steps card is the reading's "Not yet." line with its "Check this first." The reading's "Check every answer three ways": the fractions add up to 1; the average lies between the lightest and the heaviest isotope mass; the average is pulled toward the most abundant isotope. Earlier rows shrink to their result as the column fills. The check stands in the column beside boron's spectrum, its four options 2 × 2 (one row does not fit the column).</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-h", "s09-i", "s09-sim", "s09-col"],stage:"s09-sim:cl",focus:"s09-h",t:0.25,note:"The steps, from the reading: change each percent to a fraction by dividing by 100; check first that the fractions add up to 1; multiply each isotope's mass by its fraction; add the products. I do: chlorine-35 is 34.968853 u at 75.76%, chlorine-37 is 36.965903 u at 24.24%: the spectrum on the left."},
+    {show:"s09-i1",stage:"s09-sim:cl",t:0.25,note:"Think aloud: 75.76% becomes 0.7576 and 24.24% becomes 0.2424. Check this first: 0.7576 + 0.2424 = 1."},
+    {show:["s09-i2", "s09-i3"],stage:"s09-sim:cl",t:0.25,note:"Multiply each mass by its fraction: 0.7576 × 34.968853 u = 26.4924 u and 0.2424 × 36.965903 u = 8.9605 u."},
+    {show:["s09-i4", "s09-i5"],stage:"s09-sim:cl-avg",t:0.5,note:"Add the products: 26.4924 u + 8.9605 u = 35.4529 u, about 35.45 u: the arrow on the spectrum. The sense check: it lies between the two masses and close to chlorine-35, the more common isotope."},
+    {show:"s09-w",hide:["s09-i-ev", "s09-i1", "s09-i2", "s09-i3", "s09-i5"],stage:"s09-sim:mg",t:0.25,note:"We do: magnesium has three isotopes. Students say each step before the press. Ask the bank's m-r4 aloud: out of 1,000 magnesium atoms, about how many are magnesium-26? About 110 (11.01% of 1,000). Not 11 (that is out of 100), not 26 (the mass number) and not 790 (that is magnesium-24, the tallest bar)."},
+    {show:"s09-w1",stage:"s09-sim:mg",t:0.25,note:"The fractions first: 0.7899 + 0.1000 + 0.1101 = 1."},
+    {show:"s09-w2",stage:"s09-sim:mg",t:0.25,note:"The products: 0.7899 × 23.985042 u = 18.9458 u, 0.1000 × 24.985837 u = 2.4986 u and 0.1101 × 25.982593 u = 2.8607 u. The reading's hint: fill in both boxes, then check."},
+    {show:["s09-w3", "s09-w4"],stage:"s09-sim:mg-avg",t:0.5,note:"Add: 18.9458 u + 2.4986 u + 2.8607 u = 24.3051 u, about 24.31 u: close to magnesium-24, the most common isotope. Check every answer three ways: the fractions add up to 1; the average lies between the lightest and the heaviest mass; it sits nearest the most common isotope."},
+    {show:"s09-check",hide:["s09-h", "s09-i", "s09-w-ev", "s09-w1", "s09-w2", "s09-w4"],stage:"s09-sim:b",timer:60,t:1.0,note:"The steps card and the I do step back; the we do's sum stays as the model. You do, the reading's On your own: boron-10 is 10.012937 u at 19.9%, boron-11 is 11.009305 u at 80.1%. Sixty seconds in the notebook, then hands up for A, B, C or D. The options are numbers only: only the calculation tells them apart. Listen for \"10.80 u\" (the mass numbers) and \"1,081 u\" (the percents not divided by 100)."},
+    {show:"s09-ans",hide:"s09-w",stage:"s09-sim:b-avg",cls:{"s09-c": "right", "s09-check": "done"},t:0.5,note:"C is right: 0.199 × 10.012937 u = 1.9926 u and 0.801 × 11.009305 u = 8.8185 u; 1.9926 u + 8.8185 u = 10.8111 u, about 10.81 u. It is closer to boron-11, 80.1% of the atoms: the arrow on the spectrum. A (10.51 u): the plain mean of the two masses; boron-11 is far more common than boron-10. B (10.80 u): it comes from the mass numbers 10 and 11; use the isotopic masses to calculate. D (1,081 u): the percents were not divided by 100, which makes the answer 100 times too large. Then ask the bank's m-r8 aloud: why is boron's 10.81 u much closer to boron-11? About 80% of boron atoms are boron-11. Not \"heavier isotopes always count more\" (chlorine's average sits near its lighter isotope), not \"boron-11 has more protons\" (both have 5) and not \"the table rounds every mass up\" (no rounding rule is involved)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Why the table shows a decimal" data-sec="Decimal" data-ref="Reading §2.3.3">
+  <h2>Why the table shows a decimal</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="massLine" aria-label="Chlorine on a mass line in u: a large green dot at chlorine-35, 34.97 u, 75.76%, and a small one at chlorine-37, 36.97 u, 24.24%; a dashed line at plain mean 35.97 u and a solid arrow at average atomic mass 35.45 u. Then copper: a large copper dot at copper-63, 62.93 u, 69.15%, and a small one at copper-65, 64.93 u, 30.85%, with average = ? in the corner; then the plain mean 63.93 u and the average atomic mass 63.55 u."></div>
+    <div class="ptrow rows d1" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="the mass line">Chlorine on a mass line.<br>Dot size shows how common each isotope is.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s10-side">
+      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">Imagine measuring chlorine atoms one by one. Will any have a mass&nbsp;of&nbsp;35.45&nbsp;u?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="No chlorine atom has the average mass. Most chlorine atoms are &lt;span class=&quot;isn&quot;&gt;chlorine-35&lt;/span&gt;, at 34.97 u."><b>A</b><span>Yes. Most chlorine atoms have that mass.</span></li><li class="opt" id="s10-b" data-ok="1" data-fb="Right. No atom has the average mass. 35.45 u describes the whole mix."><b>B</b><span>No. Each atom is about 34.97&nbsp;u or about&nbsp;36.97&nbsp;u.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="A neutron is a whole particle, never part of one. An atom has 18 or 20 neutrons."><b>C</b><span>Yes. Some atoms have&nbsp;18.45&nbsp;neutrons.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">B. No atom has the average mass. 35.45&nbsp;u describes the whole mix.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card check" id="s10c-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10c-q">Copper is 69.15% <span class="isn">copper-63</span> (62.929598&nbsp;u) and 30.85% <span class="isn">copper-65</span> (64.927790&nbsp;u). Without calculating, which average atomic mass is reasonable?</p>
+        <ol class="opts col1" id="s10c-opts" data-lay="col"><li class="opt" id="s10c-a" data-ok="1" data-fb="Right. It lies between the masses, closer to the more common &lt;span class=&quot;isn&quot;&gt;copper-63&lt;/span&gt;."><b>A</b><span>63.55&nbsp;u</span></li><li class="opt" id="s10c-b" data-ok="0" data-fb="63.93 u is the plain mean, halfway between. &lt;span class=&quot;isn&quot;&gt;Copper-63&lt;/span&gt; is more common, so the average sits nearer it."><b>B</b><span>63.93&nbsp;u</span></li><li class="opt" id="s10c-c" data-ok="0" data-fb="64.93 u is the mass of &lt;span class=&quot;isn&quot;&gt;copper-65&lt;/span&gt; alone. The less common isotope cannot set the average."><b>C</b><span>64.93&nbsp;u</span></li></ol>
+        <div class="af"><p class="ans" id="s10c-ans" data-label="answer">A. It lies between the masses, closer to the more common <span class="isn">copper-63</span>.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+    <div class="pcover" id="s10-cv" data-label="rule"><div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Key idea</p><p class="big">Average atomic mass is a decimal pulled toward the most abundant isotope.</p><p class="big">It describes a mix, so no single atom has that mass.</p></div></div>
+    <div class="pcover" id="s10-cv2" data-label="card"><div class="card reg" id="s10-c1" data-label="why a decimal"><p class="tag">Why a decimal</p><p>Isotopic masses are not whole numbers either.</p><p>Even helium, almost all <span class="isn">helium-4</span>, averages&nbsp;4.0026&nbsp;u.</p><p>Fluorine has one isotope, so every atom has the listed mass.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.3.3: "The most common isotope pulls the average toward it. Three quarters of chlorine atoms are chlorine-35. So the average, 35.45 u, is close to chlorine-35. The plain mean, 35.97 u, would only be right if both isotopes were equally common." "No chlorine atom has a mass of 35.45 u. Each atom is chlorine-35 or chlorine-37. The number 35.45 describes the whole mixture. A class can have an average score of 83.5 even if every score is a whole number." "Two more reasons for the decimal: isotopic masses are not whole numbers, and the percents are not round numbers. Even helium, which is almost all helium-4, has an average of 4.0026 u." (std: about 99.9999% helium-4, 4.002603 u.) "An element with only one natural isotope, such as fluorine, is different: all its atoms have the listed mass." The checks are the bank's m-r9 (its stem cut for the 35-word budget) and m-r10, each beside the mass line; the cu-q stage names no value ("average = ?" stands in the corner). <b>Honors, notes only, never assessed</b> (the reading's box "Find the abundance from the average"): let x be copper-63's fraction and 1 − x copper-65's. 62.929598 x + 64.927790 (1 − x) = 63.546, so x = (64.927790 − 63.546) ÷ (64.927790 − 62.929598) = 1.381790 ÷ 1.998192 = 0.6915: 69.15% copper-63 and 30.85% copper-65 (rounding the average to 63.55 first gives 68.95%). Try it: gallium averages 69.723 u from gallium-69 (68.9255735 u) and gallium-71 (70.92470258 u): about 60.11% gallium-69; the measured value is 60.108%. The slide item m-s-rev asks it: gallium's average is 69.723 u, its isotopes 68.926 u and 70.925 u; about what fraction of gallium atoms is gallium-69? About 0.60 (not about 0.40, and not about 0.50).</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-p0", "s10-sim", "s10-row"],stage:"s10-sim:cl-avg",focus:"s10-sim",t:0.25,note:"Chlorine on a mass line. Dot size shows how common each isotope is: the large dot is chlorine-35 (75.76%), the small one chlorine-37 (24.24%). The dashed line is the plain mean, 35.97 u, halfway; the solid arrow is the average atomic mass, 35.45 u, near chlorine-35. Listen for \"the heavier isotope counts more\"."},
+    {show:["s10-check", "s10-side"],hide:"s10-row",t:1.0,note:"Hands up for A, B or C. The check stands beside the mass line: if you measured chlorine atoms one at a time, would you ever find an atom of 35.45 u? Listen for \"most chlorine atoms have that mass\" and \"18.45 neutrons\"."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-b": "right", "s10-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). B is right: each atom is about 34.97 u or about 36.97 u; no atom has the average mass: 35.45 u describes the whole mix, like a class test average of 83.5 when every score is a whole number. A (most chlorine atoms have that mass): no chlorine atom has the average mass; most chlorine atoms are chlorine-35, at 34.97 u. C (18.45 neutrons): a neutron is a whole particle, never part of one; an atom has 18 or 20 neutrons. Back to the hook (slide 2): no basket is worth 2.25 points; the average describes the game, not one basket."},
+    {show:"s10c-check",hide:"s10-check",stage:"s10-sim:cu-q",t:1.0,note:"Copper's two dots, and \"average = ?\" in the corner: where the average sits is the question. Hands up for A, B or C, without calculating. Listen for \"63.93 u\" (halfway, the plain mean) and \"64.93 u\" (the heavier isotope)."},
+    {show:"s10c-ans",stage:"s10-sim:cu",cls:{"s10c-a": "right", "s10c-check": "done"},t:0.5,note:"Both markers appear: the plain mean, 63.93 u, halfway; the average atomic mass, 63.55 u, nearer copper-63. A is right: 63.55 u lies between the masses, closer to the more common copper-63. B (63.93 u): that is the plain mean, halfway between; copper-63 is more common, so the average sits nearer it. C (64.93 u): that is the mass of copper-65 alone; the less common isotope cannot set the average."},
+    {show:["s10-rule", "s10-cv"],hide:["s10-sim", "s10-side"],t:1.0,note:"Students copy the key idea: average atomic mass is a decimal pulled toward the most abundant isotope. It describes a mix, so no single atom has that mass. Ask the slide item m-s-near aloud: bromine is 50.69% bromine-79 (78.92 u) and 49.31% bromine-81 (80.92 u); where does its average sit? Almost exactly halfway, at 79.90 u: the abundances are nearly equal, so the weighted average is close to the plain mean, slightly nearer bromine-79. Not \"near 79 u, because the lighter isotope always counts more\" (the more abundant one pulls, not the lighter) and not \"exactly 80.00 u\" (halfway between the mass numbers)."},
+    {show:["s10-c1", "s10-cv2"],hide:"s10-cv",t:0.5,note:"Two more reasons for the decimal, first: isotopic masses are not whole numbers either, and the percents are not round numbers. Even helium, almost all helium-4 (about 99.9999%, 4.002603 u), averages 4.0026 u. Fluorine has one natural isotope, so every fluorine atom has the listed mass: the exception to \"no single atom\". The Honors box is in the slide notes."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept" id="s11" data-period="1" data-title="Isotope ratios at work" data-sec="Isotope ratios" data-ref="Reading §2.3.3">
+  <h2>Isotope ratios at work</h2>
+  <div class="body">
+    <div class="pcover" id="s11-cv" data-label="card"><div class="card reg" id="s11-c1" data-label="carbon"><p class="tag">Carbon</p><p>Carbon is about 98.9% <span class="isn">carbon-12</span> and 1.1% <span class="isn">carbon-13</span>.</p><p>Plants and foods differ slightly in <span class="isn">carbon-13</span>.</p></div></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">Why could an athlete's testosterone have less <span class="isn">carbon-13</span> than the body's own?</p>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="0" data-fb="Every carbon atom has 6 protons. &lt;span class=&quot;isn&quot;&gt;Carbon-13&lt;/span&gt; differs only in neutrons."><b>A</b><span>The athlete's carbon atoms have fewer protons.</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="One sample&#x27;s shift only tells where it came from. Carbon&#x27;s table value, 12.011 u, does not change."><b>B</b><span>Carbon's periodic-table mass has changed.</span></li><li class="opt" id="s11-c" data-ok="1" data-fb="Right. Factory-made testosterone comes from plant chemicals with less &lt;span class=&quot;isn&quot;&gt;carbon-13&lt;/span&gt;."><b>C</b><span>It came from outside the body, made from plant chemicals.</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">C. Factory-made testosterone comes from plant chemicals with less <span class="isn">carbon-13</span>.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s11-cv2" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Key idea</p><p class="big">A sample's isotope ratio <span class="es">(relación isotópica)</span> is a clue.</p><p class="big">It can show where the sample came from.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.3.3, "Isotope ratios as fingerprints": "The periodic table uses the percents in ordinary samples from Earth. Real samples are a little different from each other. A sample's isotope ratio can show where it came from. Carbon is mostly carbon-12, with about 1.1% carbon-13." (std: about 98.9% carbon-12.) "Sports doping tests. Factory-made testosterone comes from plant chemicals. It has less carbon-13 than the body's own. Labs measure carbon-13 in urine to detect doping." (std: "often from soy"; "A low carbon-13 share indicates that the testosterone came from outside the body.") "Honey and food. Corn and sugarcane sugar have more carbon-13 than most honey. Labs use this to find honey mixed with syrup. Other isotope ratios can show where a food was made." "Because samples are a little different, some elements have a range of values. Bromine is 79.901 to 79.907. School tables round it to 79.90 u." The check is the slide item m-s-ratio, its stem and two options cut for the 35-word budget; it stands alone. The missions' "Isotopes at work" cases follow this lesson.</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-c1", "s11-cv"],t:0.5,note:"Carbon is about 98.9% carbon-12 and 1.1% carbon-13. Plants and foods differ slightly in carbon-13: a sample's mix of isotopes is a little different from plant to plant and place to place."},
+    {show:["s11-check", "s11-cq"],hide:"s11-cv",t:1.0,note:"Hands up for A, B or C. The setting: an anti-doping lab finds testosterone in an athlete's urine with less carbon-13 than the athlete's own natural steroids. Listen for \"fewer protons\" (isotopes differ only in neutrons)."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-c": "right", "s11-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). C is right: factory-made testosterone comes from plant chemicals, often soy, with less carbon-13; the isotope ratio reveals the source. A (fewer protons): every carbon atom has 6 protons; carbon-13 differs only in neutrons. B (the table mass has changed): one sample's shift only tells where it came from; carbon's table value, 12.011 u, does not change."},
+    {show:["s11-rule", "s11-cv2"],hide:"s11-cq",t:1.0,note:"Students copy the key idea: a sample's isotope ratio (relación isotópica) is a clue; it can show where the sample came from. Honey: corn and sugarcane sugar have more carbon-13 than most honey, so labs can find honey mixed with syrup. Bromine's value is a range, 79.901 to 79.907, because samples differ; school tables print 79.90 u."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary s12" id="s12" data-period="1" data-title="Average atomic mass" data-sec="Summary" data-ref="Reading §2.3 Review">
+  <h2>Average atomic mass</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="massLine" aria-label="Chlorine on the mass line with three callouts: isotopic masses, read from the mass spectrum; each mass × its fraction, then add: a weighted average; 35.45 u: a decimal that describes the mix."></div>
+    <div class="card thread" id="s12-th" data-label="the thread"><p class="tag">The thread</p><p id="s12-t1" data-label="each isotope counts">Each isotope counts by its share of the atoms.</p><p id="s12-t2" data-label="a decimal">So the average is a decimal near the most common isotope.</p></div>
+  </div>
+  <aside class="notes">The thread of the lesson: each isotope counts by its share of the atoms. The callouts are the chapter review: isotopic masses are read from the mass spectrum (slide 7); "each mass × its fraction, then add" is a weighted average (slides 8 and 9); 35.45 u is a decimal that describes the mix (slide 10).</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-t1", "s12-th"],stage:"s12-sim:sum",focus:"s12-sim",t:0.5,note:"Chlorine's mass line with three callouts: the isotopic masses come from the mass spectrum; each mass times its fraction, then add, is a weighted average; 35.45 u is a decimal that describes the mix. Students say the thread together: each isotope counts by its share of the atoms."},
+    {show:"s12-t2",t:0.25,note:"So the average is a decimal near the most common isotope. No single chlorine atom has it: it describes the mix."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s13" data-period="1" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Reading §2.3 Review">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s13-r1">Think</li><li id="s13-r2">Talk</li><li id="s13-r3">Write</li><li id="s13-r4">Self-check</li><li id="s13-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s13-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s13-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s13-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s13-s4"><b class="lbl">Self-check</b><span>tick each criterion; did you weight each mass by its fraction?</span></li>
+        <li id="s13-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 14 to 16: think 30 s, talk 60 s, write 90 s, self-check, compare, as Lessons 2.1 and 2.2. The self-check adds: "Did you weight each mass by its fraction?"</aside>
+  <script>Deck.frames('s13',[
+    {t:0.25,note:"Explain that the routine repeats for each question."},
+    {cls:{"s13-r1": "now", "s13-s1": "now"},label:"think",t:0.05,note:"Think: silent, no pencils."},
+    {cls:{"s13-r1": "done", "s13-s1": "", "s13-r2": "now", "s13-s2": "now"},label:"talk",t:0.05,note:"Talk: partner A first, then partner B."},
+    {cls:{"s13-r1": "done", "s13-r2": "done", "s13-s1": "", "s13-s2": "", "s13-r3": "now", "s13-s3": "now"},label:"write",t:0.05,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s13-r1": "done", "s13-r2": "done", "s13-r3": "done", "s13-s1": "", "s13-s2": "", "s13-s3": "", "s13-r4": "now", "s13-s4": "now"},label:"self-check",t:0.05,note:"Self-check: tick each criterion you met. Did you weight each mass by its fraction?"},
+    {cls:{"s13-r1": "done", "s13-r2": "done", "s13-r3": "done", "s13-r4": "done", "s13-s1": "", "s13-s2": "", "s13-s3": "", "s13-s4": "", "s13-r5": "now", "s13-s5": "now"},label:"compare",t:0.05,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s14" data-period="1" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Reading §2.3.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s14-pr"><p>A student says <span class="isn">chlorine-37's</span> mass is exactly&nbsp;37&nbsp;u. Explain what the student got wrong.</p></div>
+    <ol class="rail"><li id="s14-r1">Think</li><li id="s14-r2">Talk</li><li id="s14-r3">Write</li><li id="s14-r4">Self-check</li><li id="s14-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s14-read" data-label="read"><p class="big">Read the question. Is 37 a count or a measured mass?</p></div>
+        <div class="card phase" id="s14-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s14-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s14-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>37 is the mass <span class="gapk"><span class="gap"></span>,</span> a count of protons and neutrons.</li><li>The isotopic mass is measured: <span class="gap"></span> u.</li><li>Only <span class="gap"></span> is exactly a whole number of u.</li></ol><p class="bank"><b>Word bank:</b> <span class="term">number</span> <span class="term">36.965903</span> <span class="term"><span class="isn">carbon-12</span></span> <span class="term"><span class="isn">chlorine-35</span></span> <span class="term">mass</span></p></div>
+        <div class="card phase" id="s14-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>37 is the mass number, a count?</li><li>the measured mass, 36.965903&nbsp;u?</li><li>only <span class="isn">carbon-12</span> is a whole number?</li></ul></div>
+        <div class="card phase reg" id="s14-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>37 is the mass number, a count of protons and neutrons. The isotopic mass is measured: 36.965903&nbsp;u. Only <span class="isn">carbon-12</span> is exactly a whole number of u.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s14',[
+    {show:"s14-read",t:0.2,note:"Read the prompt aloud (the bank's m-r3, written). Ask: is 37 a count or a measured mass? Which atom is exactly a whole number of u?"},
+    {show:"s14-think",hide:"s14-read",cls:{"s14-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s14-talk",hide:"s14-think",cls:{"s14-r1": "done", "s14-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the instrument is not accurate enough\" (m-r3's distractor: the difference is real)."},
+    {show:"s14-write",hide:"s14-talk",cls:{"s14-r2": "done", "s14-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s14-check",cls:{"s14-r3": "done", "s14-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they weight each mass by its fraction, or say why no atom has the average?"},
+    {show:"s14-sample",hide:"s14-pr",cls:{"s14-r4": "done", "s14-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The criteria: 37 is the mass number, a count of protons and neutrons; the isotopic mass is measured, 36.965903 u; only carbon-12 is a whole number, by definition (slide 6). The difference is real, not an error: protons and neutrons are not exactly 1 u each."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s15" data-period="1" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Reading §2.3.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s15-pr"><p><span class="nw">A student finds chlorine's atomic mass as (34.968853&nbsp;u&nbsp;+&nbsp;36.965903&nbsp;u)&nbsp;÷&nbsp;2 =</span> <span class="nw">35.97&nbsp;u.</span> Explain what the student got wrong.</p></div>
+    <ol class="rail"><li id="s15-r1">Think</li><li id="s15-r2">Talk</li><li id="s15-r3">Write</li><li id="s15-r4">Self-check</li><li id="s15-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s15-read" data-label="read"><p class="big">Read the question. Are both isotopes equally common?</p></div>
+        <div class="card phase" id="s15-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s15-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s15-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student found the <span class="gap"></span> mean.</li><li>It treats both isotopes as equally <span class="gapk"><span class="gap"></span>.</span></li><li>But about 76% of chlorine atoms are <span class="gapk"><span class="gap"></span>.</span></li><li>A weighted average counts each mass by its <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">plain</span> <span class="term">common</span> <span class="term"><span class="isn">chlorine-35</span></span> <span class="term">fraction</span> <span class="term">heavy</span> <span class="term"><span class="isn">chlorine-37</span></span></p></div>
+        <div class="card phase" id="s15-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the plain mean?</li><li>equally common?</li><li>about 76% <span class="isn">chlorine-35</span>?</li><li>weighted by its fraction?</li></ul></div>
+        <div class="card phase reg" id="s15-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The student found the plain mean. It treats both isotopes as equally common. But about 76% of chlorine atoms are <span class="isn">chlorine-35</span>. A weighted average counts each mass by its fraction.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s15',[
+    {show:"s15-read",t:0.2,note:"Read the prompt aloud (the bank's m-r6, written). Ask: are both isotopes equally common? What does a weighted average do?"},
+    {show:"s15-think",hide:"s15-read",cls:{"s15-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s15-talk",hide:"s15-think",cls:{"s15-r1": "done", "s15-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the table rounds 35.97 down\" (m-r6's distractor: rounding cannot turn 35.97 into 35.45)."},
+    {show:"s15-write",hide:"s15-talk",cls:{"s15-r2": "done", "s15-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s15-check",cls:{"s15-r3": "done", "s15-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they weight each mass by its fraction, or say why no atom has the average?"},
+    {show:"s15-sample",hide:"s15-pr",cls:{"s15-r4": "done", "s15-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The criteria: the plain mean; it treats both isotopes as equally common; about 76% of chlorine atoms are chlorine-35; a weighted average counts each mass by its fraction, which gives 35.45 u (slides 8 and 9)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s16" data-period="1" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Reading §2.3.3">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s16-pr"><p>A friend says chlorine's 35.45&nbsp;u means the average chlorine atom has&nbsp;18.45&nbsp;neutrons. Write sentences that correct your friend's idea.</p></div>
+    <ol class="rail"><li id="s16-r1">Think</li><li id="s16-r2">Talk</li><li id="s16-r3">Write</li><li id="s16-r4">Self-check</li><li id="s16-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s16-read" data-label="read"><p class="big">Read the question. Can an atom have part of a neutron?</p></div>
+        <div class="card phase" id="s16-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s16-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s16-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Each chlorine atom has <span class="gap"></span> or <span class="gap"></span> neutrons.</li><li>The value 35.45&nbsp;u describes the <span class="gap"></span> of isotopes.</li><li>No single chlorine atom has a mass of <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">18</span> <span class="term">20</span> <span class="term">mix</span> <span class="term">35.45&nbsp;u</span> <span class="term">18.45</span> <span class="term">17</span></p></div>
+        <div class="card phase" id="s16-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>18 or&nbsp;20&nbsp;neutrons?</li><li>35.45&nbsp;u describes the mix?</li><li>no single atom has&nbsp;35.45&nbsp;u?</li></ul></div>
+        <div class="card phase reg" id="s16-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Each chlorine atom has 18 or&nbsp;20&nbsp;neutrons. The value 35.45&nbsp;u describes the mix of isotopes. No single chlorine atom has a mass&nbsp;of&nbsp;35.45&nbsp;u.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s16',[
+    {show:"s16-read",t:0.2,note:"Read the prompt aloud (the reading's \"Explain it in your notebook\", its two starters as frames). Ask: can an atom have part of a neutron? What does 35.45 u describe?"},
+    {show:"s16-think",hide:"s16-read",cls:{"s16-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s16-talk",hide:"s16-think",cls:{"s16-r1": "done", "s16-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"part of a neutron\" (the decimal taken for part of a particle)."},
+    {show:"s16-write",hide:"s16-talk",cls:{"s16-r2": "done", "s16-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s16-check",cls:{"s16-r3": "done", "s16-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they weight each mass by its fraction, or say why no atom has the average?"},
+    {show:"s16-sample",hide:"s16-pr",cls:{"s16-r4": "done", "s16-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The criteria: each chlorine atom has 18 or 20 neutrons, whole particles; 35.45 u describes the mix of isotopes; no single chlorine atom has that mass (slide 10)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s17" data-period="1" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Reading §2.3 Review">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s17-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s17-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q"><span class="isn">Chlorine-35</span> has 35&nbsp;protons and neutrons. Is its mass exactly 35&nbsp;atomic mass units?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No, a little less than 35</span></li></ol><p class="reason">Its mass number is 35, but its mass is 34.968853&nbsp;u.</p></div>
+      <div class="card check done" id="s17-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">Chlorine's 35.45 on the periodic table is the mass of what?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>The average of a mix of chlorine atoms</span></li></ol><p class="reason">No single atom has that mass: it is a weighted average.</p></div>
+      <div class="card check done" id="s17-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">How is chlorine's 35.45 found from its isotopes' masses?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>Count each mass by how common it is.</span></li></ol><p class="reason">A plain mean ignores abundance, so weight each mass by its fraction.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s17-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>Every atom is built from whole particles.</p><p>So why is the atomic mass on the periodic table a decimal?</p></div>
+        <ol class="rail"><li id="s17-r1">Claim</li><li id="s17-r2">Evidence</li><li id="s17-r3">Reasoning</li><li id="s17-r4">Self-check</li><li id="s17-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s17-fr" data-label="write 150 s"><p class="tag">Write</p><ol class="frames">
+              <li>Most elements are a mixture of <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>A mass spectrometer shows that chlorine is <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>The average atomic mass is a weighted average, so <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>No single chlorine atom has a mass of 35.45&nbsp;u because <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank"><b>Word bank:</b> <span class="term">isotopes</span> <span class="term">75.76% <span class="isn">chlorine-35</span></span> <span class="term">it sits near <span class="isn">chlorine-35</span></span> <span class="term">each atom is one isotope</span> <span class="term">weighted average</span></p></div>
+            <div class="card" id="s17-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">claim</span></span><span class="chip"><span class="line">evidence</span></span><span class="chip"><span class="line">reasoning</span></span><span class="chip"><span class="line">a science word</span></span></p></div>
+            <div class="card reg" id="s17-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>Most elements are a mixture of isotopes. A mass spectrometer shows that chlorine is 75.76% <span class="isn">chlorine-35</span> and 24.24% <span class="isn">chlorine-37</span>.</p></div>
+            <div class="card reg" id="s17-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>The average atomic mass is a weighted average, so it sits near <span class="isn">chlorine-35</span>. No single chlorine atom has a mass of 35.45&nbsp;u because each is one isotope.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Each reason is the anticipation guide's own feedback, cut for the 35-word budget. Then say ag3 and ag5 as true statements: an element's average atomic mass is pulled toward the mass of its most abundant isotope (slide 10); a mass spectrometer can show what share of an element's atoms are each isotope, because each isotope gives its own peak and the peak height gives its percent abundance (slide 7). Then the CER exit ticket on the driving question, which stays on screen throughout, also while the sample shows. The four starters are the reading's, blanks in place of its ellipses. The bank is the deck's, from the glossary (the reading gives none). The sample shows in two frames, the second replacing the first, to stay inside 35 words. The criteria: a claim that names the mix of isotopes; evidence from the spectrum (75.76% chlorine-35 and 24.24% chlorine-37); reasoning that the weighted average sits near the common isotope, and that each atom is one isotope, so none has 35.45 u; at least one science word. Collect the exit tickets.</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-p1", "s17-A"],t:0.25,note:"Question 1 from slide 4: is chlorine-35's mass exactly 35 atomic mass units? Answer B, no, a little less than 35: its mass number is 35, but its mass is 34.968853 u (slide 6). Hands up if you predicted this. Compare with the counts from slide 4."},
+    {show:"s17-p2",hide:"s17-p1",t:0.25,note:"Question 2: chlorine's 35.45 on the periodic table is the mass of what? Answer A, the average of a mix of chlorine atoms: no single atom has that mass; it is a weighted average (slide 10). Hands up."},
+    {show:"s17-p3",hide:"s17-p2",t:0.25,note:"Question 3: how is chlorine's 35.45 found from its isotopes' masses? Answer C, count each mass by how common it is: a plain mean ignores abundance, so weight each mass by its fraction (slides 8 and 9). Hands up. Then say ag3 and ag5 as true statements (the slide notes)."},
+    {show:["s17-fr", "s17-B"],hide:"s17-A",cls:{"s17-r1": "now", "s17-r2": "now", "s17-r3": "now"},timer:150,label:"write 150 s",t:2.5,note:"Exit ticket on the driving question: every atom is built from whole particles; so why is the atomic mass on the periodic table a decimal? Claim, evidence and reasoning with the four starters and the bank. Two and a half minutes of writing."},
+    {show:"s17-check",cls:{"s17-r1": "done", "s17-r2": "done", "s17-r3": "done", "s17-r4": "now"},t:0.25,note:"Self-check with the four chips: a claim, evidence, reasoning, a science word."},
+    {show:"s17-sample",cls:{"s17-r4": "done", "s17-r5": "now"},t:0.25,note:"Compare the claim and the evidence with the sample; the question stays on screen."},
+    {show:"s17-sample2",hide:["s17-fr", "s17-check", "s17-sample"],t:0.25,note:"Compare the reasoning with the sample, which replaces the first half. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s18" data-period="1" data-title="Rate your learning" data-sec="Reflect" data-ref="Reading §2.3 Review">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1&nbsp;finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s18-t1"><span><b class="mono lbl">2.3.1</b> Use a mass spectrum to read isotopic masses and percent abundances. Tell isotopic mass apart from mass number.</span><span class="rev small">Review: slides 6 and 7</span></li>
+        <li id="s18-t2"><span><b class="mono lbl">2.3.2</b> Calculate average atomic mass as a weighted average. The fractions must add&nbsp;up&nbsp;to&nbsp;1.</span><span class="rev small">Review: slides 8 and 9</span></li>
+        <li id="s18-t3"><span><b class="mono lbl">2.3.3</b> Explain why average atomic mass is a decimal pulled toward the most abundant isotope. Explain why, in a mix of isotopes, no single atom has that mass.</span><span class="rev small">Review: slides 10 and 11</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target: the targets of slide 5, with 2.3.3 now printed whole, as the reading writes it, in two sentences. Target 2.3.1 is reworded to open "Use a mass spectrum to read", the same target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-t1", "s18-t2"],label:"targets 2.3.1 and 2.3.2",t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it. Fingers for targets 2.3.1 and 2.3.2, one at a time. Note who shows 1 and point to the review slides."},
+    {show:"s18-t3",hide:["s18-t1", "s18-t2"],label:"target 2.3.3",t:0.25,note:"Fingers for target 2.3.3. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s19" data-period="1" data-title="Next" data-sec="Next" data-ref="Reading §2.3 Next">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a bar graph with a tall bar and a short bar"><use href="#ic-mspec"/></svg><b>Spectrum lab</b><span>6 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a test tube and a magnifying glass"><use href="#ic-mwork"/></svg><b>Isotopes at work</b><span>6 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a jar of green atoms, some ringed"><use href="#ic-mmix"/></svg><b>Mix lab</b><span>4 jars</span></div>
+    </div>
+    <div class="card"><p class="big">Next lesson: Light and the quantized atom.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 2.3 (the missions page, missions-2-3.html): Spectrum lab ("Read the data, then calculate", six cases), Isotopes at work ("Labs, sport and food", six cases), Mix lab ("Build the natural mix", four jars: each jar starts as a 50 : 50 mix, and students swap atoms until the jar's weighted average matches the periodic-table value). Next lesson: 2.4, Light and the quantized atom (the blueprint's lesson map). The bridge: atoms give off light of set colors; Lesson 2.4 explains why.</aside>
+  <script>Deck.frames('s19',[
+    {t:0.5,note:"Point to the three missions. Then the bridge: heated atoms give off light of set colors, and Lesson 2.4 explains why. Next lesson: light and the quantized atom."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
