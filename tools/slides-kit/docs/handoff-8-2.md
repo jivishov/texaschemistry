@@ -2,7 +2,7 @@
 
 Deck `unit8/slides-8-2.html`, "Electrolytes and nonelectrolytes", Lesson 8.2, TEKS C.11(B). 26 slides, 180 frames, two periods (slides 1 to 13, 46.5 min; slides 14 to 26, 46.5 min), 11 checks, 7 animations with 42 stages. It follows `workshop/plan/8-2.md` revision 2, the reading inside `unit8/lesson-8-2.html`, and the slide items of `workshop/lessons/8-2.md`.
 
-**State at step 01: built by the kit from `parts/lessons/8-2/`, rendered in Chromium, light suite passed with the matrix off** (numbers in `workshop/reports/01-deck-8-2.md`). Decks 8.3 to 8.6 start from 8.1's handoff and this one: read "Color additions" and "Layout lessons" before writing a slide.
+**State at the merge, 25 December 2026: built by the kit from `parts/lessons/8-2/`, rendered in Chromium, fixed in one round, accepted by the teacher, and tested in both themes with the zoom matrix** (numbers in `workshop/reports/01-deck-8-2.md` and `02-final-8-2.md`). Decks 8.3 to 8.6 start from 8.1's handoff and this one: read "Color additions" and "Layout lessons" before writing a slide.
 
 ## Slides
 
@@ -134,7 +134,9 @@ Every number is the page's: `facts.js` reads `unit8/lesson-8-2.html`, its text a
 17. **Axis titles.** A two-line axis title right-aligned beside the tick labels reads as one line with the first label ("at 25 °C 0.01"): keep it 24 px or more clear (48 px here); `facts.js` checks the gap on all three stages.
 18. **Packed molecules.** A greedy fill of twelve flat waters in the tank put H atoms against other molecules' O; eight molecules on a 4 x 2 grid, each centered in its cell and turned in turn down and up, keep 24 px or more between molecules (`facts.js` checks the gap and that each atom is in the tank).
 
-## Rendered (step 01)
+## Rendered (step 01) and final (step 02)
+
+- Final, step 02: `suite.py 8 2 --theme both --matrix` passes 23 of 23. The zoom matrix has 12 cells of 256 states, 3,072 states a theme, 0 fails; layout 0 overlaps in both themes; xcheck 111 of 111 on the repo blueprint. Nothing waived under the small-screen rule (no phone cell; the 1024 × 768 cell passes).
 
 - Bench (after fix round 01a): `scratch-check.js` PASS, 278 checks (bench md5 7cd2afc74e333095517a25134e4f9d9b); the bench suite (walk, back, fonts, zoom, layout, contact) 6 of 6 PASS: 42 stages, 0 overlaps.
 - Deck md5 7e523e22767aa6b6101fd5a4452e458a (after fix round 01a; before it 0c30474f59c7aa9d4b17dbac932268e1, with the same results): the light suite with the matrix off passes 16 of 17 audits (walk 180 states, max empty 32%; keys 48; chem 336; timing 46.5 + 46.5 min; supgap 135 pairs; zoom 717 states, min fill 63%; click 11 checks; layout 0 overlaps, no baseline). xcheck waits for the blueprint's `l82` lines; on a scratch copy of the blueprint with them it passes 111 of 111. The review's scan for one-word last lines finds only slide 16's two table cells and slide 25's rating row. Numbers in `workshop/reports/01-deck-8-2.md`; sheets and logs in `workshop/artifacts/01/`.
