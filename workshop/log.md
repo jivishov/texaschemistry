@@ -422,3 +422,4 @@
 2026-12-25 orchestrator merged (8.2): 26e65da3 (--no-ff, claude/workshop-unit8-8-2 onto main 1949b132), pushed; build --all on the merged main: 26 decks byte-identical (8.2 7e523e22767aa6b6101fd5a4452e458a), tree clean; FINAL.md, status (GATE MESSAGE) and log record it.
 2026-12-25 orchestrator 00 (8.6): workshop setup on main d4edd1f, branch claude/workshop-unit8-8-6; no rejected deck; build --all reproduces all 26 decks byte-identical; ASSIGNMENT.md and status.md written for 8.6.
 2026-12-25 orchestrator 00 (8.6): lesson sheet lessons/8-6.md from the reading (data-simple), items.js at 4a72ae8, window.LIVE and the blueprint.
+2026-12-25 orchestrator 00 (8.6): plan revision 1 (plan/8-6.md): 26 slides, 12 checks, 7 animations with 42 stages; fidelity review next.
