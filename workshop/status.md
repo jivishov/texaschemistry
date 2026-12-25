@@ -1,6 +1,6 @@
-turn: implementer (step 02)
-step: 02 (8.4): final step (gate accepted by the managing session; main b2faae0e merged in as 313f4abd), brief 02
-waiting_for: reports/02-final-8-4.md
+turn: orchestrator (merge)
+step: merge (8.4): step 02 accepted (review 02); merge prep done (links 6c89cd2a, artifacts removed, FINAL.md)
+waiting_for: none (merge into main without a further gate, per the managing session)
 
 ## Handoff to a new orchestrator session
 
