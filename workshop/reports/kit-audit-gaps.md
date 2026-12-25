@@ -1,11 +1,35 @@
 # GATE MESSAGE
 
-Checkpoint: the change, the fixtures and the walk and zoom runs on every deck are in; the light-theme zoom matrix runs are still
-going. The gate message proper follows when they are in.
+- **Branch** `kit/audit-gaps`, head: the commit that adds this report (after `1f62183`). The change: `35d35ff` (gaps A and B, fixtures, `--strict-gaps`),
+  `dccbcac` (README, ORCHESTRATOR), `e6f0715` (screen classes, `--small-screens-warn`, fixture B4); main merged in at `46e57b6`
+  (`05f6b85`, the 7.5 tube fix) and `1f62183` (`25c6322`, deck 7.6): no conflict, 24 registry entries, each once, every README and log
+  line kept. Not merged into main.
+- **What changed**: `tools/slides-kit/audits/walk.js` (gap A: the shot waits for rest after the 1,100 ms floor, up to a 6 s ceiling,
+  seen by test-time instrumentation of `Deck.canvasSim`, plus lesson `playing()` and CSS animations), `audits/zoom.js` (gap B: bare
+  text of every re-flowed state, main pass and every matrix cell; screen classes; `SMALL_SCREENS_WARN`), `audits/contact.js` (NOT AT
+  REST cells), `audits/fixtures/` (new: two fixture decks, `run.py`, `shot-pixel.js`), `suite.py` (`--strict-gaps`,
+  `--small-screens-warn`), `README.md` (the section "The audit gaps" and four lines), `workshop/ORCHESTRATOR.md` (two clauses), this
+  report. Nothing under `parts/`, no registry entry.
+- **Deck bytes: none changed.** No change to `parts/shared` was needed (the engine has no idle flag; the walk instruments it at test
+  time, as the layout audit does). `build.py --all` after the change and after each merge: all 24 decks byte-identical to the
+  committed files.
+- **Fixtures**: 6 of 6 cases pass on this branch; on main before the change (`--before d2ceda2`) 1 of 6 (only the control).
+- **Findings per deck** (both themes; walk and zoom on 24 decks, the light zoom matrix on 24): 2.1: 1 A, 0 B laptop/projector, 0 B tablet only; 6.3: 0 A, 1 B laptop/projector, 0 B tablet only; 6.5: 5 A, 0 B laptop/projector, 0 B tablet only; 7.2: 0 A, 0 B laptop/projector, 1 B tablet only; 7.3: 0 A, 3 B laptop/projector, 0 B tablet only; 7.4: 0 A, 0 B laptop/projector, 1 B tablet only; 7.5: 0 A, 0 B laptop/projector, 3 B tablet only. No finding: 1.1, 2.2, 3.1, 4.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.4, 6.6, 7.1, 7.6, 8.1.
+  In default mode every suite still passes (the findings are WARN lines). With `--strict-gaps` the seven decks named would fail;
+  with `--strict-gaps --small-screens-warn` four would (2.1, 6.3, 6.5, 7.3), since 7.2, 7.4 and 7.5 fail only in tablet cells (2 to
+  3 px past a unit's box).
+- **Matrix cells counted as**: projector 1920 x 1080 (the main pass and the three 1920 x 1080 cells), laptop 1366 x 768 and
+  1536 x 864 (six cells), tablet 1024 x 768 (three cells), phone none (no cell is under 760 px wide, where the deck becomes a
+  scrolling page). The device scale factor does not change the class. 1024 x 768 is also an XGA projector size: reclassify those
+  three cells if the teacher's projector is XGA. The switch `--small-screens-warn` was small and clean, and is in (README, "The audit
+  gaps").
+- **Laptop and projector findings that may get fix rounds**: 6.3 slide 18 frame 10 (the hydrogen safety badge, 504 px past the right
+  edge), 7.3 slides 8 (frames 6 and 7, the 1/V strip, 1,471 px) and 9 (frame 1, the P × V strip, 1,621 px). Gap A: 2.1 slide 18 frame 3
+  (a 6.2 s play) and 6.5 slides 7 and 8 (five frames of regrouping batches) are shot before they end.
 
 # Kit audit gaps A and B: the change and what it finds on every registered deck
 
-Branch `kit/audit-gaps` (from main `d2ceda2`, main `05f6b85` merged in). The teacher's request through the managing session: close two
+Branch `kit/audit-gaps` (from main `d2ceda2`; main merged in twice: `05f6b85`, the 7.5 tube fix, and `25c6322`, deck 7.6). The teacher's request through the managing session: close two
 gaps of the shared audits, prove each fix on a fixture, run the changed audits on every registered deck in both themes, fix no deck.
 
 ## What changed
@@ -21,7 +45,7 @@ gaps of the shared audits, prove each fix on a fixture, run the changed audits o
 | `workshop/ORCHESTRATOR.md` | Two clauses: every suite a brief asks for runs with `--strict-gaps`; a review confirms the suites ran with it and passed. |
 
 No file under `tools/slides-kit/parts/` changed, and no registry entry. **No deck byte changed**: `python3 build.py --all` after the
-change, and again after merging main, writes all 23 decks byte-identical to the committed files (`git status` clean); the md5s are
+change, and again after merging main, writes all 24 decks byte-identical to the committed files (`git status` clean); the md5s are
 listed at the end.
 
 ## The fixtures (rule 2)
@@ -51,7 +75,7 @@ audits: <scratchpad>/fxb/audits-d2ceda2/tools/slides-kit/audits (d2ceda2); out <
 fixtures: 1 of 6 cases pass
 ```
 
-- A1: a play of 2 s. The old walk shoots it 1.1 s after the press, mid-play (the host's centre pixel rgb(254, 75, 254), the fill
+- A1: a play of 2 s. The old walk shoots it 1.1 s after the press, mid-play (the host's centre pixel rgb(254, 76, 254), the fill
   about 70% on its way); the new walk shoots it at rest about 2.03 s after the press (rgb(255, 0, 255), the end colour).
 - A2: a play of 8 s. The old walk says nothing; the new walk names press 3 (slide 2 frame 1) at the 6 s ceiling, a warning by
   default and a failure with `STRICT_GAPS=1`.
@@ -65,12 +89,14 @@ fixtures: 1 of 6 cases pass
 
 ## How the decks were run (rule 3)
 
-`python3 suite.py <U> <L> --only walk,zoom --theme both --out <scratchpad>` for each of the 23 decks registered on the branch (the
+`python3 suite.py <U> <L> --only walk,zoom --theme both --out <scratchpad>` for each of the 24 decks registered on the branch (7.6 once it merged from main; the
 default mode, gaps as warnings; the matrix off, as the suite's default; four decks at a time). 7.5 ran on its bytes after the tube fix
 merged from main (`e9fea0b8…`). The main pass of the zoom audit measures every re-flowed state of every frame at projector size
-(1920 x 1080). The zoom matrix (12 cells, about 15 minutes a theme a deck) ran in the light theme on every deck:
-`python3 suite.py <U> <L> --only zoom --theme light --matrix` (in progress at this checkpoint: 6.3 done; the per-deck lines say "not run" until the rest are in). Its findings are split by the cell's screen class,
-as the teacher asked: laptop and projector cells first, tablet- and phone-only findings apart, as low priority.
+(1920 x 1080). The zoom matrix (12 cells, about 15 to 25 minutes a deck) ran in the light theme on every deck,
+`python3 suite.py <U> <L> --only zoom --theme light --matrix`, three or four decks at a time (24 of 24 decks). Its findings are split by
+the cell's screen class, as the teacher asked: laptop and projector cells first, tablet- and phone-only findings apart, as low
+priority. The matrix cycles each slide's last frame and the frames of the animation slides; the dark theme's matrix was not run (the
+re-flow is laid out in slide px, the same in both themes, and the main pass found the same lines in both).
 
 Summary (findings counted once for both themes; a finding is one slide, frame and text line, or one slide and frame for gap A):
 
@@ -94,23 +120,24 @@ Summary (findings counted once for both themes; a finding is one slide, frame an
 | 6.5 | 5 | 0 | 0 | walk light PASS (5 warnings); zoom light PASS; walk dark PASS (5 warnings); zoom dark PASS |
 | 6.6 | 0 | 0 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
 | 7.1 | 0 | 0 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
-| 7.2 | 0 | 0 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
+| 7.2 | 0 | 0 | 1 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
 | 7.3 | 0 | 3 | 0 | walk light PASS; zoom light PASS (3 warnings); walk dark PASS; zoom dark PASS (3 warnings) |
-| 7.4 | 0 | 0 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
-| 7.5 | 0 | 0 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
+| 7.4 | 0 | 0 | 1 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
+| 7.5 | 0 | 0 | 3 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
+| 7.6 | 0 | 0 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
 | 8.1 | 0 | 0 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
 
 ## Findings per deck
 
 ### 1.1 (`unit1/slides-1-1.html`): pass
 
-Capture: light 5 of 173 frames waited past the floor, the longest 3012 ms; dark 5 of 173 frames waited past the floor, the longest 3047 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 5 of 173 frames waited past the floor, the longest 3012 ms; dark 5 of 173 frames waited past the floor, the longest 3047 ms. Zoom matrix: light (12 cells, 4320 states).
 
 No gap A or gap B finding in either theme.
 
 ### 2.1 (`unit2/slides-2-1.html`): 1 A
 
-Capture: light 15 of 180 frames waited past the floor, the longest 6018 ms; dark 15 of 180 frames waited past the floor, the longest 6016 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 15 of 180 frames waited past the floor, the longest 6018 ms; dark 15 of 180 frames waited past the floor, the longest 6016 ms. Zoom matrix: light (12 cells, 3000 states).
 
 Gap A (walk):
 
@@ -128,67 +155,67 @@ None.
 
 ### 2.2 (`unit2/slides-2-2.html`): pass
 
-Capture: light 0 of 140 frames waited past the floor, the longest 1107 ms; dark 0 of 140 frames waited past the floor, the longest 1108 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 0 of 140 frames waited past the floor, the longest 1107 ms; dark 0 of 140 frames waited past the floor, the longest 1108 ms. Zoom matrix: light (12 cells, 2700 states).
 
 No gap A or gap B finding in either theme.
 
 ### 3.1 (`unit3/slides-3-1.html`): pass
 
-Capture: light 1 of 181 frames waited past the floor, the longest 2043 ms; dark 1 of 181 frames waited past the floor, the longest 2030 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 1 of 181 frames waited past the floor, the longest 2043 ms; dark 1 of 181 frames waited past the floor, the longest 2030 ms. Zoom matrix: light (12 cells, 2640 states).
 
 No gap A or gap B finding in either theme.
 
 ### 4.1 (`unit4/slides-4-1.html`): pass
 
-Capture: light 0 of 156 frames waited past the floor, the longest 1111 ms; dark 0 of 156 frames waited past the floor, the longest 1109 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 0 of 156 frames waited past the floor, the longest 1111 ms; dark 0 of 156 frames waited past the floor, the longest 1109 ms. Zoom matrix: light (12 cells, 2856 states).
 
 No gap A or gap B finding in either theme.
 
 ### 4.2 (`unit4/slides-4-2.html`): pass
 
-Capture: light 0 of 173 frames waited past the floor, the longest 1108 ms; dark 0 of 173 frames waited past the floor, the longest 1108 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 0 of 173 frames waited past the floor, the longest 1108 ms; dark 0 of 173 frames waited past the floor, the longest 1108 ms. Zoom matrix: light (12 cells, 3408 states).
 
 No gap A or gap B finding in either theme.
 
 ### 5.1 (`unit5/slides-5-1.html`): pass
 
-Capture: light 0 of 197 frames waited past the floor, the longest 1117 ms; dark 0 of 197 frames waited past the floor, the longest 1113 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 0 of 197 frames waited past the floor, the longest 1117 ms; dark 0 of 197 frames waited past the floor, the longest 1113 ms. Zoom matrix: light (12 cells, 4500 states).
 
 No gap A or gap B finding in either theme.
 
 ### 5.2 (`unit5/slides-5-2.html`): pass
 
-Capture: light 0 of 181 frames waited past the floor, the longest 1117 ms; dark 0 of 181 frames waited past the floor, the longest 1108 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 0 of 181 frames waited past the floor, the longest 1117 ms; dark 0 of 181 frames waited past the floor, the longest 1108 ms. Zoom matrix: light (12 cells, 4500 states).
 
 No gap A or gap B finding in either theme.
 
 ### 5.3 (`unit5/slides-5-3.html`): pass
 
-Capture: light 0 of 179 frames waited past the floor, the longest 1115 ms; dark 0 of 179 frames waited past the floor, the longest 1110 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 0 of 179 frames waited past the floor, the longest 1115 ms; dark 0 of 179 frames waited past the floor, the longest 1110 ms. Zoom matrix: light (12 cells, 4980 states).
 
 No gap A or gap B finding in either theme.
 
 ### 5.4 (`unit5/slides-5-4.html`): pass
 
-Capture: light 0 of 183 frames waited past the floor, the longest 1107 ms; dark 0 of 183 frames waited past the floor, the longest 1107 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 0 of 183 frames waited past the floor, the longest 1107 ms; dark 0 of 183 frames waited past the floor, the longest 1107 ms. Zoom matrix: light (12 cells, 4500 states).
 
 No gap A or gap B finding in either theme.
 
 ### 5.5 (`unit5/slides-5-5.html`): pass
 
-Capture: light 0 of 179 frames waited past the floor, the longest 1112 ms; dark 0 of 179 frames waited past the floor, the longest 1107 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 0 of 179 frames waited past the floor, the longest 1112 ms; dark 0 of 179 frames waited past the floor, the longest 1107 ms. Zoom matrix: light (12 cells, 3468 states).
 
 No gap A or gap B finding in either theme.
 
 ### 6.1 (`unit6/slides-6-1.html`): pass
 
-Capture: light 4 of 188 frames waited past the floor, the longest 4018 ms; dark 4 of 188 frames waited past the floor, the longest 4056 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 4 of 188 frames waited past the floor, the longest 4018 ms; dark 4 of 188 frames waited past the floor, the longest 4056 ms. Zoom matrix: light (12 cells, 3048 states).
 
 No gap A or gap B finding in either theme.
 
 ### 6.2 (`unit6/slides-6-2.html`): pass
 
-Capture: light 8 of 201 frames waited past the floor, the longest 3622 ms; dark 8 of 201 frames waited past the floor, the longest 3627 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 8 of 201 frames waited past the floor, the longest 3622 ms; dark 8 of 201 frames waited past the floor, the longest 3627 ms. Zoom matrix: light (12 cells, 3348 states).
 
 No gap A or gap B finding in either theme.
 
@@ -208,13 +235,13 @@ None.
 
 ### 6.4 (`unit6/slides-6-4.html`): pass
 
-Capture: light 1 of 175 frames waited past the floor, the longest 1706 ms; dark 1 of 175 frames waited past the floor, the longest 1664 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 1 of 175 frames waited past the floor, the longest 1706 ms; dark 1 of 175 frames waited past the floor, the longest 1664 ms. Zoom matrix: light (12 cells, 4188 states).
 
 No gap A or gap B finding in either theme.
 
 ### 6.5 (`unit6/slides-6-5.html`): 5 A
 
-Capture: light 5 of 168 frames waited past the floor, the longest 6046 ms; dark 5 of 168 frames waited past the floor, the longest 6034 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 5 of 168 frames waited past the floor, the longest 6046 ms; dark 5 of 168 frames waited past the floor, the longest 6034 ms. Zoom matrix: light (12 cells, 3612 states).
 
 Gap A (walk):
 
@@ -236,25 +263,33 @@ None.
 
 ### 6.6 (`unit6/slides-6-6.html`): pass
 
-Capture: light 5 of 176 frames waited past the floor, the longest 3641 ms; dark 5 of 176 frames waited past the floor, the longest 3625 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 5 of 176 frames waited past the floor, the longest 3641 ms; dark 5 of 176 frames waited past the floor, the longest 3625 ms. Zoom matrix: light (12 cells, 3444 states).
 
 No gap A or gap B finding in either theme.
 
 ### 7.1 (`unit7/slides-7-1.html`): pass
 
-Capture: light 2 of 179 frames waited past the floor, the longest 3054 ms; dark 2 of 179 frames waited past the floor, the longest 3069 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 2 of 179 frames waited past the floor, the longest 3054 ms; dark 2 of 179 frames waited past the floor, the longest 3069 ms. Zoom matrix: light (12 cells, 2904 states).
 
 No gap A or gap B finding in either theme.
 
-### 7.2 (`unit7/slides-7-2.html`): pass
+### 7.2 (`unit7/slides-7-2.html`): 1 B tablet/phone only
 
-Capture: light 4 of 144 frames waited past the floor, the longest 3018 ms; dark 4 of 144 frames waited past the floor, the longest 3059 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 4 of 144 frames waited past the floor, the longest 3018 ms; dark 4 of 144 frames waited past the floor, the longest 3059 ms. Zoom matrix: light (12 cells, 2496 states).
 
-No gap A or gap B finding in either theme.
+Gap B at laptop and projector sizes (these matter):
+
+None.
+
+Gap B only in tablet- or phone-size cells (low priority, waived by the teacher's rule):
+
+| slide.frame | unit | text (first words) | how far | theme | cells |
+|---|---|---|---|---|---|
+| 5.3 | unit 4 legend | steam | 3 px out of the zoomed unit (right) | light | 1024x768@1, 1024x768@1.25, 1024x768@1.5 |
 
 ### 7.3 (`unit7/slides-7-3.html`): 3 B laptop/projector
 
-Capture: light 14 of 166 frames waited past the floor, the longest 3027 ms; dark 14 of 166 frames waited past the floor, the longest 3016 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 14 of 166 frames waited past the floor, the longest 3027 ms; dark 14 of 166 frames waited past the floor, the longest 3016 ms. Zoom matrix: light (12 cells, 2664 states).
 
 Gap B at laptop and projector sizes (these matter):
 
@@ -268,21 +303,45 @@ Gap B only in tablet- or phone-size cells (low priority, waived by the teacher's
 
 None.
 
-### 7.4 (`unit7/slides-7-4.html`): pass
+### 7.4 (`unit7/slides-7-4.html`): 1 B tablet/phone only
 
-Capture: light 15 of 179 frames waited past the floor, the longest 3019 ms; dark 15 of 179 frames waited past the floor, the longest 3051 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 15 of 179 frames waited past the floor, the longest 3019 ms; dark 15 of 179 frames waited past the floor, the longest 3051 ms. Zoom matrix: light (12 cells, 2700 states).
 
-No gap A or gap B finding in either theme.
+Gap B at laptop and projector sizes (these matter):
 
-### 7.5 (`unit7/slides-7-5.html`): pass
+None.
 
-Capture: light 4 of 174 frames waited past the floor, the longest 4021 ms; dark 4 of 174 frames waited past the floor, the longest 4015 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Gap B only in tablet- or phone-size cells (low priority, waived by the teacher's rule):
+
+| slide.frame | unit | text (first words) | how far | theme | cells |
+|---|---|---|---|---|---|
+| 22.5 | unit 4 card | A lower pressure outside lets the | 2 px out of the zoomed unit (right) | light | 1024x768@1, 1024x768@1.25, 1024x768@1.5 |
+
+### 7.5 (`unit7/slides-7-5.html`): 3 B tablet/phone only
+
+Capture: light 4 of 174 frames waited past the floor, the longest 4021 ms; dark 4 of 174 frames waited past the floor, the longest 4015 ms. Zoom matrix: light (12 cells, 3108 states).
+
+Gap B at laptop and projector sizes (these matter):
+
+None.
+
+Gap B only in tablet- or phone-size cells (low priority, waived by the teacher's rule):
+
+| slide.frame | unit | text (first words) | how far | theme | cells |
+|---|---|---|---|---|---|
+| 6.7 | unit 4 caprow | V₂ = V₁ × n₂/n₁ = | 3 px out of the zoomed unit (right) | light | 1024x768@1, 1024x768@1.25, 1024x768@1.5 |
+| 13.0 | unit 3 caption | A model, slowed about 300 billion | 3 px out of the zoomed unit (right) | light | 1024x768@1, 1024x768@1.25, 1024x768@1.5 |
+| 14.4 | unit 1 card | L/mol | 3 px out of the zoomed unit (right) | light | 1024x768@1, 1024x768@1.25, 1024x768@1.5 |
+
+### 7.6 (`unit7/slides-7-6.html`): pass
+
+Capture: light 12 of 156 frames waited past the floor, the longest 4556 ms; dark 12 of 156 frames waited past the floor, the longest 4592 ms. Zoom matrix: light (12 cells, 2652 states).
 
 No gap A or gap B finding in either theme.
 
 ### 8.1 (`unit8/slides-8-1.html`): pass
 
-Capture: light 9 of 181 frames waited past the floor, the longest 1642 ms; dark 9 of 181 frames waited past the floor, the longest 1636 ms. Zoom matrix: not run (the main pass, projector 1920 x 1080, covers every re-flowed state).
+Capture: light 9 of 181 frames waited past the floor, the longest 1642 ms; dark 9 of 181 frames waited past the floor, the longest 1636 ms. Zoom matrix: light (12 cells, 2808 states).
 
 No gap A or gap B finding in either theme.
 
@@ -306,6 +365,12 @@ No gap A or gap B finding in either theme.
   (below 760 px the deck becomes a scrolling page and the zoom is off); the device scale factor (1, 1.25, 1.5) does not change the
   class. 1024 x 768 is also XGA, the size of some older projectors: if the teacher's projector is one, those three cells belong with
   the projector. `--small-screens-warn` turns every finding of a tablet or phone cell into a warning; the cells are unchanged.
+- **What the matrix adds.** Five lines in three decks, all in the three tablet cells only and all within 1 px of the 2 px tolerance:
+  7.2 slide 5 frame 3, the legend's "steam" (3 px past the legend's box); 7.4 slide 22 frame 5, a line of the last card ("A lower
+  pressure outside lets the …", 2 px); 7.5 slide 6 frame 7 (a caption row, "V₂ = V₁ × n₂/n₁ = …"), slide 13 frame 0 (the caption "A
+  model, slowed about 300 billion …") and slide 14 frame 4 (a card's "L/mol"), 3 px each. None is past the slide's edge, and none
+  would show at the projector. Every laptop and projector cell of every deck is clean, and no cell of any deck has a geometry
+  failure (0 matrix failures over 24 decks).
 - **What the checks do not see.** Gap A: a live stage counts as at rest once its tween has ended, so motion a lesson drives by time
   inside a live stage (the Unit 7 particle boxes) is never waited for; a play that a lesson runs outside `canvasSim`'s tween and
   without a `playing()` would not be seen (none was found: every long wait above is a tween). Gap B: re-flowed (text) zooms only; the
@@ -313,7 +378,8 @@ No gap A or gap B finding in either theme.
   cycles each slide's last frame and the animation slides' frames, not every frame, so it does not reach 6.3's slide 18 frame 10 or
   7.3's slide 8 frame 6; the main pass does, at projector size.
 - **Run time.** The walk waits 1.1 s a press as before, plus each play's rest: 3 to 4 minutes a theme a deck (4 decks at a time),
-  6.5 the longest. The bare-text check adds no visible time to the zoom audit (3.5 to 4.5 minutes a theme a deck, matrix off).
+  6.5 the longest. The bare-text check adds no visible time to the zoom audit (3.5 to 4.5 minutes a theme a deck, matrix off; 15 to
+  25 minutes a deck with the matrix, three or four decks at a time).
 
 ## The decks' md5 (unchanged by this branch)
 
@@ -321,24 +387,25 @@ No gap A or gap B finding in either theme.
 |---|---|---|---|
 | 1.1 | `unit1/slides-1-1.html` | 330160 | `d14ff7e50b65f6c48fafa9e6b369e2a5` |
 | 2.1 | `unit2/slides-2-1.html` | 319231 | `3e47e582a69e0e44e89ef4b2a9e762f8` |
+| 2.2 | `unit2/slides-2-2.html` | 292721 | `aecc460e5d5383ed31a5e8ee85fe8108` |
 | 3.1 | `unit3/slides-3-1.html` | 331448 | `fc71d7c28273a4482df585531946a64c` |
 | 4.1 | `unit4/slides-4-1.html` | 194646 | `ebd342f1ee0e11c47157141cf3b2a59b` |
-| 5.1 | `unit5/slides-5-1.html` | 255203 | `f5bdd830591d8d23583af5409ad4dc98` |
-| 6.1 | `unit6/slides-6-1.html` | 330837 | `be282a45170bddce53d8933fc9af9d36` |
-| 7.1 | `unit7/slides-7-1.html` | 338936 | `5cce4e8e802a15ef79aaeb615c79b0d4` |
-| 8.1 | `unit8/slides-8-1.html` | 285507 | `7ccd1888dba3ba83c9701b7324a06627` |
-| 2.2 | `unit2/slides-2-2.html` | 292721 | `aecc460e5d5383ed31a5e8ee85fe8108` |
 | 4.2 | `unit4/slides-4-2.html` | 203769 | `c3fa219a806963f9a66c3baf643153f4` |
+| 5.1 | `unit5/slides-5-1.html` | 255203 | `f5bdd830591d8d23583af5409ad4dc98` |
 | 5.2 | `unit5/slides-5-2.html` | 269268 | `6e65af0fa5ac3dd4cd087b23cb0120f8` |
-| 6.2 | `unit6/slides-6-2.html` | 375330 | `d6bab391e43f70dd5f4ff86cb0fa5896` |
-| 7.2 | `unit7/slides-7-2.html` | 326710 | `150d619dead870595509d0059b792b80` |
 | 5.3 | `unit5/slides-5-3.html` | 281102 | `44876806ce72dfde1cc9639f00d621d2` |
-| 6.3 | `unit6/slides-6-3.html` | 382980 | `5a2509cce625d89cd171bbe7ccbf23be` |
-| 7.3 | `unit7/slides-7-3.html` | 332686 | `dc327a29a4d8611327a7ff659e15eb22` |
 | 5.4 | `unit5/slides-5-4.html` | 272338 | `adb1eab7fade3e6f2f0b30fe42d89e43` |
-| 6.4 | `unit6/slides-6-4.html` | 357618 | `6304c51deec914c3d57f4e020f518264` |
-| 7.4 | `unit7/slides-7-4.html` | 337862 | `9acd0f50167c1a662c060628022ab23a` |
 | 5.5 | `unit5/slides-5-5.html` | 284502 | `4c00c2f2362c353084281678d3145498` |
+| 6.1 | `unit6/slides-6-1.html` | 330837 | `be282a45170bddce53d8933fc9af9d36` |
+| 6.2 | `unit6/slides-6-2.html` | 375330 | `d6bab391e43f70dd5f4ff86cb0fa5896` |
+| 6.3 | `unit6/slides-6-3.html` | 382980 | `5a2509cce625d89cd171bbe7ccbf23be` |
+| 6.4 | `unit6/slides-6-4.html` | 357618 | `6304c51deec914c3d57f4e020f518264` |
 | 6.5 | `unit6/slides-6-5.html` | 357421 | `c447f0ac53818b335719ec7ec65df645` |
-| 7.5 | `unit7/slides-7-5.html` | 348982 | `e9fea0b8700cb8a59d2344d22d318b84` |
 | 6.6 | `unit6/slides-6-6.html` | 426446 | `0b10674de0ee21a70fd5026821398223` |
+| 7.1 | `unit7/slides-7-1.html` | 338936 | `5cce4e8e802a15ef79aaeb615c79b0d4` |
+| 7.2 | `unit7/slides-7-2.html` | 326710 | `150d619dead870595509d0059b792b80` |
+| 7.3 | `unit7/slides-7-3.html` | 332686 | `dc327a29a4d8611327a7ff659e15eb22` |
+| 7.4 | `unit7/slides-7-4.html` | 337862 | `9acd0f50167c1a662c060628022ab23a` |
+| 7.5 | `unit7/slides-7-5.html` | 348982 | `e9fea0b8700cb8a59d2344d22d318b84` |
+| 7.6 | `unit7/slides-7-6.html` | 338565 | `c0ae62169b880bb80a89c7ba9aa79f77` |
+| 8.1 | `unit8/slides-8-1.html` | 285507 | `7ccd1888dba3ba83c9701b7324a06627` |
