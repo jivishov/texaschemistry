@@ -198,6 +198,10 @@ Lessons of review 01 (fix round 01a):
   (`#stage .slide …:has(sup)`, above the slides' own line heights; one-line table cells and the exit ticket's one-line starters keep
   theirs, and a word bank is excluded so its chips do not grow); a word-bank chip that holds a superscript raises it .3em and has 9 px
   above it, 7 px below a subscript. Check with the review's DOM scan (`workshop/artifacts/01-review/textscan.js`): 0 hits.
+- **A scene drawn in a box must fit inside the box, not only the room** (review 01a, R6, fix round 01b): the water box is drawn 4 px inside
+  the room with a 3 px border, so `roomFits` now also asks every sphere of every frame drawn in water, and of every move into one, the H's
+  path included, to stand 8 px or more inside the box's inner edge (`boxMargin`); a column in water keeps 15 px from the room's side,
+  the particles stand 8 px above the box's floor, and Ba²⁺ stands on it. `chem.js` asserts it on every placed frame (narrowest 9.5 px).
 
 ## The teacher's screen rule
 

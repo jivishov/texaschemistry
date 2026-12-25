@@ -1558,7 +1558,7 @@ function buildTransfer(g,S,R,zoneTop,cx){const X=S.X,sc=S.sc;
   const dE=uni(ext(X.D),ext(X.CB)),aE=uni(ext(X.A),ext(X.CA));
   const wet0=sc!=='gas'&&sc!=='gasSum',rowsOf=ks=>Math.max(...ks.map(k=>{const t=tagsOf(k);return Math.max(t.L.length,t.R.length)}));
   const fitsRows=n=>{const t=Math.min(boxOf(place(X.D,0,0,null,'x')).y0,boxOf(place(X.A,0,0,null,'x')).y0,boxOf(place(X.CB,0,0,null,'x')).y0,boxOf(place(X.CA,0,0,null,'x')).y0),
-    b=Math.max(boxOf(place(X.D,0,0,null,'x')).y1,boxOf(place(X.A,0,0,null,'x')).y1,boxOf(place(X.CB,0,0,null,'x')).y1,boxOf(place(X.CA,0,0,null,'x')).y1);return b-t+(wet0?71+(n-1)*LH:55+(n-1)*LH)+(wet0?9:0)<=R.y1-zoneTop};
+    b=Math.max(boxOf(place(X.D,0,0,null,'x')).y1,boxOf(place(X.A,0,0,null,'x')).y1,boxOf(place(X.CB,0,0,null,'x')).y1,boxOf(place(X.CA,0,0,null,'x')).y1);return b-t+(wet0?76+(n-1)*LH:55+(n-1)*LH)+(wet0?9:0)<=R.y1-zoneTop};
   S.layoutKeys=/^side/.test(R.mode)?[S.keys[0]]:S.keys.includes('roles')&&!fitsRows(rowsOf(S.keys))?S.keys.filter(k=>k!=='roles'):S.keys;
   let tagW={L:0,R:0},nl=0;S.layoutKeys.forEach(k=>{const t=tagsOf(k);tagW.L=Math.max(tagW.L,...t.L.map(l=>tagLineW(g,l)));tagW.R=Math.max(tagW.R,...t.R.map(l=>tagLineW(g,l)));nl=Math.max(nl,t.L.length,t.R.length)});
   const WPAD=wet0?4+BOXIN+BOXM:0,dc=(dE.x0+dE.x1)/2,ac=(aE.x0+aE.x1)/2,colL=Math.max(dE.x1-dE.x0+2*WPAD,tagW.L)/2,colR=Math.max(aE.x1-aE.x0+2*WPAD,tagW.R)/2;
@@ -1566,8 +1566,10 @@ function buildTransfer(g,S,R,zoneTop,cx){const X=S.X,sc=S.sc;
   /* vertical: the tag lines end at the room's bottom (ww keeps the chip's row under them), so the picture fills its room; the slack
      stands between the equation and the particles, where the H⁺'s arc and the charge badges go */
   const top=Math.min(dE.y0,aE.y0),bot=Math.max(dE.y1,aE.y1),wet=sc!=='gas'&&sc!=='gasSum';
-  let yc=wet?R.y1-71-(nl-1)*LH-bot:R.y1-55-(nl-1)*LH-bot;if(yc+top<zoneTop+(wet?BOXIN+BOXM-2:0))yc=zoneTop+(wet?BOXIN+BOXM-2:0)-top;
-  if(wet){S.waterBox={x0:R.x0+4,x1:R.x1-4,y0:zoneTop-2,y1:yc+bot+BOXIN+BOXM};S.tagY=S.waterBox.y1+30}
+  /* the water box: 4 px inside the room's sides, its top 2 px over the particles' zone (7 px in a bracket scene, where the lower bracket
+     ends 14 px over the zone), its floor 8 px under the lowest sphere past its 3 px border; the tag rows 35 px under it (review 01a, R6) */
+  const by0=zoneTop-(S.br?7:2);let yc=wet?R.y1-76-(nl-1)*LH-bot:R.y1-55-(nl-1)*LH-bot;if(yc+top<(wet?by0+BOXIN+BOXM:zoneTop))yc=(wet?by0+BOXIN+BOXM:zoneTop)-top;
+  if(wet){S.waterBox={x0:R.x0+4,x1:R.x1-4,y0:by0,y1:yc+bot+BOXIN+BOXM};S.tagY=S.waterBox.y1+35}
   const hOf=F=>F.atoms.find(a=>a.id==='h');
   /* the frames with the two columns d apart (symmetric about the room's centre), the moving H's arcs (their lift the least, in 10 px
      steps, that clears every sphere the H is not bonded to by 8 px at every sample) */
