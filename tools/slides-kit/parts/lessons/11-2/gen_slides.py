@@ -63,6 +63,26 @@ def naz_nb(t):
 # (11.2) a nuclide's name never breaks at its hyphen: "americium-241", "technetium-99m" (B2: names held whole)
 def name_span(t):
     return re.sub(r'(?<![\w-])([A-Za-z]+-\d+m?)(?![\w-])', r'<span class="nw">\1</span>', t)
+# (01a, F1) a stacked symbol or a nuclear equation stays on the line of the punctuation after it: the symbol (or the equation) and its
+# comma, full stop or question mark in one no-wrap span (an inline-flex symbol otherwise lets the line break before the comma); an
+# equation's mark joins its right-hand half
+def hold_punct(h):
+    out, i = [], 0
+    for m in re.finditer(r'<span class="(?:isn|eqn)"', h):
+        if m.start() < i: continue
+        d, j = 0, m.start()
+        for t in re.finditer(r'<span\b[^>]*>|</span>', h[m.start():]):
+            d += 1 if t.group(0).startswith('<span') else -1
+            if d == 0: j = m.start() + t.end(); break
+        if j < len(h) and h[j] in ',.;:?!' and 'eqn' in m.group(0):
+            # an equation keeps its break after the arrow: the mark goes inside its right-hand no-wrap half
+            assert h[j - 14:j] == '</span></span>', h[m.start():j]
+            out.append(h[i:j - 14] + h[j] + '</span></span>'); i = j + 1
+        elif j < len(h) and h[j] in ',.;:?!':
+            out.append(h[i:m.start()] + '<span class="nw">' + h[m.start():j + 1] + '</span>'); i = j + 1
+        else:
+            out.append(h[i:j]); i = j
+    return ''.join(out) + h[i:]
 def nb_html(h):
     out, skip = [], 0
     for part in re.split(r'(<[^>]+>)', h):
@@ -83,7 +103,7 @@ def eqline(s):
     return ' '.join(f'<span class="nw">{p}{" =" if k < len(parts) - 1 else ""}</span>'.replace('\x01', ' = ') for k, p in enumerate(parts))
 def slide(sid, cls, title, sec, ref, body, notes, fr):
     per = '1' if int(sid[1:]) <= 12 else '2'
-    body = gapkeep(nb_html(body))
+    body = hold_punct(gapkeep(nb_html(body)))
     NOTES_ALL.setdefault(sid, []).append(notes)
     BODY[sid] = body; TITLE[sid] = title
     return f'''<section class="slide {cls}" id="{sid}" data-period="{per}" data-title="{title}" data-sec="{sec}" data-ref="{ref}">
@@ -643,7 +663,9 @@ STEPS3 = ['Alpha decays: the drop in mass number ÷ 4.','Each alpha decay takes 
 YD = [(f'1. Uranium-235, {isn(235,92,"U")}, ends as lead-207, {isn(207,82,"Pb")}. How many beta decays?', '(235 − 207) ÷ 4 = 7 alpha. 92 − 14 = 78. So 4 beta decays.'),
       ('2. A series runs from A = 228 to A = 208. How many alpha decays?', '(228 − 208) ÷ 4 = 5. Only alpha decays change A.'),
       (f'3. Radon-222, {isn(222,86,"Rn")}, ends as lead-206. How many alpha and beta decays?', '(222 − 206) ÷ 4 = 4 alpha. 86 − 8 = 78. So 4 beta.')]
-ydr = '\n'.join(f'        <tr><td><span class="yq">{q}</span><span class="yfa"><span class="yf" id="s18-f{k+1}">{GAP} alpha, {GAP} beta</span><span class="slot ya" data-b="s18-a{k+1}" data-label="answer {k+1}">{a}</span></span></td></tr>' for k, (q, a) in enumerate(YD))
+# (01a, F2) row 2 asks only for the alpha decays: its frame is "____ alpha"
+YF = [f'{GAP} alpha, {GAP} beta', f'{GAP} alpha', f'{GAP} alpha, {GAP} beta']
+ydr = '\n'.join(f'        <tr><td><span class="yq">{q}</span><span class="yfa"><span class="yf" id="s18-f{k+1}">{f}</span><span class="slot ya" data-b="s18-a{k+1}" data-label="answer {k+1}">{a}</span></span></td></tr>' for k, ((q, a), f) in enumerate(zip(YD, YF)))
 S.append(slide('s18','t-example w58','Counting the steps: I do, we do, you do','Practice','Reading §11.2.4',f'''    <div class="leftcol" id="s18-lc"><div class="stack">
       {sim('s18-sim','series','The chart of the uranium-238 series from uranium-238 to lead-206, 8 gold alpha steps and 6 blue beta steps, with rings and labels on its two ends: uranium-238, A 238, Z 92, and lead-206, A 206, Z 82.')}
     </div></div>
