@@ -1,11 +1,43 @@
-# Unit 11 deck 11.2: handoff (brief 01, part A written; part B and the last step complete it)
+# Unit 11 deck 11.2: handoff (brief 01; the last step adds the blueprint form and the final suite numbers)
 
-**Deck (as planned; the deck step builds it).** `unit11/slides-11-2.html`, Lesson 11.2 Alpha, beta and gamma decay (TEKS C.14(A)): 25 slides
-in two periods (period 1 = slides 1 to 12, 43.25 min; period 2 = slides 13 to 25, 45.75 min), 9 checks and 3 Predict-now questions on
-slide 4, as `workshop/plan/11-2.md` revision 2 section 5 lists them (the checks' slides and answer letters come with part B). Built by `python3 build.py 11 2` from `parts/shared/` and `parts/lessons/11-2/` (markers `01-head-112`, `css-112`,
-`02-runtime`, `02b-shared`, `sims-112`, `slides-112`). The registry entry is in place with `built: false` until the deck step. 11.2 is the
-second rebuilt Unit 11 deck: it keeps 11.1's color code (`docs/handoff-11-1.md`) and adds the alpha particle and gamma (below). The
-deck facts table, the timers, the checks and the final suite numbers come with part B and the last step.
+**Deck.** `unit11/slides-11-2.html`, Lesson 11.2 Alpha, beta and gamma decay (TEKS C.14(A)): 25 slides, 171 frames, in two periods
+(period 1 = slides 1 to 12, 43.25 min; period 2 = slides 13 to 25, 45.75 min), 9 checks and 3 Predict-now questions on slide 4, as
+`workshop/plan/11-2.md` revision 2 section 5 lists them. Built by `python3 build.py 11 2` from `parts/shared/` and `parts/lessons/11-2/`
+(markers `01-head-112`, `css-112`, `02-runtime`, `02b-shared`, `sims-112`, `slides-112`); registry `built: true`, `checks: 9`, `mentions`
+from `mentions.json` (59). Generator `gen_slides.py` → `slides.html` (it also writes `budget.json` and `mentions.json`); audits `chem.js`
+(with `facts.js`) and `zoomchecks.js`. 11.2 is the second rebuilt Unit 11 deck: it keeps 11.1's color code (`docs/handoff-11-1.md`)
+and adds the alpha particle and gamma (below).
+
+| Slide | Title | Template | Footer reference | Min | Frames | Check |
+|---|---|---|---|---|---|---|
+| 1 | Alpha, beta and gamma decay | `t-cover` | Reading §11.2 | 0.5 | 1 | |
+| 2 | A smoke detector | `t-hook` | Reading §11.2 (smoke detector) | 2.25 | 5 | |
+| 3 | Three beams | `t-launch` | Reading §11.2 opener | 3.25 | 6 | |
+| 4 | Predict now | `t-routine pn` | Reading §11.2 Before you read | 2 | 3 | ag1, ag3, ag5: B, A, B |
+| 5 | Targets and words | `t-words` | Reading §11.2 Vocabulary | 3.5 | 5 | |
+| 6 | Three beams | `t-concept wide` | Reading §11.2.1 | 4 | 8 | u112-r1, B |
+| 7 | What each one is | `t-concept wide` | Reading §11.2.1 | 3 | 6 | |
+| 8 | What stops each kind | `t-concept wide` | Reading §11.2.1 | 5.5 | 10 | u112-r2, C |
+| 9 | Danger inside the body | `t-concept wide` | Reading §11.2.1 | 4.25 | 8 | u112-r3, A |
+| 10 | Balancing a nuclear equation | `t-concept wide` | Reading §11.2.2 | 5.75 | 13 | u112-r4, C (one row) |
+| 11 | Alpha decay at home | `t-concept wide` | Reading §11.2.2 | 5.5 | 12 | u112-r5, B |
+| 12 | One picture: three kinds of radiation | `t-summary tfill` | Reading §11.2 Review | 3.75 | 8 | |
+| 13 | Warm-up | `t-turn two` | Reading §11.2.1 to §11.2.2 | 2.5 | 5 | |
+| 14 | Beta decay | `t-concept wide` | Reading §11.2.3 | 4.25 | 9 | u112-r6, A |
+| 15 | Writing beta equations | `t-concept wide` (no picture) | Reading §11.2.3 | 4 | 10 | u112-r7, C |
+| 16 | Gamma emission | `t-concept wide` | Reading §11.2.3 | 4.5 | 8 | u112-r8, B |
+| 17 | A chain of decays | `t-concept wide` | Reading §11.2.4 | 5.75 | 12 | u112-r10, C |
+| 18 | Counting the steps: I do, we do, you do | `t-example w58` | Reading §11.2.4 | 7 | 12 | |
+| 19 | Checkpoint routine | `t-routine` | Objectives 11.2.1 to 11.2.4 | 1 | 1 | |
+| 20 to 22 | Checkpoint 1, 2, 3 | `t-routine` | Objective 11.2.1, 11.2.2, 11.2.4 | 3.25 each | 6 each | |
+| 23 | Predictions and exit ticket | `t-routine t-exit` | Objectives 11.2.1 to 11.2.4 | 5.5 | 9 | |
+| 24 | Rate your learning | `t-routine` | All objectives | 1 | 1 | |
+| 25 | Next | `t-summary tnext` | Missions 11.2 | 0.5 | 1 | |
+
+**Checks and letters**: slides 6, 8, 9, 10, 11 → B, C, A, C, B; slides 14, 15, 16, 17 → A, C, B, C (A 2, B 3, C 4; no letter twice in a
+row); Predict now B, A, B. Each check stands alone (no picture, no band), its subject in its stem; the answer frame keeps the options
+with the marked one and the reason line, the question stepping back; options stacked except slide 10 (one row). **Timers**: slide 3 60 s;
+slide 12 90 s; slide 13 90 s; slide 18 240 s; slides 20 to 22 30, 60 and 90 s; slide 23 180 s.
 
 ## The teacher's screen rule (for every Unit 11 deck)
 
@@ -74,7 +106,7 @@ the hook (slide 2: two lines and the model caption, 1440 × 429); the launch (sl
 (one caption row and the model caption, 1440 × 549: slides 6, 8, 11) or b21 (two caption rows, 1440 × 487: slides 7, 9, 10, 14, 16, 17,
 whose longest captions take two rows); slide 12's summary column (808 × 567); slide 18's example column, 58 : 42, the data line under both
 columns (803 × 608). Every drawing computes its layout from its room.
-`DECK=<bench> OUT=<folder> node parts/lessons/11-2/scratch-check.js`: 395 assertions (brief A2: floors, margins, crops, rooms, captions,
+`DECK=<bench> OUT=<folder> node parts/lessons/11-2/scratch-check.js`: 429 assertions (brief A2 and review 01's P1 and P2: floors, margins, crops, rooms, captions,
 bounds; the meta() facts and the physical sense of every stage in every room; the page's CHART byte for byte, SERIES, PASS, SHIELDS, the
 element names; the counts; contrast in both themes; reduced-motion end states; every move under the paused test clock). The bench suite:
 `python3 suite.py 11 2 --deck <bench> --only walk,back,fonts,layout,extras,zoom --theme light --strict-gaps --small-screens-warn`;
@@ -89,9 +121,9 @@ element names; the counts; contrast in both themes; reduced-motion end states; e
 | shields (4) | none, paper, aluminum, lead | each 0.7 s drop (the sheet's lower edge descends from the rail), then 0.5 s while the tracks it stops draw back to it | 8, 12 |
 | body (3) | skin, house, lung | none | 9 |
 | decay (6) | alpha/before, alpha/after, beta/before, beta/after, gamma/before, gamma/after | alpha/after 1.2 s (0.55 s gathering, 0.65 s leaving); beta/after the ring at the press, 0.7 s then 1.2 s; gamma/after 1.2 s | 10, 14, 16 |
-| series (7) | start, step1, step2, path, radon, alphaonly, ends | step1, step2 0.7 s (the arrow draws); path 1.2 s view change then 3.0 s steps; alphaonly 1.2 s | 17, 18 |
+| series (7) | start, step1, step2, path, radon, alphaonly, ends | step1, step2 0.7 s (the arrow draws); path 1.2 s view change (E7) then 3.0 s steps (E5); alphaonly 1.2 s | 17, 18 |
 
-## Known limitations and deviations (part A)
+## Known limitations and deviations
 
 - **The shields' track counts** follow plan sections 2 and 4 (5 tracks a lane, round(5 × share): alpha 0 after paper; beta 4 after paper,
   0 after aluminum; gamma 5, 5 and 2 after lead). Brief A2's "round(10 × share)" would need 10 tracks a lane, against its own A1 ("5 tracks
@@ -103,5 +135,55 @@ element names; the counts; contrast in both themes; reduced-motion end states; e
   3's object line says "lead, several inches".
 - **The field's `on`**: the three tracks grow out of the one beam as the plates charge (their bends grow from zero), so the move starts from
   `off`'s drawn beam (brief A1's rule), rather than three new tracks growing from the slit.
-- **bounds()** is each drawing's own content rect; the drawings spread across their rooms (the label columns of the series end at the room's
-  right margin), so the bench walk's emptiness is 26% at most with the gate off.
+- **bounds()** is each drawing's own content rect. The series' close view (slide 17's first frames) is the narrowest drawing: 33% of the
+  slide body empty in the walk (the gate is one third, 0.326 measured): a wider room for it would need the 44 px labels larger.
+- **The series' labels** (review 01, P1): the plot about a third in from the left; each label within about 150 px of what it labels, on its
+  own side: the alpha-only labels, "the band" and lead-206 (two columns from the plot's left edge, so its label stands left) left of the
+  N numbers, level with no number; uranium-238, radon-222 and the step labels right of the plot; the tallies and the key at the right. A
+  pointer never enters a cell: it ends at its own ring, or 4 px before the first cell on its way (then it points along the target's row).
+  The full view numbers N every 10 (ticks every 5; the plan: every 5) so that the left labels stand level with no number. Bench
+  assertions: each label's distance and side, each pointer against the plot's cell rectangles (0 crossed).
+- **The shields' caption** names thin aluminum and lead only from `aluminum` on ("A sketch. Amounts are not measured." on `none` and
+  `paper`): the plan's caption on every stage would show "aluminum" before slide 8's check answers it (plan section 10 item 2).
+- **Captions that need two lines** break between their sentences (each sentence an inline block; review 01, P2): slide 12's column reads
+  "A sketch: thin aluminum, inches of lead." / "Amounts are not measured."; a bench assertion: no caption line of two words or fewer.
+
+## The data and its sources
+
+Everything the slides and the drawings print comes from `unit11/lesson-11-2.html` (read by `facts.js` in place, never copied by hand):
+`U2.NUCDATA.CHART` (line 2349, the IAEA chart of nuclides, data file 2023-10-18) and `U2.E3`'s element table (line 1856) in `sims-112`,
+byte for byte; `SERIES` (lines 2940 to 2943; thorium-234 24.1 days), `PASS` and `SHIELDS` (lines 3120, 3121), `RAYS`, `PARENTS`;
+`window.LIVE` (the item bank u112-r1 to u112-r12, the anticipation guide, the worked examples we1 to we12, the glossary, the missions).
+Computed in code from those: every A, Z and N, every sum, the series' 14 steps (8 alpha, 6 beta), radon-222's place, the alpha-only end,
+the counts from the two ends, the shields' tracks (round(5 × share)). The page's own sources: OpenStax Chemistry 2e 21.2 and 21.3; the IAEA
+LiveChart; the EPA and the NRC; the National Cancer Institute (cover notes).
+
+## Layout lessons
+
+- A wide slide's band holds two caption rows (b21) where any caption of the slide needs two lines; the picture's room never changes on the
+  slide. Captions in a b21 band balance their two lines (`text-wrap: balance`).
+- A nuclide's name never breaks at its hyphen (`name_span` in `gen_slides.py`); a nuclear equation breaks, if at all, only after its
+  arrow (`eqn`); a symbol is 11.1's stacked `.isn`, its spoken label the page's ("e, mass number 0, atomic number -1").
+- Card text, rule lines, steps, write frames and rating lines balance their lines, so no last line is one word.
+- Short footer section labels ("Radiation", "Equations", "Series"), so a long cue to the next slide never wraps the footer.
+- A table over a wide slide's picture zooms row by row when its card is no zoom unit (`data-zoom="none"`); a model caption under 30
+  characters is read at 34 px and is no zoom unit of its own (it would fill a quarter of the screen).
+- The checks' answer frames and slide 23's samples keep every frame at 35 words of prose or fewer: the "I can" lines, slide 14's option
+  A, slide 21's prompt and slide 11's On your own were tightened (the report lists every cut).
+
+## What 11.3 and 11.4 reuse
+
+- `css-112`'s seven tokens, the legend's eight entries and their swatches, the icon classes (`.f-gam`, `.k-gam`, `.k-alpha`).
+- From `sims-112`: `iso()` (a stacked symbol on the canvas), `wave()` (a gamma packet), `alphaP()` (the alpha particle), `stepArrow()`,
+  the series' `view()` (cells eased between two windows), the pointer rule (`enterAt`, a leader that never enters a cell), the
+  stage-dependent caption (`captions()` with sentence blocks).
+- From `gen_slides.py`: `eqn()`, `name_span()`, `caps2()`; from `chem.js`: the equation and working checks (every printed sum
+  recomputed), the leak table (what no frame may show before a check's answer or a prediction's outcome).
+- 11.3 draws half-lives as numbers the page prints; 11.4 draws fission in `--fis`.
+
+## For the kit's owner
+
+- `extras` cannot run on a scratch deck from the registry (its `extras_cfg` names deck ids): it runs by hand with `EXTRAS_CFG` (11.1's
+  note, unchanged).
+- No audit was changed. A lesson audit that reads a host's drawn boxes right after `Deck.go` should first call the host's `resize()` and
+  `redraw()`: a host whose room changed since its last draw (slide 12's column) still holds the boxes of its earlier size.

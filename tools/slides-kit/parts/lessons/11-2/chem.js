@@ -230,7 +230,7 @@ const sents=t=>nb(t).split(/(?<=[.?!])\s+(?=[A-Z0-9√(−])/).filter(Boolean);
   ok('every slide has its notes aside',NT.every(n=>n.aside.length>40));
 
   /* 10. ids, titles, templates, references, periods and minutes against plan section 5 */
-  const PLAN=[['Alpha, beta and gamma decay','t-cover','Reading §11.2'],['A smoke detector','t-hook','Reading §11.2 (a smoke detector at home)'],['Three beams','t-launch','Reading §11.2 opener'],
+  const PLAN=[['Alpha, beta and gamma decay','t-cover','Reading §11.2'],['A smoke detector','t-hook','Reading §11.2 (smoke detector)'],['Three beams','t-launch','Reading §11.2 opener'],
     ['Predict now','t-routine','Reading §11.2 Before you read'],['Targets and words','t-words','Reading §11.2 Vocabulary'],['Three beams','t-concept wide','Reading §11.2.1'],['What each one is','t-concept wide','Reading §11.2.1'],
     ['What stops each kind','t-concept wide','Reading §11.2.1'],['Danger inside the body','t-concept wide','Reading §11.2.1'],['Balancing a nuclear equation','t-concept wide','Reading §11.2.2'],
     ['Alpha decay at home','t-concept wide','Reading §11.2.2'],['One picture: three kinds of radiation','t-summary tfill','Reading §11.2 Review'],['Warm-up','t-turn two','Reading §11.2.1 to §11.2.2'],
