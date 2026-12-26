@@ -1836,7 +1836,7 @@ D.sim('account',function(host){
    ("heat"); out of the engine an --ink arrow "work: moves the car", a --heat arrow "heat to the cooler air: must leave" and a thinner
    --heat arrow "friction and waste"; the --ink chip "engine's own losses: about 68 to 72%" (U.S. Department of Energy) in two lines
    under "friction and waste", with the loss arrows it names (review 01 finding 5); the caption "not to scale" (the widths are schematic; no other percentage is drawn). better (900 ms): the "friction and
-   waste" arrow fades to a hairline, the "must leave" arrow stays, the caption "less waste, never zero". */
+   waste" arrow thins to a 3 px line (at 75% opacity: 3.55 : 1 on the panel light, 4.63 : 1 dark; step 02, was 35%, under 3 : 1), the "must leave" arrow stays, the caption "less waste, never zero". */
 const EN_ST=['still','run','better'];
 const EN_P={still:{run:0,waste:1},run:{run:1,waste:1},better:{run:1,waste:0}};
 const EN_CAP={run:['not to scale'],better:['less waste, never zero','not to scale']};
@@ -1883,7 +1883,7 @@ D.sim('engine',function(host){
       arrow(g,'heat',F.x+F.w+4,hy,E.x-4,hy,100,{st,name:'heat into the engine'});lab(g,EN_L.heat,(F.x+F.w+E.x)/2,hy-50-44);
       arrow(g,'ink',L.wx,L.yw,L.wx,R.y0+20,40,{st,name:'work'});lab(g,EN_L.work,L.wx+44,R.y0+64,{align:'left'});
       arrow(g,'heat',L.ex,L.yl,L.tip,L.yl,46,{st,name:'must leave'});lab(g,'heat to the cooler air:',L.ex+36,L.yl+62,{align:'left'});lab(g,'must leave',L.ex+36,L.yl+102,{align:'left'});
-      alpha(g,.35+.65*p.waste,()=>arrow(g,'heat',L.ex,L.yx,L.tip,L.yx,ww,{st,name:'friction and waste'}));
+      alpha(g,.75+.25*p.waste,()=>arrow(g,'heat',L.ex,L.yx,L.tip,L.yx,ww,{st,name:'friction and waste'}));
       lab(g,EN_L.waste,L.ex+36,L.yx+52,{align:'left'});
       lossChip(g,L)});
     const caps=p.run>=.5?(p.waste<.5?EN_CAP.better:EN_CAP.run):[];if(caps.includes('not to scale'))cap(g,'not to scale',R.x1-8,L.chipY,{align:'right'});

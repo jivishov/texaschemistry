@@ -1,7 +1,77 @@
-# Unit 10 deck 10.1: handoff
+# Unit 10 deck 10.1: handoff (brief 01: parts A and B; fix round 01a; step 02: the blueprint lines, the dark theme, the final suites)
 
-Step 01 writes the color-code section below and the screen rule; the rest of this handoff (deck facts, timers, animations and stages,
-the bench, limitations, blueprint form, in 7.4's headings) comes in step 02.
+**State.** `unit10/slides-10-1.html`, md5 **0e04cb755f7a4dedd30301146018ff95** (320,852 bytes, 2,748 lines), built by `python3 build.py 10 1`.
+The teacher accepted the deck at the gate (2026-12-26) as md5 b058b7a4248400f51cbd54be1e16a9c3 (320,759 bytes). Step 02 changed one
+number in `parts/lessons/10-1/sims.html`: the end opacity of the engine's "friction and waste" arrow on slide 16 (below, "Layout
+lessons", item 6), a contrast fault found by eye in the dark-theme check. No word, frame, timer or minute changed. The final suite
+(`suite.py 10 1 --theme both --matrix --strict-gaps --small-screens-warn`) passes on this md5 ("Final suites", below).
+
+## Deck facts
+
+`unit10/slides-10-1.html`, Lesson 10.1 Energy, heat and the four laws (TEKS C.13(A)): 26 slides, 171 frames, two periods (period 1 =
+slides 1 to 13, 42.0 min; period 2 = slides 14 to 26, 42.25 min), 11 checks (slides 6 to 12, 15, 16, 17 and 19; answer letters B, C, A,
+C, A, B, C, A, B, A, C) and 3 Predict-now questions on slide 4 (B, C, A; their answers on slide 24). Built from `parts/shared/` and
+`parts/lessons/10-1/` (markers `01-head-101`, `css-101`, `02-runtime`, `02b-shared`, `sims-101`, `slides-101`; `gen_slides.py` writes
+`slides.html` and `budget.json`); audited by `python3 suite.py 10 1 --strict-gaps --small-screens-warn` (with `--matrix --theme both`
+once per workshop). 10.1 is the first rebuilt Unit 10 deck: it sets the Unit 10 color code (below) and uses the cross-check form
+`unit6` with no audit change. No older deck existed at the path, so nothing was moved to `unit10/old-slides/`. There is no reading file:
+the lesson text is `unit10/lesson-10-1.html`.
+
+| Slide | Title | Template | Footer | Min | Frames | Check | Animation (host) |
+|---|---|---|---|---|---|---|---|
+| 1 | Energy, heat and the four laws | t-cover | Reading §10.1 | 0.5 | 1 | | |
+| 2 | A hot pan and iced tea | t-hook | Reading §10.1.4 (everyday examples) | 2.25 | 6 | | counter (`s02-sim`) |
+| 3 | A cool house on a 100 °F day | t-launch | Reading §10.1 opener | 3.5 | 9 (60 s) | | house (`s03-sim`) |
+| 4 | Predict now | t-routine pn | Reading §10.1 Before you read | 2 | 3 | B, C, A (pick) | |
+| 5 | Targets and words | t-words | Reading §10.1 Vocabulary | 2.75 | 4 | | |
+| 6 | A mug and a bathtub | t-concept wide | Reading §10.1.1 | 3.5 | 7 | B | tubmug (`s06-sim`) |
+| 7 | Two blocks in contact | t-concept wide | Reading §10.1.1 | 4 | 8 | C | blocks (`s07-sim`) |
+| 8 | System and surroundings | t-concept wide | Reading §10.1.1 | 3.5 | 7 | A | cup (`s08-sim`) |
+| 9 | Joules and Calories | t-concept wide | Reading §10.1.1 | 4.25 | 9 | C (one row) | wrapper (`s09-sim`) |
+| 10 | Thermal equilibrium: the zeroth law | t-concept wide | Reading §10.1.2 | 6 | 12 | A | blocks (`s10-sim`) |
+| 11 | The first law: a car's fuel | t-concept wide | Reading §10.1.3 | 4 | 8 | B | account (`s11-sim`) |
+| 12 | Every joule accounted for | t-concept wide | Reading §10.1.3 | 3.25 | 8 | C | account (`s12-sim`) |
+| 13 | One picture: heat flows from hot to cold, and energy is kept | t-summary tfill | Reading §10.1 Review | 2.5 | 8 | | blocks (`s13-sim`) |
+| 14 | Warm-up | t-turn two | Reading §10.1.1 to §10.1.3 | 2.5 | 5 (90 s) | | |
+| 15 | Heat flows downhill: the second law | t-concept wide | Reading §10.1.4 | 3.5 | 7 | A | house (`s15-sim`) |
+| 16 | No engine turns all its heat into work | t-concept wide | Reading §10.1.4 | 4 | 8 | B (one row) | engine (`s16-sim`) |
+| 17 | The air conditioner's account | t-concept wide | Reading §10.1.4 | 3.25 | 6 | A | house (`s17-sim`) |
+| 18 | The air conditioner's account: I do, we do, you do | t-example (58 : 42) | Reading §10.1.4 | 7.25 | 11 (240 s) | | house (`s18-sim`) |
+| 19 | No one reaches absolute zero: the third law | t-concept wide | Reading §10.1.4 | 4 | 8 | C | ladder (`s19-sim`) |
+| 20 | Checkpoint routine | t-routine | Objectives 10.1.2 to 10.1.4 | 1 | 6 | | |
+| 21 to 23 | Checkpoint 1, 2, 3 | t-routine | Objective 10.1.2, 10.1.3, 10.1.4 | 3.25 each | 6 each (30, 60, 90 s) | | |
+| 24 | Predictions and exit ticket | t-routine t-exit | Objectives 10.1.1 to 10.1.4 | 5.5 | 6 (180 s) | answers B, C, A | |
+| 25 | Rate your learning | t-routine | All objectives | 1 | 5 | | |
+| 26 | Next | t-summary tnext | Missions 10.1 | 0.5 | 1 | | |
+
+- **Timers** (thirteen; `chem.js` checks each against its frame's minutes): s3f7 60 s (the launch's starter "I think the air
+  conditioner can push heat out because ____." and its bank), s14f1 90 s (the warm-up, the start of period 2), s18f9 240 s ("you do,
+  4 min"), s21 to s23 f1, f2, f3 30, 60 and 90 s each (think, talk, write), s24f3 180 s ("exit ticket, 3 min"). Frames are 0-based, as
+  `gen_slides.py` counts them.
+- **Checks**: 7.4's `check()`; each stem and option cut so a check frame holds 35 words or fewer, every option's feedback and every
+  answer's reason as the page's bank prints them; the cut stems and options are in the frames' notes. Options stacked on slides 4, 6, 7,
+  8, 10, 11, 12, 15, 17 and 19; one row on slides 9 and 16; no 2 + 1 (layout audit: 28 visible option lists, 21 stacked, 7 in a row).
+- **Rate slide** (25): the four review lines "Review: slides 6 to 9", "slide 10", "slides 11 and 12", "slides 15 to 19", the same sets as
+  the blueprint's Slides cells.
+
+## Animations and their 49 stages
+
+`parts/lessons/10-1/sims.html`: nine animations on `Deck.canvasSim`, 49 stages, placed on 15 hosts. None is live; every stage is a
+scripted drawing whose parameters tween with the runtime's ease (700 ms, 900 ms for `counter` later and `engine` better) and end at
+rest. Four stages play longer and open at rest on their own frame, playing on the next press: `blocks` flow (3.0 s), probe (2.0 s), sum
+(3.0 s) and `house` off (2.5 s). `chem.js` checks every stage placed, in the plan's order, on the plan's hosts.
+
+| Animation | Stages: what each shows | Slides |
+|---|---|---|
+| counter (3) | still: a hot pan on the kitchen counter and iced tea on a picnic table in August, the `--temp` chips "hot" and "icy", the `--muted` air chips, no number; later: both chips read "air temperature", two `--heat` arrows (out of the pan, into the tea), "An hour later"; never: a dashed `--ink` arrow back to a dashed ghost chip "icy", crossed with a 60 px ✕, "Back to icy on its own? Never seen." | 2 |
+| house (12) | day: the house, "75 °F inside", "100 °F outside", the outdoor unit, no arrows; open: the window open, three `--heat` arrows in, "heat flows in on its own"; on: the window shut, "heat removed" into the unit, the `--elec` "electrical energy" arrow along the power line, "heat released" up, widths 3 : 1 : 4; off/still and off: the unit off, heat leaks in through walls and windows (off plays 2.5 s), "the house warms"; acct: the account bars removed 3 J + electrical 1 J = released 4 J, "A model unit, not a rating"; ido, ido/ans: 9.0 + 3.0 kJ, released "?" then 12.0 kJ; wedo, wedo/ans: 36,000 + 12,000 kJ, then 48,000 kJ; youdo, youdo/ans: released 20.0 kJ and 5.0 kJ, removed "?" (dashed) then 15.0 kJ | 3, 15, 17, 18 |
+| tubmug (4) | still: a mug of coffee at 80 °C and a bathtub of water at 40 °C, drawn to one scale; inside: two close-up circles with 12 `--e` particle dots and trails each, the coffee's 1.062 times as fast on average, "a little faster on average"; count: a dashed ghost mug inside the tub, "hundreds of times as much water"; energy: two `--e` thermal-energy bars, the tub's "far more", "not to scale" | 6 |
+| blocks (10) | apart: iron blocks A at 80 °C and B at 20 °C on a bench slab, "100 g iron" under each; touch: the blocks meet; flow (3.0 s): one `--heat` arrow A to B, thinner as the chips draw together, ending at 50 °C and 50 °C with no arrow; equal: "no net heat flows"; both: two equal thin `--e` arrows, "energy passes both ways, equally"; probe/still: a small thermometer at 25 °C on B; probe (2.0 s): its reading climbs to 50 °C; probeA: on A, 50 °C, "the same reading on A and B"; sum/still: 80 and 20 °C again; sum (3.0 s): the flow again, ending with the `--e` chips "A lost 1,347 J" and "B gained 1,347 J" | 7, 10, 13 |
+| cup (4) | still: salt in a cup of water, the `--temp` chip "slightly colder"; system: the 4 px dashed `--ink` boundary hugging the heap of grains, the chip "system: the dissolving salt"; surr: "water", "cup", "air" in `--muted` and the chip "surroundings"; heat: two `--heat` arrows from the water into the system, "the water's temperature drop shows the energy the system took in" | 8 |
+| wrapper (3) | label: a granola bar's label, "Calories 190"; kJ: the ladder "1 Cal = 1,000 cal", "1 cal = 4.184 J" and the `--chem` chip "190 Cal ≈ 795 kJ"; drink: a sports drink, "Calories 80", the bar beside it | 9 |
+| account (6) | car/still: a car and its `--chem` fuel bar "500 kJ"; car/split: "to the wheels 100 kJ" (the `--ink` motion arrow) and three `--heat` bands to engine, exhaust and air, "thermal energy 400 kJ", thicknesses in proportion; car/sum: "100 kJ + 400 kJ = 500 kJ"; hw/still: an iron hand warmer, "released 6.0 kJ"; hw/hands: "hands 3.8 kJ"; hw/rest: "pocket and air 2.2 kJ" | 11, 12 |
+| engine (3) | still: "burning fuel (hot)" (a flame outline in `--ink`, light fill), the engine block, the cooler air box; run: a wide `--heat` arrow in ("heat"), the `--ink` arrow "work: moves the car", the `--heat` arrows "heat to the cooler air: must leave" (46 px) and "friction and waste" (20 px), the chip "engine's own losses: about 68 to 72%", "not to scale"; better (900 ms): "friction and waste" thins to 3 px at 75% opacity, "less waste, never zero" under the engine | 16 |
+| ladder (4) | top: a vertical log scale in kelvins (the `--ink` axis, one `--line` gridline per factor of ten), Surface of the Sun 5,772 K, Water boils 373.15 K, Texas record high 322 K, Ice melts 273.15 K, Texas record low 243 K; cold: Dry ice 194.65 K, Liquid nitrogen about 77 K; record: Atoms cooled in 2021, 38 pK; never: the `--ink` arrow down, "0 K: infinitely far down", "approached, never reached" | 19 |
 
 ## The Unit 10 color code (set by 10.1; plan section 3)
 
@@ -36,12 +106,13 @@ apart by chips and words only (the outdoors is a pale neutral field, `--card` wi
 
 For 10.2 to 10.5 (plan section 3's paragraph, not drawn here): exothermic is a `--heat` arrow leaving the system's dashed boundary and
 endothermic one entering it; a ΔH arrow on an energy diagram is `--heat`; substances' energy levels and bond energy are `--chem`;
-specific heat and mass carry no color (labels and chips in `--ink`).
+specific heat and mass carry no color (labels and chips in `--ink`). Copy `css-101`'s four token lines and the dark `--e`, and the legend's
+five swatches, as they are.
 
-Contrast, measured on the built deck (`unit10/slides-10-1.html`, md5 `dedd3c0612f1588b6d632a3e5cee8ab0`; colors read from its
-computed style in each theme; `workshop/artifacts/01/logs/contrast.txt`; WCAG ratio; text 4.5:1, shapes and strokes 3:1 or an `--ink`
-outline that does). The light theme is the one the step-01 suite ran; the dark values are the same tokens resolved in the dark theme
-(step 02 measures the dark deck with its suite).
+**Contrast, both themes, measured on the final deck** (md5 0e04cb755f7a4dedd30301146018ff95; colors read from its computed style in each
+theme; WCAG ratio; text 4.5 : 1, shapes and strokes 3 : 1 or an `--ink` outline that does; `workshop/artifacts/02/contrast.txt`). Step 01
+measured the light theme with its suite; step 02 ran the dark suite and checked the dark contact and zoom sheets by eye. The tokens
+are the same in the final deck as in step 01 (the one change is an opacity, not a color).
 
 | Token | Light: `--slide` / `--card` / `--card2` / panel | Dark: `--slide` / `--card` / `--card2` / panel |
 |---|---|---|
@@ -54,20 +125,149 @@ outline that does). The light theme is the one the step-01 suite ran; the dark v
 | `--muted` | 6.94 / 7.08 / 6.43 / 7.02 | 8.75 / 7.70 / 8.16 / 8.23 |
 | `--metal` | 4.92 / 5.02 / 4.56 / 4.97 | 8.17 / 7.20 / 7.62 / 7.69 |
 
-- Text (4.5:1): every token passes on every ground in both themes; the lowest are the light chips on `--card2`, `--chem` 4.64 and
-  `--temp` 4.87. `--ink` labels on the blocks' metal mix 8.07 / 6.77, on the outdoors 12.75 / 11.79. The DOM sweep of all 171 frames
-  (1,706 text items per theme) finds no text under 4.5:1 at full opacity: lowest 6.03 light, 6.96 dark. The options dimmed to 0.4 on
-  answer frames (the shared rule) read 2.27 / 2.47: a shared style, the same in every deck.
-- Shapes and strokes (3:1), from the painter's record on the bench (same `css-101` and `sims-101`): `--ink` outlines on the panel
-  13.80 / 14.38 and on `--card2` 12.65 / 14.25; `--heat` arrows on the panel 5.42 / 7.23, on the outdoors 5.01 / 5.93, across the
-  blocks' metal mix 3.17 / 3.40; the `--elec` arrow on the outdoors 5.71 / 7.72; `--e` bars and dots on the panel 6.95 / 7.60, dots on
-  the close-ups' `--card` 7.01 / 7.11; `--chem` bars 5.06 / 9.30; the `--temp` thermometer on the panel 5.31 / 9.41 and against the
-  metal mix it touches 3.11 / 4.43; `--muted` leaders 7.02 / 8.23.
-- Reported, carried by the `--ink` outline: the fills `--card2` on the panel 1.09 / 1.01, the metal mix 1.71 / 2.12, the cup's water on
-  `--card2` 1.19 / 1.31.
+- Text (4.5 : 1): every token passes on every ground in both themes; the lowest are the light chips on `--card2`, `--chem` 4.64 and
+  `--temp` 4.87; in the dark theme the lowest token pair is `--heat` on `--card` 6.77. `--ink` labels on the blocks' metal mix 8.07 /
+  6.77, on the outdoors 12.75 / 11.79. The DOM sweep of all 171 frames of the final deck finds no text under 4.5 : 1 at full opacity:
+  lowest SWEEP_LIGHT light, SWEEP_DARK dark. The options dimmed to 0.4 on answer frames (the shared rule) read DIM_LIGHT / DIM_DARK:
+  a shared style, the same in every deck. The picked-option style (slide 6, a wrong option clicked, then the right one): wrong
+  option text 11.55 / 13.12 on its tint, its border 6.11 / 7.17 on the card, its badge letter 5.99 / 8.14, its 36 px feedback line
+  6.11 / 7.17; right option text 11.60 / 12.19 on its tint, its border and its feedback line 6.17 / 8.60.
+- Shapes and strokes (3 : 1), from the painter's record on the bench (rebuilt from the final `sims-101`, `scratch-check.js` 303 of 303)
+  and the final deck's shots: `--ink` outlines on the panel 13.80 / 14.38 and on `--card2` 12.65 / 14.25; `--heat` arrows on the panel
+  5.42 / 7.23, on the outdoors 5.01 / 5.93, across the blocks' metal mix 3.17 / 3.40; the engine's thinned "friction and waste" arrow
+  on slide 16 (75% opacity) 3.52 / 4.57 (step 02; it was 1.74 / 1.98 at 35%); the `--elec` arrow on the outdoors 5.71 / 7.72; `--e`
+  bars and dots on the panel 6.95 / 7.60, dots on the close-ups' `--card` 7.01 / 7.11; `--chem` bars 5.06 / 9.30; the `--temp`
+  thermometer on the panel 5.31 / 9.41 and against the metal mix it touches 3.11 / 4.43; `--muted` leaders 7.02 / 8.23.
+- Reported, not 3 : 1 on purpose: the fills `--card2` on the panel 1.09 / 1.01, the metal mix 1.71 / 2.12, the cup's water on `--card2`
+  1.19 / 1.31 (each carried by its `--ink` outline); the ladder's gridlines (`--line`, 2 px; light on purpose, as 8.2's and 8.4's
+  charts) 1.54 / 1.78, the axis, rung marks and leaders carrying the scale; the five dissolving salt grains above the heap (`--ink`
+  outline at 40% opacity, 8 to 16 px, faint because they are dissolving; the heap's 29 grains have full `--ink` outlines) 2.2 / 3.1.
+
+## The data and where it comes from
+
+- **The lesson page** `unit10/lesson-10-1.html` is the source (there is no reading file). `facts.js` reads it at run time: `window.LIVE`
+  (the item bank, the anticipation guide, the glossary and vocabulary, the worked examples `we1` to `we9`, the missions) and the models'
+  constants in its script: `U2.U10`'s `SPEC.iron` (c = 0.449 J/(g·°C)), `AC` (3 J removed for each 1 J of electrical energy, "model"),
+  `CAR` (the engine's own losses 68 to 72%, 12 to 30% moving the car), `RECORDS` (120 °F and −23 °F), `LADDER` (the rungs in kelvins);
+  `U2.u10Blocks`'s `PAIRS` (100 g at 80 °C and 100 g at 20 °C) and room air 25 °C; `U2.u10AC`'s house 75 °F and outdoors 100 °F. It throws
+  if any of them changes.
+- **The deck's constants** are at the top of `sims-101` with their source on each line (`workshop/lessons/10-1.md`, "Data the deck may
+  use"): 4.184 J per cal, 1,000 cal per Cal, the bar's 190 Cal (we1) and the drink's 80 Cal (u101-r3), the mug at 80 °C and the tub at
+  40 °C (u101-r1), the blocks, the air conditioner, we4's 500 kJ and 20%, the hand warmer's 6.0 and 3.8 kJ, we7 to we9, the DOE losses,
+  the ladder's rungs (the page's "A room" rung left out, plan call 11). Every derived number is computed there: 190 × 4.184 = 794.96,
+  printed 795 kJ; 100 × 0.449 × 30 = 1,347 J; 500 − 100 = 400 kJ; 6.0 − 3.8 = 2.2 kJ; 9.0 + 3.0 = 12.0 kJ; 36,000 + 12,000 = 48,000 kJ;
+  20.0 − 5.0 = 15.0 kJ; (120 − 32) × 5/9 + 273.15 = 322 K; (−23 − 32) × 5/9 + 273.15 = 243 K; 273.15 − 78.5 = 194.65 K.
+- **`facts.js`** recomputes all of it independently (decimal rounding on printed digits, half away from zero): `ARITH`, 35 values of the
+  lesson sheet and the slides; the stage facts `STAGES` (49), the canvas captions `CAPTIONS`, the presses between stages `MOVES`, the
+  plays `PLAYS`, the covered presses `COVERED`, the color code `ROLE_TOKEN`.
+
+## The bench and its assertions
+
+`parts/lessons/10-1/gen_scratch.py` → `scratch.html`; `python3 build.py 10 1 --scratch --out <scratchpad>/scratch101.html` (never in a
+repo deck). 50 scratch slides: one per stage (49) in the room the deck gives it (the hook and the launch with their two-line bands; a
+wide concept slide over its caption band b10 or b20; slide 13's summary column; slide 18's example column, 58 : 42), and `house` on in
+its second room (slide 17's band). `DECK=<bench> OUT=<folder> node parts/lessons/10-1/scratch-check.js`: 303 assertions, all PASS on the
+final `sims-101` (step 02; bench md5 13255be49f638398ef6b74ba2b34c3e3). With reduced motion, in both themes: labels 36 px, shapes 60 px,
+a zoom sub-unit per stage, no text cut, the 12 px panel margin, the layout in its room; the recorded items' geometry (no label meets a
+label, chip, arrow, line or object edge; chips beside the drawings); the color code from the painter's record (each fill and stroke the
+color of its role; no object filled in `--heat` or `--temp`); every `meta()` fact of `STAGES`; `ARITH`; the page's `U2.U10` data run in
+the page and compared; every canvas text 14 words or fewer; the canvas contrast in both themes. With motion on, under the test clock
+(`clock.install` then `pauseAt`, so only `runFor` moves time): each of the four plays from its rest stage (3 px or less at 150 ms,
+moving at 1,100 ms, its end state at the end; flow and sum: the arrow's width falls with the difference on every paint, no arrow at the
+end, the joules only at sum's end; probe: 25 to 50 °C, B's chip unchanged), and every press of `MOVES` (the first paint within 3 px of
+the previous stage, the overlap check). No `Math.random`, `Date` or `performance.now` in `sims-101`. The bench suite
+(`suite.py 10 1 --deck <bench> --only walk,back,fonts,layout,zoom --theme light --strict-gaps --small-screens-warn`) passed in fix round
+01a: walk 50 at rest, back 50 and 50, zoom 177 states, layout 0 overlaps.
+
+The deck's own audits: `chem.js` (with `facts.js`; 218 checks in each theme) checks every frame with a picture (floors, margin, crop
+rule, room), every stage fact at each placed instance, the color code on the placed instances, the letters and the check wording against
+the page's bank, the rate slide's four review lines (its assertion "the rate slide's four review lines (plan call 4; xcheck reads only the
+last for a two-digit unit)"), the forbidden phrases, the captions, notes, timers, minutes, ids, titles, templates, references and the
+registry, Back and reduced motion. `zoomchecks.js` names the units: every animation host on the 73 frames that show it with its
+sub-units, the word cards and the legend, each check, each rule card, slide 13's review rows, the warm-up rows, the you-do, the routine
+prompts and the exit ticket's starters.
+
+## Blueprint lines (step 02) and what each later lesson adds
+
+`unit10/blueprint.html`, form `unit6` (registry `{"section": "l101", "next": "l102", "form": "unit6", "teks_rows": {"C.13(A)":
+["10.1.1", "10.1.2", "10.1.3", "10.1.4"]}}`), read by the unchanged `audits/xcheck.js`. Step 02 changed 32 lines, additive only (LF kept;
+`workshop/artifacts/02/blueprint-edits.diff`):
+- the header pill "Class periods: 2 in Lesson 10.1, the others not stated";
+- the Teach line "A teacher deck of 26 slides in Lesson 10.1; the other lessons' decks come later. The lesson pages hold no slide items
+  yet.";
+- the lesson map's 10.1 Periods cell "2", and the paragraph under the map adds "Lesson 10.1 takes two, as its deck plans them: slides 1
+  to 13, then 14 to 26.";
+- in `l101`: a Slides header and one Slides cell per objective row (10.1.1 "6 to 9", 10.1.2 "10", 10.1.3 "11, 12", 10.1.4 "15 to 19");
+  in the card "Models and missions" the line "Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24,
+  self-rating 25.";
+- in the matrix: a Slides column, "Deck 10.1, slides 6 to 9", "Deck 10.1, slide 10", "Deck 10.1, slides 11, 12", "Deck 10.1, slides 15 to
+  19" in the four 10.1 rows and "No deck yet" (11.1's wording) in the sixteen rows of 10.2 to 10.5; the note now reads "The Slides column
+  lists the slides of each deck that exists (Lesson 10.1 so far).".
+
+xcheck passes 113 of 113. Slide 13 (the summary), slide 14 (the warm-up) and slide 18 (I do, we do, you do) stay out of the objective
+cells and the rate slide's review lines, as 7.4's and 11.1's practice slides do.
+
+**The next Unit 10 deck** (10.2 to 10.5) adds the same in its own section after its gate, with no audit change:
+- its Slides header and cells in its objectives table, and its deck line in its "Models and missions" card;
+- its matrix rows' "Deck 10.k, slides …" in place of "No deck yet";
+- its lesson map Periods cell and its sentence in the paragraph under the map;
+- its lesson in the Teach line, the header pill and the matrix note's lesson list ("(Lessons 10.1 and 10.k so far)").
+
+Run `xcheck.js --dry` on a scratch copy first (the README's 10.1 example, with the lesson's section, next and objectives).
+
+## Layout lessons (review 01's by-eye faults and their fixes)
+
+No audit caught these; each was found at full size and fixed in the lesson's parts only.
+1. **Caption at rest** (s7f5): a caption must be true at rest and in print, not only during the play. "The arrow thins as the
+   temperatures draw together" named an arrow the rest state no longer draws; it is now "Heat flows from A to B until both reach 50 °C."
+2. **Salt, not ice** (slide 8): four large tilted squares in water read as ice cubes one slide after an ice-cube card. The salt is a
+   small heap of 29 fine grains (8 to 16 px, a fixed table, no `Math.random`) plus five faint dissolving grains, the dashed boundary
+   hugging the heap; "the water's drop" became "the water's temperature drop".
+3. **The question kept during a timer** (s18f8 to s18f10): the runtime compacts the column when a fade-in briefly overflows it, and it
+   collapsed the you-do question to "✓ You do" under its 4-minute timer. The you-do is now one block (`#s18-yd`: the question, then the
+   frames over the timer or the answer), so nothing earlier can compact; Back reaches the same frames.
+4. **Word banks: gaps and lone pills** (s3, s14, s21 to s24): 12 px between pills and after "Word bank:", and no pill alone on a line
+   (s21f3 and s24f3 in two balanced lines; s24's timer at 76 px so its ten pills fit).
+5. **Footer nowrap**: the footer's reference broke onto two lines beside a long cue (s2f5, s12f7, s14f4, s17f5). `css-101` sets
+   `#sec{white-space:nowrap}` and lets the footer's outer columns take their content's width; the cue sits up to 69 px right of centre on
+   those four frames. No change to `parts/shared`.
+6. **A faded arrow must still read** (step 02, s16f4, engine `better`): the "friction and waste" arrow faded to 35% opacity read 1.74 : 1
+   light and 1.98 : 1 dark on the panel, so on a projector the "never zero" of "less waste, never zero" vanished. It now thins to 3 px at
+   75% (3.52 / 4.57, measured on the shots); the notes' "fades to a hairline" still holds, and no word changed. Also from review 01: the
+   flame drawn as a flame (`--ink` outline, light fill, never a hot tint), the losses chip with the loss arrows it names, one-line captions
+   centred in two-line bands, and no colon after a ladder name.
 
 ## Screens: the teacher's rule
 
 "A teacher's rule for every deck: the decks are used on a laptop and projected on a wall. Design and judge for laptop and projector screens at the browser zooms a teacher uses. Phone-size screens do not matter, and tablet sizes matter little. Run the suites unchanged (do not edit the shared audits or the zoom matrix); if a fail occurs only in a phone-size or tablet-size cell, do not fix it: list it in the report and the gate message as "small screen, waived by the teacher's rule" and go on. Fails at laptop or projector sizes are fixed as before. Do not make the projected slide worse (smaller type, cramped pictures) to satisfy a small screen."
 
 Decks 10.2 to 10.5 inherit this rule (brief 01 of the 10.1 workshop, section "Teacher's rule for every deck").
+
+## Final suites (step 02)
+
+FINAL_SUITE
+
+## For the kit's owner: two cross-check faults
+
+The teacher's reply to the gate: note only; no audit or test file changes. Both faults are in `audits/xcheck.js` (forms `unit5` and
+`unit6`), as merged from main 233f5eac.
+1. **The rate-slide pattern expects a one-digit unit number.** Line 135 reads each review line of the "Rate your learning" slide with
+   `…Review: (slides? [0-9 ,andto]+?)(?= \d\.\d|\s*$)`. The lookahead ends a line's slide list where the next objective starts: a
+   space, one digit, a dot. In Unit 10 and later the next objective is " 10.1.2", whose second character after the space is not a dot,
+   and the list cannot run on past "10" (its class has no dot), so that review line does not match at all. Only the last line, which
+   ends the text (`\s*$`), matches: on 10.1's deck xcheck checks 10.1.4's line and passes over 10.1.1 to 10.1.3 without a word. The
+   one-character fix is `\d+\.\d` in the lookahead (`(?= \d+\.\d|\s*$)`); run on the final deck's rate slide, the pattern as merged
+   reads one line ("10.1.4 → slides 15 to 19") and the fixed one reads all four. Meanwhile 10.1's `chem.js` checks all four lines: its assertion
+   "the rate slide's four review lines (plan call 4; xcheck reads only the last for a two-digit unit)" (each listed slide exists, carries
+   its objective in its footer reference and lies in that objective's Slides cell). 11.1's deck meets the same pattern.
+2. **xcheck crashes instead of failing on a blueprint without the deck's lines.** When the lesson's objective rows are there but the
+   deck's Slides cells are not (before the gate, a unit6 blueprint has "§10.1.k" in the last cell, so `ranged()` gives `null`; the
+   `matrix` object that the rate-slide check reads is filled from those Slides cells), the objectives loop
+   records "objectives table row … found" as FAIL and leaves `matrix[ob]` unset; the rate-slide loop then calls `range(matrix[ob])`
+   (line 136) and `range` (line 32) throws `TypeError: Cannot read properties of undefined (reading 'split')`. The audit stops before it
+   prints its lines, so the FAILs it had recorded (the deck line, the objective rows, the matrix row) are lost with it. 10.1 before
+   step 02 and 11.1 before its step 02 hit it. A guard at line 136 (`if(!(ob in matrix)){ok(\`${L} rate slide: ${ob} has no Slides cell
+   in the objectives table\`,false);continue}`) would report the objective's missing Slides cell as one failing line and let the audit
+   print every line it has.
+
+No audit or test file was changed: this note is all.
