@@ -135,7 +135,9 @@ function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.con
 function panel(g,R){g.rrect(3,3,R.w-6,R.h-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
 /* the caption lines in the band under a picture: p.simcap[data-cap=host id][data-k=i] get the text of line i (sims-74) */
 function captions(host,lines){const sl=host.closest('.slide');if(!sl)return;sl.querySelectorAll('[data-cap="'+host.id+'"]').forEach(p=>{const k=+p.dataset.k||0,t=lines[k]||'';
-  if(p.__cap===t)return;p.__cap=t;p.textContent=t})}
+  if(p.__cap===t)return;p.__cap=t;p.textContent='';
+  /* each sentence an inline block, so a caption that needs two lines breaks between its sentences (review 01 P2) */
+  t.split(/(?<=\.)\s+(?=\S)/).forEach((x,i)=>{if(i)p.appendChild(document.createTextNode(' '));const e=document.createElement('span');e.className='cs';e.textContent=x;p.appendChild(e)})})}
 /* what the painter draws at a stage, as boxes in host px (6.6's drawn(), copied through sims-74), for the crops */
 function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
   const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
@@ -731,13 +733,13 @@ D.sim('decay',function(host){
 /* ======================================================================================================================================
    series: uranium-238 to lead-206 (slides 17 and 18), the page's decaySeries: protons Z across, neutrons N up, square cells
    ====================================================================================================================================== */
-/* Close view: Z 88 to 93, N 142 to 147 (6 × 6 cells, about 59 px in slide 17's room; axis numbers every 1 at 36 px), the axis titles
+/* Close view: Z 88 to 93, N 142 to 147 (6 × 6 cells, about 60 px in slide 17's room; axis numbers every 1 at 36 px), the axis titles
    "neutrons, N" over the N axis's top end and "protons, Z" right of the Z numbers. start: uranium-238's cell in its mode's colour (--alpha),
    a ring and "uranium-238". step1 (0.7 s): a 6 px --alpha arrow (head 40 px) draws from (92, 146) to (90, 144); thorium-234's cell --beta
    (its mode); "alpha: 2 left, 2 down". step2 (0.7 s): a 6 px --beta arrow from (90, 144) to (91, 143); protactinium-234m's cell --beta;
    "beta: 1 right, 1 down". Full view: the page's own window, Z 80 to 93, N 122 to 147 (14 × 26 cells from the room's height), Z numbers
    every 4 and N every 5 at 36 px; the stable cells of CHART --ink, the other known cells the pre-16 neutral (--card2, a 1 px --muted edge);
-   the plot at the left, its labels, the tallies and the step key in the column right of it. path (from rest): the view eases out to the
+   the plot about a third in from the left, the labels beside it (frame() says where), the tallies and the step key at the right. path (from rest): the view eases out to the
    full window (1.2 s; the close view's labels and arrowheads fade), then the other twelve steps are drawn one by one (3.0 s), each cell in
    its mode's colour and the steps as a 6 px polyline in the step's colour; "alpha decays: 8" and "beta decays: 6" count up; lead-206's cell
    --ink, a ring and "lead-206: stable". radon: a ring on radon-222 (86, 136), "radon-222". alphaonly (1.2 s): a dashed 6 px --alpha path
@@ -760,28 +762,39 @@ function stepArrow(g,x0,y0,x1,y1,col){const L=Math.hypot(x1-x0,y1-y0),h=40;if(L<
 D.sim('series',function(host){
   const st=stats(),params={};SRS_ST.forEach((s,i)=>params[s]={s:i});let last={};captions(host,[srsCap]);
   const closeOf=s=>s==='start'||s==='step1'||s==='step2';
-  function frame(g,R){const X0=R.x0+12,X1=R.x1-12,Y0=R.y0+12,Y1=R.y1-12,nw=tw(g,'147',36),TB=44,BB=14+36+8,py0=Y0+TB,py1=Y1-BB,H=py1-py0;
-    const cC=H/(SWIN.close.n1-SWIN.close.n0+1),cF=H/(SWIN.full.n1-SWIN.full.n0+1),px0=X0+nw+14;
-    /* the label column: its widest label ends at the room's right margin (so the drawing spans the room), never nearer the plot than 48 px */
-    const wC=Math.max(...['uranium-238','alpha: 2 left, 2 down','beta: 1 right, 1 down'].map(t=>tw(g,t,44))),wF=Math.max(...SRS_LABF.map(t=>tw(g,t,36)));
-    return {X0,X1,Y0,Y1,nw,py0,py1,H,cC,cF,px0,colC:Math.max(px0+6*cC+48,X1-wC),colF:Math.max(px0+14*cF+48,X1-wF),fits:cC>=50&&cF>=12}}
+  /* the layout (review 01 P1): the plot about a third in from the left, every label within about 150 px of what it labels, on its side:
+     left of the N numbers the alpha-only labels, "the band" and lead-206 (two columns from the plot's left edge); right of the plot
+     uranium-238, radon-222, the step labels, the tallies and the key. Close view: the plot, the numbers and the right labels centred in the
+     room; full view on slide 17: the left label column, 20 px, the N numbers, the plot; slide 18's `ends`: centred in its room. A pointer
+     never enters a cell: it ends at its own ring, or 4 px before the first cell on its way (then it points along the target's row). */
+  const LEFT17=['alpha only: on to Z 76, N 130','too many neutrons','the band','lead-206: stable'],LEFTE=['lead-206:','A 206, Z 82'],RIGHTE=['uranium-238:','A 238, Z 92'];
+  const RIGHTC=['uranium-238','alpha: 2 left, 2 down','beta: 1 right, 1 down'],GAPR=24,GAPL=20;
+  function frame(g,R,s){const X0=R.x0+12,X1=R.x1-12,Y0=R.y0+12,Y1=R.y1-12,nw=tw(g,'147',36),num=nw+14,TB=44,BB=14+36+8,py1=Y1-BB,ends=s==='ends';
+    let H=py1-(Y0+TB),cF=H/(SWIN.full.n1-SWIN.full.n0+1);const wL=Math.max(...(ends?LEFTE:LEFT17).map(t=>tw(g,t,36))),wC=Math.max(...RIGHTC.map(t=>tw(g,t,44)));
+    let px0F=X0+wL+GAPL+num;
+    if(ends){const wR=Math.max(...RIGHTE.map(t=>tw(g,t,36)));cF=Math.min(cF,(X1-px0F-GAPR-wR)/14);H=cF*(SWIN.full.n1-SWIN.full.n0+1);px0F+=Math.max(0,(X1-(px0F+14*cF+GAPR+wR))/2)}
+    const py0=py1-H,cC=H/(SWIN.close.n1-SWIN.close.n0+1),wCl=num+6*cC+GAPR+wC,px0C=X0+num+Math.max(0,(X1-X0-wCl)/2);
+    return {X0,X1,Y0,Y1,nw,num,py0,py1,H,cC,cF,px0C,px0F,wL,leftX1:px0F-num-GAPL,fits:cC>=50&&cF>=12&&(ends||px0C+6*cC+GAPR+wC<=X1+.5)}}
   /* the view at v (0 close, 1 full): every cell's place moves straight from the close view's to the full view's, so the cells shrink
-     evenly (side lerp(cC, cF, v)) about the plot's top-left corner; z0 and n0 are the window's left and bottom edges in cells (a cell is
-     drawn when it lies wholly in the plot) */
-  function view(F,v){const c=lerp(F.cC,F.cF,v),C=SWIN.close,W=SWIN.full,z0=lerp(C.z0*F.cC,W.z0*F.cF,v)/c,n0=W.n1+1-F.H/c;
-    return {v,c,z0,n0,z1:W.z1,n1:W.n1,X:Z=>F.px0+lerp((Z-C.z0+.5)*F.cC,(Z-W.z0+.5)*F.cF,v),Y:N=>F.py0+(W.n1-N+.5)*c,px1:F.px0+lerp((W.z1-C.z0+1)*F.cC,(W.z1-W.z0+1)*F.cF,v)}}
-  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,F=frame(g,R),ink=g.c('ink'),mut=g.c('muted'),lb=[],leads=[];
+     evenly (side lerp(cC, cF, v)) and the plot's left edge moves from px0C to px0F; z0 and n0 are the window's left and bottom edges in
+     cells (a cell is drawn when it lies wholly in the plot) */
+  function view(F,v){const c=lerp(F.cC,F.cF,v),C=SWIN.close,W=SWIN.full,z0=lerp(C.z0*F.cC,W.z0*F.cF,v)/c,n0=W.n1+1-F.H/c,px0=lerp(F.px0C,F.px0F,v);
+    return {v,c,z0,n0,z1:W.z1,n1:W.n1,px0,X:Z=>lerp(F.px0C+(Z-C.z0+.5)*F.cC,F.px0F+(Z-W.z0+.5)*F.cF,v),Y:N=>F.py0+(W.n1-N+.5)*c,px1:lerp(F.px0C+(W.z1-C.z0+1)*F.cC,F.px0F+(W.z1-W.z0+1)*F.cF,v)}}
+  /* where a segment first enters a rectangle (Liang-Barsky): its parameter t in [0, 1], or null when it misses */
+  function enterAt(x0,y0,x1,y1,a,b,c,d){let t0=0,t1=1;const dx=x1-x0,dy=y1-y0,P=[-dx,dx,-dy,dy],Q=[x0-a,c-x0,y0-b,d-y0];
+    for(let i=0;i<4;i++){if(P[i]===0){if(Q[i]<0)return null}else{const r=Q[i]/P[i];if(P[i]<0){if(r>t1)return null;if(r>t0)t0=r}else{if(r<t0)return null;if(r<t1)t1=r}}}return t0}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,F=frame(g,R,I.stage),ink=g.c('ink'),mut=g.c('muted'),lb=[],leads=[];
     const mv=moving(I)&&I.from!==s,T=mv?I.k:1;
     /* the view: close through step2, full from path on; the path's move: the view change, then the steps */
     const toFull=!closeOf(s),fromFull=!closeOf(I.from||s);
     let v=toFull?1:0,stepsK=1;
-    if(mv&&s==='path'&&I.from==='step2'){const t=T*(SWIN.view+SWIN.steps);v=E5(clamp(t/SWIN.view,0,1));stepsK=clamp((t-SWIN.view)/SWIN.steps,0,1)}
+    if(mv&&s==='path'&&I.from==='step2'){const t=T*(SWIN.view+SWIN.steps);v=E7(clamp(t/SWIN.view,0,1));stepsK=clamp((t-SWIN.view)/SWIN.steps,0,1)}
     const V=view(F,v),inWin=(Z,N)=>Z>=Math.ceil(V.z0-1e-6)&&Z<=V.z1&&N>=Math.ceil(V.n0-1e-6)&&N<=V.n1;
     /* how many steps are drawn: start 0, step1 1, step2 2, path and later 14 (path counts up through its steps) */
     /* done: the steps complete; partial: the one that draws now (-1 none), grown by grow; full: the segments drawn (done, plus the partial) */
     const P=SER.path,nAll=SER.n;let done=s==='start'?0:s==='step1'?1:s==='step2'?2:nAll,partial=-1,grow=1;
     if((s==='step1'&&I.from==='start'||s==='step2'&&I.from==='step1')&&mv){done--;partial=done;grow=E5(T)}
-    if(s==='path'&&mv&&I.from==='step2'){const q=2+E3(stepsK)*(nAll-2);done=Math.min(nAll,Math.floor(q+1e-9));grow=q-done;if(done<nAll&&grow>1e-6)partial=done}
+    if(s==='path'&&mv&&I.from==='step2'){const q=2+E5(stepsK)*(nAll-2);done=Math.min(nAll,Math.floor(q+1e-9));grow=q-done;if(done<nAll&&grow>1e-6)partial=done}
     const full=done+(partial>=0?1:0);
     /* the cells: known neutral, stable --ink; the path's nuclides in their mode's colour once reached (the start, and each completed step's end) */
     const reached=new Set();for(let i=0;i<=done;i++)reached.add(i);
@@ -789,11 +802,12 @@ D.sim('series',function(host){
     known.forEach(c=>{const x=V.X(c.Z),y=V.Y(c.N),q=V.c;if(c.m==='S'){g.rrect(x-q/2,y-q/2,q,q,0,ink,null)}else g.rrect(x-q/2+.5,y-q/2+.5,q-1,q-1,0,g.c('card2'),mut,1);cells.push({x0:x-q/2,y0:y-q/2,x1:x+q/2,y1:y+q/2})});
     const pathCells=[];P.forEach((n,i)=>{if(!reached.has(i)||!inWin(n.Z,n.N))return;const col=n.mode?modeCol(g,n.mode):ink,x=V.X(n.Z),y=V.Y(n.N),q=V.c;g.rrect(x-q/2,y-q/2,q,q,0,col,null);pathCells.push({i,Z:n.Z,N:n.N,mode:n.mode||'S'})});
     /* the axes, their numbers and titles */
-    g.line(F.px0,F.py1,V.px1,F.py1,ink,4);g.line(F.px0,F.py1,F.px0,F.py0,ink,4);
+    g.line(V.px0,F.py1,V.px1,F.py1,ink,4);g.line(V.px0,F.py1,V.px0,F.py0,ink,4);
     const zs=v<.5?1:4,ns=v<.5?1:5;
     for(let Z=Math.ceil(V.z0-1e-6);Z<=V.z1;Z++){if(v>=.5?Z%4!==0:false)continue;const x=V.X(Z);g.line(x,F.py1,x,F.py1+10,ink,4);lb.push(lab(g,String(Z),x,F.py1+14+18,{color:ink}))}
-    for(let N=Math.ceil(V.n0-1e-6);N<=V.n1;N++){if(v>=.5?N%5!==0:false)continue;const y=V.Y(N);g.line(F.px0-10,y,F.px0,y,ink,4);lb.push(lab(g,String(N),F.px0-14,y,{align:'right',color:ink}))}
-    const tN=lab(g,'neutrons, N',F.px0+6,F.py0-22,{align:'left',color:ink}),tZ=lab(g,'protons, Z',V.px1+24,F.py1+14+18,{align:'left',color:ink});lb.push(tN,tZ);
+    /* N: every 1 in the close view; in the full view a tick every 5 and a number every 10, so the labels left of the axis stand level with no number */
+    const numB=[];for(let N=Math.ceil(V.n0-1e-6);N<=V.n1;N++){if(v>=.5&&N%5!==0)continue;const y=V.Y(N);g.line(V.px0-10,y,V.px0,y,ink,4);if(v>=.5&&N%10!==0)continue;const nb=lab(g,String(N),V.px0-14,y,{align:'right',color:ink});numB.push(nb);lb.push(nb)}
+    const tN=lab(g,'neutrons, N',V.px0+6,F.py0-22,{align:'left',color:ink}),tZ=lab(g,'protons, Z',V.px1+24,F.py1+14+18,{align:'left',color:ink});lb.push(tN,tZ);
     /* the steps: arrows in the close view (heads 40 px), a polyline in the full view */
     const seg=(i,f)=>{const a=P[i],b=P[i+1],x0=V.X(a.Z),y0=V.Y(a.N),x1=V.X(b.Z),y1=V.Y(b.N);return [x0,y0,lerp(x0,x1,f),lerp(y0,y1,f)]};
     const headA=clamp(1-v*2,0,1),tips=[];
@@ -804,48 +818,81 @@ D.sim('series',function(host){
     /* the alpha-only path (dashed --alpha), to the window's left edge with an arrowhead */
     let only=null;
     if(s==='alphaonly'){const q=mv&&I.from==='radon'?E5(T):1,O=SER.only.filter(o=>o.Z>=SWIN.full.z0),pts=O.map(o=>[V.X(o.Z),V.Y(o.N)]);
-      const tip=[F.px0+6,V.Y(O[O.length-1].N+(F.px0+6-pts[pts.length-1][0])/V.c)],all=pts.concat([tip]);
+      const tip=[V.px0+6,V.Y(O[O.length-1].N+(V.px0+6-pts[pts.length-1][0])/V.c)],all=pts.concat([tip]);
       let L0=0;for(let i=1;i<all.length;i++)L0+=Math.hypot(all[i][0]-all[i-1][0],all[i][1]-all[i-1][1]);let left=L0*q;const dr=[all[0]];
       for(let i=1;i<all.length&&left>0;i++){const d=Math.hypot(all[i][0]-all[i-1][0],all[i][1]-all[i-1][1]),f=Math.min(1,left/d);dr.push([lerp(all[i-1][0],all[i][0],f),lerp(all[i-1][1],all[i][1],f)]);left-=d}
       poly(g,dr,g.c('alpha'),6,[16,10]);const e=dr[dr.length-1];
       if(q>=.999){const c=g.ctx,a=Math.atan2(tip[1]-all[all.length-2][1],tip[0]-all[all.length-2][0]),h=36;c.beginPath();c.moveTo(tip[0],tip[1]);c.lineTo(tip[0]-Math.cos(a)*h+Math.sin(a)*h/2,tip[1]-Math.sin(a)*h-Math.cos(a)*h/2);
         c.lineTo(tip[0]-Math.cos(a)*h-Math.sin(a)*h/2,tip[1]-Math.sin(a)*h+Math.cos(a)*h/2);c.closePath();c.fillStyle=g.c('alpha');c.fill();c.lineWidth=2;c.strokeStyle=ink;c.stroke()}
       only={cells:O.map(o=>[o.Z,o.N]),edge:[O[O.length-1].Z,O[O.length-1].N],end:[SER.only[SER.only.length-1].Z,SER.only[SER.only.length-1].N],tip:e.map(r2),drawn:r2(q)};
-      const fz=[80,82],fn=[122,126];const fw=(fz[1]-fz[0]+1)*V.c+12,fh=(fn[1]-fn[0]+1)*V.c+12;g.rrect(V.X(fz[0])-V.c/2-6,V.Y(fn[1])-V.c/2-6,fw,fh,4,null,ink,4);only.frame={z:fz,n:fn,px:[r2(fw),r2(fh)]}}
+      const fz=[80,82],fn=[122,126];const fw=(fz[1]-fz[0]+1)*V.c+12,fh=(fn[1]-fn[0]+1)*V.c+12;const fx0=V.X(fz[0])-V.c/2-6,fy0=V.Y(fn[1])-V.c/2-6;g.rrect(fx0,fy0,fw,fh,4,null,ink,4);only.frame={z:fz,n:fn,px:[r2(fw),r2(fh)]};
+      only.at={tip:[tip[0],tip[1],0],band:[fx0-2,fy0+fh/2,0],bandY:[fy0,fy0+fh]}}
     /* the rings */
     const rings=[],ringAt=(n,r)=>{const x=V.X(n.Z),y=V.Y(n.N);g.circle(x,y,r,null,ink,4);st.add(2*r);rings.push({Z:n.Z,N:n.N,name:n.name,x:r2(x),y:r2(y),r});return [x,y,r]};
     const rr=Math.max(30,V.c/Math.SQRT2+8),items=[];const settled=!mv||T>=1;
     if(s==='start'||s==='step1'||s==='step2')items.push({t:['uranium-238'],at:ringAt(P[0],rr)});
-    if(s==='step1'&&settled)items.push({t:['alpha: 2 left, 2 down'],at:[V.X(P[1].Z),V.Y(P[1].N),V.c*.6],u:'a'});
-    if(s==='step2'&&settled){items.push({t:['alpha: 2 left, 2 down'],at:[(V.X(P[0].Z)+V.X(P[1].Z))/2,(V.Y(P[0].N)+V.Y(P[1].N))/2,8],u:'a'});items.push({t:['beta: 1 right, 1 down'],at:[V.X(P[2].Z),V.Y(P[2].N),V.c*.6],u:'b'})}
+    /* a step label labels its arrow and the cell it lands on: the pointer goes to the arrow a quarter of the way from its right-hand end;
+       near is measured to the arrow or that cell */
+    const arrowAt=i=>{const a=P[i],b=P[i+1],xa=V.X(a.Z),ya=V.Y(a.N),xb=V.X(b.Z),yb=V.Y(b.N),f=xa>=xb?.25:.75;const h=V.c/2;return {at:[lerp(xa,xb,f),lerp(ya,yb,f),8],seg:[xa,ya,xb,yb],cell:[xb-h,yb-h,xb+h,yb+h]}};
+    if(s==='step1'&&settled)items.push({t:['alpha: 2 left, 2 down'],...arrowAt(0),u:'a'});
+    if(s==='step2'&&settled){items.push({t:['alpha: 2 left, 2 down'],...arrowAt(0),u:'a'});items.push({t:['beta: 1 right, 1 down'],...arrowAt(1),u:'b'})}
     if((s==='path'&&settled)||s==='radon'){items.push({t:['lead-206: stable'],at:ringAt(P[nAll],30)})}
     if(s==='radon')items.push({t:['radon-222'],at:ringAt(P[SER.radon],30)});
-    if(s==='alphaonly'&&only){items.push({t:['alpha only: on to Z 76, N 130','too many neutrons'],at:[F.px0+8,V.Y(only.edge[1])-V.c,6]});items.push({t:['the band'],at:[V.X(82)+V.c/2+6,V.Y(124),6]})}
+    if(s==='alphaonly'&&only&&only.at){items.push({t:['alpha only: on to Z 76, N 130','too many neutrons'],at:only.at.tip,side:'L',ptr:false});items.push({t:['the band'],at:only.at.band,side:'L',range:only.at.bandY})}
     if(s==='ends'){items.push({t:['uranium-238:','A 238, Z 92'],at:ringAt(P[0],30)});items.push({t:['lead-206:','A 206, Z 82'],at:ringAt(P[nAll],30)})}
-    /* the column: tallies and the step key (full view), then the items, stacked in the order of their targets */
-    const col=v<.5?F.colC:F.colF,cw=F.X1-col,tall=[];
+    /* the sides: right of the plot unless the right column would stand more than 150 px from the target and the left one is nearer */
+    const lpx=v<.5?44:36,pitch=lpx+8,colR=V.px1+GAPR,leftX1=F.leftX1;
+    items.forEach(it=>{if(it.side)return;const dR=colR-it.at[0]-it.at[2],dL=it.at[0]-it.at[2]-leftX1;it.side=v>=.5&&dR>150&&dL<dR?'L':'R'});
+    const tall=[];
     if(toFull&&s!=='ends'&&(!mv||v>=.999)){const cnt=P.slice(0,Math.min(full,nAll)).reduce((o,n,i)=>{if(i===partial&&grow<1)return o;o[n.mode]++;return o},{a:0,b:0});
       tall.push(lab(g,'alpha decays: '+cnt.a,F.X1,F.Y0+18,{align:'right',color:ink}),lab(g,'beta decays: '+cnt.b,F.X1,F.Y0+62,{align:'right',color:ink}));lb.push(...tall)}
     /* the step key, right-aligned, its last line just above the row of the Z numbers */
     const key=[],keyTop=F.py1-24-50-18;
     if(toFull&&s!=='ends'&&(!mv||v>=.999))SKEY.forEach(([m,t],i)=>{const y=F.py1-24-(1-i)*50,w=tw(g,t,36),x=F.X1-w;g.line(x-80,y,x-20,y,modeCol(g,m),6);key.push(lab(g,t,F.X1,y,{align:'right',color:ink}))});lb.push(...key);
-    const yTop=F.Y0+(tall.length?100:0),yBot=key.length?keyTop-14:F.py1-14,lpx=v<.5?44:36,pitch=lpx+8;
-    const B=items.map(it=>({it,h:it.t.length*pitch-8,ty:it.at[1]})).sort((a,b)=>a.ty-b.ty);let yy=yTop;B.forEach(b=>{b.y=Math.max(b.ty-b.h/2,yy);yy=b.y+b.h+14});
-    let yb=yBot;for(let i=B.length-1;i>=0;i--){const b=B[i];if(b.y+b.h>yb)b.y=yb-b.h;yb=b.y-14}
-    const placed=[];B.forEach(b=>{const bs=b.it.t.map((t,i)=>lab(g,t,col,b.y+lpx/2+i*pitch,{align:'left',color:ink,px:lpx}));const u=uni(...bs);if(b.it.u)g.line(u.x0,u.y1+5,u.x1,u.y1+5,modeCol(g,b.it.u),6);lb.push(u);
-      const [tx,ty,tr]=b.it.at,ly=b.y+lpx/2;const a=Math.atan2(ly-ty,col-10-tx);leads.push([tx+Math.cos(a)*(tr+4),ty+Math.sin(a)*(tr+4),col-10,ly]);placed.push({lines:b.it.t,box:[u.x0,u.y0,u.x1,u.y1].map(r2)})});
-    leads.forEach(([x0,y0,x1,y1])=>g.line(x0,y0,x1,y1,mut,3));
-    /* the facts: the least distance from a label to a cell; the steps drawn */
+    /* the plot's cells (the known cells and the path's), which no pointer enters */
     const allCells=cells.concat(pathCells.map(c=>({x0:V.X(c.Z)-V.c/2,y0:V.Y(c.N)-V.c/2,x1:V.X(c.Z)+V.c/2,y1:V.Y(c.N)+V.c/2})));
+    /* a left label's pointer runs level at a height clear of the N numbers (4 px), as near the target's height as the target allows */
+    /* a left block stands level with no N number (each line 4 px clear of every number's height), as near its target's height as that
+       allows; its pointer leaves the line nearest the target, level, when that height meets the target */
+    const clearB=(y,n)=>y-lpx/2>=F.Y0&&y+(n-1)*pitch+lpx/2<=F.Y1&&Array.from({length:n},(_,i)=>y+i*pitch).every(c=>numB.every(q=>c+lpx/2<q.y0-4||c-lpx/2>q.y1+4));
+    const leftY=it=>{const n=it.t.length,ty=it.at[1],y0=ty-(n-1)*pitch/2,C=[y0].concat(...numB.map(q=>[q.y1+4.5+lpx/2,q.y0-4.5-lpx/2-(n-1)*pitch]),[F.Y0+lpx/2,F.Y1-lpx/2-(n-1)*pitch]).filter(y=>clearB(y,n));
+      return C.length?C.sort((a,b)=>Math.abs(a-y0)-Math.abs(b-y0))[0]:y0};
+    /* the stacks, one a side, each label as near its target's height as the stack allows; the right stack stays above the Z numbers' row
+       and clear of the tallies and the key where they share its columns */
+    const boxR=(b,a)=>!(b.x1<a.x0-16||b.x0>a.x1+16),place=(L,side)=>{if(!L.length)return;
+      let yTop=F.Y0,yBot=side==='R'?F.py1+8:F.Y1;
+      if(side==='R'){const w=Math.max(...L.map(b=>b.w)),cb={x0:colR,x1:colR+w};if(tall.some(t=>boxR(t,cb)))yTop=Math.max(...tall.map(t=>t.y1))+14;if(key.length&&key.some(t=>boxR({x0:t.x0-80,x1:t.x1},cb)))yBot=keyTop-14}
+      L.sort((a,b)=>a.cy-b.cy);let yy=yTop;L.forEach(b=>{b.y=Math.max(b.cy-b.h/2,yy);yy=b.y+b.h+14});let yb=yBot;for(let i=L.length-1;i>=0;i--){const b=L[i];if(b.y+b.h>yb)b.y=yb-b.h;yb=b.y-14}};
+    const BL=[],BR=[];items.forEach(it=>{const w=Math.max(...it.t.map(t=>tw(g,t,lpx))),h=it.t.length*pitch-8,yl=it.side==='L'?leftY(it):null;
+      (it.side==='L'?BL:BR).push({it,w,h,yl,cy:yl!=null?yl+h/2-lpx/2:it.at[1]})});
+    BL.forEach(b=>b.y=b.yl-lpx/2);if(BL.some((a,i)=>BL.some((c,j)=>j>i&&a.y<c.y+c.h+14&&c.y<a.y+a.h+14)))place(BL,'L');place(BR,'R');
+    const placed=[],pointers=[];
+    BL.concat(BR).forEach(b=>{const it=b.it,L=it.side==='L',x=L?leftX1:colR;
+      const bs=it.t.map((t,i)=>lab(g,t,x,b.y+lpx/2+i*pitch,{align:L?'right':'left',color:ink,px:lpx}));const u=uni(...bs);if(it.u)g.line(u.x0,u.y1+5,u.x1,u.y1+5,modeCol(g,it.u),6);lb.push(u);
+      const [tx,ty,tr]=it.at;let seg=null,to=null;
+      const rg=it.range||[ty-tr,ty+tr],yN=L?bs.map(q=>(q.y0+q.y1)/2).sort((a,c)=>Math.abs(a-ty)-Math.abs(c-ty))[0]:ty;
+      if(it.ptr!==false&&(!L||yN>=rg[0]&&yN<=rg[1])){/* from 6 px off the label toward the target: level on the left, straight to the ring on the right */
+        const yS=L?bs.map(q=>(q.y0+q.y1)/2).sort((a,c)=>Math.abs(a-ty)-Math.abs(c-ty))[0]:clamp(ty,u.y0+lpx/2,u.y1-lpx/2),x0=L?u.x1+6:u.x0-6;
+        let ex=tx,ey=L?yS:ty,t=1;to=tr>0?'ring':'edge';
+        if(L){const dy=Math.abs(yS-ty);if(tr>0&&dy<tr)ex=tx-Math.sqrt(tr*tr-dy*dy)-4}else if(tr>0)t=Math.max(0,1-(tr+4)/Math.hypot(tx-x0,ty-yS));
+        const Ln=Math.hypot(ex-x0,ey-yS);
+        allCells.forEach(c=>{const e=enterAt(x0,yS,ex,ey,c.x0-4,c.y0-4,c.x1+4,c.y1+4);if(e!=null&&e<t){t=e;to='before a cell'}});
+        if(Ln*t>=10){seg=[x0,yS,lerp(x0,ex,t),lerp(yS,ey,t)];g.line(...seg,mut,3)}}
+      const crossed=seg?allCells.filter(c=>enterAt(seg[0],seg[1],seg[2],seg[3],c.x0+.5,c.y0+.5,c.x1-.5,c.y1-.5)!=null).length:0;
+      const dB=(x,y)=>Math.hypot(Math.max(u.x0-x,0,x-u.x1),Math.max(u.y0-y,0,y-u.y1)),S=it.seg;
+      const Cc=it.cell,near=S?Math.min(...Array.from({length:21},(_,i)=>dB(lerp(S[0],S[2],i/20),lerp(S[1],S[3],i/20))),Math.hypot(Math.max(u.x0-Cc[2],0,Cc[0]-u.x1),Math.max(u.y0-Cc[3],0,Cc[1]-u.y1))):Math.max(0,dB(tx,ty)-tr);
+      if(seg)pointers.push({label:it.t[0],seg:seg.map(r2),to,crossed});
+      placed.push({lines:it.t,side:it.side,box:[u.x0,u.y0,u.x1,u.y1].map(r2),near:r2(near),pointer:seg?to:'none'})});
     let least=Infinity;lb.forEach(b=>allCells.forEach(c=>{const gx=Math.max(c.x0-b.x1,b.x0-c.x1,0),gy=Math.max(c.y0-b.y1,b.y0-c.y1,0);least=Math.min(least,Math.max(gx,gy))}));
     const stepsDrawn=P.slice(0,Math.min(full,nAll)).map((n,i)=>({mode:n.mode,dZ:P[i+1].Z-n.Z,dN:P[i+1].N-n.N,screen:[r2(Math.sign(V.X(P[i+1].Z)-V.X(n.Z))),r2(Math.sign(V.Y(P[i+1].N)-V.Y(n.N)))]}));
-    last={stage:s,fits:F.fits&&placed.every(q=>q.box[1]>=F.Y0-.5&&q.box[3]<=F.Y1+.5&&q.box[2]<=F.X1+.5),room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:srsCap,k:I.k,
+    last={stage:s,fits:F.fits&&placed.every(q=>q.box[0]>=F.X0-.5&&q.box[1]>=F.Y0-.5&&q.box[3]<=F.Y1+.5&&q.box[2]<=F.X1+.5),room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:srsCap,k:I.k,
       view:{v:r2(v),c:r2(V.c),z0:r2(V.z0),n0:r2(V.n0),z1:V.z1,n1:V.n1},window:v>=.999?'full':v<=.001?'close':'moving',cellsDrawn:known.length,stableDrawn:known.filter(c=>c.m==='S').map(c=>[c.Z,c.N]),
-      pathCells,steps:stepsDrawn,rings,items:placed,tallies:tall.length?[said_.find(t=>/^alpha decays/.test(t)),said_.find(t=>/^beta decays/.test(t))]:null,only,leastLabelToCell:r2(least),
+      pathCells,steps:stepsDrawn,rings,items:placed,pointers,tallies:tall.length?[said_.find(t=>/^alpha decays/.test(t)),said_.find(t=>/^beta decays/.test(t))]:null,only,leastLabelToCell:r2(least),
       squares:Math.abs(V.X(81)-V.X(80)-(V.Y(130)-V.Y(131)))<.01,axisZ:'across',axisN:'up',
       pts:[[r2(V.X(92)),r2(V.Y(146))]].concat(tips.length?[tips[tips.length-1]]:[[r2(V.X(92)),r2(V.Y(146))]]).concat([only?only.tip:[r2(V.X(92)),r2(V.Y(146))]]),labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))};SAID=null}
-  function parts(R,s){const g=g0(),F=frame(g,R),V=view(F,closeOf(s)?0:1);return {u:[box4(F.X0-4,F.Y0-4,Math.max(V.px1+8,V.px1+24+tw(g,'protons, Z',36)+8),F.Y1+4),box4((closeOf(s)?F.colC:F.colF)-16,F.Y0-4,F.X1+4,F.Y1+4)],
-    labs:['the chart with its axes','the labels'],all:box4(F.X0,F.Y0,F.X1,F.Y1)}}
+  function parts(R,s){const g=g0(),F=frame(g,R,s),V=view(F,closeOf(s)?0:1),u=[box4(V.px0-F.num-4,F.Y0-4,V.px1+8,F.Y1+4),box4(V.px1+16,F.Y0-4,F.X1+4,F.Y1+4)],labs=['the chart with its axes','the labels right of the chart'];
+    if(!closeOf(s)){u.push(box4(F.X0-4,F.Y0-4,F.leftX1+8,F.Y1+4));labs.push('the labels left of the chart')}
+    const x0=closeOf(s)?V.px0-F.num:F.X0;return {u,labs,all:box4(x0,F.Y0,F.X1,F.Y1)}}
   return D.canvasSim(host,{stages:SRS_ST,params,draw,dur:{start:1,step1:SWIN.arrow,step2:SWIN.arrow,path:SWIN.view+SWIN.steps,radon:1,alphaonly:SWIN.only,ends:1},
     bounds:(p,I)=>bnd(parts(room(host,I),I.stage).all,0),
     units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>ub(b,P.labs[i],2)))},

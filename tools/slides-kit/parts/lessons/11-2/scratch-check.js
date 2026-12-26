@@ -26,7 +26,9 @@ const SNAP=['detector:open','field:on','field:alpha','field:beta','field:gamma',
   const visit=x=>page.evaluate(([i,id])=>{Deck.go(i,0);const m=Deck.sims[id],S=Deck.slides[i].el;
       const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity!=='0'};
       const U=(m.units&&m.units()||[]),b=m.bounds();return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:U.length,cut:U.filter(u=>u.cut).map(u=>u.label+': '+u.cut.join(', ')),panel:window.__panel112(id),
-        bounds:b?[b.x,b.y,b.w,b.h].map(v=>Math.round(v)):null,host:[m.host.clientWidth,m.host.clientHeight],caps:[...S.querySelectorAll('.simcap[data-cap]')].filter(vis).map(e=>e.textContent.trim()).filter(Boolean)}},[x.i,x.host]);
+        bounds:b?[b.x,b.y,b.w,b.h].map(v=>Math.round(v)):null,host:[m.host.clientWidth,m.host.clientHeight],caps:[...S.querySelectorAll('.simcap[data-cap]')].filter(vis).map(e=>e.textContent.trim()).filter(Boolean),
+        capw:[...S.querySelectorAll('.simcap[data-cap]')].filter(vis).map(e=>{const W=[],T=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=T.nextNode())){const re=/\S+/g;let q;while((q=re.exec(n.data))){const r=document.createRange();r.setStart(n,q.index);r.setEnd(n,q.index+q[0].length);W.push(Math.round(r.getBoundingClientRect().top))}}
+          const L={};W.forEach(t=>L[t]=(L[t]||0)+1);return Object.keys(L).sort((a,b)=>a-b).map(k=>L[k])})}},[x.i,x.host]);
   const seen={},floors=[],allTexts=[],capTable={};
   for(const r of list){const v=await visit(r),m=v.meta,c=m.cur||{},key=r.title.replace('Bench: ','');seen[r.sim+':'+r.stage]=1;
     ok(`${key}: labels at 36 px or more (painter minFont ${v.minFont})`,v.minFont>=36);
@@ -38,6 +40,7 @@ const SNAP=['detector:open','field:on','field:alpha','field:beta','field:gamma',
     ok(`${key}: bounds() is the drawn content's rect (${v.bounds&&v.bounds.join(', ')}), inside the host (${v.host.join(' × ')}) and its panel`,v.bounds&&v.bounds[0]>=12&&v.bounds[1]>=12&&v.bounds[0]+v.bounds[2]<=v.host[0]-12&&v.bounds[1]+v.bounds[3]<=v.host[1]-12,v.bounds);
     const want=F.CAPTIONS[r.sim](r.stage);
     ok(`${key}: the caption line ${want?'"'+want+'"':'(none)'}`,eq(v.caps,want?[want]:[]),v.caps);capTable[r.sim+' '+r.stage]=want;
+    ok(`${key}: the caption takes ${v.capw.map(l=>l.length).join(", ")||0} line(s), no line of two words or fewer (words per line ${v.capw.map(l=>l.join("/")).join("; ")})`,v.capw.every(l=>l.length<2||l.every(n=>n>=3)),v.capw);
     (c.texts||[]).forEach(t=>allTexts.push({at:key,sim:r.sim,t}));
     floors.push({stage:key,minFont:v.minFont,minShape:c.minShape,units:v.units,panel:v.panel.min,room:c.room||null,R:c.R||null,bounds:v.bounds})}
   /* the per-stage facts and the physical sense (brief A1), in every room a stage has */
