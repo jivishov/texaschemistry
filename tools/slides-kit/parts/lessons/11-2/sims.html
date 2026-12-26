@@ -605,7 +605,7 @@ D.sim('body',function(host){
   function upArrow(g,x0,y0,x1,y1){const mut=g.c('muted');wave(g,x0,y0,x1,y1,6,22,4,mut,0,1);const a=Math.atan2(y1-y0,x1-x0),c=g.ctx;
     c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-Math.cos(a)*22+Math.sin(a)*11,y1-Math.sin(a)*22-Math.cos(a)*11);c.lineTo(x1-Math.cos(a)*22-Math.sin(a)*11,y1-Math.sin(a)*22+Math.cos(a)*11);c.closePath();c.fillStyle=mut;c.fill()}
   function houseScene(g,b){const ink=g.c('ink'),lb=[],W=b.x1-b.x0,R=BOD.rn;
-    const soil=box4(b.x0,b.y1-44-120,b.x1,b.y1-44),slab=box4(b.x0+30,soil.y0-40,b.x1-30,soil.y0),roof=box4(b.x0+30,b.y0+4,b.x1-30,b.y0+30),wt=26;
+    const soil=box4(b.x0,b.y1-44-104,b.x1,b.y1-44),slab=box4(b.x0+30,soil.y0-40,b.x1-30,soil.y0),roof=box4(b.x0+30,b.y0+4,b.x1-30,b.y0+30),wt=26;
     const crack=b.x0+W*.42,cw=2*R+16;
     g.rrect(soil.x0,soil.y0,soil.x1-soil.x0,soil.y1-soil.y0,10,D.mix(g.c('card2'),g.c('muted'),.15),ink,3);hatch(g,soil,26);st.add(soil.y1-soil.y0);
     g.rrect(slab.x0,slab.y0,crack-cw/2-slab.x0,slab.y1-slab.y0,4,g.c('card2'),ink,3);g.rrect(crack+cw/2,slab.y0,slab.x1-crack-cw/2,slab.y1-slab.y0,4,g.c('card2'),ink,3);
@@ -613,11 +613,11 @@ D.sim('body',function(host){
     g.rrect(slab.x0,roof.y1,wt,slab.y0-roof.y1,4,g.c('card2'),ink,3);g.rrect(slab.x1-wt,roof.y1,wt,slab.y0-roof.y1,4,g.c('card2'),ink,3);st.add(slab.y0-roof.y1);
     lb.push(lab(g,'rocks and soil with uranium',(b.x0+b.x1)/2,b.y1-18,{color:ink}));
     /* the atoms: in the soil under the crack, in the crack, two in the room; wavy arrows up between them */
-    const Ys=[soil.y0+R+20,(slab.y0+slab.y1)/2,slab.y0-R-70,roof.y1+R+30],Xs=[crack-14,crack,crack+56,crack+8],atoms=[];
+    const Ys=[soil.y0+R+34,(slab.y0+slab.y1)/2,slab.y0-R-36,Math.max(roof.y1+R+12,slab.y0-R-36-2*R-40)],Xs=[crack-14,crack,crack+56,crack+8],atoms=[];
     for(let i=1;i<4;i++){const a=Math.atan2(Ys[i]-Ys[i-1],Xs[i]-Xs[i-1]),x0=Xs[i-1]+Math.cos(a)*(R+6),y0=Ys[i-1]+Math.sin(a)*(R+6),x1=Xs[i]-Math.cos(a)*(R+6),y1=Ys[i]-Math.sin(a)*(R+6);upArrow(g,x0,y0,x1,y1)}
     for(let i=0;i<4;i++){radon(g,Xs[i],Ys[i]);atoms.push([r2(Xs[i]),r2(Ys[i])])}
     const lx=crack+120,ly=(Ys[2]+Ys[3])/2;lb.push(lab(g,'radon-222 gas',lx,ly-22,{align:'left',color:ink}),lab(g,'seeps up',lx,ly+22,{align:'left',color:ink}));
-    return {lb,atoms,crack:r2(crack),inside:atoms.slice(2).every(([x,y])=>y-R>roof.y1&&y+R<slab.y0&&x-R>slab.x0+wt&&x+R<slab.x1-wt),soil:[soil.x0,soil.y0,soil.x1,soil.y1].map(r2)}}
+    return {lb,atoms,crack:r2(crack),apart:Math.min(...atoms.slice(1).map((q,i)=>Math.hypot(q[0]-atoms[i][0],q[1]-atoms[i][1]))),inside:atoms.slice(2).every(([x,y])=>y-R>roof.y1&&y+R<slab.y0&&x-R>slab.x0+wt&&x+R<slab.x1-wt),soil:[soil.x0,soil.y0,soil.x1,soil.y1].map(r2)}}
   function lungScene(g,b){const ink=g.c('ink'),lb=[],W=b.x1-b.x0,R=BOD.rn,cw=BOD.cell[0]+10,chh=88,n=Math.floor((W+8)/(cw+8)),w=(W-(n-1)*8)/n;
     const top=b.y0+4,bot=b.y1-44-8-chh,rows=[top,bot],cells=[];
     rows.forEach(y=>{for(let i=0;i<n;i++){g.rrect(b.x0+i*(w+8),y,w,chh,24,g.c('card2'),ink,3);cells.push(box4(b.x0+i*(w+8),y,b.x0+i*(w+8)+w,y+chh))}});st.add(Math.min(w,chh));
@@ -636,7 +636,7 @@ D.sim('body',function(host){
     if(s==='lung'){U=lungScene(g,L.right);lb.push(...U.lb)}
     const col=s==='skin'?L.full:L.left,inCol=lb.slice(0,S.lb.length).every(b=>b.x0>=col.x0-.5&&b.x1<=col.x1+.5);
     last={stage:s,fits:inCol&&lb.every(b=>b.x0>=L.X0-.5&&b.x1<=L.X1+.5&&b.y0>=L.Y0-.5&&b.y1<=L.Y1+.5)&&P.ly1<=L.Y1+.5&&(!H||H.inside),room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:bodCap,k:I.k,
-      skin:{wide:P.wide,outer:S.outer,tracks:S.T},house:H?{atoms:H.atoms,crack:H.crack,inside:H.inside}:null,lung:U?{tracks:U.T,atom:U.atom,cells:U.cells}:null,
+      skin:{wide:P.wide,outer:S.outer,tracks:S.T},house:H?{atoms:H.atoms,crack:H.crack,inside:H.inside,apart:r2(H.apart)}:null,lung:U?{tracks:U.T,atom:U.atom,cells:U.cells}:null,
       pts:[[r2(P.sx0),r2(P.oy0)]],labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))};SAID=null}
   function parts(R,s){const g=g0(),L=plan(g,R);if(s==='skin')return {u:[L.full],labs:['the skin with its labels'],all:L.full};
     return {u:[L.left,L.right],labs:['the skin with its labels',s==='house'?'the house with its labels':'the lung with its labels'],all:L.full}}
