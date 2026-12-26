@@ -204,3 +204,8 @@
 .zflow .opts:not(.col1){width:max-content;max-width:none;padding-right:32px}
 /* the checkpoint routine (slide 19): the self-check row takes two lines, so the rows close up */
 #s19 .steprows{gap:8px}#s19 .steprows li{padding:8px 24px}
+/* a zoomed (re-flowed) word bank balances its rows, so no chip stands alone on the last row (V3; slides 3, 20 to 23);
+   slide 23's four self-check chips zoom as two rows of two */
+.zflow .bank{display:block;text-wrap:balance;line-height:1.5}
+.zflow .bank>b,.zflow .bank>span{display:inline-block;margin:0 10px 6px 0}
+.zflow .chips.c2{display:grid;grid-template-columns:repeat(2,max-content);gap:12px;width:max-content;max-width:none;padding-right:32px}

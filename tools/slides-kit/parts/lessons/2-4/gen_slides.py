@@ -678,7 +678,7 @@ S.append(slide('s23','t-routine t-exit','Predictions and exit ticket','Exit tick
               <li>For example, sodium's lines at {R['na']} and {R['na2']} nm {GAP}.</li>
             </ol>
             {bank(['photon','energy level','wavelength','frequency','quantized'])}</div>
-            <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips">{''.join(f'<span class="chip"><span class="line">{c}</span></span>' for c in SELF)}</p></div>
+            <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips c2">{''.join(f'<span class="chip"><span class="line">{c}</span></span>' for c in SELF)}</p></div>
             <div class="card reg" id="s23-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>When an electron drops to a lower energy level, the atom emits a photon. The photon's energy equals the drop. So its wavelength is fixed.</p></div>
             <div class="card reg" id="s23-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>Because only certain levels exist, the spectrum shows separate lines. For example, sodium's lines at {R['na']} and {R['na2']} nm show sodium's own levels.</p></div>
           </div>

@@ -576,6 +576,11 @@ html.flow #foot,html.flow #prog{display:none}
 .zflow .opts:not(.col1){width:max-content;max-width:none;padding-right:32px}
 /* the checkpoint routine (slide 19): the self-check row takes two lines, so the rows close up */
 #s19 .steprows{gap:8px}#s19 .steprows li{padding:8px 24px}
+/* a zoomed (re-flowed) word bank balances its rows, so no chip stands alone on the last row (V3; slides 3, 20 to 23);
+   slide 23's four self-check chips zoom as two rows of two */
+.zflow .bank{display:block;text-wrap:balance;line-height:1.5}
+.zflow .bank>b,.zflow .bank>span{display:inline-block;margin:0 10px 6px 0}
+.zflow .chips.c2{display:grid;grid-template-columns:repeat(2,max-content);gap:12px;width:max-content;max-width:none;padding-right:32px}
 /* part: css-24 end */
 </style>
 </head>
@@ -2853,7 +2858,7 @@ D.sim('prints',(host)=>mkSim(host,{stages:PR_ST,dur:DUR(PR_ST,{},700),scene:s=>s
               <li>For example, sodium's lines at 589.0 and 589.6&nbsp;nm <span class="gapk"><span class="gap"></span>.</span></li>
             </ol>
             <p class="bank"><b>Word bank:</b> <span class="term">photon</span> <span class="term">energy level</span> <span class="term">wavelength</span> <span class="term">frequency</span> <span class="term">quantized</span></p></div>
-            <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">claim</span></span><span class="chip"><span class="line">evidence</span></span><span class="chip"><span class="line">reasoning</span></span><span class="chip"><span class="line">a science word</span></span></p></div>
+            <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips c2"><span class="chip"><span class="line">claim</span></span><span class="chip"><span class="line">evidence</span></span><span class="chip"><span class="line">reasoning</span></span><span class="chip"><span class="line">a science word</span></span></p></div>
             <div class="card reg" id="s23-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>When an electron drops to a lower energy level, the atom emits a photon. The photon's energy equals the drop. So its wavelength is fixed.</p></div>
             <div class="card reg" id="s23-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>Because only certain levels exist, the spectrum shows separate lines. For example, sodium's lines at 589.0 and 589.6&nbsp;nm show sodium's own levels.</p></div>
           </div>
