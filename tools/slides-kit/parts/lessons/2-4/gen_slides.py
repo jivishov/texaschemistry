@@ -259,7 +259,7 @@ CK6S = dict(q='Light can cross the empty space between the Sun and Earth.<br>Whi
 CHIPS6 = [('infrared','infrarrojo'),('visible light','luz visible'),('ultraviolet','ultravioleta')]
 S.append(slide('s06','t-concept wide','Light is more than you can see','Spectrum','Reading §2.4.1',f'''    {sim('s06-sim','emSpectrum','The visible band, red at the left and violet at the right, with ticks every 50 nm from 700 to 400 nm, labeled red, about 700 nm, and violet, about 380 nm; the axis words longer wavelength and shorter wavelength; the caption Not to scale. Then the band shrinks into its place in one long bar of seven regions, longest wavelength at the left: radio waves, microwaves, infrared, visible, ultraviolet, X-rays, gamma rays, a wave above the bar getting shorter to the right, and a source under each region.')}
 {band('s06-row',caps('s06',[('Visible light runs from violet, about 380 nm, to red, about 700 nm.<br>A nanometer '+es('nanómetro')+' is one billionth of a meter.','visible light')]),'d3')}
-{cover('s06-cq', check('s06',CK6['q'],CK6['opts'],True,CK6['ans'],CK6['right'],CK6['fb'],tail=chips('s06-ch',CHIPS6,'three regions','ch3')), 'check', 'pcover pchk', zoom='cover')}
+{cover('s06-cq', check('s06',CK6['q'],CK6['opts'],True,CK6['ans'],CK6['right'],CK6['fb'],tail=chips('s06-ch',CHIPS6,'three regions','ch3')).replace('id="s06-check"','id="s06-check" data-zoom="card"',1), 'check', 'pcover pchk')}
 {cover('s06-cq2', check('s06s',CK6S['q'],CK6S['opts'],False,CK6S['ans'],CK6S['right'],CK6S['fb']), 'check', 'pcover pchk')}
 {cover('s06-cv', rulecard('s06-rule',['All of these are electromagnetic radiation, energy moving as a wave.','They differ only in their wavelength.','Lined up by wavelength, they make the spectrum.'],tag='Key idea')+chips('s06-ch2',[('electromagnetic spectrum','espectro electromagnético')],'the word','ch1'), 'rule')}
 {cover('s06-cv2', rulecard('s06-rule2',['In empty space, all of it moves at one speed.','That is the speed of light '+es('velocidad de la luz')+':<br>'+eqline(f'c = {CS}.')],tag='Key idea'), 'rule')}''',
@@ -390,11 +390,11 @@ CK11 = dict(q='Why can dim UV fade the dye when bright red cannot?',
 TB11 = ''.join(f'<tr id="s11-r{k+1}"><td>{s}</td><td class="num">{l}</td><td class="num">{f}</td><td class="num">{e}</td></tr>' for k, (s, l, f, e) in enumerate(C.TABLE))
 S.append(slide('s11','t-concept wide','Brightness and energy','Brightness','Reading §2.4.3',f'''    {sim('s11-sim','photons','A very bright red lamp, sending many red packets, and a dim ultraviolet lamp, sending a few packets in false color with a dashed keyline, labeled UV light, shown in false color, both aimed at a strip of dyed cloth; the caption Not to scale. Then the cloth under the UV lamp fades and the cloth under the red lamp keeps its color. Then the per-photon chips: red photon, about 3.03 × 10⁻¹⁹ J; UV photon, 7.82 × 10⁻¹⁹ J.')}
 {band('s11-row',caps('s11',[('A very bright red lamp and a dim UV lamp shine on a dye.','the lamps'),('Which lamp will fade the dye?','predict'),('The dim UV lamp fades the dye.<br>The bright red lamp does not change it.','the dye')]))}
-    <div class="pcover ptab" id="s11-tw" data-label="the table"><div class="card tcard">
+    <div class="pcover ptab" id="s11-tw" data-label="the table"><div class="card tcard" data-zoom="none">
       <table class="tbl ltab" id="s11-tbl"><thead><tr><th>Source</th><th>λ</th><th>f (Hz)</th><th>E per photon (J)</th></tr></thead><tbody>
         {TB11}
       </tbody></table>
-      <p class="tl">Down the table, the wavelength gets shorter.<br>Frequency and energy per photon get bigger.</p></div>
+      <p class="tl" data-zoom="line">Down the table, the wavelength gets shorter.<br>Frequency and energy per photon get bigger.</p></div>
     </div>
 {side('s11-side', check('s11',CK11['q'],CK11['opts'],True,CK11['ans'],CK11['right'],CK11['fb']))}
 {cover('s11-cv', rulecard('s11-rule',['Brightness is the number of photons.','It does not change the energy of each photon.'],tag='Key idea'), 'rule')}
@@ -454,13 +454,13 @@ SALTS = [('lithium chloride','red','calcium chloride','orange-red'),('sodium chl
 def nwh(x): return re.sub(r'(\S+-\S+)', r'<span class="nw">\1</span>', x)
 TB14 = ''.join('<tr>' + (f'<td>{a}</td><td>{nwh(b)}</td>' if a else '<td class="none" colspan="2"></td>') + f'<td>{c}</td><td>{nwh(d)}</td></tr>' for a, b, c, d in SALTS)
 S.append(slide('s14','t-concept wide','Flame tests','Flame tests','Reading §2.4.4',f'''    {sim('s14-sim','flame','A lab burner on a bench with a pale blue flame, labeled pale blue flame, and a wire loop on a stand beside it; the badge Simulation only. Then the loop holds lithium chloride in the flame, and the flame turns red, labeled lithium chloride, red; then sodium chloride, yellow-orange; then barium chloride, yellow-green.')}
-{band('s14-row',caps('s14',[('In a flame test, a metal salt is held in a flame.<br>The burner alone gives a pale blue flame.','the burner'),('Now we hold lithium chloride in the same flame.<br>What do you think will change?','predict'),('Lithium chloride: red.','lithium'),('Sodium chloride: yellow-orange.','sodium')]))}
+{band('s14-row',caps('s14',[('In a flame test, a metal salt is held in a flame.<br>The burner alone gives a pale blue flame.','the burner'),('Now we hold lithium chloride in the same flame.<br>What do you think will change?','predict'),('Lithium chloride gives a red flame.','lithium'),('Sodium chloride gives a yellow-orange flame.','sodium')]))}
 {side('s14-side', check('s14',CK14['q'],CK14['opts'],True,CK14['ans'],CK14['right'],CK14['fb']))}
-    <div class="pcover ptab" id="s14-tw" data-label="the table"><div class="card tcard">
+    <div class="pcover ptab" id="s14-tw" data-label="the table"><div class="card tcard" data-zoom="none">
       <table class="tbl stab" id="s14-tbl"><thead><tr><th>Salt</th><th>Flame color</th><th>Salt</th><th>Flame color</th></tr></thead><tbody>
         {TB14}
       </tbody></table>
-      <p class="tl">Every salt is a chloride, and the burner never changes.<br>Only the metal changes, and the color changes with it.</p></div>
+      <p class="tl" data-zoom="line">Every salt is a chloride, and the burner never changes.<br>Only the metal changes, and the color changes with it.</p></div>
     </div>
 {cover('s14-cv', rulecard('s14-rule',["Heat gives energy to the metal's electrons.",'They give it back as light of certain colors.','This is a flame test '+es('prueba de llama')+'.',"The stove's yellow-orange came from sodium in the salt."],tag='Key idea'), 'rule')}''',
  'The reading\'s §2.4.4: in a flame test, a chemist dips a clean wire loop into a metal salt and holds it in a burner flame; the heat gives energy to the metal\'s electrons, and they give it back as light of certain colors. The flame lab is a simulation ("Simulation only."); a real flame test is a teacher demonstration with eye protection. '
@@ -513,7 +513,7 @@ S.append(slide('s16','t-concept wide','Lines reveal energy levels','Energy level
   (f'It loses {P(C.E_RED)} J, and one red photon leaves.','the drop')]),'d3')}
 {side('s16-side', check('s16',CK16['q'],CK16['opts'],True,CK16['ans'],CK16['right'],CK16['fb']))}
 {cover('s16-cv', rulecard('s16-rule',[FML16,"The photon's energy equals the size of the drop."],tag='Key idea'), 'rule')}
-{cover('s16-cv2', card('s16-c1','A staircase',['Only certain drops can happen,<br>so energy is quantized '+es('cuantizado')+'.','Energy levels are like a staircase, not a ramp.'],'quantized'), 'card')}''',
+{cover('s16-cv2', card('s16-c1','A staircase',['Only certain drops can happen,<br>so energy is quantized '+es('cuantizado')+'.','Energy levels are like a staircase, not a ramp.'],'the staircase'), 'card')}''',
  'The reading\'s §2.4.5: Bohr\'s fixed energy levels (Lesson 2.1) explain the lines. When an electron drops from a higher level to a lower one, the atom gives off one photon whose energy equals the difference: E_photon = E_upper − E_lower = hf. Only certain drops can happen, so the energy is quantized. '
  'Lesson 2.1\'s ladder was in electron volts and printed computed lines (656.4, 486.2, 434.1 nm); the reading prints the measured lines (656.3, 486.1, 434.0, 410.2 nm), and so does this deck (plan call 15). The ladder is in joules, to scale above a break; the level energies are never printed. '
  'The levels get closer together at higher energy: the staircase\'s limit. Each line comes from one kind of drop, made by many atoms, each giving one photon. The check is the bank\'s s-r10, beside the 4 → 2 arrow. ' + HON16,
@@ -746,6 +746,9 @@ def joinu(h):
         parts[i] = re.sub(r'(\d|</sup>|&lt;/sup&gt;|</b>) (' + UNITS + r')(?![\w/·])', '\\1&nbsp;\\2', parts[i])
     return ''.join(parts)
 html = joinu(html)
+# slide 15's three two-line word chips zoom as one unit (each alone, in the side column, would fill under 60% at the zoom's 2.2 cap)
+html = html.replace('id="s15-ch" data-label', 'id="s15-ch" data-zoom="line" data-label', 1)
+assert 'id="s15-ch" data-zoom="line"' in html
 assert '^' not in re.sub(r'<script>Deck\.frames[\s\S]*?</script>|<aside class="notes">[\s\S]*?</aside>', '', html), 'a raw power of ten is left in the slide text'
 assert len(S) == 25
 open(OUT, 'w', encoding='utf-8').write(html)
