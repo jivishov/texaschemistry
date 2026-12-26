@@ -1,6 +1,8 @@
 turn: orchestrator
-step: teacher gate (deck 10.1 built and accepted by review 01a; main 1914f852 merged; GATE MESSAGE below)
-waiting_for: the teacher's reply to the GATE MESSAGE (pasted by the managing session)
+step: 02 (the teacher accepted deck 10.1 at the gate; final step under way, brief 02-final-10-1.md; merge into main after it, no further gate)
+waiting_for: reports/02-final-10-1.md
+
+**The teacher's reply to the gate (2026-12-26, relayed by the managing session):** accept, no changes to the deck (b058b7a4248400f51cbd54be1e16a9c3); the nine judgment calls, the blueprint sentence and the four lesson-page fixes stand. 1: Slides links on and "10.1": "slides-10-1.html" in `mockups/ui2/units/10/unit.json`. 2: merge into main after the final step without another gate, if the final suite passes and the orchestrator's review accepts the step. 3: note only: both cross-check faults in `handoff-10-1.md` under a heading for the kit's owner. Main 233f5eac (decks 2.3, 3.2) merged into the branch (b0beab92; 34 decks, the 33 others byte-identical to main).
 
 ## GATE MESSAGE
 
