@@ -510,3 +510,4 @@
 - 2026-12-25 step 02a: three fixes; deck 623eb48a; light suite 16 of 17 (same 12 xcheck lines); review 02a accepted; teacher gate: GATE MESSAGE in status.md, turn to the teacher.
 - 2026-12-25 the teacher (via the managing session, 23:27 UTC): gate accepted; run step 03 with three changes (3.2 option C feedback labels, slide 6 dashed leaders, kit-owner note); merge allowed after step 03 if both final suites pass and the review accepts. Main (233f5ea, deck 2.3) merged into the branch as 12ceb4f; build --all 34 decks unchanged. Brief 03a.
 - 2026-12-26 step 03a (3.2 option C feedback labels): 1efac26; 3.2 md5 3261d87c; suite 23 of 23 both themes, matrix 12 of 12 per theme; review 03a accepted; step 03 started.
+- 2026-12-26 step 03 (final): d1525dbd; deck 0aa6500f; suite 23 of 23 both themes, matrix 0 fails; review 03 accepted with fix round 03b (slide 15 ring crosses its chip, found by eye); brief 03b; step 03b started.
