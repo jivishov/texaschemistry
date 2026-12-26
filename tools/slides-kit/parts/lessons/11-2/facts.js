@@ -87,7 +87,7 @@ const MOVES=[['detector','ceiling','open',700],['field','off','on',1500],['field
   ['series','start','step1',700],['series','step1','step2',700],['series','step2','path',4200],['series','radon','alphaonly',1200],
   ['detector','open','alpha',0],['kinds','alpha','beta',0],['kinds','beta','gamma',0],['body','skin','house',0],['body','house','lung',0],['series','path','radon',0]];
 const CAPTIONS={detector:s=>s==='ceiling'?null:'A sketch, not to scale.',field:()=>'The sizes of the bends are a sketch.',kinds:()=>'Not to scale.',
-  shields:()=>'A sketch: thin aluminum, inches of lead. Amounts are not measured.',body:()=>'A sketch, not to scale.',
+  shields:s=>s==='aluminum'||s==='lead'?'A sketch: thin aluminum, inches of lead. Amounts are not measured.':'A sketch. Amounts are not measured.',body:()=>'A sketch, not to scale.',
   decay:()=>'A sketch: only a few of its particles are drawn.',series:()=>'Data: IAEA chart of nuclides (2023). Each square is one nuclide.'};
 const STAGES=[];const add=(sim,st,fn)=>STAGES.push([sim,st,fn]);
 const has=(t,x)=>(t||[]).includes(x);

@@ -497,10 +497,12 @@ D.sim('kinds',function(host){
    where they crowd (slide 12's 808 px room). */
 const SHD_ST=['none','paper','aluminum','lead'];
 const SHD={pitch:28,thick:[0,8,20,140],drop:700,end:500,r:30,depth:[.28,.52,.76]};
-const shdCap='A sketch: thin aluminum, inches of lead. Amounts are not measured.';
+/* the caption names thin aluminum and lead only once aluminum is on screen: before slide 8's check answers it, the caption may not (plan
+   section 10 item 2: no aluminum before the answer) */
+const shdCap=s=>s==='aluminum'||s==='lead'?'A sketch: thin aluminum, inches of lead. Amounts are not measured.':'A sketch. Amounts are not measured.';
 const SHD_NAME=['','paper','aluminum','lead'],LANE=['alpha','beta','gamma'];
 D.sim('shields',function(host){
-  const st=stats(),params={};SHD_ST.forEach((s,i)=>params[s]={s:i});let last={};captions(host,[shdCap]);
+  const st=stats(),params={};SHD_ST.forEach((s,i)=>params[s]={s:i});let last={};
   function plan(g,R){const X0=R.x0+12,X1=R.x1-12,Y0=R.y0+12,Y1=R.y1-12,ar=ringR(SHD.r);
     const lw=Math.max(...LANE.map(t=>tw(g,t,36))),iconW=2*ar,xs=X0+lw+18+iconW+18;
     const dw=64,dx1=X1,dx0=X1-dw,span=dx0-24-xs;
@@ -523,7 +525,7 @@ D.sim('shields',function(host){
       fits:span>=340&&gl>=8&&bot+sgH<=Y1+.5&&fx[3]+SHD.thick[3]+40<=dx0&&fx[1]-xs>=60&&dx1-sw>=fx[2]+SHD.thick[2]}}
   /* the shields that stand at a stage (1..n), and the one that drops on this stage's move */
   const nOf=s=>SHD_ST.indexOf(s);
-  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),lb=[],n=nOf(s);
+  function draw(g,p,I){captions(host,[shdCap(I.stage)]);st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),lb=[],n=nOf(s);
     const mv=moving(I)&&I.from!==s&&nOf(I.from)===n-1,T=mv?I.k*(SHD.drop+SHD.end):SHD.drop+SHD.end,dropE=mv?E7(clamp(T/SHD.drop,0,1)):1,endE=mv?E5(clamp((T-SHD.drop)/SHD.end,0,1)):1;
     /* the detector column */
     slab(g,L.dx0,L.top,L.dx1-L.dx0,L.bot-L.top,8,g.c('card2'),ink,4);st.add(L.dx1-L.dx0);
@@ -548,7 +550,7 @@ D.sim('shields',function(host){
         tracks.push({t,y:r2(y),end:r2(x1),stop:stop?SHD_NAME[stop]:'detector',face:r2(faceAt(stop)),reach:r2(x1+(k==='alpha'?4:k==='beta'?2:0))})}
       lanes.push({k,tracks,reach:tracks.filter(q=>q.stop==='detector').length})});
     let sg=null;if(s==='lead'&&endE>=.999){const y=L.lc[2]+L.laneH[2]/2+8+18,x=L.dx1;sg=lab(g,'some get through',x,y,{align:'right',color:g.c('gam')});lb.push(sg)}
-    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:shdCap,k:I.k,shields:sh,lanes,rows:L.rows,pitch:L.pitch,
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:shdCap(s),k:I.k,shields:sh,lanes,rows:L.rows,pitch:L.pitch,
       faces:L.fx.slice(1).map(r2),detector:r2(L.dx0),
       pts:[1,2,3].map(i=>[i,r2(L.top+(L.bot-L.top)*(i<n?1:i===n?dropE:0))]).concat(lanes.flatMap(l=>l.tracks.map(q=>[q.end,q.y]))),labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))};SAID=null}
   function parts(R,s){const g=g0(),L=plan(g,R),n=nOf(s);
@@ -561,7 +563,7 @@ D.sim('shields',function(host){
     units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>ub(b,P.labs[i],2)))},
     meta:(p,s)=>{const n=nOf(s);return {stage:s,live:false,shields:SHD_NAME.slice(1,n+1),thick:SHD.thick.slice(1,n+1),
       pass:Object.fromEntries(LANE.map(k=>[k,n?SH.pass(k,n):5])),share:Object.fromEntries(LANE.map(k=>[k,PASS[k][n]])),
-      dur:n?SHD.drop+SHD.end:null,phases:n?[SHD.drop,SHD.end]:null,caption:shdCap,cur:last.stage===s?last:null}}})});
+      dur:n?SHD.drop+SHD.end:null,phases:n?[SHD.drop,SHD.end]:null,caption:shdCap(s),cur:last.stage===s?last:null}}})});
 
 /* ======================================================================================================================================
    body: why location matters (slide 9): the skin, a house on soil with radon, the lining of the lung

@@ -168,7 +168,7 @@ def stepcard(i, tag, lines, lab, cls='', head=None):
 GAP = '<span class="gap"></span>'
 def bank(xs): return '<p class="bank"><b>Word bank:</b> ' + ' '.join(f'<span>{b}</span>' for b in xs) + '</p>'
 # a nuclide symbol in text, the page's own markup (U2.nuc.isoHTML): mass number over atomic number, left of the symbol
-def isn(A, Z, s): return f'<span class="isn" role="img" aria-label="{s}, mass number {A}, atomic number {Z}"><span class="isn-az"><span>{A}</span><span>{Z}</span></span><span class="isn-s">{s}</span></span>'
+def isn(A, Z, s): return f'<span class="isn" role="img" aria-label="{s}, mass number {A}, atomic number {str(Z).replace("−","-")}"><span class="isn-az"><span>{A}</span><span>{Z}</span></span><span class="isn-s">{s}</span></span>'
 # ---------- 11.2's own helpers
 # a b21 band's caption row may take two lines at 44 px, balanced (the bench's two caption rows)
 def caps2(p, rows, start=0):
@@ -283,7 +283,7 @@ S.append(slide('s03','t-launch','Three beams','Launch','Reading §11.2 opener',f
 # ---------- 4 predict now (the page's anticipation guide ag1, ag3, ag5: agree or disagree; plan call 13)
 def pq(p, n, q, opts, lab, col):
     o = ''.join(f'<li class="opt"><b>{l}</b><span>{t}</span></li>' for l, t in zip('ABC', opts))
-    qs = ''.join(f'<p class="q">{x}</p>' for x in q)
+    qs = ''.join(f'<p class="q">{x}</p>' for x in q) + '<p class="ad">Do you agree or disagree?</p>'
     return f'      <div class="card check" id="{p}" data-label="{lab}" data-mode="pick"><p class="tag">Question {n}</p>{qs}<ol class="opts{" col1" if col else ""}" data-lay="{"col" if col else "row"}">{o}</ol></div>'
 Q1 = ['Gamma rays are a stream of tiny particles of matter.']
 Q2 = ['After a nucleus emits an alpha particle, the atom is a different element.']
@@ -317,7 +317,7 @@ WIC = {'ic-decay':'a small nucleus with a wavy arrow leaving it','ic-alpha':'two
        'ic-parent':'a boxed nucleus with an arrow leaving it','ic-daughter':'an arrow into a boxed nucleus','ic-series':'three squares joined by steps down to a dark square'}
 wcs = [f'        <div class="wcard" id="s05-w{k+1}">{use(i,"Icon: "+WIC[i],vb="0 0 160 120")}<p class="t">{t}</p><p class="es">{es}</p><p class="m">{m}</p></div>' for k,(i,t,es,m) in enumerate(W)]
 ICAN = [('11.2.1','describe alpha, beta and gamma radiation, and what stops each.'),('11.2.2','write and balance an equation for alpha decay.'),
-        ('11.2.3','write and balance equations for beta decay and gamma emission.'),('11.2.4','follow a decay series and count its alpha and beta decays.')]
+        ('11.2.3','do the same for beta decay and gamma emission.'),('11.2.4','count the alpha and beta decays in a decay series.')]
 # the legend, eight entries word for word (B5), in two columns of four (row-major: left, right), with plan section 3's swatches
 SW = '<svg class="sw{c}" viewBox="0 0 {w} {h}" aria-hidden="true">{b}</svg>'
 def SWD(w, b, h=46, c=''): return SW.format(w=w, h=h, b=b, c=c)
@@ -381,7 +381,7 @@ ktr = ''.join(f'<tr id="s07-t{k+1}" data-label="row {k+1}"><td class="sym">{a}</
 S.append(slide('s07','t-concept wide','What each one is','Three kinds of radiation','Reading §11.2.1',f'''    {sim('s07-sim','kinds','Three panels: an alpha particle, two protons and two neutrons packed inside a gold ring, labeled alpha particle, 2 protons plus 2 neutrons, charge +2, mass about 4 u; a beta particle, one blue electron disc, labeled a fast electron, charge −1; a gamma ray, a teal wave packet, labeled light: a photon, no charge, no mass.')}
 {band('s07-row','b21',caps2('s07',[('An alpha particle: 2 protons and 2 neutrons. It is a helium-4 nucleus.','alpha'),('A beta particle: a fast electron. It is very light.','beta'),('A gamma ray is light: a photon. It has no mass and no charge.','gamma')]),'s07-sim')}
 {cover('s07-cv0',bigcard('s07-pr',['The legend draws gamma as a wave, not a ball.','What could that mean?'],'predict'),'predict')}
-{cover('s07-cv1',card('s07-tb','Three kinds of radiation','<table class="tbl kt"><thead><tr><th>Kind</th><th>What it is</th><th>Charge</th><th>Mass</th></tr></thead><tbody>'+ktr+'</tbody></table>','the table'),'table')}
+{cover('s07-cv1',card('s07-tb','Three kinds of radiation','<table class="tbl kt" id="s07-kt"><thead><tr><th>Kind</th><th>What it is</th><th>Charge</th><th>Mass</th></tr></thead><tbody>'+ktr+'</tbody></table>','the table'),'table')}
 {cover('s07-cv2',rulecard('s07-rule',[f'Alpha is {HE4} or α.',f'Beta is {EL} or β.','Gamma is γ.'],tag='Symbols in an equation',lab='rule'),'rule')}''',
  'The page\'s §11.2.1: "An alpha particle is 2 protons and 2 neutrons stuck together. It is a helium-4 nucleus. We write it as ⁴₂He or α. Its charge is +2. Its mass is about 4 u." "A beta particle is a fast electron. We write it as ⁰₋₁e or β." "A gamma ray, γ, is not a piece of matter. It is a photon of very high-energy light. It has no mass and no charge." '
  '"u" is the atomic mass unit (Unit 2). Where the beta particle comes from ("the nucleus makes it at the moment of decay") waits for slide 14 (plan call 12). Predict-now Q1 is answered here and revisited on slide 23. ' + mis(1),
@@ -418,7 +418,7 @@ S.append(slide('s08','t-concept wide','What stops each kind','Three kinds of rad
 S.append(slide('s09','t-concept wide','Danger inside the body','Three kinds of radiation','Reading §11.2.1',f'''    {sim('s09-sim','body','A cross-section of skin: an outer layer of dead cells over living cells; an alpha source outside sends four gold tracks that end inside the outer layer; then a house on soil, radon atoms rising from rocks and soil through a crack in the floor; then the lining of an airway, a radon atom in the air, and two alpha tracks into the lining cells.')}
 {band('s09-row','b21',caps2('s09',[('Outside the body, the outer layer of skin stops alpha.','the skin'),('Radon is a radioactive gas. It seeps up from rocks and soil.','the house'),('Radon breathed in decays in the lungs. Its alpha particles hit cells.','the lungs')]),'s09-sim')}
 {cover('s09-cv0',card('s09-c0','Ionizing radiation',ps(['All three kinds can knock electrons out of atoms.','That can damage living cells.']),'ionizing radiation'),'card')}
-{cover('s09-cq',check('s09','Skin stops alpha particles. Why is radon, an alpha emitter, still a risk?',['It is a gas, so people breathe it in.','Its alpha particles become gamma rays.','Its alpha particles cross a whole house.'],True,'A. Breathed in, it decays in the lungs. Alpha hits cells directly.','A',
+{cover('s09-cq',check('s09','Skin stops alpha particles. Why is radon, an alpha emitter, still a risk?',['It is a gas, so it is breathed in.','Its alpha particles become gamma rays.','Its alpha particles cross a whole house.'],True,'A. Breathed in, it decays in the lungs. Alpha hits cells directly.','A',
   ['Right. Inside the body, alpha particles strike living cells directly.','Alpha particles do not turn into gamma rays. The danger is breathing radon in.','Alpha particles stop within a few inches of air. The source must be inside.'],'u112-r3'),'check','pcover pchk')}
 {cover('s09-cv',rulecard('s09-rule',['The danger depends on where the source is.','Outside the body, skin stops alpha.','If a source is breathed in or swallowed, alpha hits living cells.']),'rule')}
 {cover('s09-cv2',card('s09-c1','The EPA\'s estimate',ps(['Radon is the top cause of lung cancer in people who never smoked.']),'the EPA\'s estimate'),'card')}''',
@@ -429,7 +429,7 @@ S.append(slide('s09','t-concept wide','Danger inside the body','Three kinds of r
  [dict(show=['s09-sim','s09-row','s09-p0'],stage='s09-sim:skin',focus='s09-sim',note='Outside the body, the outer layer of skin stops alpha: its tracks end in the dead outer cells, short of the living cells. A sketch, not to scale.'),
   dict(hide=['s09-sim','s09-row'],show=['s09-cv0','s09-c0'],note='Ionizing radiation: all three kinds can knock electrons out of atoms. That can damage living cells.'),
   dict(hide='s09-cv0',show=['s09-cq','s09-check'],note='The check is the prediction: skin stops alpha particles. Why is radon, an alpha emitter, still a risk? Hands up for A, B or C. Listen for "alpha is weak, so it is safe" (misconception 2).'),
-  ansframe('s09','A',ans_note('A','it is a gas, so people breathe it in, and it decays inside the lungs. Inside the body, alpha particles strike living cells directly. The EPA estimates radon is the leading cause of lung cancer among people who never smoked.',[('B','its alpha particles become gamma rays','alpha particles do not turn into gamma rays; the danger is that radon is breathed in.'),('C','its alpha particles cross a whole house','alpha particles stop within a few inches of air; they do harm when the source is inside the body.'),('the cut option D','radon gives off gamma rays as its main kind of radiation','radon-222 is an alpha emitter (IAEA); the problem is where the alpha particles are released.')])),
+  ansframe('s09','A',ans_note('A','it is a gas, so it is breathed in, and it decays inside the lungs. Inside the body, alpha particles strike living cells directly. The EPA estimates radon is the leading cause of lung cancer among people who never smoked.',[('B','its alpha particles become gamma rays','alpha particles do not turn into gamma rays; the danger is that radon is breathed in.'),('C','its alpha particles cross a whole house','alpha particles stop within a few inches of air; they do harm when the source is inside the body.'),('the cut option D','radon gives off gamma rays as its main kind of radiation','radon-222 is an alpha emitter (IAEA); the problem is where the alpha particles are released.')])),
   dict(hide='s09-cq',show=['s09-cv','s09-rule'],note='Students copy the rule card: the danger depends on where the source is. Outside the body, skin stops alpha. If a source is breathed in or swallowed, alpha hits living cells.'),
   dict(hide='s09-cv',show=['s09-sim','s09-row','s09-p1'],stage='s09-sim:house',focus='s09-sim',note='Radon is a radioactive gas. It seeps up from rocks and soil that hold uranium, through cracks in a floor.'),
   dict(show='s09-p2',stage='s09-sim:lung',note='Radon breathed in decays in the lungs. Its alpha particles hit the cells that line the lung.'),
@@ -591,7 +591,7 @@ S.append(slide('s16','t-concept wide','Gamma emission','Beta and gamma','Reading
 {cover('s16-cv',rulecard('s16-rule',['A gamma ray is written γ. It adds 0 to both sums.','Neither number changes: same element, same isotope.']),'rule')}
 {cover('s16-cv1',stepcard('s16-e','The equation',[(eqn([TC99M],[TC99,'γ']),'the equation')],'the equation strip'),'equation')}
 {cover('s16-cv2',card('s16-c1','Gamma rays and X-rays',ps(['Both are high-energy light.','Gamma rays come from nuclei. X-rays come from electrons.']),'gamma rays and X-rays'),'card')}
-{cover('s16-cv3',card('s16-tb','What each decay does to the nucleus','<table class="tbl dt"><thead><tr><th>Decay</th><th>Emitted</th><th>Mass number A</th><th>Atomic number Z</th></tr></thead><tbody>'+dtr+'</tbody></table>','the table'),'table')}''',
+{cover('s16-cv3',card('s16-tb','What each decay does to the nucleus','<table class="tbl dt" id="s16-dt"><thead><tr><th>Decay</th><th>Emitted</th><th>Mass number A</th><th>Atomic number Z</th></tr></thead><tbody>'+dtr+'</tbody></table>','the table'),'table')}''',
  'The page\'s §11.2.3: "After an alpha or beta decay, the daughter nucleus often has extra energy. An atom can have extra energy too, when an electron is in a higher level. The nucleus drops to a lower energy by giving off a gamma ray. A gamma ray has no mass number and no charge. In an equation it is written γ. Neither number changes." '
  '"Technetium-99m holds its extra energy for hours. Half of a sample gives it off in 6.01 hours (IAEA). The m stands for metastable." Its gamma rays leave the body and reach a camera, so it is used in more nuclear-medicine scans than any other isotope: Lesson 11.3 shows how. '
  '"Gamma rays and X-rays are both high-energy light. Both are ionizing." An X-ray machine makes no radioactive material. '
@@ -722,11 +722,11 @@ S.append(checkpoint('s20','Checkpoint 1','Objective 11.2.1',
    'The criteria in full: skin stops alpha only outside the body; radon is a gas and is breathed in, or a source is swallowed; inside, alpha particles strike living cells directly.'],
   '"alpha is the weakest, so it is safe" (' + mis(2) + ')'))
 S.append(checkpoint('s21','Checkpoint 2','Objective 11.2.2',
-  [f'A student says this does not balance: {eqn([isn(222,86,"Rn")],[isn(218,84,"Po"),HE4,"γ"])}.','The student says γ adds 1 to the mass number. Explain the error.'],
+  [f'A student says this does not balance: {eqn([isn(222,86,"Rn")],[isn(218,84,"Po"),HE4,"γ"])}.','They say γ adds 1 to the mass number. Explain the error.'],
   'Read the question. What is a gamma ray?',
   [f'A gamma ray is a {GAP} of light.',f'It has no mass number and no {GAP}.',f'So it adds {GAP} to both sums.'],
   ['photon','charge','0','1','particle'],
-  ['a gamma ray is a photon?','no mass number and no charge?','both sums still match?'],
+  ['a gamma ray is a photon?','no mass number and no charge?','both sums match?'],
   'A gamma ray is a photon of light. It has no mass number and no charge. So it adds 0 to both sums: 222 = 218 + 4 + 0.',
   ['Read the prompt aloud. Ask: on slide 16, what did the gamma ray do to A and Z?','Compare with the sample. The bank\'s u112-r12, this checkpoint\'s source: "222 = 218 + 4 + 0 and 86 = 84 + 2 + 0. Gamma rays often go with alpha and beta decays." (slide 16)',
    'The criteria in full: a gamma ray is a photon; it has no mass number and no charge; both sums still match, 222 = 218 + 4 + 0 and 86 = 84 + 2 + 0.'],
