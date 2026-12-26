@@ -219,23 +219,26 @@ geometry, normally 10 px clear of what it holds. Each animation's `bounds()` kee
 zoom unit and the walk's emptiness are as before; the zoom parts come from `zparts`. Every frame keeps its units, their order and
 their names (171 frames, 582 units, the same list as 0e04cb75).
 
-**The boxes changed in 02a** (host px on the deck; slide.frame uN is the N-th unit the Blank key zooms):
+**The boxes changed in 02a** (the clips, x0, y0 to x1, y1 in host px, read from the final deck; slide.frame uN is the N-th unit the
+Blank key zooms):
 - **engine** (slide 16): the burning fuel (u2) holds its label, the fuel box and the flame whole, and, running, the heat arrow and its
   "heat" (the label is wider than the box, so no edge between the box and the arrow can hold it): 24, 32 to 334, 528 at still; to 453,
   528 running (was 32, 20 to 326, 233, cutting the box and the flame). The engine (u3) 452, 172 to 780, 528 running (the arrows' ends)
   and 444, 164 to 788, 528 at still. The cooler air (u4) 1222, 32 to 1454, 528 running (the arrow tips), 1214 at still (was 1222, 28 to
   1450, 520, the outline 2.5 px from three edges). The work (u5) 570, 26 to 1003, 173.5 now holds its arrow (it held only the label).
   The heat into the engine (u7) 258, 224 to 454, 420 (was 258, 202 to 454, 402, cutting the arrowhead's lower tip).
-- **cup** (slide 8, system, surr, heat): the cup's part (u2) 79.7, 14 to 1383.5, 499 (from the rim, 92, at system) holds the boundary,
-  its leader line and "system: the dissolving salt" whole, with every chip and label right of the cup (was 88.7, 22 to 818, 500); the
-  labels' part (u3) 820.3, 14 to 1383.5, 467 (at system 852.5, 382.5 to 1383.5, 467: the chip alone).
-- **blocks** (slides 10.4 to 10.6 and 10.10): the thermometer's part (u3) 1002.5, 21.5 to 1240.2, 158 on B and 237.3, 21.5 to 467.5,
-  158 on A: the thermometer and its reading whole; the bulb stands 0.5 px into the block's 4 px top edge, so no straight edge keeps the
+- **cup** (slide 8, system, surr, heat): the cup's part (u2) 81.2, 14 to 1382, 499 (from the rim, y 94, at system) holds the boundary,
+  its leader line and "system: the dissolving salt" whole, with every chip and label right of the cup (was 76.7, 10 to 830, 512); the
+  labels' part (u3) 820.3, 14 to 1382, 465.5 (at system 854.5, 382.5 to 1382, 465.5: the chip alone; was 863.5, 20 to 1382.5, 486 at
+  system, the chip 1 px from the edge).
+- **blocks** (slides 10.4 to 10.6 and 10.10): the thermometer's part (u3) 1002.5, 21.5 to 1234.7, 158 on B and 231.1, 21.5 to 469.5,
+  158 on A (was 1002, 26 to 1230, 156, its edge through the middle of the block's top edge): the thermometer and its reading whole; the bulb stands 0.5 px into the block's 4 px top edge, so no straight edge keeps the
   block out, and the clip ends at the edge's lower side: the whole edge shows as the surface the bulb stands on (a ground line).
 - **account** (slides 11, 12): the car (u2) 14, 110 to 438, 498 and the hand warmer (u2) 14, 150 to 378, 574 hold the band that leaves
-  them up to the bar's edge (were 28, 268 to 412, 494 and 28, 182 to 352, 570, where the band crossed two edges); split, the fuel bar
-  (u3) 424, 28 to 762, 296 ends at the bar's end; with the hands, the released bar (u3) 364, 67 to 695.5, 409 reaches past "6.0 kJ" and
-  down to where "the rest" band crosses its right edge (was 365, 65 to 893, 365, holding "hands" without its arrow).
+  them up to the bar's edge (were 16, 256 to 424, 506 and 16, 170 to 364, 582, where the band crossed two edges); split, the fuel bar
+  (u3) 424, 28 to 762, 296 ends at the bar's end (was 424, 24 to 786, 300); with the hands, the released bar (u3) 364, 68.5 to 695.5,
+  409.1 reaches past "6.0 kJ" and down to where "the rest" band crosses its right edge (was 364.9, 64.9 to 892.6, 365.1, holding
+  "hands" without its arrow, "the rest" band crossing two edges).
 - **ladder** (slide 19.7): "0 K" (u6) 754, 482.5 to 1140.2, 538.5 holds "0 K: infinitely far down" (it cut the darker gridlines: they
   reach under the caption and the label's left end). The scale's part is unchanged: it holds the axis, every gridline and rung mark.
 - **house** (slides 3, 15, 17, 18) and **tubmug** (slide 6): unchanged; what crosses their edges is joining arrows, the ground line and
@@ -327,23 +330,26 @@ No audit caught these; each was found at full size and fixed in the lesson's par
 
 Decks 10.2 to 10.5 inherit this rule (brief 01 of the 10.1 workshop, section "Teacher's rule for every deck").
 
-## Final suites (step 02)
+## Final suites (fix round 02a)
 
-`python3 suite.py 10 1 --theme both --matrix --strict-gaps --small-screens-warn` passes **23 of 23** (2,432.6 s) on the deck md5
-0e04cb755f7a4dedd30301146018ff95 and the final blueprint (`workshop/artifacts/02/final-suite.txt`):
-- **walk:** 171 of 171 frames at rest in each theme, 0 at the 6 s ceiling, max empty 30% (s12f1);
+`python3 suite.py 10 1 --theme both --matrix --strict-gaps --small-screens-warn` passes **23 of 23** (2,439.2 s) on the deck md5
+3632f2100a58847d9ae9b90a77b58319 and the final blueprint (step 02's suite passed 23 of 23 on 0e04cb75 in 2,432.6 s; the outputs of both
+are in the workshop branch's history, and `workshop/FINAL.md` names the commit):
+- **walk:** 171 of 171 frames at rest in each theme, 0 at the 6 s ceiling, max empty 30% (s12f1); its shots match step 02's pixel for
+  pixel on 166 of 171 frames in each theme, and on the other five (19.0 to 19.3 and 19.7) every differing pixel lies on a gridline;
 - **back:** 171 forward, 171 back, in each theme; fonts, keys (48 checks), readability, print (21 PDF pages), render3d, extras PASS;
 - **chem:** 218 checks (the suite's run, light); run alone in the dark theme (`node parts/lessons/10-1/chem.js dark`) also 218 of 218;
 - **timing:** period 1 42 min, period 2 42.25 min; supgap PASS (no symbol and charge pairs);
-- **zoom:** 582 states in each theme, min fill 63%, 19 Back tests, bare text 0 out of 1,888 re-flowed states;
+- **zoom:** 582 states in each theme, min fill 66% (63% in step 02), 19 Back tests, bare text 0 out of 1,888 re-flowed states;
 - **zoom matrix:** 12 cells × 246 states = 2,952 states in each theme, 0 fails and 0 gap warnings in every cell: projector (1920 × 1080
   at ×1, ×1.25, ×1.5) 738 states, laptop (1366 × 768 and 1536 × 864, each at three zooms) 1,476, tablet (1024 × 768 at three zooms) 738;
 - **click:** 11 graded checks, 3 Predict-now questions, 55 assertions;
 - **layout:** 171 frames in each theme, 28 option lists (21 stacked, 7 in a row), 0 overlaps on 3,446 boxes, 0 clipped, no baseline;
 - **xcheck:** 113 of 113.
 
-No small-screen finding, so nothing is waived under the teacher's rule. One laptop and projector finding (it is a contrast fault,
-the same at every size), found by eye on the dark sheets and fixed: s16f4's "friction and waste" arrow ("Layout lessons", item 6).
+No small-screen finding, so nothing is waived under the teacher's rule. Laptop and projector findings fixed after the gate: in step 02,
+s16f4's "friction and waste" arrow ("Layout lessons", item 6); in fix round 02a, the zoom crops that cut drawings ("Zoom: the clip
+rule") and slide 19's gridlines (the color code's contrast), each the same at every screen size.
 
 A dark-only run (`--theme dark`) fails xcheck with ENOENT because the cross-check reads `walk-light.json`, which only a light walk writes
 (the harness, as in 8.3's, 8.5's and 9.1's step 02); with the light walk in its folder it passes 113 of 113.

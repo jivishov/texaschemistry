@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 02a (the teacher accepted deck 10.1 at the gate; step 02 done and accepted by review 02 except two laptop and projector findings, zoom part crops and slide 19's gridlines; fix round 02a under way, brief 02a-fix-10-1.md; final suite again, then merge prep and the merge into main, no further gate)
-waiting_for: reports/02a-fix-10-1.md
+step: merge (the teacher accepted deck 10.1 at the gate; step 02 and fix round 02a done and accepted by reviews 02 and 02a; deck 3632f2100a58847d9ae9b90a77b58319; final suite 23 of 23 in both themes with the full matrix and the strict flags; merge prep, then the merge into main, no further gate)
+waiting_for: orchestrator (merge prep and the merge into main)
 
 **The teacher's reply to the gate (2026-12-26, relayed by the managing session):** accept, no changes to the deck (b058b7a4248400f51cbd54be1e16a9c3); the nine judgment calls, the blueprint sentence and the four lesson-page fixes stand. 1: Slides links on and "10.1": "slides-10-1.html" in `mockups/ui2/units/10/unit.json`. 2: merge into main after the final step without another gate, if the final suite passes and the orchestrator's review accepts the step. 3: note only: both cross-check faults in `handoff-10-1.md` under a heading for the kit's owner. Main 233f5eac (decks 2.3, 3.2) merged into the branch (b0beab92; 34 decks, the 33 others byte-identical to main).
 
