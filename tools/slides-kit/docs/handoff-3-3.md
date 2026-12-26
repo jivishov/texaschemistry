@@ -1,7 +1,7 @@
 # Unit 3 deck 3.3: handoff
 
 **Deck.** `unit3/slides-3-3.html`, Lesson 3.3 Electronegativity and reactivity (TEKS C.5(C)): md5
-0aa6500f476f045a23999e37f4a5788c, 328,132 bytes, 2,869 lines, 25 slides, 175 frames, 10 checks (slides 6 to 11 and 14 to 17, answer
+64841afce448bf52a89e70287960ae89, 328,288 bytes, 2,870 lines, 25 slides, 175 frames, 10 checks (slides 6 to 11 and 14 to 17, answer
 letters C, A, B, A, C, B, A, B, C, A) and 3 Predict-now questions on slide 4 (C, B, A; revisited on slide 23); period 1 = slides 1 to
 12 (41.75 min: electronegativity, the metals in water, why metals react faster down a group), period 2 = 13 to 25 (46.5 min: the
 second ionization energy, the halogens, the I do / we do / you do, three checkpoints, the exit ticket, the self-rating), per-slide
@@ -9,11 +9,12 @@ minutes in `parts/lessons/3-3/budget.json` (period 1: 0.5, 2.5, 3.75, 2, 3, 4.5,
 4.75, 4.75, 4.75, 7, 1, 3.25, 3.25, 3.25, 5.5, 1.5, 0.5). Built by `python3 build.py 3 3` from `parts/shared/` and
 `parts/lessons/3-3/` (markers `01-head-33`, `css-33`, `02-runtime`, `02b-shared`, `sims-33`, `slides-33`); audited by
 `python3 suite.py 3 3 --theme both --strict-gaps --small-screens-warn` (add `--matrix` once per workshop).
-The final suite on this md5 (step 03, `--theme both --matrix --strict-gaps --small-screens-warn`, 2,337 s) passed 23 of 23: walk
+The final suite on this md5 (step 03b, `--theme both --matrix --strict-gaps --small-screens-warn`, 2,315 s) passed 23 of 23: walk
 175 states per theme, 0 at the ceiling; back 175/175; keys 48; chem 197; timing 41.75 and 46.5 min; supgap 17; zoom 676 states per
-theme, min fill 63%, bare text 0 out of 1,877; the matrix 12 cells per theme (tablet, laptop and projector at ×1, ×1.25 and ×1.5),
-2,292 states, 0 fails and 0 warns, so no small-screen waiver; click 51; layout 0 intersections over 5,869 boxes in each theme;
-xcheck 105 of 105 (`workshop/reports/03-final-3-3.md`, `workshop/artifacts/03/suite/`).
+theme, min fill 61% (slide 15 frame 5's "level 2" unit, 71% before step 03b; the gate is 60%), bare text 0 out of 1,877; the matrix
+12 cells per theme (tablet, laptop and projector at ×1, ×1.25 and ×1.5), 2,292 states, 0 fails and 0 warns, so no small-screen
+waiver; click 51; layout 0 intersections over 5,869 boxes in each theme; xcheck 105 of 105 (`workshop/reports/03b-ring-3-3.md`,
+`workshop/artifacts/03b/suite/`; step 03's run on md5 0aa6500f… is in `workshop/reports/03-final-3-3.md`).
 The rejected older deck is `unit3/old-slides/slides-3-3.html` (md5 25947058…, 256,809 bytes) and was never read. 3.3 is the third
 Unit 3 deck: it starts from `docs/handoff-3-2.md` (the atom model, the ramps, `--rad` and `--ien`) and `docs/handoff-3-1.md` (the
 table, the Unit 3 color code, the bench).
@@ -21,7 +22,8 @@ table, the Unit 3 color code, the bench).
 **History.** Step 02 built the deck (md5 67e48219…); step 02a made review 02's three fixes (slide 18's step 3 "Keep the unit, if there
 is one.", slide 9's "shared pair" chip, slide 17's "react faster up the group"; md5 623eb48a…, 327,777 bytes); the teacher accepted it
 at the gate. Step 03 (the final step) dashed `share`'s halfway guide and "shared pair" leader on slides 6 and 18 (the md5 above), set
-the blueprint's 3.3 numbers, turned on the 3.3 Slides links and ran the final suite.
+the blueprint's 3.3 numbers, turned on the 3.3 Slides links and ran the final suite (md5 0aa6500f…, 328,132 bytes).
+Step 03b moved slide 15 frame 5's "level 2: close in" chip 13 px right, clear of the `--accent` ring, with a bench assertion (the md5 above).
 
 **Running it and the clicker map.** Exactly as `docs/handoff-4-1-4-2.md` ("Run a deck", "Clicker map"): the same runtime and keys.
 In 3.3 the timers are on slides 3 (60 s, the launch's starter "I think reactivity changes down a group because ____."), 12 (2 min,
@@ -117,7 +119,12 @@ gates. The electronegativity ramp is 3.2's formula: w = 0.08 + 0.72 × (v − 0.
 - **Ions (`ions`).** Schematic atoms, **not to scale** (no covalent radius drawn; rings 58, 76, 96 px), Na 2, 8, 1 and Mg 2, 8, 2;
   electrons leave level 3, and na2's from level 2. The bars share one scale for the whole animation, 0.11 px per kJ/mol from 0 (0 to
   5000 kJ/mol, ticks every 1000), each bar ∝ its value; the stacked Mg²⁺ bar is 738 + 1451 = 2189 kJ/mol long. Ions are drawn
-  without an outer circle: their sizes are not in the data.
+  without an outer circle: their sizes are not in the data. On na2 (slide 15 frame 5) the "level 2: close in" chip is right-aligned
+  7 px left of the Na⁺ symbol's right edge (`cx1=A.cx+Ra+ZN-7`, step 03b): at 1920 × 1080 in DM Sans its box is [220.94, 18, 376,
+  118] canvas px, 9.68 px clear of the `--accent` ring (r 27, 4 px stroke) and 20.68 px of the electron, between the two atoms' outer
+  rings (3.94 px from sodium's, 5.00 px from magnesium's), 23.19 px from magnesium's count chip "2", 40 px above "Na⁺", 27.99 px from
+  the removed electron (`workshop/artifacts/03b/s15f5-na2-chip-clearance.txt`). The chip is the gap's width less 9 px, so it cannot
+  move further either way. With the fallback font it is 10.25 px wider and its left edge reaches 0.57 px into the ring.
 - **Water (`water`).** Beakers open, on one bench line per row; the water at 70% of the inner height, the same in every beaker;
   floaters across the surface (half above, half below), sinkers on the inner bottom; bubbles only inside the water; potassium's
   flame above the surface over its ball; cesium's beaker stays whole. The bench asserts all of it (plan section 10 item 4).
@@ -176,11 +183,11 @@ never a scale across slides.
 `parts/lessons/3-3/gen_scratch.py` → `scratch.html` (marker `scratch-33`); `python3 build.py 3 3 --scratch --out
 <scratch>/scratch33.html`; never in a repo deck. 41 scratch slides, one per stage in the room the deck gives it.
 `MATRIX=0 STRICT_GAPS=1 SMALL_SCREENS_WARN=1 EMPTY_MAX=1 DECK=<bench> OUT=<folder> node parts/lessons/3-3/scratch-check.js`:
-**412 assertions, all PASS** (step 03; 404 in step 02, 407 in step 02a). It checks every stage with reduced motion (labels 36 px or
+**417 assertions, all PASS** (step 03b; 404 in step 02, 407 in step 02a, 412 in step 03). It checks every stage with reduced motion (labels 36 px or
 more, shapes 60 px or more, the 12 px panel margin, a zoom sub-unit, no canvas text cut, the room), every `meta()` fact against
 `facts.js` (the 41 stage facts), the geometry above, HF's offset larger than HCl's, the Forbidden list on the prediction stages, slide 9's
 "shared pair" chip and leaders against every other mark (3 assertions, step 02a), `share`'s dashed lines (5 assertions, step 03,
-below), the arithmetic, the RSC places and `levels()`, no ellipsis and no reactivity number, the colors in both themes, every stage
+below), `ions`' chips against its rings and electrons (5 assertions, step 03b, below), the arithmetic, the RSC places and `levels()`, no ellipsis and no reactivity number, the colors in both themes, every stage
 change with motion on (the layout audit's overlap check at six moments, every tween 1,000 ms or less, the three plays 900 ms), every stage
 opening at rest, zoom crops whole in both themes at 1920 × 1080 and 1366 × 768, and no console errors.
 
@@ -189,6 +196,13 @@ opening at rest, zoom crops whole in both themes at 1920 × 1080 and 1366 × 768
 `meta().facts.dashes` must be among the strokes, every time with the dash `[8,7]`; on `values`, `diff` and `hcl` there must be no
 leader; the solid bond line is the control and must stroke with no dash. Proof that it bites: on a bench with the 7th argument
 removed (the drawing before step 03) the same check fails exactly these 5 (`workshop/artifacts/03/item1/scratch-check-mutated.txt`).
+
+**The ions chip assertion** (step 03b). On each of the 5 `ions` stages every chip (an rrect the painter recorded that holds a label,
+at most 420 × 170 px: the count chips, the value chips and na2's "level 2: close in") must clear every ring and electron disc the
+painter recorded by 4 px or more (centre to the box's nearest point, less the radius with the stroke; a centre inside the box counts
+as minus the radius). The nuclei are left out: the count chips "2" sit 2.69 px beside them on the level 1 ring by design. On na2 the
+chip and the r 29 ring must both be found. On the bench before step 03b it failed only na2 (the chip 3.32 px into the ring;
+`workshop/artifacts/03b/scratch-check-before.txt`); after, na2's chip is 9.68 px clear.
 
 The suite's `extras` fails on the bench by configuration alone (the registry's `extras_cfg` names deck ids); run it by hand with bench
 ids, as for 3.1 and 3.2.
@@ -204,11 +218,6 @@ ids, as for 3.1 and 3.2.
 - **The zoom audit cannot see a blank zoom** (below).
 - **A dark-only suite run fails xcheck** (it reads `walk-light.json`), as for 3.1 and 3.2; run `--theme both`, or light first.
 - **Neighbor slivers** at some crop edges (layout lessons above).
-- **Slide 15 frame 5's ring touches its chip.** The `--accent` ring around sodium's level 2 electron (radius 27, 4 px stroke) reaches
-  3.3 px into the left edge of the "level 2: close in" chip, in both themes (canvas units, measured at 1920 × 1080; `workshop/artifacts/03/eye-dark/`). The
-  layout audit does not count it (0 intersections; the ring and the chip share the zoom unit "level 2"). It was so at the gate and was
-  not changed in step 03. Moving the chip (`cx1=A.cx+Ra+ZN-20` in `ions`) about 8 px right would clear the ring; check its gap to
-  magnesium's count chip (36 px now) and rings if the teacher wants it.
 - The walk audit waits 1,100 ms after each press; the three 900 ms plays settle before it.
 
 ## For 3.4

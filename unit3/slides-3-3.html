@@ -1977,8 +1977,9 @@ D.sim('ions',function(host){
       if(A.z===11&&s==='na2'){const e=at(A,-35,RG[1]);fa.next={level:2,r:RG[1],xy:e.map(r2)}}
       facts.atoms.push(fa);
       units.push(ub({x0:A.cx-Ra-6,x1:zx1+4,y0:R.y0,y1:A.cy+Ra+6},sym==='Na'?'sodium':'magnesium',4))});
-    /* na2: sodium's next electron on the level 2 ring, ringed, and its chip */
-    if(s==='na2'){const A=G.na,e=at(A,-35,RG[1]),L2=[IOT.l2a,IOT.l2b],cx1=A.cx+Ra+ZN-20,cb=chipBox(g,L2,cx1,A.cy-Ra+52,{align:'right',pad:14});
+    /* na2: sodium's next electron on the level 2 ring, ringed, and its chip, its right edge 7 px left of the Na⁺ symbol's (brief 03b:
+       in DM Sans it sits between the two atoms' outer rings, 9.7 px clear of the --accent ring) */
+    if(s==='na2'){const A=G.na,e=at(A,-35,RG[1]),L2=[IOT.l2a,IOT.l2b],cx1=A.cx+Ra+ZN-7,cb=chipBox(g,L2,cx1,A.cy-Ra+52,{align:'right',pad:14});
       P('l2',()=>{elec(g,e[0],e[1]);g.circle(e[0],e[1],27,null,g.c('accent'),4);schip(g,L2,cx1,A.cy-Ra+52,{align:'right',pad:14})});facts.ringed={level:2,xy:e.map(r2)};facts.l2=L2.join(' ');units.push(ub(uni2(cb,{x0:e[0]-30,y0:e[1]-30,x1:e[0]+30,y1:e[1]+30}),'level 2'))}
     /* the bars: one scale; each row a slot */
     const X=v=>G.x0+v*G.s,bar=(y,v0,v1,light)=>{const col=g.c('ien');if(light)g.rrect(X(v0),y,(v1-v0)*G.s,SLOT,8,D.mix(col,g.c('card'),.55),col,3);else g.rrect(X(v0),y,(v1-v0)*G.s,SLOT,8,col,null)};

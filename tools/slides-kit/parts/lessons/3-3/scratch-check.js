@@ -5,7 +5,8 @@
 // (every point at its value on the axis scale and at an integer Z, the gaps exactly the nulls, no segment across a gap, the halogen maxima
 // and group 1 minima); the table (every cell's place, every ramp weight linear, every symbol 4.5 : 1 on its fill in both themes, the
 // no-value cells exactly the nulls: 23 for electronegativity); the geometry of plan section 10 item 4 (comb, water, share, graph, atom,
-// ions, halo); the Forbidden list of plan section 10 item 3 on the prediction stages; labels 36 px, shapes 60 px, the 12 px panel margin,
+// ions, halo; and, brief 03b, every ions chip 4 px or more clear of every ring and electron disc); the Forbidden list of plan section 10
+// item 3 on the prediction stages; labels 36 px, shapes 60 px, the 12 px panel margin,
 // a zoom sub-unit, no canvas text cut, the layout fitting its room; every stage change with motion on measured and the layout audit's
 // overlap check at six moments of it, every tween 1,000 ms or less, the three plays 900 ms; every stage opening at rest (the same picture
 // at 150 ms, 1,100 ms and 3 s after the press that enters its slide, the stage's own; the moving stages comb near, atom lose1 and atom
@@ -80,6 +81,24 @@ const toHex=s=>{const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(s);return m?'#'+[m
       Object.entries(v.pulls).forEach(([k,p])=>{const g_=segSeg(a,b,p.from,p.to)-p.lw/2;lgap=Math.min(lgap,g_);if(g_<2)bad.push(`${l.atom} leader within ${g_.toFixed(1)} px of ${k}'s pull arrow`)});
       sp.leaders.forEach((o,j)=>{if(j>i&&segSeg(a,b,o.from,o.to)<4)bad.push('the two leaders meet')})});
     ok(`atom ${st}: the "shared pair" chip [${sp.box.map(Math.round).join(', ')}] and its leaders (${sp.leaders.map(l=>l.atom+' ('+l.from.map(Math.round)+') to ('+l.to.map(Math.round)+')').join(', ')}) overlap no other mark: ${v.labels.length} labels, ${v.shapes.length} shapes${Object.keys(v.pulls).length?', '+Object.keys(v.pulls).length+' pull arrows':''}; the chip's closest mark ${gap.toFixed(1)} px, a leader's ${lgap.toFixed(1)} px`,!bad.length,bad)}
+  /* ions' chips and discs (brief 03b): on every ions stage each chip (an rrect the painter recorded that holds a label, at most 420 × 170
+     px: the count chips, the value chips and na2's "level 2: close in") clears the edge of every ring and electron (every recorded disc
+     but the nuclei, which the count chips sit beside on the level 1 ring) by 4 px or more: the distance from the disc's centre to the
+     nearest point of the box, less its radius (the stroke included); a centre inside the box counts as minus the radius. On na2 the
+     chip "level 2: close in" and the --accent ring around sodium's level 2 electron (r 29 with the stroke) must both be found. */
+  for(const x of list.filter(r=>r.sim==='ions')){
+    const v=await page.evaluate(([i,id])=>{Deck.go(i,0);const B=document.getElementById(id).__boxes,m=Deck.sims[id].meta();
+      return {atoms:((m.facts&&m.facts.atoms)||[]).map(a=>[a.cx,a.cy]),labels:B.labels.map(l=>({t:l.text,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1})),shapes:B.shapes.map(s=>({k:s.kind,x0:s.x0,y0:s.y0,x1:s.x1,y1:s.y1,disc:s.disc||null}))}},[x.i,x.host]);
+    const inB=(b,c)=>b.x0>=c.x0-1&&b.x1<=c.x1+1&&b.y0>=c.y0-1&&b.y1<=c.y1+1,nuc=d=>v.atoms.some(([ax,ay])=>Math.abs(d.cx-ax)<1&&Math.abs(d.cy-ay)<1);
+    const chips=v.shapes.filter(s=>s.k==='rrect'&&s.x1-s.x0<=420&&s.y1-s.y0<=170&&v.labels.some(l=>inB(l,s))).map(c=>Object.assign(c,{t:v.labels.filter(l=>inB(l,c)).map(l=>l.t).join(' ')}));
+    const discs=v.shapes.filter(s=>s.disc&&!nuc(s.disc)).map(s=>s.disc),bad=[],near=[];
+    chips.forEach(c=>{let lo=Infinity,at='';discs.forEach(d=>{const inside=d.cx>=c.x0&&d.cx<=c.x1&&d.cy>=c.y0&&d.cy<=c.y1,
+        g_=inside?-d.r:Math.hypot(Math.max(c.x0,Math.min(d.cx,c.x1))-d.cx,Math.max(c.y0,Math.min(d.cy,c.y1))-d.cy)-d.r;
+        if(g_<lo){lo=g_;at=`r ${+d.r.toFixed(1)} at (${d.cx.toFixed(1)}, ${d.cy.toFixed(1)})`}
+        if(g_<4)bad.push(`"${c.t}" [${[c.x0,c.y0,c.x1,c.y1].map(q=>+q.toFixed(1)).join(', ')}] ${g_.toFixed(2)} px from the edge of the disc r ${+d.r.toFixed(1)} at (${d.cx.toFixed(1)}, ${d.cy.toFixed(1)})`)});
+      near.push(`"${c.t}" ${lo===Infinity?'no disc':lo.toFixed(2)+' px ('+at+')'}`)});
+    if(x.stage==='na2'){if(!chips.some(c=>c.t==='level 2: close in'))bad.push('no "level 2: close in" chip');if(!discs.some(d=>Math.abs(d.r-29)<.6))bad.push('no ring of r 29')}
+    ok(`ions ${x.stage}: every chip clears every ring and electron disc by 4 px or more (${chips.length} chips, ${discs.length} discs; closest: ${near.join('; ')})`,chips.length>0&&!bad.length,bad)}
   /* share's two dashed lines (brief 03 item 1): the halfway guide on every stage and the "shared pair" leader on pair and pull are
      stroked with the dash [8,7]. Every stroke on the stage's own canvas is recorded with its path (moveTo, lineTo) and
      ctx.getLineDash() at the moment of the stroke; the line from facts.dashes' "from" to "to" (within 1 px) must be among them, with
