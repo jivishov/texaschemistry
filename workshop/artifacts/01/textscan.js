@@ -2,7 +2,10 @@
 //   ONEWORD: a visible text block (p, li, td, a caption row, an option, a step) that wraps onto two or more lines and whose last line
 //            holds a single word.
 //   SUPHIT:  a superscript or subscript whose glyph box touches or overlaps a word of the line above or below it in the same block, or
-//            reaches into the border of the chip, card or cell around it.
+//            reaches into the border of the chip, card or cell around it. Glyphs are compared by their ink, not their font box: a range's
+//            client rect is the font's content area (taller than the glyphs), so each box is cut to the em square centred in it, and
+//            within that to 0.18 to 0.82 em for a superscript or subscript (digits and signs) and 0.16 to 0.98 em for a word of the base
+//            line (capitals to descenders).
 // Usage (from the repo root): node workshop/artifacts/01/textscan.js unit9/slides-9-2.html [out.txt]
 // Prints one line per hit and a summary; exit code 0 always (a report, not a gate).
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
@@ -19,12 +22,12 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
       const BLK='p,li,td,th,.caprow,.simcap,.opt>span,.ans,.reason,.big,h2';const out={one:[],sup:[],nb:0,ns:0};
       const wordRects=el=>{const R=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode())){if(!t.nodeValue.trim())continue;const pe=t.parentElement;if(!vis(pe))continue;
           const sup=!!pe.closest('sup,sub');const re=/\S+/g;let m;while((m=re.exec(t.nodeValue))){const rg=document.createRange();rg.setStart(t,m.index);rg.setEnd(t,m.index+m[0].length);
-            const rs=[...rg.getClientRects()].filter(q=>q.width>0&&q.height>0);rs.forEach(q=>R.push({x0:q.left,x1:q.right,y0:q.top,y1:q.bottom,t:m[0],sup}))}}return R};
+            const rs=[...rg.getClientRects()].filter(q=>q.width>0&&q.height>0);const fs=parseFloat(getComputedStyle(pe).fontSize);rs.forEach(q=>{const em=q.top+(q.height-fs)/2,a=sup?.18:.16,z=sup?.82:.98;R.push({x0:q.left,x1:q.right,y0:em+a*fs,y1:em+z*fs,c:(q.top+q.bottom)/2,h:q.height,t:m[0],sup})})}}return R};
       const blocks=[...S.querySelectorAll(BLK)].filter(e=>vis(e)&&!e.closest('.notes,script,svg')&&!e.querySelector(BLK.replace(/,h2/,'')));
       for(const e of blocks){out.nb++;const W=wordRects(e);if(!W.length)continue;
         /* lines: base words (not sup/sub) grouped by their vertical centre */
-        const base=W.filter(w=>!w.sup).sort((a,b)=>(a.y0+a.y1)/2-(b.y0+b.y1)/2),lines=[];
-        base.forEach(w=>{const c=(w.y0+w.y1)/2,L=lines.find(l=>Math.abs(l.c-c)<(w.y1-w.y0)*.4);if(L){L.w.push(w)}else lines.push({c,w:[w]})});
+        const base=W.filter(w=>!w.sup).sort((a,b)=>a.c-b.c),lines=[];
+        base.forEach(w=>{const c=w.c,L=lines.find(l=>Math.abs(l.c-c)<w.h*.4);if(L){L.w.push(w)}else lines.push({c,w:[w]})});
         lines.sort((a,b)=>a.c-b.c);
         if(lines.length>=2){const last=lines[lines.length-1].w.filter(w=>/[A-Za-z]{2,}/.test(w.t));const all=lines[lines.length-1].w;
           if(all.length===1&&last.length===1)out.one.push({el:(e.id?'#'+e.id:e.tagName.toLowerCase()+'.'+[...e.classList].join('.')),t:e.textContent.replace(/\s+/g,' ').trim().slice(0,90),last:all[0].t})}

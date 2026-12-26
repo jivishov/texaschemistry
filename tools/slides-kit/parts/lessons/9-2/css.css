@@ -164,12 +164,19 @@
 .k-metal{stroke:var(--metal)}.f-metal{fill:var(--metal)}.f-metalt{fill:color-mix(in srgb,var(--card) 78%,var(--metal))}
 .f-et{fill:color-mix(in srgb,var(--card) 78%,var(--e))}.f-ant{fill:color-mix(in srgb,var(--card) 78%,var(--an))}.f-accs{fill:var(--accent-soft)}
 .legend .wtile{display:inline-grid;place-items:center;height:46px;padding:0 14px;border:4px solid var(--accent);background:var(--accent-soft);border-radius:10px;font-weight:700;font-size:34px;color:var(--ink);line-height:1}
-/* slides 6 and 10: the page's table on a card over the picture area; slide 6's note under it */
-.pcover>.card.tcard{justify-content:center;gap:10px}
-.tcard .tbl.ar td{font-size:48px;padding:12px 28px}.tcard .tbl.ar th{font-size:38px;padding:0 28px}
-.tcard .tbl.ar.ox{border-spacing:0 6px}.tcard .tbl.ar.ox td{font-size:40px;padding:8px 24px;line-height:1.15}.tcard .tbl.ar.ox th{font-size:36px}
-.tcard .tnote{font-size:46px;margin:6px 0 0;font-weight:600;line-height:1.2}
-/* slide 11: the prediction card and the two sort columns */
-.tbl.sort{border-spacing:20px 12px}.tbl.sort th{font-size:44px;padding:0 28px;color:var(--ink)}
-.tbl.sort td{font-size:64px;line-height:1.15;padding:18px 28px;text-align:center;font-weight:700;border-radius:18px!important;border:2px solid var(--line)!important}
+/* slides 6 and 10: the page's table over the picture area, its rows revealed whole (each a zoom unit); slide 6's note card under it */
+.pcover>.tcol.tcover{justify-content:center;gap:14px}
+.tcover .tbl.ar td{font-size:56px;padding:18px 32px;line-height:1.15}.tcover .tbl.ar th{font-size:40px;padding:0 32px}
+.tcover .tbl.ar.ox{border-spacing:0 6px}.tcover .tbl.ar.ox td{font-size:44px;padding:10px 24px;line-height:1.15}.tcover .tbl.ar.ox th{font-size:36px}
+.tcover>.card.tnote{flex:none;padding:16px 32px}.tcover .tnote p{font-size:52px;margin:0;font-weight:600;line-height:1.2}
+/* slide 11: the prediction card and the sort, one row per kind of acid (its rule in words, its two acids revealed per press) */
+.tbl.sort{border-spacing:0 14px}.tbl.sort th{font-size:38px;padding:0 28px}
+.tbl.sort td{font-size:44px;line-height:1.2;padding:18px 28px;font-weight:700}.tbl.sort td.slot{font-size:60px;text-align:center;width:40%}
 .tcol>.card.prompt .big{font-size:56px}
+/* no last line of one word (the contact-sheet look and workshop/artifacts/01/textscan.js): balanced lines in the big cards, the routine
+   phases and the I-do and we-do steps, as css-91 balances the captions, cap rows, rule cards and check stems */
+.slide .card.prompt p.big,.slide .card.phase p.big,.slide .ido .isteps li,.slide .card.watch .wsteps li,.slide .tcover .tnote p{text-wrap-style:balance}
+/* a check that stands alone with its options in one row: the options at 46 px, read from the back of the room (the widest row, slide 7's,
+   still fits one line) */
+.pchk .check .opts:not(.col1) .opt{font-size:46px}
+#stage .slide .bank .brk{flex-basis:100%;height:0;margin:0}   /* slide 14: the word bank on two balanced lines (three chips each) */

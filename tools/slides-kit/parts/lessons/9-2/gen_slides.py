@@ -47,6 +47,7 @@ def frames(sid, fr):
 # Unicode subscripts and charges as <sub> and <sup> (6.1's formulas, 6.3's sup-gap rule)
 def nb_text(t):
     t = re.sub(r'(\S) ([×=]) ([\d(])', r'\1&nbsp;\2&nbsp;\3', t)
+    t = re.sub(r'([)z]) \+ (\d*\()', r'\1&nbsp;+&nbsp;\2', t)   # a charge sum, 3(+1) + (−3) = 0 or z + 3(−1) = 0, never breaks
     t = re.sub(r'([A-Z][A-Za-z₀-₉⁰-⁹⁺⁻]*\((?:aq|g|l|s)\)[,.]?)', r'<span class="nw">\1</span>', t)
     t = re.sub(r'(?<![\w\-])(-(?:ide|ate|ite|ic|ous|ur|or|ing)-?|hydro-)(?![\w])([,.:;]?)', r'<span class="nw">\1\2</span>', t)
     return t
@@ -257,13 +258,13 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §9.2 Voca
   dict(hide='s05-wa',show='s05-wb',note='Polyatomic ion: bonded atoms with one overall charge, such as sulfate (Unit 4). State symbol: (s) solid, (l) liquid, (g) gas, (aq) dissolved in water.'),
   dict(show='s05-leg',note='The color code: acid red, base blue, the H⁺ violet; gray for what is neither acid nor base; green edges for a piece a rule adds. Atom colors show the element, never acid or base.')]))
 # ---------- 6 binary acids (wide; the rule card first; chloride over b10; the page's table covers; the card; the check alone; the HI row)
-TB = [('HCl','hydrochloric acid',None),('HF','hydrofluoric acid','s06-a1'),('H₂S','hydrosulfuric acid','s06-a1'),('HI','hydroiodic acid','s06-a2')]
-tb6 = '\n'.join(f'          <tr><td>{a}</td><td class="slot">' + (f'<span data-b="{d}" data-label="{a}">{b}</span>' if d else f'<span>{b}</span>') + '</td></tr>' for a, b, d in TB)
+TB = [('HCl','chloride, Cl⁻','hydrochloric acid',None,None),('HF','fluoride, F⁻','hydrofluoric acid','s06-a1',None),('H₂S','sulfide, S²⁻','hydrosulfuric acid','s06-a1',None),('HI','iodide, I⁻','hydroiodic acid',None,'s06-a2')]
+tb6 = '\n'.join(f'          <tr' + (f' data-b="{r}" data-label="{a}"' if r else '') + f'><td>{a}</td><td>{n}</td>' + (f'<td class="slot"><span data-b="{d}" data-label="{a}">{b}</span></td>' if d else f'<td>{b}</td>') + '</tr>' for a, n, b, d, r in TB)
 S.append(slide('s06','t-concept wide','Binary acids','Binary acids','Reading §9.2.1',f'''    {sim('s06-sim','swap','Word tiles: chlor and ide under the line chloride, Cl minus; the ide tile turns dashed and lifts; then hydro slides in before chlor, ic after it, and acid in red: hydrochloric acid, HCl(aq).')}
-{band('s06-row','b10',caps('s06',[('In water, HCl forms chloride ions: chlor + ide.','chloride'),('Use the rule. What is HCl(aq) called?','predict'),('Drop -ide.','drop -ide'),
+{band('s06-row','b10',caps('s06',[('In water, HCl forms chloride ions: chlor + ide.','chloride'),('Use the rule. What is HCl(aq) called?','predict'),('Drop -ide. The root chlor stays.','drop -ide'),
   ('hydro + chlor + ic + acid: hydrochloric acid.','hydrochloric acid')]))}
 {cover('s06-cv0',rulecard('s06-c0',['An acid\'s name comes from the anion it forms in water.','A binary acid has hydrogen and one other element.','Name it: hydro- + root + -ic + acid.']),'rule')}
-{cover('s06-cv1',f'<div class="card tcard" id="s06-tb" data-label="the page\'s table"><table class="tbl ar" id="s06-tbl"><thead><tr><th>Formula</th><th>In water (aq)</th></tr></thead><tbody>{chr(10)}{tb6}{chr(10)}        </tbody></table><p class="tnote" data-b="s06-a1" data-label="sulfur">Sulfur keeps its whole name.</p></div>','the page\'s table')}
+{cover('s06-cv1',f'<div class="tcol tcover" id="s06-tb" data-label="the page\'s table"><table class="tbl ar" id="s06-tbl"><thead><tr><th>Formula</th><th>Anion in water</th><th>Name in water (aq)</th></tr></thead><tbody>{chr(10)}{tb6}{chr(10)}        </tbody></table><div class="card tnote" data-b="s06-a1" data-label="sulfur"><p>Sulfur keeps its whole name.</p></div></div>','the page\'s table')}
 {cover('s06-cv2',bigcard('s06-c2','Hydro- means a binary acid. It never means oxygen.','hydro-'),'hydro-')}
 {cover('s06-cq',check('s06','u92-r1','What is the name of HI(aq)?',['hydrogen iodide','hydroiodic acid','iodic acid'],False,
   'B. HI is a binary acid: hydro- + iod + -ic + acid.','B',
@@ -273,9 +274,9 @@ S.append(slide('s06','t-concept wide','Binary acids','Binary acids','Reading §9
  [dict(show=['s06-cv0','s06-c0'],note='The rule, the page\'s words: an acid\'s name comes from the anion it forms in water. A binary acid has hydrogen and one other element. Name it: hydro- + root + -ic + acid.'),
   dict(hide='s06-cv0',show=['s06-sim','s06-row','s06-p0'],stage='s06-sim:chloride/word',focus='s06-sim',note='In water, HCl forms chloride ions: chlor + ide. The line above the tiles names the ion, chloride, Cl⁻.'),
   dict(show='s06-p1',note='Prediction: use the rule. What is HCl(aq) called? Collect two answers; do not judge.'),
-  dict(show='s06-p2',stage='s06-sim:chloride/cut',note='Drop -ide. The dashed tile is the ending the rule removes.'),
+  dict(show='s06-p2',stage='s06-sim:chloride/cut',note='Drop -ide; the root chlor stays. The dashed tile is the ending the rule removes.'),
   dict(show='s06-p3',stage='s06-sim:chloride/swap',note='hydro + chlor + ic + acid: hydrochloric acid, HCl(aq). The green edges mark the pieces the rule adds; acid is red. The prediction\'s answer.'),
-  dict(hide=['s06-sim','s06-row'],show=['s06-cv1','s06-tb','s06-a1'],note='The page\'s table, one press: HF is hydrofluoric acid; H₂S is hydrosulfuric acid. Sulfur keeps its whole name.'),
+  dict(hide=['s06-sim','s06-row'],show=['s06-cv1','s06-tb','s06-a1'],note='The page\'s table with each formula\'s anion (the rule works from it), one press: HF forms fluoride, so hydrofluoric acid; H₂S forms sulfide, so hydrosulfuric acid. Sulfur keeps its whole name.'),
   dict(hide='s06-cv1',show=['s06-cv2','s06-c2'],note='Hydro- means a binary acid. It never means oxygen. The page\'s agree statement ag2, said as a card.'),
   dict(hide='s06-cv2',show=['s06-cq','s06-check'],note='Hands up for A, B or C. The check stands alone. Listen for "hydrogen iodide" (the pure compound\'s name).'),
   dict(show='s06-ans',hide='s06-q',cls={'s06-b':'right','s06-check':'done'},note='The question steps back for the answer line. ' + ans_note('B','HI is a binary acid: hydro- + iod + -ic + acid.',[('A','hydrogen iodide','that names the pure compound. In water, (aq), it takes the acid name: hydroiodic acid.'),('C','iodic acid','with no hydro-, -ic acid comes from an -ate ion: iodic acid is HIO₃, from iodate.')],('hydroiodous acid','Binary acids always end in -ic. The -ous ending belongs to oxyacids from -ite ions.'))),
@@ -333,17 +334,18 @@ S.append(slide('s09','t-concept wide','-ite becomes -ous: one O fewer','Oxyacids
   dict(show='s09-ans',hide='s09-q',cls={'s09-b':'right','s09-check':'done'},note='The question steps back for the answer line. ' + ans_note('B','-ite ions give -ous acids, as nitrite gives nitrous acid.',[('A','-ate','-ate ions give -ic acids, as nitrate gives nitric acid.'),('C','no oxygen','an -ous acid comes from an -ite ion, which does contain oxygen.')],('The anion\'s name ends in -ide.','-ide ions give binary acids, named hydro- + root + -ic acid (the page writes it with a gap for the root).')))]))
 # ---------- 10 sulfur and phosphorus (wide; the check first, asked as the prediction; the rule card; roots over b10; the page's table
 # covers, two rows per press, acetate alone)
-TX = [('nitrate, NO₃⁻','nitric acid','HNO₃','s10-a1'),('nitrite, NO₂⁻ (new)','nitrous acid','HNO₂','s10-a1'),('sulfate, SO₄²⁻','sulfuric acid','H₂SO₄','s10-a2'),
-      ('sulfite, SO₃²⁻ (new)','sulfurous acid','H₂SO₃','s10-a2'),('carbonate, CO₃²⁻','carbonic acid','H₂CO₃','s10-a3'),('phosphate, PO₄³⁻','phosphoric acid','H₃PO₄','s10-a3'),
-      ('acetate, C₂H₃O₂⁻','acetic acid','CH₃COOH','s10-a4')]
-tx10 = '\n'.join(f'          <tr><td class="slot"><span data-b="{d}" data-label="{a.split(",")[0]}">{a}</span></td><td class="slot"><span data-b="{d}">{b}</span></td><td class="slot"><span data-b="{d}">{c}</span></td></tr>' for a, b, c, d in TX)
+TX = [('nitrate, NO₃⁻: an -ate ion','nitric acid','HNO₃','s10-a1'),('nitrite, NO₂⁻: an -ite ion (new)','nitrous acid','HNO₂','s10-a1'),
+      ('sulfate, SO₄²⁻: an -ate ion','sulfuric acid','H₂SO₄','s10-a2'),('sulfite, SO₃²⁻: an -ite ion (new)','sulfurous acid','H₂SO₃','s10-a2'),
+      ('carbonate, CO₃²⁻: an -ate ion','carbonic acid','H₂CO₃','s10-a3'),('phosphate, PO₄³⁻: an -ate ion','phosphoric acid','H₃PO₄','s10-a3'),
+      ('acetate, C₂H₃O₂⁻: an -ate ion','acetic acid','CH₃COOH','s10-a4')]
+tx10 = '\n'.join(f'          <tr><td>{a}</td><td class="slot"><span data-b="{d}" data-label="{a.split(",")[0]}">{b}</span></td><td class="slot"><span data-b="{d}">{c}</span></td></tr>' for a, b, c, d in TX)
 S.append(slide('s10','t-concept wide','Sulfur and phosphorus','Oxyacids','Reading §9.2.2',f'''    {sim('s10-sim','swap','Word tiles in three rows: sulf and ate, sulf and ite, phosph and ate, with sulfate, sulfite and phosphate at the right; then all three swap: sulf, ur, ic, acid; sulf, ur, ous, acid; phosph, or, ic, acid, with sulfuric, sulfurous and phosphoric acid and their formulas.')}
 {band('s10-row','b10',caps('s10',[('Sulfate, sulfite and phosphate.','three anions'),('Sulfuric, sulfurous and phosphoric acid.','three acids')]))}
 {cover('s10-cq',check('s10','u92-r4','Which anion is matched with its acid correctly?',['sulfate, SO₄²⁻: sulfuric acid','nitrite, NO₂⁻: nitric acid','phosphate, PO₄³⁻: phosphorous acid'],True,
   'A. -ate becomes -ic, and sulfur keeps its -ur-.','A',
   ['Right. -ate becomes -ic, and sulfur keeps its -ur-: sulfuric acid.','Nitrite is an -ite ion, so its acid is nitrous acid. Nitric acid comes from nitrate.','Phosphate is an -ate ion, so its acid ends in -ic: phosphoric acid.']),'check','pcover pchk')}
 {cover('s10-cv0',rulecard('s10-c0',['Two roots grow longer.','Sulfur keeps its -ur-. Phosphorus becomes phosphor-.']),'rule')}
-{cover('s10-cv1',f'<div class="card tcard" id="s10-tb" data-label="the page\'s table"><table class="tbl ar ox" id="s10-tbl"><thead><tr><th>Anion</th><th>Acid</th><th>Formula</th></tr></thead><tbody>{chr(10)}{tx10}{chr(10)}        </tbody></table></div>','the page\'s table')}''',
+{cover('s10-cv1',f'<div class="tcol tcover" id="s10-tb" data-label="the page\'s table"><table class="tbl ar ox" id="s10-tbl"><thead><tr><th>Anion</th><th>Acid</th><th>Formula</th></tr></thead><tbody>{chr(10)}{tx10}{chr(10)}        </tbody></table></div>','the page\'s table')}''',
  'The page\'s §9.2.2: two roots grow longer, sulfur keeps its -ur- (sulfuric, sulfurous; not "sulfic" or "sulfous") and phosphorus becomes phosphor- (phosphoric). The check is asked as the prediction, before the rule; its answer comes before the root picture. The page\'s oxyacid table (Anion | Acid | Formula), two rows per press, then acetate alone. '
  'Acetate was met in Unit 6 (baking soda and vinegar); slide 15 returns to it. The page says: "This course writes sodium acetate as NaC₂H₃O₂, as Unit 8 does" (said, not shown).',
  [dict(show=['s10-cq','s10-check'],note='The check, asked as the prediction: which anion is matched with its acid correctly? Hands up for A, B or C. Use the rules of slides 8 and 9.'),
@@ -351,7 +353,7 @@ S.append(slide('s10','t-concept wide','Sulfur and phosphorus','Oxyacids','Readin
   dict(hide='s10-cq',show=['s10-cv0','s10-c0'],note='The rule: two roots grow longer. Sulfur keeps its -ur-. Phosphorus becomes phosphor-.'),
   dict(hide='s10-cv0',show=['s10-sim','s10-row','s10-p0'],stage='s10-sim:roots/words',focus='s10-sim',note='Sulfate, sulfite and phosphate: their roots sulf and phosph, their endings -ate and -ite.'),
   dict(show='s10-p1',stage='s10-sim:roots/swap',note='Sulfuric, sulfurous and phosphoric acid: -ur- and -or- grow in (green edges); -ate becomes -ic, -ite -ous. The muted line: not "sulfic" or "sulfous".'),
-  dict(hide=['s10-sim','s10-row'],show=['s10-cv1','s10-tb','s10-a1'],note='The page\'s table, two rows per press: nitrate, nitric acid, HNO₃; nitrite, nitrous acid, HNO₂ (slides 8 and 9).'),
+  dict(hide=['s10-sim','s10-row'],show=['s10-cv1','s10-tb','s10-a1'],note='The page\'s table, each anion with its ending; the acids and formulas two rows per press: nitrate, nitric acid, HNO₃; nitrite, nitrous acid, HNO₂ (slides 8 and 9).'),
   dict(show='s10-a2',note='Sulfate, sulfuric acid, H₂SO₄; sulfite, sulfurous acid, H₂SO₃.'),
   dict(show='s10-a3',note='Carbonate, carbonic acid, H₂CO₃ (slide 8\'s check); phosphate, phosphoric acid, H₃PO₄.'),
   dict(show='s10-a4',note='Acetate, C₂H₃O₂⁻, gives acetic acid, written CH₃COOH. Slide 15 shows why it is written that way.')]))
@@ -359,13 +361,13 @@ S.append(slide('s10','t-concept wide','Sulfur and phosphorus','Oxyacids','Readin
 # press; the check alone)
 S.append(slide('s11','t-concept wide','First ask: binary or oxyacid?','Naming acids','Reading §9.2.2',f'''    <div class="tcol" id="s11-col">
       <div class="card prompt" id="s11-pr" data-label="predict"><p class="tag">Predict</p><p class="big">Sort them: HBr, H₂SO₃, HF, HNO₃.</p></div>
-      <table class="tbl sort" id="s11-tbl" data-label="sort"><thead><tr><th>binary acid</th><th>oxyacid</th></tr></thead><tbody>
-          <tr><td class="slot"><span data-b="s11-a1" data-label="binary">HBr</span></td><td class="slot"><span data-b="s11-a2" data-label="oxyacid">H₂SO₃</span></td></tr>
-          <tr><td class="slot"><span data-b="s11-a1">HF</span></td><td class="slot"><span data-b="s11-a2">HNO₃</span></td></tr>
+      <table class="tbl sort" id="s11-tbl" data-label="sort"><thead><tr><th>Kind of acid</th><th>Acids</th></tr></thead><tbody>
+          <tr><td>binary acid: H and one other element</td><td class="slot"><span data-b="s11-a1" data-label="binary">HBr and HF</span></td></tr>
+          <tr><td>oxyacid: H, O and a third element</td><td class="slot"><span data-b="s11-a2" data-label="oxyacid">H₂SO₃ and HNO₃</span></td></tr>
         </tbody></table>
     </div>
 {cover('s11-cv0',rulecard('s11-c0',['Every acid name starts with one question: binary or oxyacid?','H and one other element: use hydro- and -ic.','Oxygen too: find the anion, and change its ending.']),'rule')}
-{cover('s11-cv1',watch('s11-wt','Watch',['Name HBr(aq).','H and one other element: a binary acid.','Bromine gives the root brom-.','hydro + brom + ic + acid: hydrobromic acid.']),'watch')}
+{cover('s11-cv1',watch('s11-wt','Watch',['Name HBr(aq): hydrogen bromide dissolved in water.','H and one other element: a binary acid.','Bromine gives the root brom-.','hydro + brom + ic + acid: hydrobromic acid.']),'watch')}
 {cover('s11-cq',check('s11','u92-r12','Arsenate is AsO₄³⁻ and arsenite is AsO₃³⁻. Name H₃AsO₄, then H₃AsO₃.',['arsenous acid; arsenic acid','hydroarsenic acid; arsenous acid','arsenic acid; arsenous acid'],True,
   'C. The -ate ion gives the -ic acid; the -ite ion, the -ous acid.','C',
   ['The endings are swapped. H₃AsO₄ comes from arsenate, an -ate ion, so it is the -ic acid.','Oxyacids take no hydro- prefix. H₃AsO₄ is arsenic acid.','Right. The -ate ion gives the -ic acid. The -ite ion, one O fewer, gives the -ous acid.']),'check','pcover pchk')}''',
@@ -373,9 +375,9 @@ S.append(slide('s11','t-concept wide','First ask: binary or oxyacid?','Naming ac
  'The Watch is the page\'s we1; its check line: the anion is bromide, an -ide ion, and as a gas, HBr(g) would be hydrogen bromide (slide 7). The check reads a name never met before: arsenate and arsenite follow the same rules.',
  [dict(show=['s11-cv0','s11-c0'],note='The rule, the page\'s words: every acid name starts with one question, binary or oxyacid? H and one other element: use hydro- and -ic. Oxygen too: find the anion, and change its ending.'),
   dict(hide='s11-cv0',show=['s11-col','s11-pr','s11-tbl'],note='Prediction: sort them, HBr, H₂SO₃, HF, HNO₃. Students sort in the notebook; collect two sorts.'),
-  dict(show='s11-a1',note='Binary acids: HBr and HF, hydrogen and one other element.'),
+  dict(show='s11-a1',note='Binary acids: HBr and HF, hydrogen and one other element. The rows say the rule in words.'),
   dict(show='s11-a2',note='Oxyacids: H₂SO₃ and HNO₃, oxygen too.'),
-  dict(hide='s11-col',show=['s11-cv1','s11-wt','s11-wt-1'],note='Watch, one step per press (the page\'s we1): name HBr(aq).'),
+  dict(hide='s11-col',show=['s11-cv1','s11-wt','s11-wt-1'],note='Watch, one step per press (the page\'s we1): name HBr(aq), hydrogen bromide dissolved in water (slide 7).'),
   dict(show='s11-wt-2',note='H and one other element: a binary acid.'),
   dict(show='s11-wt-3',note='Bromine gives the root brom-.'),
   dict(show='s11-wt-4',note='hydro + brom + ic + acid: hydrobromic acid. Check: the anion is bromide, an -ide ion; as a gas, HBr(g) would be hydrogen bromide.'),
@@ -422,7 +424,7 @@ S.append(slide('s13','t-summary s13','One picture: a name follows its anion','Su
   dict(hide='s13-w',show='s13-th',note='The thread line, said together: first ask, binary or oxyacid? End of period 1; collect three notebooks.')]))
 # ---------- 14 warm-up (period 2 starts; the questions first, then the timer with the frames and the bank, then one answer per press)
 S.append(slide('s14','t-turn two','Warm-up','Warm-up','Reading §9.2.1 to §9.2.3',f'''    <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
-      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>HBr(aq) is {GAP} acid.</li><li>Sulfite gives {GAP} acid.</li><li>Sulfate is SO₄²⁻, so sulfuric acid is {GAP}.</li></ol>{bank(["hydrobromic","bromic","sulfuric","sulfurous","H₂SO₄","HSO₄"])}</div>
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>HBr(aq) is {GAP} acid.</li><li>Sulfite gives {GAP} acid.</li><li>Sulfate is SO₄²⁻, so sulfuric acid is {GAP}.</li></ol>{bank(["hydrobromic","bromic","sulfuric"]).replace("</p>","<i class=\"brk\"></i>"+" ".join(f"<span class=\"term\">{b}</span>" for b in ["sulfurous","H₂SO₄","HSO₄"])+"</p>")}</div>
       <div class="timer"></div>
     </div>
     <table class="tbl fill wu" id="s14-tbl">
@@ -532,8 +534,8 @@ S.append(slide('s19','t-example w58','Acids and bases: I do, we do, you do','Pra
         <li id="s19-i3">Phosphate is PO₄³⁻: a charge of 3−.</li>
         <li id="s19-i4" data-label="I do: answer">Three H⁺: 3(+1) + (−3) = 0, so H₃PO₄.</li></ol></div>
       <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
-        <li id="s19-w1" data-label="we do: question">Name Cu(OH)₂.</li>
-        <li id="s19-w2">Two OH⁻ carry 2−.</li>
+        <li id="s19-w1" data-label="we do: question">Name Cu(OH)₂. Copper forms more than one ion.</li>
+        <li id="s19-w2">Two OH⁻ carry a charge of 2−.</li>
         <li id="s19-w3" data-label="we do: answer">So copper is Cu²⁺: copper(II) hydroxide.</li></ol></div>
       <div class="ydw" id="s19-yd" data-label="you do">
         <div class="qrow" id="s19-yq"><div class="card" data-zoom="none"><p>Work alone. Then compare.</p></div><div class="timer"></div></div>
@@ -551,7 +553,7 @@ S.append(slide('s19','t-example w58','Acids and bases: I do, we do, you do','Pra
   dict(show='s19-i4',stage='s19-sim:po4/snap',label='the snap',note='Three H⁺: 3(+1) + (−3) = 0, so H₃PO₄. The H⁺ tiles fill the three sockets.'),
   dict(stage='s19-sim:po4/formula',label='the formula',note='H₃PO₄, with its sum and the tag acid. In water it can give up to three H⁺ ions, one at a time (said only).'),
   dict(hide=['s19-i1','s19-i2','s19-i3'],show=['s19-w','s19-w1'],stage='s19-sim:cu/ask',note='We do (the page\'s we9): name Cu(OH)₂. Students say each step before the press. The I-do card shrinks to its result.'),
-  dict(show='s19-w2',note='Two OH⁻ carry 2−.'),
+  dict(show='s19-w2',note='Two OH⁻ carry a charge of 2−.'),
   dict(show='s19-w3',stage='s19-sim:cu/name',note='So copper is Cu²⁺: copper(II) hydroxide. Copper forms more than one ion, so the name needs the numeral.'),
   dict(hide=['s19-steps','s19-i','s19-w'],show=['s19-yd','s19-yq','s19-ydt'],cls={'s19':'yd'},timer=240,label='you do, 4 min',note='You do: three items in the notebook, four minutes of silent work. Circulate. Hint for 1: find the anion first.'),
   dict(show='s19-a1',note='1. Nitrous acid: NO₂⁻ is nitrite, an -ite ion. "Hydronitrous" is wrong: an oxyacid takes no hydro- (the page\'s we3).'),
