@@ -64,7 +64,6 @@
 .nw{white-space:nowrap}
 /* ===== css-111's deck rules, ids moved to 11.2's slides (11.1's slide 19 is 11.2's 18, 20 to 23 are 19 to 22, 24 is 23, 26 is 25;
    slides 3, 12 and 13 keep their numbers); comments as css-111 wrote them, its slide numbers there are 11.1's ===== */
-   11.1's 12, 15 is 13, 18 is 19, 19 to 22 are 20 to 23, 23 is 24, 25 is 26); the rest new ===== */
 /* the lesson's drawing colors in icons and swatches (new): protons, neutrons, the electron, the pull, the push; the marks on a proton
    and on the electron in the ink the canvas chooses for each theme (white on the light theme's fills, #10201c on the dark theme's) */
 .f-prot{fill:var(--prot)}.k-prot{stroke:var(--prot)}.f-neut{fill:var(--neut)}.f-beta{fill:var(--beta)}.f-pull{fill:var(--pull)}.k-pull{stroke:var(--pull)}
@@ -180,3 +179,15 @@
 .t-cover .dq p:not(.tag){font-size:52px}
 /* new: the cover's line under the title, the page's opener caption (44 px) */
 .t-cover .sub{font-size:44px;line-height:1.2;margin:0;color:var(--muted);font-weight:600}
+/* ===== new for 11.2's deck ===== */
+/* slide 18: the data line under both columns; on the you do the picture and its line step out of the grid (css-111's slide 19 rule, moved) */
+#s18>.body{grid-template-rows:minmax(0,1fr) auto;row-gap:6px}#s18>.body>.simcap{grid-column:1/-1}
+#s18.yd>.body{grid-template-rows:minmax(0,1fr)}#s18.yd>.body>.simcap,#s18.yd>.body>#s18-lc:not(.on){display:none}
+/* a b21 band's caption row may take two lines, balanced */
+.ptrow .caprow.w2{text-wrap:balance}
+/* the legend's alpha particle swatch, 96 px, so its four discs are 36 px with their marks */
+.legcol .legend .sw.sw96{height:96px}
+/* the tables over a wide slide's picture (slides 7 and 16): one row a zoom unit; the symbols in the page's stacked form */
+.pcover .card .tbl{border-spacing:0 8px}.pcover .card .tbl td,.pcover .card .tbl th{font-size:44px;line-height:1.15;padding:6px 18px}.pcover .card .tbl td.sym{font-size:52px;font-weight:700}
+/* a nuclear equation: its two halves never break inside (eqn) */
+.eqn .nw{white-space:nowrap}.gsym{font-weight:700}

@@ -1,0 +1,778 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-decay" viewBox="0 0 160 120"><circle cx="40" cy="48" r="13" class="f-prot k-ink" stroke-width="3"/><path d="M34 48h12M40 42v12" class="k-onprot" stroke-width="3"/><circle cx="66" cy="48" r="13" class="f-neut k-ink" stroke-width="3"/><circle cx="53" cy="70" r="13" class="f-neut k-ink" stroke-width="3"/><circle cx="27" cy="70" r="13" class="f-prot k-ink" stroke-width="3"/><path d="M21 70h12M27 64v12" class="k-onprot" stroke-width="3"/><path d="M86 60q8-10 16 0t16 0t16 0" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/><path d="M132 50l16 10-16 10Z" class="f-ink"/></symbol>
+<symbol id="ic-alpha" viewBox="0 0 160 120"><circle cx="80" cy="60" r="45" fill="none" class="k-alpha" stroke-width="4"/><circle cx="63" cy="43" r="16" class="f-prot k-ink" stroke-width="3"/><path d="M57 43h12M63 37v12" class="k-onprot" stroke-width="3"/><circle cx="97" cy="43" r="16" class="f-neut k-ink" stroke-width="3"/><circle cx="63" cy="77" r="16" class="f-neut k-ink" stroke-width="3"/><circle cx="97" cy="77" r="16" class="f-prot k-ink" stroke-width="3"/><path d="M91 77h12M97 71v12" class="k-onprot" stroke-width="3"/></symbol>
+<symbol id="ic-beta" viewBox="0 0 160 120"><path d="M16 60h70" class="k-beta" stroke-width="5" stroke-linecap="round"/><path d="M28 44h40M28 76h40" class="k-muted" stroke-width="3" stroke-linecap="round"/><circle cx="112" cy="60" r="22" class="f-beta k-ink" stroke-width="3"/><path d="M100 60h24" class="k-onbeta" stroke-width="3"/></symbol>
+<symbol id="ic-gamma" viewBox="0 0 160 120"><path d="M14 60 q9.7 -16 19.3 0 q9.7 16 19.3 0 q9.7 -16 19.3 0 q9.7 16 19.3 0 q9.7 -16 19.3 0 q9.7 16 19.3 0" fill="none" class="k-gam" stroke-width="6" stroke-linecap="round"/><path d="M128 49l18 11-18 11Z" class="f-gam"/></symbol>
+<symbol id="ic-ion" viewBox="0 0 160 120"><circle cx="58" cy="62" r="40" fill="none" class="k-muted" stroke-width="3" stroke-dasharray="7 6"/><circle cx="58" cy="62" r="12" class="f-prot k-ink" stroke-width="3"/><path d="M52 62h12M58 56v12" class="k-onprot" stroke-width="3"/><circle cx="98" cy="38" r="12" class="f-beta k-ink" stroke-width="3"/><path d="M92 38h12" class="k-onbeta" stroke-width="3"/><path d="M112 30l26-16" class="k-ink" stroke-width="4" stroke-linecap="round"/><path d="M130 10l14 2-8 12Z" class="f-ink"/></symbol>
+<symbol id="ic-eq" viewBox="0 0 160 120"><text x="34" y="44" text-anchor="end" font-size="28" font-weight="700" class="f-ink">A</text><text x="34" y="84" text-anchor="end" font-size="28" font-weight="700" class="f-ink">Z</text><text x="58" y="78" text-anchor="middle" font-size="52" font-weight="700" class="f-ink">X</text><path d="M86 62h40" class="k-ink" stroke-width="5"/><path d="M122 50l18 12-18 12Z" class="f-ink"/></symbol>
+<symbol id="ic-parent" viewBox="0 0 160 120"><circle cx="36" cy="48" r="13" class="f-prot k-ink" stroke-width="3"/><path d="M30 48h12M36 42v12" class="k-onprot" stroke-width="3"/><circle cx="62" cy="48" r="13" class="f-neut k-ink" stroke-width="3"/><circle cx="49" cy="70" r="13" class="f-neut k-ink" stroke-width="3"/><circle cx="75" cy="70" r="13" class="f-prot k-ink" stroke-width="3"/><path d="M69 70h12M75 64v12" class="k-onprot" stroke-width="3"/><circle cx="23" cy="70" r="13" class="f-neut k-ink" stroke-width="3"/><rect x="10" y="22" width="90" height="74" rx="14" fill="none" class="k-acc" stroke-width="4"/><path d="M108 60h28" class="k-ink" stroke-width="5"/><path d="M132 48l18 12-18 12Z" class="f-ink"/></symbol>
+<symbol id="ic-daughter" viewBox="0 0 160 120"><path d="M10 60h28" class="k-ink" stroke-width="5"/><path d="M34 48l18 12-18 12Z" class="f-ink"/><circle cx="86" cy="48" r="13" class="f-prot k-ink" stroke-width="3"/><path d="M80 48h12M86 42v12" class="k-onprot" stroke-width="3"/><circle cx="112" cy="48" r="13" class="f-neut k-ink" stroke-width="3"/><circle cx="99" cy="70" r="13" class="f-neut k-ink" stroke-width="3"/><circle cx="125" cy="70" r="13" class="f-neut k-ink" stroke-width="3"/><rect x="62" y="22" width="88" height="74" rx="14" fill="none" class="k-acc" stroke-width="4"/></symbol>
+<symbol id="ic-series" viewBox="0 0 160 120"><rect x="112" y="8" width="30" height="30" class="f-card2 k-ink" stroke-width="3"/><rect x="66" y="44" width="30" height="30" class="f-card2 k-ink" stroke-width="3"/><rect x="20" y="80" width="30" height="30" class="f-ink"/><path d="M112 30L98 46M66 66L52 82" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-m1" viewBox="0 0 160 120"><path d="M14 34h132" class="k-alpha" stroke-width="10" stroke-linecap="round"/><path d="M14 64h132" class="k-beta" stroke-width="5" stroke-linecap="round"/><path d="M14 96 q9.7 -9 19.3 0 q9.7 9 19.3 0 q9.7 -9 19.3 0 q9.7 9 19.3 0 q9.7 -9 19.3 0 q9.7 9 19.3 0" fill="none" class="k-gam" stroke-width="5" stroke-linecap="round"/><path d="M128 85l18 11-18 11Z" class="f-gam"/></symbol>
+<symbol id="ic-m2" viewBox="0 0 160 120"><text x="40" y="54" text-anchor="middle" font-size="30" font-weight="700" class="f-ink">238</text><text x="120" y="54" text-anchor="middle" font-size="30" font-weight="700" class="f-ink">238</text><text x="80" y="54" text-anchor="middle" font-size="34" font-weight="700" class="f-acc">=</text><text x="40" y="100" text-anchor="middle" font-size="30" font-weight="700" class="f-ink">92</text><text x="120" y="100" text-anchor="middle" font-size="30" font-weight="700" class="f-ink">92</text><text x="80" y="100" text-anchor="middle" font-size="34" font-weight="700" class="f-acc">=</text></symbol>
+<symbol id="ic-m3" viewBox="0 0 160 120"><path d="M16 8v100h136" fill="none" class="k-ink" stroke-width="4"/><path d="M136 22l-20 20 10 0-20 20 10 0-20 20 10 0-20 20" fill="none" class="k-alpha" stroke-width="6" stroke-linejoin="round"/><rect x="58" y="92" width="16" height="16" class="f-ink"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Alpha, beta and gamma decay" data-sec="Lesson 11.2" data-ref="Reading §11.2">
+  <h2>Alpha, beta and gamma decay</h2>
+  <div class="body">
+    <div class="card dq"><p class="tag">Driving question</p><p>A radioactive nucleus can send out three kinds of radiation.</p><p>What is each one?</p><p>How does each change the nucleus that sends it out?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The page's and the blueprint's question, "A radioactive nucleus can send out three kinds of radiation. What is each one, and how does each change the nucleus that sends it out?" (23 words), is shown in three sentences (plan call 3). The launch (slide 3) sets it up with one beam split three ways; slides 6 to 18 answer it; the exit ticket (slide 23) argues it. <b>Periods.</b> Two periods. Period 1 is slides 1 to 12 (about 43 minutes): the smoke detector and the three beams, Predict now, the words, what each kind is and what stops it, where the danger is, alpha decay as a balanced equation, alpha decay at home, and the one-picture summary; then the missions "Name the radiation" (11.2.1) and the first case of "Balance the equation" (11.2.2). Period 2 is slides 13 to 25 (about 46 minutes): the warm-up, beta decay and its equations, gamma emission, the decay series and counting its steps, the checkpoints, the predictions and the exit ticket, the rating and Next. <b>Order.</b> 11.1 the nucleus and its stability; 11.2 alpha, beta and gamma decay written as equations; 11.3 half-life, imaging and therapy; 11.4 fission, fusion and nuclear power. <b>Left out on purpose.</b> No half-life arithmetic and no decay curves (11.3; half-lives appear only as facts the page prints), nothing on how scans work beyond technetium-99m's sentence (11.3), nothing on energy from mass (11.4). Honors only, said and never assessed: positron emission and electron capture (the page's Honors box). <b>Models.</b> "A sketch" captions mean that the sizes, the bends or the amounts are not measured, or that only a few of a nucleus's particles are drawn; the chart's caption names its data, the IAEA chart of nuclides (data file 2023-10-18). Every number on the slides is the page's or computed from its data. <b>Sources</b> (the page's list): OpenStax Chemistry 2e, chapter 21 (21.2 and 21.3); the IAEA LiveChart of Nuclides (half-lives and decay modes); the EPA and the NRC on radiation and shielding; the National Cancer Institute on radon. <b>Safety.</b> No lab in 11.2. Never open a smoke detector: the EPA's "no health risk" holds only as long as no one opens it and it is used as directed. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="A smoke detector" data-sec="Hook" data-ref="Reading §11.2 (a smoke detector at home)">
+  <h2>A smoke detector</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="detector" aria-label="A drawing of a room's corner with a smoke detector on the ceiling, labeled smoke detector; then the detector moves to the left and a cutaway inset opens beside it: the case wall, the inner chamber, and a tiny speck on a holder labeled americium-241: a tiny radioactive speck."></div>
+    <div class="card band fband" id="s02-band"><div class="stack">
+      <p class="line" id="s02-l0" data-label="the smoke detector">Most homes have a smoke detector on the ceiling.</p>
+      <p class="line" id="s02-l1" data-label="predict">Many of them hold something radioactive. Should we take them down?</p>
+      <p class="line" id="s02-l2" data-label="inside">Inside is a tiny speck of americium-241. It gives off radiation.</p>
+      <p class="line" id="s02-l3" data-label="predict">Radiation must get out to harm you. What could stop it?</p>
+      <div class="anl2" id="s02-an" data-label="today's question"><p class="tag">Today's question</p><p>What is radiation, and what stops it?</p><p>We come back to the smoke detector later.</p></div>
+    </div>
+    <p class="simcap lbl" id="s02-band-m0" data-cap="s02-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+  </div>
+  <aside class="notes">Kid level, no chemistry yet. Many smoke detectors hold a very small amount of americium-241 (the page, the EPA). The predictions are easy on purpose: an entry for every student. Collect ideas (lead, plastic, nothing); do not judge. The answer waits for slide 11: the detector's case stops its alpha particles, and the EPA says there is no health risk as long as no one opens the detector and it is used as directed. Never open one. Listen for "radiation goes through everything".</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:ceiling",focus:"s02-sim",t:0.25,note:"Most homes have a smoke detector on the ceiling. Ask: who has one at home?"},
+    {show:"s02-l1",hide:"s02-l0",t:0.5,note:"Prediction: many of them hold something radioactive. Should we take them down? Hands up for yes and no. Count; do not judge."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:open",t:0.25,note:"Inside is a tiny speck of americium-241. It gives off radiation. The drawing is a sketch, not to scale. Never open a real detector."},
+    {show:"s02-l3",hide:"s02-l2",t:0.5,note:"Prediction: radiation must get out to harm you. What could stop it? Collect two or three ideas: lead, plastic, nothing. Listen for \"radiation goes through everything\"."},
+    {show:"s02-an",hide:"s02-l3",t:0.75,note:"Today's question: what is radiation, and what stops it? We come back to the smoke detector on slide 11."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Three beams" data-sec="Launch" data-ref="Reading §11.2 opener">
+  <h2>Three beams</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="field" aria-label="A lead block with a source inside and a slit; one beam passes between two uncharged plates to a screen; then the plates are charged, negative on top and positive below, and the beam splits three ways: one bends a little up, one bends a lot down, one goes straight."></div>
+    <div class="card band fband" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0" data-label="one beam">Radiation from one source passes between two plates. They are not charged yet.</p>
+      <p class="line" id="s03-l1" data-label="predict">Charge the plates: negative on top, positive below. What will the beam do?</p>
+      <p class="line" id="s03-l2" data-label="three beams">The beam splits three ways. One bends a little, one bends a lot, one goes straight.</p>
+      <div class="anl2" id="s03-an" data-label="three kinds"><p class="tag">Three kinds</p><p>These are alpha, beta and gamma radiation.</p><p>Each changes the nucleus in its own way.</p></div>
+    </div>
+    <p class="simcap lbl" id="s03-band-m0" data-cap="s03-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="card dq" id="s03-dq" data-label="driving question"><p>A radioactive nucleus can send out three kinds of radiation.</p><p>What is each one?</p><p>How does each change the nucleus that sends it out?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><div><ol class="frames"><li>I think the beams split because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>charge</span> <span>mass</span> <span>positive</span> <span>negative</span> <span>heavy</span> <span>light</span></p></div><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The page's opener: "In Lesson 11.1 you saw that a nucleus off the band of stability tends to change on its own. When it does, it sends out radiation. Send that radiation between two charged plates, and it splits into three beams." The beams are not named one by one here: slide 6's check asks which is which, and the tracks stay unlabeled and equal in width (plan call 8). The sizes of the bends are a sketch (the page's caption). Collect the ideas: slide 23 revisits them. The starter and the bank hint without answering.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:off",focus:"s03-sim",t:0.25,note:"Radiation from one source passes between two plates. They are not charged yet: one beam goes straight to one spot on the screen."},
+    {show:"s03-l1",hide:"s03-l0",t:0.5,note:"Prediction: charge the plates, negative on top and positive below. What will the beam do? Hands up: straight, up, down, or split. Collect reasons."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:on",t:0.5,note:"The beam splits three ways. One bends a little, one bends a lot, one goes straight. Do not name them yet: slide 6 asks which is which."},
+    {show:"s03-an",hide:"s03-l2",t:0.25,note:"These are alpha, beta and gamma radiation. Each changes the nucleus in its own way: the thread of the lesson."},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.75,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.0,note:"Sixty seconds with the starter and the word bank. Collect two answers; do not correct. Slide 6 answers it; the exit ticket (slide 23) argues it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §11.2 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl"><span>A&nbsp;=&nbsp;1 finger</span><span>B&nbsp;=&nbsp;2 fingers</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Gamma rays are a stream of tiny particles of matter.</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Agree</span></li><li class="opt"><b>B</b><span>Disagree</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">After a nucleus emits an alpha particle, the atom is a different element.</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Agree</span></li><li class="opt"><b>B</b><span>Disagree</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Uranium-238 decays straight into lead in a single step.</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Agree</span></li><li class="opt"><b>B</b><span>Disagree</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 23 returns all three answers. The statements are the page's anticipation guide ag1, ag3 and ag5, each with the page's two choices, agree or disagree. ag2 ("A sheet of paper can stop alpha particles.") is slide 8's prediction; ag4 ("In beta decay, one of the atom's own electrons is thrown out of the atom.") is the idea of slide 14's check (plan call 13).</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger A (agree), two B (disagree). Count and write the counts on the board. Do not react. A mouse click on an option only highlights it. Listen for \"gamma rays are tiny bullets\" (misconception 1)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands. Slide 11 answers it."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"uranium turns into lead\" (misconception 6). Keep the three counts for slide 23."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §11.2 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>11.2.1</b><span>describe alpha, beta and gamma radiation, and what stops each.</span></li>
+        <li><b>11.2.2</b><span>write and balance an equation for alpha decay.</span></li>
+        <li><b>11.2.3</b><span>write and balance equations for beta decay and gamma emission.</span></li>
+        <li><b>11.2.4</b><span>follow a decay series and count its alpha and beta decays.</span></li></ul></div>
+      <div class="words w3" id="s05-wa" data-label="words 1 to 3">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a small nucleus with a wavy arrow leaving it"><use href="#ic-decay"/></svg><p class="t">radioactive decay</p><p class="es">desintegración radiactiva</p><p class="m">An unstable nucleus changes on its own and sends out radiation.</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two protons and two neutrons inside a gold ring"><use href="#ic-alpha"/></svg><p class="t">alpha particle</p><p class="es">partícula alfa</p><p class="m">A particle of 2&nbsp;protons and 2&nbsp;neutrons, sent out by a nucleus.</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a blue electron disc with a minus, moving fast"><use href="#ic-beta"/></svg><p class="t">beta particle</p><p class="es">partícula beta</p><p class="m">A fast electron given off in a decay. Its symbol is β.</p></div>
+      </div>
+      <div class="words w3" id="s05-wb" data-label="words 4 to 6">
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a teal wave with an arrowhead"><use href="#ic-gamma"/></svg><p class="t">gamma ray</p><p class="es">rayo gamma</p><p class="m">High-energy radiation sent out by a nucleus. Its symbol is γ.</p></div>
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: an atom with an electron knocked out of it"><use href="#ic-ion"/></svg><p class="t">ionizing radiation</p><p class="es">radiación ionizante</p><p class="m">Radiation that can knock electrons out of atoms.</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the letters A over Z beside X, and an arrow"><use href="#ic-eq"/></svg><p class="t">nuclear equation</p><p class="es">ecuación nuclear</p><p class="m">An equation for a nuclear change, written with nuclide symbols.</p></div>
+      </div>
+      <div class="words w3" id="s05-wc" data-label="words 7 to 9">
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a boxed nucleus with an arrow leaving it"><use href="#ic-parent"/></svg><p class="t">parent nuclide</p><p class="es">nucleido padre</p><p class="m">The nuclide that decays.</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: an arrow into a boxed nucleus"><use href="#ic-daughter"/></svg><p class="t">daughter nuclide</p><p class="es">nucleido hijo</p><p class="m">The nuclide that a decay produces.</p></div>
+        <div class="wcard" id="s05-w9"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: three squares joined by steps down to a dark square"><use href="#ic-series"/></svg><p class="t">decay series</p><p class="es">serie de desintegración</p><p class="m">A chain of decays that ends at a stable nuclide.</p></div>
+      </div>
+      <div class="legcol" id="s05-lc" data-label="color code">
+        <div class="legend card" id="s05-leg" data-label="the legend"><span><svg class="sw" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" class="f-prot k-ink" stroke-width="3"/><path d="M14 23h18M23 14v18" class="k-onprot" stroke-width="3"/></svg>proton (+)</span><span><svg class="sw" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" class="f-neut k-ink" stroke-width="3"/></svg>neutron (no charge)</span><span><svg class="sw" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" class="f-beta k-ink" stroke-width="3"/><path d="M14 23h18" class="k-onbeta" stroke-width="3"/></svg>electron (−)</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><path d="M4 23h62" class="k-pull" stroke-width="6"/><path d="M62 9l30 14-30 14Z" class="f-pull"/></svg>pull arrow</span><span><svg class="sw sw96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="50" fill="none" class="k-alpha" stroke-width="4"/><circle cx="29" cy="29" r="18" class="f-prot k-ink" stroke-width="3"/><path d="M23 29h12M29 23v12" class="k-onprot" stroke-width="3"/><circle cx="67" cy="29" r="18" class="f-neut k-ink" stroke-width="3"/><circle cx="29" cy="67" r="18" class="f-neut k-ink" stroke-width="3"/><circle cx="67" cy="67" r="18" class="f-prot k-ink" stroke-width="3"/><path d="M61 67h12M67 61v12" class="k-onprot" stroke-width="3"/></svg>alpha particle</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><path d="M4 23h62" class="k-prot" stroke-width="6" stroke-dasharray="14 8"/><path d="M62 9l30 14-30 14Z" class="f-prot"/></svg>push arrow</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><path d="M4 23 q6.0 -10 12.0 0 q6.0 10 12.0 0 q6.0 -10 12.0 0 q6.0 10 12.0 0 q6.0 -10 12.0 0 q6.0 10 12.0 0" fill="none" class="k-gam" stroke-width="5" stroke-linecap="round"/><path d="M74 12l18 11-18 11Z" class="f-gam"/></svg>gamma ray</span><span><svg class="sw" viewBox="0 0 46 46" aria-hidden="true"><rect x="6" y="6" width="34" height="34" class="f-ink"/></svg>stable nucleus</span></div>
+        <div class="words cog card" id="s05-cog" data-label="more cognates"><p class="tag">More cognates</p><ul class="cogs"><li><b>photon</b> <i>fotón</i></li><li><b>electron</b> <i>electrón</i></li><li><b>X-ray</b> <i>rayos X</i></li><li><b>positron</b> <i>positrón</i></li><li><b>electron capture</b> <i>captura electrónica</i></li></ul></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The Unit 11 color code, set by Lesson 11.1 and kept here (plan section 3), eight legend entries word for word: proton (+) red-orange with a plus; neutron (no charge) grey, no mark; electron (−) blue with a minus; alpha particle, two protons and two neutrons in a gold ring; gamma ray, a teal wave; the pull arrow solid green; the push arrow dashed red-orange; a stable nucleus a dark square on the chart. The two new entries name the thing only, so the legend answers no check (plan call 11). Each kind of radiation has three cues: alpha the gold ring, the thick track and the word; beta the blue disc with a minus, the thin track and the word; gamma the teal wave and the word. The nine words are the glossary's, each meaning cut to 14 words or fewer. The glossary's full meanings, said on each idea's slide: the beta particle is made "when one of its neutrons changes into a proton" (slide 14); a gamma ray is a photon of light (slide 7). The strip: five more cognates (positron and electron capture are Honors, said only on slide 14).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the four targets. Students copy 11.2.1 to 11.2.4. They rate themselves on slide 24."},
+    {show:"s05-wa",hide:"s05-ican",t:0.75,note:"Choral reading: English term, then the Spanish cognate. Radioactive decay, desintegración radiactiva: an unstable nucleus changes on its own. Alpha particle, partícula alfa: 2 protons and 2 neutrons. Beta particle, partícula beta: a fast electron."},
+    {show:"s05-wb",hide:"s05-wa",t:0.75,note:"Gamma ray, rayo gamma: high-energy radiation, symbol γ. Ionizing radiation, radiación ionizante: it can knock electrons out of atoms. Nuclear equation, ecuación nuclear: written with nuclide symbols."},
+    {show:"s05-wc",hide:"s05-wb",t:0.75,note:"Parent nuclide, nucleido padre: the nuclide that decays. Daughter nuclide, nucleido hijo: what it becomes. Decay series, serie de desintegración: a chain of decays that ends at a stable nuclide."},
+    {show:"s05-lc",hide:"s05-wc",t:0.75,note:"The color code: protons red-orange with a plus, neutrons grey, the electron blue with a minus, the alpha particle in a gold ring, gamma a teal wave, never a ball. The strip: five more cognates."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Three beams" data-sec="Three kinds of radiation" data-ref="Reading §11.2.1">
+  <h2>Three beams</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="field" aria-label="A lead block with a source and a slit; charged plates, negative on top and positive below; three tracks: one bends a little up, one bends a lot down, one goes straight to a screen; then each takes its style and label: alpha, a thick gold track, beta, a fan of thin blue tracks, gamma, a teal wave."></div>
+    <div class="ptrow rows b11" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="three beams">Charged plates split the beam three ways.</p>
+      <p class="caprow" id="s06-p1" data-label="alpha">Alpha: a little, toward the negative plate.</p>
+      <p class="caprow" id="s06-p2" data-label="beta">Beta: a lot, toward the positive plate. It fans out.</p>
+      <p class="caprow" id="s06-p3" data-label="gamma">Gamma: straight through.</p>
+      <p class="caprow" id="s06-p4" data-label="all three">Charge sets the direction. Heavy particles bend less.</p>
+    </div><p class="simcap lbl" id="s06-row-m0" data-cap="s06-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">Between charged plates, one beam bends a little toward the negative plate. What does that tell you?</p>
+        <ol class="opts col1" id="s06-opts" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="A negative beam would bend toward the positive plate. A light one bends more."><b>A</b><span>It is negative and light.</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. Opposite charges attract, and a heavy particle turns slowly."><b>B</b><span>It is positive and heavy.</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="An uncharged beam is pulled by neither plate. Gamma rays go straight."><b>C</b><span>It has no charge; its speed curves it.</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. Opposite charges attract. A heavy particle turns slowly.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s06-cv" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Alpha bends a little toward −: positive and heavy.</p><p class="big">Beta bends a lot toward +: negative and light.</p><p class="big">Gamma goes straight: no charge.</p></div></div>
+  </div>
+  <aside class="notes">The page's §11.2.1: "The charged plates sort the three by charge and mass (OpenStax 21.3). Alpha particles move toward the negative plate, so they are positive. They bend only a little, because they are heavy." The figure is the page's opener; the sizes of the bends are a sketch. The check is u112-r1, cut to three options (plan call 5); the bank's full stem: "Between two charged plates, one beam bends slightly toward the negative plate. What does that tell you about the radiation?" Its fourth option, said: "It is positive, and it is light enough to bend sharply." Feedback: "This beam bends only slightly. A light charged particle bends a lot, as beta particles do." The beta beam fans out because its particles leave at many speeds (said only). Listen for "the heavy one bends more".</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:on",focus:"s06-sim",t:0.25,note:"Charged plates split the beam three ways. The tracks are drawn alike on purpose: no names, no colors yet. Ask: which one bends toward the negative plate?"},
+    {show:["s06-check", "s06-cq"],hide:["s06-sim", "s06-row"],t:1.0,note:"The check is the prediction: one beam bends a little toward the negative plate. What does that tell you? Hands up for A, B or C. Listen for \"the heavy one bends more\"."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"B is right: it is positive and heavy. Opposite charges attract, so it moves toward the negative plate; a heavy particle turns slowly, so it bends only a little. That is the alpha particle, charge +2, mass about 4 u. A (it is negative and light): a negative beam would bend toward the positive plate, and a light one would bend more. C (it has no charge; its speed curves it): an uncharged beam is not pulled by either plate: gamma rays go straight. the cut option D (it is positive, and light enough to bend sharply): this beam bends only slightly; a light charged particle bends a lot, as beta particles do."},
+    {show:["s06-rule", "s06-cv"],hide:"s06-cq",t:1.0,note:"Students copy the rule card: alpha bends a little toward the negative plate, positive and heavy; beta bends a lot toward the positive plate, negative and light; gamma goes straight, no charge."},
+    {show:["s06-p1", "s06-sim", "s06-row"],hide:["s06-cv", "s06-p0"],stage:"s06-sim:alpha",focus:"s06-sim",t:0.25,note:"The answer's picture: alpha, a thick gold track, bends a little toward the negative plate."},
+    {show:"s06-p2",hide:["s06-p1"],stage:"s06-sim:beta",t:0.25,note:"Beta, a fan of thin blue tracks, bends a lot toward the positive plate. It fans out because its particles leave at many speeds."},
+    {show:"s06-p3",hide:["s06-p2"],stage:"s06-sim:gamma",t:0.25,note:"Gamma, a teal wave, goes straight through: no charge."},
+    {show:"s06-p4",hide:["s06-p3"],stage:"s06-sim:all",t:0.5,note:"All three with their charges. Charge sets the direction; heavy particles bend less. The sizes of the bends are a sketch."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="What each one is" data-sec="Three kinds of radiation" data-ref="Reading §11.2.1">
+  <h2>What each one is</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="kinds" aria-label="Three panels: an alpha particle, two protons and two neutrons packed inside a gold ring, labeled alpha particle, 2 protons plus 2 neutrons, charge +2, mass about 4 u; a beta particle, one blue electron disc, labeled a fast electron, charge −1; a gamma ray, a teal wave packet, labeled light: a photon, no charge, no mass."></div>
+    <div class="ptrow rows b21" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow w2" id="s07-p0" data-label="alpha">An alpha particle: 2&nbsp;protons and 2&nbsp;neutrons. It is a helium-4 nucleus.</p>
+      <p class="caprow w2" id="s07-p1" data-label="beta">A beta particle: a fast electron. It is very light.</p>
+      <p class="caprow w2" id="s07-p2" data-label="gamma">A gamma ray is light: a photon. It has no mass and no charge.</p>
+    </div><p class="simcap lbl" id="s07-row-m0" data-cap="s07-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s07-cv0" data-label="predict"><div class="card prompt reg" id="s07-pr" data-label="predict"><p class="big">The legend draws gamma as a wave, not a ball.</p><p class="big">What could that mean?</p></div></div>
+    <div class="pcover" id="s07-cv1" data-label="table">      <div class="card" id="s07-tb" data-label="the table"><p class="tag">Three kinds of radiation</p><table class="tbl kt"><thead><tr><th>Kind</th><th>What it is</th><th>Charge</th><th>Mass</th></tr></thead><tbody><tr id="s07-t1" data-label="row 1"><td class="sym">α</td><td>helium-4 nucleus</td><td>+2</td><td>about 4 u</td></tr><tr id="s07-t2" data-label="row 2"><td class="sym">β</td><td>fast electron</td><td>−1</td><td>about 1/1,836&nbsp;of a proton</td></tr><tr id="s07-t3" data-label="row 3"><td class="sym">γ</td><td>high-energy photon</td><td>0</td><td>none</td></tr></tbody></table></div></div>
+    <div class="pcover" id="s07-cv2" data-label="rule"><div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Symbols in an equation</p><p class="big">Alpha is <span class="isn" role="img" aria-label="He, mass number 4, atomic number 2"><span class="isn-az"><span>4</span><span>2</span></span><span class="isn-s">He</span></span> or α.</p><p class="big">Beta is <span class="isn" role="img" aria-label="e, mass number 0, atomic number −1"><span class="isn-az"><span>0</span><span>−1</span></span><span class="isn-s">e</span></span> or β.</p><p class="big">Gamma is γ.</p></div></div>
+  </div>
+  <aside class="notes">The page's §11.2.1: "An alpha particle is 2 protons and 2 neutrons stuck together. It is a helium-4 nucleus. We write it as ⁴₂He or α. Its charge is +2. Its mass is about 4 u." "A beta particle is a fast electron. We write it as ⁰₋₁e or β." "A gamma ray, γ, is not a piece of matter. It is a photon of very high-energy light. It has no mass and no charge." "u" is the atomic mass unit (Unit 2). Where the beta particle comes from ("the nucleus makes it at the moment of decay") waits for slide 14 (plan call 12). Predict-now Q1 is answered here and revisited on slide 23. Misconception 1 (the lesson sheet): "Gamma rays are a stream of tiny particles of matter." Its correction: "A gamma ray is a photon of high-energy light: no mass and no charge."</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-p0", "s07-sim", "s07-row"],stage:"s07-sim:alpha",focus:"s07-sim",t:0.25,note:"An alpha particle: 2 protons and 2 neutrons, a helium-4 nucleus. Charge +2, mass about 4 u: heavy for radiation. Not to scale."},
+    {show:"s07-p1",hide:["s07-p0"],stage:"s07-sim:beta",t:0.25,note:"A beta particle: a fast electron. Charge −1; its mass is about 1/1,836 of a proton's. Where it comes from is slide 14."},
+    {show:["s07-pr", "s07-cv0"],hide:["s07-sim", "s07-row"],t:0.5,note:"Prediction: the legend draws gamma as a wave, not a ball. What could that mean? Collect ideas. Listen for \"gamma rays are tiny bullets\" (misconception 1)."},
+    {show:["s07-p2", "s07-sim", "s07-row"],hide:["s07-cv0", "s07-p1"],stage:"s07-sim:gamma",focus:"s07-sim",t:0.25,note:"A gamma ray is light: a photon. It has no mass and no charge. So it is never drawn as a ball. Predict-now Q1: disagree."},
+    {show:["s07-tb", "s07-cv1"],hide:["s07-sim", "s07-row"],t:0.75,note:"The page's table: kind, what it is, charge, mass. Alpha a helium-4 nucleus, +2, about 4 u; beta a fast electron, −1, about 1/1,836 of a proton; gamma a high-energy photon, 0, none."},
+    {show:["s07-rule", "s07-cv2"],hide:"s07-cv1",t:1.0,note:"Students copy the symbols: alpha is ⁴₂He or α, read \"mass number 4, charge 2\"; beta is ⁰₋₁e or β, read \"mass number 0, charge −1\"; gamma is γ."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="What stops each kind" data-sec="Three kinds of radiation" data-ref="Reading §11.2.1">
+  <h2>What stops each kind</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="shields" aria-label="Three lanes, alpha, beta and gamma, each with five tracks from the left to a detector column at the right; shields drop in across all three lanes: paper stops the alpha tracks; thin aluminum stops the beta tracks; several inches of lead stop three of the five gamma tracks inside it, and two get through."></div>
+    <div class="ptrow rows b11" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="three lanes">Three kinds of radiation head for a detector.</p>
+      <p class="caprow" id="s08-p1" data-label="paper">Paper stops alpha. Beta and gamma get through.</p>
+      <p class="caprow" id="s08-p2" data-label="aluminum">Thin aluminum stops beta. Gamma still gets through.</p>
+      <p class="caprow" id="s08-p3" data-label="lead">Lead stops many gamma rays. Some still get through.</p>
+    </div><p class="simcap lbl" id="s08-row-m0" data-cap="s08-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s08-cv0" data-label="predict"><div class="card prompt reg" id="s08-pr" data-label="predict"><p class="big">A sheet of paper goes in the way.</p><p class="big">Which kinds can it stop?</p></div></div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">Which shield is the thinnest one that stops beta particles?</p>
+        <ol class="opts col1" id="s08-opts" data-lay="col"><li class="opt" id="s08-a" data-ok="0" data-fb="Paper stops alpha particles. Most beta particles get through it."><b>A</b><span>A single sheet of paper</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="Lead would stop them, but far thinner shields do too."><b>B</b><span>Several inches of lead</span></li><li class="opt" id="s08-c" data-ok="1" data-fb="Right. A thin sheet of metal or plastic stops beta particles."><b>C</b><span>A thin sheet of aluminum</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">C. A thin sheet of metal or plastic stops beta. So do clothing and wood.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Paper or the outer layer of skin stops alpha.</p><p class="big">A thin sheet of metal or plastic stops beta.</p></div></div>
+    <div class="pcover" id="s08-cv1" data-label="predict"><div class="card prompt reg" id="s08-pr2" data-label="predict"><p class="big">Add several inches of lead.</p><p class="big">Will every gamma ray stop?</p></div></div>
+    <div class="pcover" id="s08-cv2" data-label="rule 2"><div class="card rule reg" id="s08-rule2" data-label="rule 2"><p class="tag">Rule</p><p class="big">Gamma rays can pass through the body.</p><p class="big">Inches of lead reduce gamma, but no ordinary shield stops every ray.</p></div></div>
+  </div>
+  <aside class="notes">The page's §11.2.1: "A sheet of paper stops alpha particles. So does the outer layer of skin, or a few inches of air. Beta particles travel a few feet in air and can get into skin. A thin sheet of metal or plastic stops them. So does a layer of clothing or a block of wood (NRC; EPA)." "Gamma rays can pass all the way through the human body. It may take several inches of a dense material, such as lead, to stop them. A few feet of concrete also works (EPA). A thicker shield lets less gamma radiation through. But no ordinary shield stops every last gamma ray." The detector sits close to the source: alpha also stops in a few inches of air. The tracks that get through are a sketch (5 a lane, the page's shares); the thicknesses are not measured. The check is u112-r2, cut (plan call 5). Its fourth option, said: "Nothing: beta passes everything." Feedback: "Beta particles travel a few feet in air, and a thin sheet of metal stops them." Misconception 4 (the lesson sheet): "Lead stops every gamma ray." Its correction: "A shield reduces gamma radiation more and more as it gets thicker, but no ordinary thickness stops every last ray."</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-p0", "s08-sim", "s08-row"],stage:"s08-sim:none",focus:"s08-sim",t:0.25,note:"Three kinds of radiation head for a detector: alpha, thick gold tracks; beta, thin blue tracks; gamma, teal waves. Five tracks a lane."},
+    {show:["s08-pr", "s08-cv0"],hide:["s08-sim", "s08-row"],t:0.5,note:"Prediction (the page's ag2): a sheet of paper goes in the way. Which kinds can it stop? Hands up for alpha, beta, gamma, none."},
+    {show:["s08-p1", "s08-sim", "s08-row"],hide:["s08-cv0", "s08-p0"],stage:"s08-sim:paper",focus:"s08-sim",t:0.25,note:"Paper stops alpha. Beta and gamma get through. The alpha tracks end at the paper's face."},
+    {show:["s08-check", "s08-cq"],hide:["s08-sim", "s08-row"],t:1.0,note:"The check: which shield is the thinnest one that stops beta particles? Hands up for A, B or C."},
+    {show:"s08-ans",hide:"s08-q",cls:{"s08-c": "right", "s08-check": "done"},t:0.5,note:"C is right: a thin sheet of aluminum. A thin sheet of metal or plastic, a layer of clothing or a block of wood stops beta particles (NRC; EPA). A (a single sheet of paper): paper stops alpha particles; most beta particles get through it. B (several inches of lead): lead would stop them, but far thinner shields do too; inches of lead are for gamma rays. the cut option D (nothing: beta passes everything): beta particles travel a few feet in air, and a thin sheet of metal stops them."},
+    {show:["s08-rule", "s08-cv"],hide:"s08-cq",t:1.0,note:"Students copy the rule card: paper or the outer layer of skin stops alpha. A thin sheet of metal or plastic stops beta."},
+    {show:["s08-p2", "s08-sim", "s08-row"],hide:["s08-cv", "s08-p1"],stage:"s08-sim:aluminum",focus:"s08-sim",t:0.25,note:"The answer's picture: thin aluminum stops the beta tracks at its face. Gamma still gets through."},
+    {show:["s08-pr2", "s08-cv1"],hide:["s08-sim", "s08-row"],t:0.5,note:"Prediction: add several inches of lead. Will every gamma ray stop? Hands up for yes and no. Listen for \"lead stops everything\" (misconception 4)."},
+    {show:["s08-p3", "s08-sim", "s08-row"],hide:["s08-cv1", "s08-p2"],stage:"s08-sim:lead",focus:"s08-sim",t:0.25,note:"Lead stops many gamma rays; three tracks end inside it. Some still get through. A thicker shield lets less through."},
+    {show:["s08-rule2", "s08-cv2"],hide:["s08-sim", "s08-row"],t:1.0,note:"Students copy: gamma rays can pass through the body. Inches of lead reduce gamma, but no ordinary shield stops every ray. A few feet of concrete also works (EPA)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Danger inside the body" data-sec="Three kinds of radiation" data-ref="Reading §11.2.1">
+  <h2>Danger inside the body</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="body" aria-label="A cross-section of skin: an outer layer of dead cells over living cells; an alpha source outside sends four gold tracks that end inside the outer layer; then a house on soil, radon atoms rising from rocks and soil through a crack in the floor; then the lining of an airway, a radon atom in the air, and two alpha tracks into the lining cells."></div>
+    <div class="ptrow rows b21" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow w2" id="s09-p0" data-label="the skin">Outside the body, the outer layer of skin stops alpha.</p>
+      <p class="caprow w2" id="s09-p1" data-label="the house">Radon is a radioactive gas. It seeps up from rocks and soil.</p>
+      <p class="caprow w2" id="s09-p2" data-label="the lungs">Radon breathed in decays in the lungs. Its alpha particles hit cells.</p>
+    </div><p class="simcap lbl" id="s09-row-m0" data-cap="s09-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s09-cv0" data-label="card">      <div class="card" id="s09-c0" data-label="ionizing radiation"><p class="tag">Ionizing radiation</p><p>All three kinds can knock electrons out of atoms.</p><p>That can damage living cells.</p></div></div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">Skin stops alpha particles. Why is radon, an alpha emitter, still a risk?</p>
+        <ol class="opts col1" id="s09-opts" data-lay="col"><li class="opt" id="s09-a" data-ok="1" data-fb="Right. Inside the body, alpha particles strike living cells directly."><b>A</b><span>It is a gas, so people breathe it in.</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Alpha particles do not turn into gamma rays. The danger is breathing radon in."><b>B</b><span>Its alpha particles become gamma rays.</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="Alpha particles stop within a few inches of air. The source must be inside."><b>C</b><span>Its alpha particles cross a whole house.</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. Breathed in, it decays in the lungs. Alpha hits cells directly.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s09-cv" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">The danger depends on where the source is.</p><p class="big">Outside the body, skin stops alpha.</p><p class="big">If a source is breathed in or swallowed, alpha hits living cells.</p></div></div>
+    <div class="pcover" id="s09-cv2" data-label="card">      <div class="card" id="s09-c1" data-label="the EPA's estimate"><p class="tag">The EPA's estimate</p><p>Radon is the top cause of lung cancer in people who never smoked.</p></div></div>
+  </div>
+  <aside class="notes">The page's §11.2.1: "All three are ionizing radiation. Each one has enough energy to knock electrons out of atoms. That can damage the molecules in living cells (EPA)." "The danger depends on where the source is. Outside the body, alpha particles cannot get past the skin." Inside the body, alpha particles strike living cells directly (NRC). Radon "decays quickly, giving off tiny radioactive particles" (National Cancer Institute); radon-222 decays by alpha emission (the IAEA; its half-life, 3.82 days, is a fact only). The house comes after the answer, so "radon is a gas" is not on screen before the check (plan call 20). The check is u112-r3, cut (plan call 5); the bank's full stem: "Alpha particles cannot get through skin. Why is radon, an alpha emitter, still a health risk?" Its fourth option, said: "Radon gives off gamma rays as its main kind of radiation." Feedback: "Radon-222 is an alpha emitter (IAEA). The problem is where the alpha particles are released." Misconception 2 (the lesson sheet): "Alpha particles cannot pass through skin, so alpha emitters are harmless." Its correction: "Inside the body they strike living cells directly. Radon is a gas, so it is breathed in."</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-p0", "s09-sim", "s09-row"],stage:"s09-sim:skin",focus:"s09-sim",t:0.25,note:"Outside the body, the outer layer of skin stops alpha: its tracks end in the dead outer cells, short of the living cells. A sketch, not to scale."},
+    {show:["s09-c0", "s09-cv0"],hide:["s09-sim", "s09-row"],t:0.5,note:"Ionizing radiation: all three kinds can knock electrons out of atoms. That can damage living cells."},
+    {show:["s09-check", "s09-cq"],hide:"s09-cv0",t:1.0,note:"The check is the prediction: skin stops alpha particles. Why is radon, an alpha emitter, still a risk? Hands up for A, B or C. Listen for \"alpha is weak, so it is safe\" (misconception 2)."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-a": "right", "s09-check": "done"},t:0.5,note:"A is right: it is a gas, so people breathe it in, and it decays inside the lungs. Inside the body, alpha particles strike living cells directly. The EPA estimates radon is the leading cause of lung cancer among people who never smoked. B (its alpha particles become gamma rays): alpha particles do not turn into gamma rays; the danger is that radon is breathed in. C (its alpha particles cross a whole house): alpha particles stop within a few inches of air; they do harm when the source is inside the body. the cut option D (radon gives off gamma rays as its main kind of radiation): radon-222 is an alpha emitter (IAEA); the problem is where the alpha particles are released."},
+    {show:["s09-rule", "s09-cv"],hide:"s09-cq",t:1.0,note:"Students copy the rule card: the danger depends on where the source is. Outside the body, skin stops alpha. If a source is breathed in or swallowed, alpha hits living cells."},
+    {show:["s09-p1", "s09-sim", "s09-row"],hide:["s09-cv", "s09-p0"],stage:"s09-sim:house",focus:"s09-sim",t:0.25,note:"Radon is a radioactive gas. It seeps up from rocks and soil that hold uranium, through cracks in a floor."},
+    {show:"s09-p2",hide:["s09-p1"],stage:"s09-sim:lung",t:0.25,note:"Radon breathed in decays in the lungs. Its alpha particles hit the cells that line the lung."},
+    {show:["s09-c1", "s09-cv2"],hide:["s09-sim", "s09-row"],t:0.5,note:"The EPA's estimate: radon is the top cause of lung cancer in people who never smoked. Testing a home for radon is simple."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Balancing a nuclear equation" data-sec="Balancing equations" data-ref="Reading §11.2.2">
+  <h2>Balancing a nuclear equation</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="decay" aria-label="A sketch nucleus of 21 discs, 8 protons and 13 neutrons, with chips uranium-238, 92 protons, 146 neutrons; then two protons and two neutrons at its edge gather in a gold ring and leave along a gold track, labeled alpha particle; the chips read thorium-234, 90 protons, 144 neutrons."></div>
+    <div class="ptrow rows b21" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow w2" id="s10-p0" data-label="uranium-238">Uranium-238: 92&nbsp;protons and 146&nbsp;neutrons.</p>
+      <p class="caprow w2" id="s10-p1" data-label="thorium-234">It lost 2&nbsp;protons and 2&nbsp;neutrons. With 90&nbsp;protons, it is thorium-234.</p>
+    </div><p class="simcap lbl" id="s10-row-m0" data-cap="s10-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s10-cv0" data-label="predict"><div class="card prompt reg" id="s10-pr" data-label="predict"><p class="big">It sends out an alpha particle.</p><p class="big">What is left behind?</p></div></div>
+    <div class="pcover" id="s10-cv" data-label="rule"><div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p class="big">The nucleus that decays is the parent nuclide. It becomes the daughter nuclide.</p><p class="big">Balanced: the top numbers add to the same total on each side.</p><p class="big">So do the bottom numbers.</p></div></div>
+    <div class="pcover" id="s10-cv1" data-label="watch"><div class="card steps4 reg" id="s10-w" data-label="watch"><p class="tag">Watch</p><ol class="wsteps"><li id="s10-w1" data-label="the equation"><span class="eqn"><span class="nw"><span class="isn" role="img" aria-label="U, mass number 238, atomic number 92"><span class="isn-az"><span>238</span><span>92</span></span><span class="isn-s">U</span></span> →</span> <span class="nw"><span class="isn" role="img" aria-label="Th, mass number 234, atomic number 90"><span class="isn-az"><span>234</span><span>90</span></span><span class="isn-s">Th</span></span> + <span class="isn" role="img" aria-label="He, mass number 4, atomic number 2"><span class="isn-az"><span>4</span><span>2</span></span><span class="isn-s">He</span></span></span></span></li><li id="s10-w2" data-label="the top">Top (mass numbers): 238&nbsp;=&nbsp;234&nbsp;+&nbsp;4</li><li id="s10-w3" data-label="the bottom">Bottom (atomic numbers): 92&nbsp;=&nbsp;90&nbsp;+&nbsp;2. Balanced.</li></ol></div></div>
+    <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">Which nuclide balances <span class="eqn"><span class="nw"><span class="isn" role="img" aria-label="Th, mass number 230, atomic number 90"><span class="isn-az"><span>230</span><span>90</span></span><span class="isn-s">Th</span></span> →</span> <span class="nw">? + <span class="isn" role="img" aria-label="He, mass number 4, atomic number 2"><span class="isn-az"><span>4</span><span>2</span></span><span class="isn-s">He</span></span></span></span>?</p>
+        <ol class="opts" id="s10-opts" data-lay="row"><li class="opt" id="s10-a" data-ok="0" data-fb="The mass numbers would add to 232, not 230. The alpha carries away 4."><b>A</b><span><span class="isn" role="img" aria-label="Ra, mass number 228, atomic number 88"><span class="isn-az"><span>228</span><span>88</span></span><span class="isn-s">Ra</span></span></span></li><li class="opt" id="s10-b" data-ok="0" data-fb="The atomic numbers would add to 94. Alpha decay lowers Z by 2."><b>B</b><span><span class="isn" role="img" aria-label="U, mass number 226, atomic number 92"><span class="isn-az"><span>226</span><span>92</span></span><span class="isn-s">U</span></span></span></li><li class="opt" id="s10-c" data-ok="1" data-fb="Right. 230&nbsp;−&nbsp;4 = 226 and 90&nbsp;−&nbsp;2 = 88: radium-226."><b>C</b><span><span class="isn" role="img" aria-label="Ra, mass number 226, atomic number 88"><span class="isn-az"><span>226</span><span>88</span></span><span class="isn-s">Ra</span></span></span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">C. 230&nbsp;−&nbsp;4 = 226 and 90&nbsp;−&nbsp;2 = 88: radium-226.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s10-cv2" data-label="finish it"><div class="card steps4 reg" id="s10-f" data-label="finish it"><p class="tag">Finish it</p><p class="wq" id="s10-f-q" data-label="the question">Radium-226, <span class="isn" role="img" aria-label="Ra, mass number 226, atomic number 88"><span class="isn-az"><span>226</span><span>88</span></span><span class="isn-s">Ra</span></span>, gives off an alpha particle and becomes radon. What is the radon's mass number?</p><ol class="wsteps"><li id="s10-f1" data-label="the answer">226&nbsp;−&nbsp;4 = 222: radon-222. Atomic numbers: 88&nbsp;=&nbsp;86&nbsp;+&nbsp;2.</li></ol></div></div>
+    <div class="pcover" id="s10-cv3" data-label="on your own"><div class="card steps4 reg" id="s10-o" data-label="on your own"><p class="tag">On your own</p><p class="wq" id="s10-o-q" data-label="the question">Polonium-210, <span class="isn" role="img" aria-label="Po, mass number 210, atomic number 84"><span class="isn-az"><span>210</span><span>84</span></span><span class="isn-s">Po</span></span>, gives off an alpha particle. What is the daughter's atomic number?</p><ol class="wsteps"><li id="s10-o1" data-label="the answer">84&nbsp;−&nbsp;2 = 82: lead. Lead-206 is stable.</li></ol></div></div>
+  </div>
+  <aside class="notes">The page's §11.2.2: "A nuclear equation shows a decay with nuclide symbols. The nucleus that decays is the parent nuclide. The nucleus it becomes is the daughter nuclide. A chemical equation is balanced when the same atoms are on both sides. A nuclear equation is balanced in a different way. The mass numbers on the left add up to the same total as the ones on the right. The atomic numbers do too (OpenStax 21.2)." Read the symbols aloud the first time: "uranium-238: mass number 238, atomic number 92"; "an alpha particle: mass number 4, charge 2". The sketch draws 21 of the 238 nucleons; the counts are on the chips. The Watch is the page's we1; the Finish it is we2 (its slips: 230, the alpha's 4 added; 224; 226, unchanged); the On your own is we3 (its slips: 84, Z unchanged; 80; 86). The check comes before the Finish it, so radium-226 is not on screen before it (plan call 14). The check is u112-r4, cut (plan call 5). Its fourth option, said: ²³⁴₉₂U. Feedback: "That adds the alpha particle instead of subtracting it."</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-p0", "s10-sim", "s10-row"],stage:"s10-sim:alpha/before",focus:"s10-sim",t:0.25,note:"Uranium-238: 92 protons and 146 neutrons on the chips; the sketch draws only a few. Read the symbol: mass number 238, atomic number 92."},
+    {show:["s10-pr", "s10-cv0"],hide:["s10-sim", "s10-row"],t:0.5,note:"Prediction: it sends out an alpha particle. What is left behind? Collect: how many protons, how many neutrons, which element."},
+    {show:["s10-p1", "s10-sim", "s10-row"],hide:["s10-cv0", "s10-p0"],stage:"s10-sim:alpha/after",focus:"s10-sim",t:0.25,note:"It lost 2 protons and 2 neutrons. With 90 protons, it is thorium-234: 90 protons, 144 neutrons."},
+    {show:["s10-rule", "s10-cv"],hide:["s10-sim", "s10-row"],t:1.0,note:"Students copy the rule card: the parent nuclide decays and becomes the daughter nuclide. Balanced: the top numbers add to the same total on each side, and so do the bottom numbers."},
+    {show:["s10-w", "s10-w1", "s10-cv1"],hide:"s10-cv",t:0.25,note:"Watch (the page's we1): uranium-238 gives thorium-234 and an alpha particle. Read it aloud."},
+    {show:"s10-w2",t:0.25,note:"Top, the mass numbers: 238 on the left; 234 + 4 = 238 on the right."},
+    {show:"s10-w3",t:0.25,note:"Bottom, the atomic numbers: 92 on the left; 90 + 2 = 92 on the right. Balanced: both sums match. Element 90 is thorium."},
+    {show:["s10-check", "s10-cq"],hide:"s10-cv1",t:1.0,note:"The check: which nuclide balances thorium-230 giving off an alpha particle? Hands up for A, B or C."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-c": "right", "s10-check": "done"},t:0.5,note:"C is right: radium-226: 230 − 4 = 226 and 90 − 2 = 88. A (²²⁸₈₈Ra): the mass numbers would add to 232, not 230; the alpha particle carries away 4 nucleons. B (²²⁶₉₂U): the atomic numbers would add to 94; alpha decay lowers Z by 2. the cut option D (²³⁴₉₂U): that adds the alpha particle instead of subtracting it."},
+    {show:["s10-f", "s10-f-q", "s10-cv2"],hide:"s10-cq",t:0.5,note:"Finish it (the page's we2): radium-226 gives off an alpha particle and becomes radon. What is the radon's mass number? Hint: subtract the alpha particle's mass number from the parent's."},
+    {show:"s10-f1",t:0.25,note:"226 − 4 = 222: radon-222. Atomic numbers: 88 = 86 + 2. The slip 230 adds the alpha's 4 instead of taking it away."},
+    {show:["s10-o", "s10-o-q", "s10-cv3"],hide:"s10-cv2",t:0.5,note:"On your own (the page's we3): polonium-210 gives off an alpha particle. What is the daughter's atomic number?"},
+    {show:"s10-o1",t:0.25,note:"84 − 2 = 82: lead. The mass number is 210 − 4 = 206, and lead-206 is stable. The slip 84 leaves Z unchanged."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Alpha decay at home" data-sec="Balancing equations" data-ref="Reading §11.2.2">
+  <h2>Alpha decay at home</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="detector" aria-label="A smoke detector in a corner of a ceiling with a cutaway inset beside it: the case wall, the inner chamber, and a tiny speck of americium-241 on a holder; six short gold tracks leave the speck and end at the chamber's inner wall, none in the case."></div>
+    <div class="ptrow rows b11" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="the smoke detector">A smoke detector's americium-241 gives off alpha particles.</p>
+    </div><p class="simcap lbl" id="s11-row-m0" data-cap="s11-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">A nucleus emits an alpha particle. What is true of the daughter?</p>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="0" data-fb="The mass number is 4 lower, but losing 2&nbsp;protons changes the element."><b>A</b><span>The same element, mass number 4 lower.</span></li><li class="opt" id="s11-b" data-ok="1" data-fb="Right. It has 2 fewer protons, so Z is 2 lower and the element changes."><b>B</b><span>A new element, two places back.</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="That is beta decay. Alpha decay lowers the atomic number by 2."><b>C</b><span>The next element, one place forward.</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">B. It has 2 fewer protons. Z is 2 lower, so the element changes.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s11-cv" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Alpha decay: the mass number drops by 4.</p><p class="big">The atomic number drops by 2.</p><p class="big">The daughter is two places back in the periodic table.</p></div></div>
+    <div class="pcover" id="s11-cv1" data-label="watch"><div class="card steps4 reg" id="s11-w" data-label="watch"><p class="tag">Watch</p><ol class="wsteps"><li id="s11-w1" data-label="the question">Radon-222, <span class="isn" role="img" aria-label="Rn, mass number 222, atomic number 86"><span class="isn-az"><span>222</span><span>86</span></span><span class="isn-s">Rn</span></span>, gives off an alpha particle. Write the equation.</li><li id="s11-w2" data-label="the numbers">222&nbsp;−&nbsp;4 = 218. 86&nbsp;−&nbsp;2 = 84: polonium.</li><li id="s11-w3" data-label="the equation"><span class="eqn"><span class="nw"><span class="isn" role="img" aria-label="Rn, mass number 222, atomic number 86"><span class="isn-az"><span>222</span><span>86</span></span><span class="isn-s">Rn</span></span> →</span> <span class="nw"><span class="isn" role="img" aria-label="Po, mass number 218, atomic number 84"><span class="isn-az"><span>218</span><span>84</span></span><span class="isn-s">Po</span></span> + <span class="isn" role="img" aria-label="He, mass number 4, atomic number 2"><span class="isn-az"><span>4</span><span>2</span></span><span class="isn-s">He</span></span></span></span></li></ol></div></div>
+    <div class="pcover" id="s11-cv2" data-label="finish it"><div class="card steps4 reg" id="s11-f" data-label="finish it"><p class="tag">Finish it</p><p class="wq" id="s11-f-q" data-label="the question">Americium-241, <span class="isn" role="img" aria-label="Am, mass number 241, atomic number 95"><span class="isn-az"><span>241</span><span>95</span></span><span class="isn-s">Am</span></span>, gives off an alpha particle. What is the daughter's mass number?</p><ol class="wsteps"><li id="s11-f1" data-label="the answer">241&nbsp;−&nbsp;4 = 237.</li></ol></div></div>
+    <div class="pcover" id="s11-cv3" data-label="on your own"><div class="card steps4 reg" id="s11-o" data-label="on your own"><p class="tag">On your own</p><p class="wq" id="s11-o-q" data-label="the question">Which element is the daughter: plutonium (94), neptunium (93) or curium (96)?</p><ol class="wsteps"><li id="s11-o1" data-label="the answer">Neptunium: 95&nbsp;−&nbsp;2 = 93.</li></ol></div></div>
+    <div class="pcover" id="s11-cv4" data-label="card">      <div class="card" id="s11-c1" data-label="the smoke detector"><p class="tag">The smoke detector</p><p>Its alpha particles cannot get through the case.</p><p>No health risk if no one opens it and it is used as directed.</p></div></div>
+  </div>
+  <aside class="notes">The page's §11.2.2: "In alpha decay, the nucleus loses an alpha particle. That is 2 protons and 2 neutrons. Its mass number drops by 4. Its atomic number drops by 2. So the daughter is a different element. It is two places back in the periodic table." "Most alpha emitters are heavy nuclei, beyond lead" (11.1's band). "Radon-222 comes from uranium in rocks and soil. It decays by alpha emission to polonium-218" (the IAEA; half-life 3.82 days, a fact only); polonium-218 and the nuclides after it are radioactive too. Americium-241 "mainly gives off alpha particles" (EPA): "Its alpha particles cannot get through the detector's case. The EPA says there is no health risk from it, as long as no one opens the detector and it is used as directed." Never open one. The check is u112-r5, cut (plan call 5); the bank's full stem: "After a nucleus emits an alpha particle, what is true of the daughter?" Its fourth option, said: "It is helium, because an alpha particle is helium." Feedback: "The alpha particle is a helium nucleus. The daughter is the much larger nucleus left behind." Predict-now Q2 is answered here. The Watch is we4; the Finish it is we5 (its slips: 239, 245, 241); the On your own is we6 (its fourth option, americium, Z = 95, unchanged, said).</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-check", "s11-cq"],t:1.0,note:"The check, with no picture: a nucleus emits an alpha particle. What is true of the daughter? Hands up for A, B or C."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-b": "right", "s11-check": "done"},t:0.5,note:"B is right: a new element, two places back in the table. It has 2 fewer protons, so Z is 2 lower and the element changes. Predict-now Q2: agree. A (the same element, mass number 4 lower): the mass number is 4 lower, but losing 2 protons changes the element. C (the next element, one place forward): that is beta decay; alpha decay lowers the atomic number by 2. the cut option D (it is helium, because an alpha particle is helium): the alpha particle is a helium nucleus; the daughter is the much larger nucleus left behind."},
+    {show:["s11-rule", "s11-cv"],hide:"s11-cq",t:1.0,note:"Students copy the rule card: alpha decay, the mass number drops by 4, the atomic number by 2. The daughter is two places back in the periodic table."},
+    {show:["s11-w", "s11-w1", "s11-cv1"],hide:"s11-cv",t:0.25,note:"Watch (the page's we4): radon-222 gives off an alpha particle. Write the equation."},
+    {show:"s11-w2",t:0.25,note:"The mass number: 222 − 4 = 218. The atomic number: 86 − 2 = 84. Element 84 is polonium."},
+    {show:"s11-w3",t:0.25,note:"Radon-222 gives polonium-218 and an alpha particle. Check: 222 = 218 + 4 and 86 = 84 + 2."},
+    {show:["s11-p0", "s11-sim", "s11-row"],hide:"s11-cv1",stage:"s11-sim:alpha",focus:"s11-sim",t:0.25,note:"A smoke detector's americium-241 gives off alpha particles. They cross the small chamber and stop at its wall. A sketch, not to scale."},
+    {show:["s11-f", "s11-f-q", "s11-cv2"],hide:["s11-sim", "s11-row"],t:0.5,note:"Finish it (the page's we5): americium-241 gives off an alpha particle. What is the daughter's mass number?"},
+    {show:"s11-f1",t:0.25,note:"241 − 4 = 237, and 95 − 2 = 93. The slips: 239, 245, 241."},
+    {show:["s11-o", "s11-o-q", "s11-cv3"],hide:"s11-cv2",t:0.5,note:"On your own (the page's we6): which element is the daughter? Plutonium is 94, neptunium 93, curium 96."},
+    {show:"s11-o1",t:0.25,note:"Neptunium: 95 − 2 = 93. Americium-241 gives neptunium-237 and an alpha particle. Americium (95) would mean Z unchanged."},
+    {show:["s11-c1", "s11-cv4"],hide:"s11-cv3",t:0.5,note:"The hook's answer (the EPA): the alpha particles cannot get through the case. No health risk if no one opens it and it is used as directed. Never open a smoke detector."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s12" data-period="1" data-title="One picture: three kinds of radiation" data-sec="Summary" data-ref="Reading §11.2 Review">
+  <h2>One picture: three kinds of radiation</h2>
+  <div class="body">
+    <div class="s12l"><div class="pcol" id="s12-pc"><div class="sim" id="s12-sim" data-sim="shields" aria-label="Three lanes, alpha, beta and gamma, with paper, thin aluminum and several inches of lead across them: the alpha tracks end at the paper, the beta tracks at the aluminum, three gamma tracks inside the lead, and two get through to the detector."></div><p class="simcap lbl" id="s12-cap-m0" data-cap="s12-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+      <div class="card" id="s12-th" data-label="the thread"><p>Each kind of radiation changes the nucleus in its own way.</p></div>
+      <div class="qrow" id="s12-wr" data-label="write 90 s"><div class="card"><ol class="frames"><li>Alpha decay changes the nucleus by <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>2&nbsp;protons</span> <span>2&nbsp;neutrons</span> <span>mass number</span> <span>atomic number</span> <span>new element</span></p></div><div class="timer"></div></div>
+      <div class="card reg" id="s12-sa" data-label="sample answer"><p class="tag">Sample</p><p>Alpha decay changes the nucleus by taking away 2&nbsp;protons and 2&nbsp;neutrons.</p><p>The mass number drops by 4 and the atomic number by 2.</p></div>
+    </div>
+    <div class="s12r">
+      <table class="tbl rvt" id="s12-tbl" data-label="the review table">
+        <tbody>
+          <tr><td><span class="rv" id="s12-r1" data-label="row 1"><span class="ro">Alpha particle</span><span class="rx">2&nbsp;protons and 2&nbsp;neutrons. Charge +2, heavy. Paper stops it.</span></span></td></tr>
+          <tr><td><span class="rv" id="s12-r2" data-label="row 2"><span class="ro">Beta particle</span><span class="rx">A fast electron. Charge −1, light. Thin metal stops it.</span></span></td></tr>
+          <tr><td><span class="rv" id="s12-r3" data-label="row 3"><span class="ro">Gamma ray</span><span class="rx">Light: no mass, no charge. Lead only reduces it.</span></span></td></tr>
+          <tr><td><span class="rv" id="s12-r4" data-label="row 4"><span class="ro">Alpha decay</span><span class="rx">A drops by 4, Z by 2. Both sums stay equal.</span></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: what stops each kind, and the page's review lines for 11.2.1 and 11.2.2, cut, one row per press. The page's review: "11.2.1 Alpha particles are helium-4 nuclei (+2, heavy); beta particles are electrons made in the nucleus (−1, light); gamma rays are photons (no charge, no mass). Paper stops alpha, thin metal stops beta, and lead only reduces gamma." "11.2.2 In a balanced nuclear equation the mass numbers add to the same total on both sides, and so do the atomic numbers. Alpha decay lowers A by 4 and Z by 2." The thread: "Each kind of radiation changes the nucleus in its own way." Period 1 ends here; the missions "Name the radiation" (11.2.1) and "Balance the equation" case 1, uranium-234 (11.2.2), fill the rest of the period. The next period opens with the warm-up and beta decay.</aside>
+  <script>Deck.frames('s12',[
+    {show:"s12-tbl",stage:"s12-sim:lead",focus:"s12-sim",t:0.25,note:"One picture: paper stops alpha, thin aluminum stops beta, several inches of lead reduce gamma; two of the five gamma tracks still get through. The amounts are a sketch."},
+    {show:"s12-r1",t:0.25,note:"Row 1, the alpha particle: 2 protons and 2 neutrons, charge +2, heavy; paper stops it (slides 6 to 8)."},
+    {show:"s12-r2",t:0.25,note:"Row 2, the beta particle: a fast electron, charge −1, light; thin metal stops it (slides 6 to 8)."},
+    {show:"s12-r3",t:0.25,note:"Row 3, the gamma ray: light, no mass, no charge; lead only reduces it (slides 7 and 8)."},
+    {show:"s12-r4",t:0.25,note:"Row 4, alpha decay: A drops by 4 and Z by 2; both sums stay equal (slides 10 and 11)."},
+    {show:"s12-th",hide:"s12-pc",t:0.5,note:"The thread, said together: each kind of radiation changes the nucleus in its own way. Period 2 writes beta decay and gamma emission."},
+    {show:"s12-wr",timer:90,label:"write 90 s",t:1.5,note:"Ninety seconds: \"Alpha decay changes the nucleus by ____.\" The word bank stays up. Circulate."},
+    {show:"s12-sa",hide:"s12-wr",t:0.5,note:"The sample: alpha decay takes away 2 protons and 2 neutrons; the mass number drops by 4 and the atomic number by 2. End of period 1; the missions next."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s13" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §11.2.1 to §11.2.2">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s13-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li><span class="gap"></span> bends a lot toward the positive plate.</li><li><span class="gap"></span> stops alpha particles.</li><li>The daughter has A = <span class="gap"></span> and Z = <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>beta</span> <span>alpha</span> <span>paper</span> <span>lead</span> <span>222</span> <span>224</span> <span>86</span> <span>88</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s13-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>Which kind bends a lot toward the positive plate?</td><td class="slot"><span data-b="s13-a1" data-label="answer 1">Beta: it is negative and light.</span></td></tr>
+        <tr><td>What is the thinnest shield that stops alpha?</td><td class="slot"><span data-b="s13-a2" data-label="answer 2">A sheet of paper, or the outer layer of skin.</span></td></tr>
+        <tr><td>Radium-226, <span class="isn" role="img" aria-label="Ra, mass number 226, atomic number 88"><span class="isn-az"><span>226</span><span>88</span></span><span class="isn-s">Ra</span></span>, gives off an alpha particle. What are the daughter's A and Z?</td><td class="slot"><span data-b="s13-a3" data-label="answer 3">A&nbsp;=&nbsp;222 and Z&nbsp;=&nbsp;86: radon-222.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: the bends (slide 6), the shields (slide 8) and alpha decay (slides 10 and 11). Question 3 is the page's we2 again, for the equation habit. The frames and the bank are the RULES 7 support for the written answers.</aside>
+  <script>Deck.frames('s13',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s13-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s13-a1",t:0.25,note:"Beta: it is negative and light, so it bends a lot toward the positive plate."},
+    {show:"s13-a2",t:0.25,note:"A sheet of paper, or the outer layer of skin. A few inches of air too."},
+    {show:"s13-a3",t:0.25,note:"A = 226 − 4 = 222 and Z = 88 − 2 = 86: radon-222. Listen for 224 (only 2 taken from A) and 88 (Z unchanged)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s14" data-period="2" data-title="Beta decay" data-sec="Beta and gamma" data-ref="Reading §11.2.3">
+  <h2>Beta decay</h2>
+  <div class="body">
+    <div class="sim" id="s14-sim" data-sim="decay" aria-label="A sketch nucleus of 19 discs, 8 protons and 11 neutrons, with chips iodine-131, 53 protons, 78 neutrons; then one neutron is ringed, turns into a proton, and a blue electron leaves along a blue arrow, labeled beta particle; the chips read xenon-131, 54 protons, 77 neutrons."></div>
+    <div class="ptrow rows b21" id="s14-row" data-label="caption"><div class="stack">
+      <p class="caprow w2" id="s14-p0" data-label="iodine-131">Iodine-131: 53&nbsp;protons, 78&nbsp;neutrons. It decays by beta emission.</p>
+      <p class="caprow w2" id="s14-p1" data-label="xenon-131">Now 54&nbsp;protons, 77&nbsp;neutrons: xenon-131. The electron leaves.</p>
+    </div><p class="simcap lbl" id="s14-row-m0" data-cap="s14-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s14-cq" data-label="check">      <div class="card check" id="s14-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s14-q">Where does the electron in beta decay come from?</p>
+        <ol class="opts col1" id="s14-opts" data-lay="col"><li class="opt" id="s14-a" data-ok="1" data-fb="Right. The electron is made at the moment of decay and leaves at high speed."><b>A</b><span>A neutron becomes a proton and an electron.</span></li><li class="opt" id="s14-b" data-ok="0" data-fb="Beta particles come from the nucleus. Knocking an atom&#x27;s own electron loose is ionization."><b>B</b><span>One of the atom's own electrons, knocked loose.</span></li><li class="opt" id="s14-c" data-ok="0" data-fb="A nucleus holds no electrons. The electron is made as a neutron becomes a proton."><b>C</b><span>It was stored in the nucleus.</span></li></ol>
+        <div class="af"><p class="ans" id="s14-ans" data-label="answer">A. Made at the moment of decay, it leaves at high speed.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s14-cv" data-label="rule"><div class="card rule reg" id="s14-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Beta decay: one neutron becomes a proton.</p><p class="big">An electron is made and sent out.</p><p class="big">A stays the same. Z goes up by 1.</p></div></div>
+    <div class="pcover" id="s14-cv1" data-label="card">      <div class="card" id="s14-c1" data-label="the beta particle"><p class="tag">Writing the beta particle</p><p>It is written <span class="isn" role="img" aria-label="e, mass number 0, atomic number −1"><span class="isn-az"><span>0</span><span>−1</span></span><span class="isn-s">e</span></span>.</p><p>Top 0: an electron is not a nucleon. Bottom −1: its charge.</p></div></div>
+    <div class="pcover" id="s14-cv2" data-label="equation"><div class="card steps4 reg" id="s14-e" data-label="the equation strip"><p class="tag">The equation</p><ol class="wsteps"><li id="s14-e1" data-label="the equation"><span class="eqn"><span class="nw"><span class="isn" role="img" aria-label="I, mass number 131, atomic number 53"><span class="isn-az"><span>131</span><span>53</span></span><span class="isn-s">I</span></span> →</span> <span class="nw"><span class="isn" role="img" aria-label="Xe, mass number 131, atomic number 54"><span class="isn-az"><span>131</span><span>54</span></span><span class="isn-s">Xe</span></span> + <span class="isn" role="img" aria-label="e, mass number 0, atomic number −1"><span class="isn-az"><span>0</span><span>−1</span></span><span class="isn-s">e</span></span></span></span></li><li id="s14-e2" data-label="the top">Top: 131&nbsp;=&nbsp;131&nbsp;+&nbsp;0</li><li id="s14-e3" data-label="the bottom">Bottom: 53&nbsp;=&nbsp;54&nbsp;+&nbsp;(−1). Balanced.</li></ol></div></div>
+  </div>
+  <aside class="notes">The page's §11.2.3: "A nucleus with too many neutrons is above the band. It tends to undergo beta decay. One neutron becomes a proton. An electron is made and sent out. That electron is the beta particle. The number of nucleons stays the same. So the mass number does not change. The atomic number goes up by 1." "The beta particle is written ⁰₋₁e. Its mass number is 0, because an electron is not a nucleon. Its bottom number is −1, its charge." Lesson 11.1 (slide 7) showed this decay as a picture; now it is an equation. The sketch has no ring before the check (a ringed neutron would point at the answer). The check is u112-r6, cut (plan call 5). Its fourth option, said: "A proton in the nucleus splits into two electrons." Feedback: "Charge would not balance. A neutron becomes a proton and one electron." Misconception 3 (the lesson sheet): "In beta decay, one of the atom's own electrons is thrown out of the atom." Its correction: "The electron is made in the nucleus, as a neutron becomes a proton." Honors (said only, never assessed): a nucleus below the band turns a proton into a neutron, by positron emission (¹⁸₉F → ¹⁸₈O + ⁰₊₁e, the PET tracer) or by electron capture (¹²⁵₅₃I + ⁰₋₁e → ¹²⁵₅₂Te); both keep A and lower Z by 1. The bank's Honors item u112-r9: potassium-40 can decay by electron capture to argon-40 (40 + 0 = 40, 19 + (−1) = 18); the IAEA lists about 11% of its decays this way and about 89% by beta decay to calcium-40.</aside>
+  <script>Deck.frames('s14',[
+    {show:["s14-p0", "s14-sim", "s14-row"],stage:"s14-sim:beta/before",focus:"s14-sim",t:0.25,note:"Iodine-131: 53 protons, 78 neutrons. It decays by beta emission. The sketch draws only a few particles."},
+    {show:["s14-check", "s14-cq"],hide:["s14-sim", "s14-row"],t:1.0,note:"The check is the prediction: where does the electron in beta decay come from? Hands up for A, B or C. Listen for \"the atom loses an electron\" (misconception 3, the page's ag4)."},
+    {show:"s14-ans",hide:"s14-q",cls:{"s14-a": "right", "s14-check": "done"},t:0.5,note:"A is right: a neutron in the nucleus becomes a proton and an electron. The electron is made at the moment of decay and leaves at high speed. B (one of the atom's own electrons, knocked loose): beta particles come from the nucleus; knocking an atom's own electron loose is ionization, something radiation does to other atoms. C (it was stored in the nucleus): a nucleus holds no electrons; the electron is made as a neutron becomes a proton. the cut option D (a proton splits into two electrons): charge would not balance; a neutron becomes a proton and one electron."},
+    {show:["s14-rule", "s14-cv"],hide:"s14-cq",t:1.0,note:"Students copy the rule card: beta decay, one neutron becomes a proton. An electron is made and sent out. A stays the same; Z goes up by 1."},
+    {show:["s14-p1", "s14-sim", "s14-row"],hide:["s14-cv", "s14-p0"],stage:"s14-sim:beta/after",focus:"s14-sim",t:0.25,note:"The answer's picture: the ringed neutron becomes a proton, and the electron leaves. Now 54 protons, 77 neutrons: xenon-131."},
+    {show:["s14-c1", "s14-cv1"],hide:["s14-sim", "s14-row"],t:0.5,note:"Writing the beta particle: ⁰₋₁e, read \"mass number 0, charge −1\". Top 0: an electron is not a nucleon. Bottom −1: its charge."},
+    {show:["s14-e", "s14-e1", "s14-cv2"],hide:"s14-cv1",t:0.25,note:"The equation: iodine-131 gives xenon-131 and a beta particle."},
+    {show:"s14-e2",t:0.25,note:"Top: 131 = 131 + 0. The mass number does not change."},
+    {show:"s14-e3",t:0.25,note:"Bottom: 53 = 54 + (−1). Balanced. The page checks it the same way (OpenStax 21.3)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Writing beta equations" data-sec="Beta and gamma" data-ref="Reading §11.2.3">
+  <h2>Writing beta equations</h2>
+  <div class="body">
+    <div class="ecol" id="s15-col">
+      <div class="card steps4 reg" id="s15-w" data-label="watch"><p class="tag">Watch</p><ol class="wsteps"><li id="s15-w1" data-label="the question">Carbon-14, <span class="isn" role="img" aria-label="C, mass number 14, atomic number 6"><span class="isn-az"><span>14</span><span>6</span></span><span class="isn-s">C</span></span>, gives off a beta particle. Write the equation.</li><li id="s15-w2" data-label="the top">Top: 14&nbsp;−&nbsp;0 = 14.</li><li id="s15-w3" data-label="the bottom">Bottom: 6 = ?&nbsp;+&nbsp;(−1), so ?&nbsp;=&nbsp;7: nitrogen.</li><li id="s15-w4" data-label="the equation"><span class="eqn"><span class="nw"><span class="isn" role="img" aria-label="C, mass number 14, atomic number 6"><span class="isn-az"><span>14</span><span>6</span></span><span class="isn-s">C</span></span> →</span> <span class="nw"><span class="isn" role="img" aria-label="N, mass number 14, atomic number 7"><span class="isn-az"><span>14</span><span>7</span></span><span class="isn-s">N</span></span> + <span class="isn" role="img" aria-label="e, mass number 0, atomic number −1"><span class="isn-az"><span>0</span><span>−1</span></span><span class="isn-s">e</span></span></span></span></li></ol></div>
+      <div class="card steps4 reg" id="s15-f" data-label="finish it"><p class="tag">Finish it</p><p class="wq" id="s15-f-q" data-label="the question">Strontium-90, <span class="isn" role="img" aria-label="Sr, mass number 90, atomic number 38"><span class="isn-az"><span>90</span><span>38</span></span><span class="isn-s">Sr</span></span>, gives off a beta particle. What is the daughter's atomic number?</p><ol class="wsteps"><li id="s15-f1" data-label="the answer">38&nbsp;+&nbsp;1 = 39: yttrium-90.</li></ol></div>
+      <div class="card steps4 reg" id="s15-o" data-label="on your own"><p class="tag">On your own</p><p class="wq" id="s15-o-q" data-label="the question">Cobalt-60, <span class="isn" role="img" aria-label="Co, mass number 60, atomic number 27"><span class="isn-az"><span>60</span><span>27</span></span><span class="isn-s">Co</span></span>, gives off a beta particle. What is the daughter's atomic number?</p><ol class="wsteps"><li id="s15-o1" data-label="the answer">27&nbsp;+&nbsp;1 = 28: nickel-60.</li></ol></div>
+    </div>
+    <div class="pcover pchk" id="s15-cq" data-label="check">      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s15-q">Phosphorus-32, <span class="isn" role="img" aria-label="P, mass number 32, atomic number 15"><span class="isn-az"><span>32</span><span>15</span></span><span class="isn-s">P</span></span>, decays by beta emission. Which equation is correct?</p>
+        <ol class="opts col1" id="s15-opts" data-lay="col"><li class="opt" id="s15-a" data-ok="0" data-fb="Atomic numbers: 14&nbsp;+&nbsp;(−1)&nbsp;=&nbsp;13, not 15. In beta decay Z rises by 1."><b>A</b><span><span class="eqn"><span class="nw"><span class="isn" role="img" aria-label="P, mass number 32, atomic number 15"><span class="isn-az"><span>32</span><span>15</span></span><span class="isn-s">P</span></span> →</span> <span class="nw"><span class="isn" role="img" aria-label="Si, mass number 32, atomic number 14"><span class="isn-az"><span>32</span><span>14</span></span><span class="isn-s">Si</span></span> + <span class="isn" role="img" aria-label="e, mass number 0, atomic number −1"><span class="isn-az"><span>0</span><span>−1</span></span><span class="isn-s">e</span></span></span></span></span></li><li class="opt" id="s15-b" data-ok="0" data-fb="That is alpha decay. Phosphorus-32 emits a beta particle."><b>B</b><span><span class="eqn"><span class="nw"><span class="isn" role="img" aria-label="P, mass number 32, atomic number 15"><span class="isn-az"><span>32</span><span>15</span></span><span class="isn-s">P</span></span> →</span> <span class="nw"><span class="isn" role="img" aria-label="Al, mass number 28, atomic number 13"><span class="isn-az"><span>28</span><span>13</span></span><span class="isn-s">Al</span></span> + <span class="isn" role="img" aria-label="He, mass number 4, atomic number 2"><span class="isn-az"><span>4</span><span>2</span></span><span class="isn-s">He</span></span></span></span></span></li><li class="opt" id="s15-c" data-ok="1" data-fb="Right. 32&nbsp;=&nbsp;32&nbsp;+&nbsp;0 and 15&nbsp;=&nbsp;16&nbsp;+&nbsp;(−1): sulfur-32."><b>C</b><span><span class="eqn"><span class="nw"><span class="isn" role="img" aria-label="P, mass number 32, atomic number 15"><span class="isn-az"><span>32</span><span>15</span></span><span class="isn-s">P</span></span> →</span> <span class="nw"><span class="isn" role="img" aria-label="S, mass number 32, atomic number 16"><span class="isn-az"><span>32</span><span>16</span></span><span class="isn-s">S</span></span> + <span class="isn" role="img" aria-label="e, mass number 0, atomic number −1"><span class="isn-az"><span>0</span><span>−1</span></span><span class="isn-s">e</span></span></span></span></span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">C. 32&nbsp;=&nbsp;32&nbsp;+&nbsp;0 and 15&nbsp;=&nbsp;16&nbsp;+&nbsp;(−1): sulfur-32.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §11.2.3 and its Set 3: the Watch is we7 (its check: "Nitrogen-14 has 7 protons and 7 neutrons: one neutron fewer and one proton more than carbon-14."); the Finish it is we8 (strontium-90 is made in nuclear reactors; "Yttrium-90 is itself a beta emitter" (IAEA); its slips: 37, Z down by 1; 38, Z unchanged); the On your own is we9 (cobalt-60 is used in cancer treatment; "The nickel-60 nucleus is left with extra energy, which it gives off as gamma rays": slide 16; its slips: 26, 27). The check is u112-r7, cut (plan call 5). Its fourth option, said: ³²₁₅P → ³¹₁₅P + ⁰₋₁e. Feedback: "The mass number does not change in beta decay, and the element does."</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-w", "s15-w1"],t:0.25,note:"Watch (the page's we7): carbon-14 gives off a beta particle. Write the equation. Read the symbol: mass number 14, atomic number 6."},
+    {show:"s15-w2",t:0.25,note:"Top: 14 − 0 = 14. A beta particle has mass number 0."},
+    {show:"s15-w3",t:0.25,note:"Bottom: 6 = ? + (−1), so ? = 7. Element 7 is nitrogen."},
+    {show:"s15-w4",t:0.25,note:"Carbon-14 gives nitrogen-14 and a beta particle. Check: nitrogen-14 has one neutron fewer and one proton more than carbon-14."},
+    {show:["s15-f", "s15-f-q"],hide:"s15-w",t:0.5,note:"Finish it (the page's we8): strontium-90 gives off a beta particle. What is the daughter's atomic number? Hint: a neutron became a proton."},
+    {show:"s15-f1",t:0.25,note:"38 + 1 = 39: yttrium-90. The slips: 37 (Z down by 1) and 38 (Z unchanged)."},
+    {show:["s15-check", "s15-cq"],hide:"s15-col",t:1.0,note:"The check: phosphorus-32 decays by beta emission. Which equation is correct? Hands up for A, B or C."},
+    {show:"s15-ans",hide:"s15-q",cls:{"s15-c": "right", "s15-check": "done"},t:0.5,note:"C is right: ³²₁₅P → ³²₁₆S + ⁰₋₁e: 32 = 32 + 0 and 15 = 16 + (−1), sulfur-32. A (³²₁₅P → ³²₁₄Si + ⁰₋₁e): atomic numbers: 14 + (−1) = 13, not 15; in beta decay Z rises by 1. B (³²₁₅P → ²⁸₁₃Al + ⁴₂He): that is alpha decay; phosphorus-32 emits a beta particle. the cut option D (³²₁₅P → ³¹₁₅P + ⁰₋₁e): the mass number does not change in beta decay, and the element does."},
+    {show:["s15-o", "s15-o-q", "s15-col"],hide:["s15-cq", "s15-f"],t:0.5,note:"On your own (the page's we9): cobalt-60 gives off a beta particle. What is the daughter's atomic number?"},
+    {show:"s15-o1",t:0.25,note:"27 + 1 = 28: nickel-60. Cobalt-60 gives nickel-60 and a beta particle. The slips: 26 and 27."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Gamma emission" data-sec="Beta and gamma" data-ref="Reading §11.2.3">
+  <h2>Gamma emission</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="decay" aria-label="A sketch nucleus of 19 discs, 8 protons and 11 neutrons, inside a dashed teal halo labeled extra energy, with chips technetium-99m, 43 protons, 56 neutrons; then a teal wave packet leaves along a straight line, labeled gamma ray, the halo fades, and the chips read technetium-99, 43 protons, 56 neutrons."></div>
+    <div class="ptrow rows b21" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow w2" id="s16-p0" data-label="technetium-99m">After alpha or beta decay, a nucleus often keeps extra energy. Technetium-99m holds it for hours.</p>
+      <p class="caprow w2" id="s16-p1" data-label="technetium-99">Same protons, same neutrons, less energy: technetium-99.</p>
+    </div><p class="simcap lbl" id="s16-row-m0" data-cap="s16-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s16-cq" data-label="check">      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s16-q">A nucleus gives off a gamma ray and nothing else. What changes?</p>
+        <ol class="opts col1" id="s16-opts" data-lay="col"><li class="opt" id="s16-a" data-ok="0" data-fb="A gamma ray has no mass number. A stays the same."><b>A</b><span>Its mass number drops by 1.</span></li><li class="opt" id="s16-b" data-ok="1" data-fb="Right. A gamma ray carries energy away but has no mass number or charge."><b>B</b><span>Its energy drops; A and Z stay the same.</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="That is beta decay. A gamma ray has no charge, so Z stays the same."><b>C</b><span>Its atomic number rises by 1.</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">B. It carries energy away, with no mass number and no charge.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s16-cv" data-label="rule"><div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A gamma ray is written γ. It adds 0 to both sums.</p><p class="big">Neither number changes: same element, same isotope.</p></div></div>
+    <div class="pcover" id="s16-cv1" data-label="equation"><div class="card steps4 reg" id="s16-e" data-label="the equation strip"><p class="tag">The equation</p><ol class="wsteps"><li id="s16-e1" data-label="the equation"><span class="eqn"><span class="nw"><span class="isn" role="img" aria-label="Tc, mass number 99m, atomic number 43"><span class="isn-az"><span>99m</span><span>43</span></span><span class="isn-s">Tc</span></span> →</span> <span class="nw"><span class="isn" role="img" aria-label="Tc, mass number 99, atomic number 43"><span class="isn-az"><span>99</span><span>43</span></span><span class="isn-s">Tc</span></span> + γ</span></span></li></ol></div></div>
+    <div class="pcover" id="s16-cv2" data-label="card">      <div class="card" id="s16-c1" data-label="gamma rays and X-rays"><p class="tag">Gamma rays and X-rays</p><p>Both are high-energy light.</p><p>Gamma rays come from nuclei. X-rays come from electrons.</p></div></div>
+    <div class="pcover" id="s16-cv3" data-label="table">      <div class="card" id="s16-tb" data-label="the table"><p class="tag">What each decay does to the nucleus</p><table class="tbl dt"><thead><tr><th>Decay</th><th>Emitted</th><th>Mass number A</th><th>Atomic number Z</th></tr></thead><tbody><tr id="s16-t1" data-label="row 1"><td>Alpha</td><td><span class="isn" role="img" aria-label="He, mass number 4, atomic number 2"><span class="isn-az"><span>4</span><span>2</span></span><span class="isn-s">He</span></span></td><td>down 4</td><td>down 2</td></tr><tr id="s16-t2" data-label="row 2"><td>Beta</td><td><span class="isn" role="img" aria-label="e, mass number 0, atomic number −1"><span class="isn-az"><span>0</span><span>−1</span></span><span class="isn-s">e</span></span></td><td>no change</td><td>up 1</td></tr><tr id="s16-t3" data-label="row 3"><td>Gamma</td><td>γ</td><td>no change</td><td>no change</td></tr></tbody></table></div></div>
+  </div>
+  <aside class="notes">The page's §11.2.3: "After an alpha or beta decay, the daughter nucleus often has extra energy. An atom can have extra energy too, when an electron is in a higher level. The nucleus drops to a lower energy by giving off a gamma ray. A gamma ray has no mass number and no charge. In an equation it is written γ. Neither number changes." "Technetium-99m holds its extra energy for hours. Half of a sample gives it off in 6.01 hours (IAEA). The m stands for metastable." Its gamma rays leave the body and reach a camera, so it is used in more nuclear-medicine scans than any other isotope: Lesson 11.3 shows how. "Gamma rays and X-rays are both high-energy light. Both are ionizing." An X-ray machine makes no radioactive material. The check is u112-r8, cut (plan call 5). Its fourth option, said: "It becomes the next lighter element." Feedback: "Neither number changes, so it stays the same element." Misconception 5 (the lesson sheet): "A gamma ray adds 1 to the mass number of an equation." Its correction: "A gamma ray adds 0 to both sums." (u112-r12 is checkpoint 2's source; plan call 16.)</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-p0", "s16-sim", "s16-row"],stage:"s16-sim:gamma/before",focus:"s16-sim",t:0.25,note:"After alpha or beta decay, a nucleus often keeps extra energy: the dashed teal halo. Technetium-99m holds it for hours; the m stands for metastable."},
+    {show:["s16-check", "s16-cq"],hide:["s16-sim", "s16-row"],t:1.0,note:"The check is the prediction: a nucleus gives off a gamma ray and nothing else. What changes? Hands up for A, B or C."},
+    {show:"s16-ans",hide:"s16-q",cls:{"s16-b": "right", "s16-check": "done"},t:0.5,note:"B is right: its energy drops; A and Z stay the same. A gamma ray carries energy away but has no mass number and no charge. A (its mass number drops by 1): a gamma ray has no mass number; A stays the same. C (its atomic number rises by 1): that is beta decay; a gamma ray has no charge, so Z stays the same. the cut option D (it becomes the next lighter element): neither number changes, so it stays the same element."},
+    {show:["s16-rule", "s16-cv"],hide:"s16-cq",t:1.0,note:"Students copy the rule card: a gamma ray is written γ and adds 0 to both sums. Neither number changes: same element, same isotope."},
+    {show:["s16-p1", "s16-sim", "s16-row"],hide:["s16-cv", "s16-p0"],stage:"s16-sim:gamma/after",focus:"s16-sim",t:0.25,note:"The answer's picture: the wave leaves, the halo fades. Same protons, same neutrons, less energy: technetium-99."},
+    {show:["s16-e", "s16-e1", "s16-cv1"],hide:["s16-sim", "s16-row"],t:0.25,note:"The equation: technetium-99m gives technetium-99 and a gamma ray. Top: 99 = 99 + 0. Bottom: 43 = 43 + 0."},
+    {show:["s16-c1", "s16-cv2"],hide:"s16-cv1",t:0.5,note:"Gamma rays and X-rays: both are high-energy light. Gamma rays come from nuclei; X-rays come from electrons. An X-ray machine makes no radioactive material."},
+    {show:["s16-tb", "s16-cv3"],hide:"s16-cv2",t:0.75,note:"The page's table, what each decay does to the nucleus: alpha, A down 4, Z down 2; beta, A no change, Z up 1; gamma, neither changes. Students copy it."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="A chain of decays" data-sec="The decay series" data-ref="Reading §11.2.4">
+  <h2>A chain of decays</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="series" aria-label="A chart with protons across and neutrons up, close up around uranium-238, its square gold and ringed; an alpha arrow goes 2 squares left and 2 down to thorium-234; a beta arrow goes 1 right and 1 down to protactinium-234m; then the view zooms out to the whole series, 14 steps to lead-206, with the tallies alpha decays 8 and beta decays 6, a ring on radon-222, and a dashed alpha-only path running off the chart above the band."></div>
+    <div class="ptrow rows b21" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow w2" id="s17-p0" data-label="uranium-238">Uranium-238 on the chart: protons across, neutrons up.</p>
+      <p class="caprow w2" id="s17-p1" data-label="one alpha step">Alpha: 2 fewer protons, 2 fewer neutrons. 2 left, 2 down.</p>
+      <p class="caprow w2" id="s17-p2" data-label="one beta step">Thorium-234 to protactinium-234m: 1 right, 1 down.</p>
+      <p class="caprow w2" id="s17-p3" data-label="the series">8 alpha and 6 beta decays. This chain is a decay series.</p>
+      <p class="caprow w2" id="s17-p4" data-label="radon-222">Radon-222 forms in the middle. Uranium-238's half-life is 4.47&nbsp;billion years.</p>
+      <p class="caprow w2" id="s17-p5" data-label="alpha only">Too many neutrons: above the band. Beta decays turn neutrons into protons.</p>
+    </div><p class="simcap lbl" id="s17-row-m0" data-cap="s17-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s17-cv0" data-label="predict"><div class="card prompt reg" id="s17-pr" data-label="predict"><p class="big">Uranium-238 gives off an alpha particle.</p><p class="big">Which way does it move?</p></div></div>
+    <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17-q">Protons go across, neutrons go up. Which way does one beta decay move a nuclide?</p>
+        <ol class="opts col1" id="s17-opts" data-lay="col"><li class="opt" id="s17-a" data-ok="0" data-fb="That is alpha decay: 2 fewer protons and 2 fewer neutrons."><b>A</b><span>2 squares left and 2 down</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="That is a proton becoming a neutron."><b>B</b><span>1 square left and 1 up</span></li><li class="opt" id="s17-c" data-ok="1" data-fb="Right. One more proton, one fewer neutron."><b>C</b><span>1 square right and 1 down</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">C. One more proton, one fewer neutron.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s17-cv" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Each alpha decay moves a nuclide 2 squares left and 2 down.</p><p class="big">Each beta decay moves it 1 square right and 1 down.</p><p class="big">A neutron became a proton.</p></div></div>
+    <div class="pcover" id="s17-cv1" data-label="predict 2"><div class="card prompt reg" id="s17-pr2" data-label="predict"><p class="big">A daughter is not always stable.</p><p class="big">Uranium-238 takes 14 steps to reach lead-206.</p><p class="big">How many are alpha decays?</p></div></div>
+    <div class="pcover" id="s17-cv2" data-label="predict 3"><div class="card prompt reg" id="s17-pr3" data-label="predict"><p class="big">Suppose there were only alpha decays.</p><p class="big">Where would the nucleus end up?</p></div></div>
+  </div>
+  <aside class="notes">The page's §11.2.4: "A daughter nuclide is not always stable. Uranium-238 decays to thorium-234. Thorium-234 decays to protactinium-234m, and so on. This chain is a decay series. It has 14 steps and ends at stable lead-206 (OpenStax 21.3). Eight steps are alpha decays. Six are beta decays." "Each alpha decay moves the nuclide 2 squares left and 2 squares down. Each beta decay moves it 1 square right and 1 square down. With only alpha decays, the nucleus would end up above the band, with too many neutrons." Each alpha decay raises the neutrons per proton (the page's standard version). The chart's data: the IAEA chart of nuclides (data file 2023-10-18). The steps' half-lives run from 163 microseconds to 4.47 billion years (the IAEA; facts only, the arithmetic is Lesson 11.3). Radon keeps forming wherever rocks and soil hold uranium. The check is u112-r10, cut (plan call 5); the bank's full stem: "On a chart with protons across and neutrons up, which way does one beta decay move a nuclide?" Its fourth option, said: "It stays in the same square." Feedback: "That is gamma emission. Beta decay changes a neutron into a proton." Option B's full feedback names positron emission and electron capture: Honors, said only. Predict-now Q3 is answered here. Misconception 6 (the lesson sheet): "Uranium-238 decays straight into lead in a single step." Its correction: "It takes 14 steps, 8 alpha and 6 beta decays, to reach lead-206."</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:start",focus:"s17-sim",t:0.25,note:"Uranium-238 on the chart: protons across, neutrons up. Its square is gold: it decays by alpha emission."},
+    {show:["s17-pr", "s17-cv0"],hide:["s17-sim", "s17-row"],t:0.5,note:"Prediction: uranium-238 gives off an alpha particle. Which way does it move on the chart? Students point."},
+    {show:["s17-p1", "s17-sim", "s17-row"],hide:["s17-cv0", "s17-p0"],stage:"s17-sim:step1",focus:"s17-sim",t:0.25,note:"Alpha: 2 fewer protons, 2 fewer neutrons. 2 squares left, 2 down, to thorium-234. Its square is blue: it decays by beta emission."},
+    {show:["s17-check", "s17-cq"],hide:["s17-sim", "s17-row"],t:1.0,note:"The check: which way does one beta decay move a nuclide? Hands up for A, B or C."},
+    {show:"s17-ans",hide:"s17-q",cls:{"s17-c": "right", "s17-check": "done"},t:0.5,note:"C is right: 1 square right and 1 square down: one more proton, one fewer neutron. A (2 squares left and 2 down): that is alpha decay: 2 fewer protons and 2 fewer neutrons. B (1 square left and 1 up): that is a proton becoming a neutron (Honors: positron emission or electron capture). the cut option D (it stays in the same square): that is gamma emission; beta decay changes a neutron into a proton."},
+    {show:["s17-rule", "s17-cv"],hide:"s17-cq",t:1.0,note:"Students copy the rule card: each alpha decay moves a nuclide 2 squares left and 2 down; each beta decay 1 square right and 1 down. A neutron became a proton."},
+    {show:["s17-p2", "s17-sim", "s17-row"],hide:["s17-cv", "s17-p1"],stage:"s17-sim:step2",focus:"s17-sim",t:0.25,note:"The answer's picture: thorium-234 to protactinium-234m, 1 right and 1 down."},
+    {show:["s17-pr2", "s17-cv1"],hide:["s17-sim", "s17-row"],t:0.5,note:"Prediction: a daughter is not always stable. Uranium-238 takes 14 steps to reach lead-206. How many are alpha decays? Collect numbers."},
+    {show:["s17-p3", "s17-sim", "s17-row"],hide:["s17-cv1", "s17-p2"],stage:"s17-sim:path",focus:"s17-sim",t:0.25,note:"The view zooms out to the page's window, then the steps draw: 8 alpha and 6 beta decays, 14 steps to stable lead-206. This chain is a decay series. Predict-now Q3: disagree."},
+    {show:"s17-p4",hide:["s17-p3"],stage:"s17-sim:radon",t:0.25,note:"Radon-222 forms in the middle of the series, so radon is found wherever rocks and soil hold uranium. Uranium-238's half-life is 4.47 billion years (IAEA)."},
+    {show:["s17-pr3", "s17-cv2"],hide:["s17-sim", "s17-row"],t:0.5,note:"Prediction: suppose there were only alpha decays. Where would the nucleus end up? Students point at the chart's band."},
+    {show:["s17-p5", "s17-sim", "s17-row"],hide:["s17-cv2", "s17-p4"],stage:"s17-sim:alphaonly",focus:"s17-sim",t:0.5,note:"With alpha decays only, the path runs off the chart above the band: too many neutrons. Beta decays turn neutrons into protons and bring it back toward the band."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s18" data-period="2" data-title="Counting the steps: I do, we do, you do" data-sec="Practice" data-ref="Reading §11.2.4">
+  <h2>Counting the steps: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol" id="s18-lc"><div class="stack">
+      <div class="sim" id="s18-sim" data-sim="series" aria-label="The chart of the uranium-238 series from uranium-238 to lead-206, 8 gold alpha steps and 6 blue beta steps, with rings and labels on its two ends: uranium-238, A 238, Z 92, and lead-206, A 206, Z 82."></div>
+    </div></div>
+    <div class="col acc" id="s18-col">
+      <div class="card stepscard" id="s18-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Alpha decays: the drop in mass number&nbsp;÷&nbsp;4.</span></li>
+        <li><span class="k">2.</span><span>Each alpha decay takes 2 from Z.</span></li>
+        <li><span class="k">3.</span><span>Beta decays: count up from that Z to the final Z.</span></li></ol></div>
+      <div class="card ido" id="s18-i" data-label="I do"><p class="tag">I do: uranium-238</p><ol class="isteps">
+        <li id="s18-i1" data-label="I do: question">Uranium-238 ends as lead-206. How many alpha and beta decays?</li>
+        <li id="s18-i2">Alpha: (238&nbsp;−&nbsp;206)&nbsp;÷&nbsp;4 = 8.</li>
+        <li id="s18-i3">Z after them: 92&nbsp;−&nbsp;8 × 2&nbsp;=&nbsp;76.</li>
+        <li id="s18-i4" data-label="I do: answer">Beta: 82&nbsp;−&nbsp;76&nbsp;=&nbsp;6. 14 steps in all.</li></ol></div>
+      <div class="card ido" id="s18-w" data-label="we do"><p class="tag">We do: thorium-232</p><ol class="isteps">
+        <li id="s18-w1" data-label="we do: question">Thorium-232, <span class="isn" role="img" aria-label="Th, mass number 232, atomic number 90"><span class="isn-az"><span>232</span><span>90</span></span><span class="isn-s">Th</span></span>, ends as lead-208, <span class="isn" role="img" aria-label="Pb, mass number 208, atomic number 82"><span class="isn-az"><span>208</span><span>82</span></span><span class="isn-s">Pb</span></span>. How many alpha decays?</li>
+        <li id="s18-w2">(232&nbsp;−&nbsp;208)&nbsp;÷&nbsp;4 = 24&nbsp;÷&nbsp;4 = 6 alpha decays.</li>
+        <li id="s18-w3" data-label="we do: answer">Then 90&nbsp;−&nbsp;12&nbsp;=&nbsp;78, and 4 beta decays reach 82.</li></ol></div>
+      <div class="ydw" id="s18-yd" data-label="you do">
+        <div class="qrow" id="s18-yq"><div class="card" data-zoom="none"><p>Show each step in your notebook.</p></div><div class="timer"></div></div>
+        <table class="tbl compact yd ydstack" id="s18-ydt" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. Uranium-235, <span class="isn" role="img" aria-label="U, mass number 235, atomic number 92"><span class="isn-az"><span>235</span><span>92</span></span><span class="isn-s">U</span></span>, ends as lead-207, <span class="isn" role="img" aria-label="Pb, mass number 207, atomic number 82"><span class="isn-az"><span>207</span><span>82</span></span><span class="isn-s">Pb</span></span>. How many beta decays?</span><span class="yfa"><span class="yf" id="s18-f1"><span class="gap"></span> alpha, <span class="gap"></span> beta</span><span class="slot ya" data-b="s18-a1" data-label="answer 1">(235&nbsp;−&nbsp;207)&nbsp;÷&nbsp;4 = 7 alpha. 92&nbsp;−&nbsp;14&nbsp;=&nbsp;78. So 4 beta decays.</span></span></td></tr>
+        <tr><td><span class="yq">2. A series runs from A&nbsp;=&nbsp;228 to A&nbsp;=&nbsp;208. How many alpha decays?</span><span class="yfa"><span class="yf" id="s18-f2"><span class="gap"></span> alpha, <span class="gap"></span> beta</span><span class="slot ya" data-b="s18-a2" data-label="answer 2">(228&nbsp;−&nbsp;208)&nbsp;÷&nbsp;4 = 5. Only alpha decays change A.</span></span></td></tr>
+        <tr><td><span class="yq">3. Radon-222, <span class="isn" role="img" aria-label="Rn, mass number 222, atomic number 86"><span class="isn-az"><span>222</span><span>86</span></span><span class="isn-s">Rn</span></span>, ends as lead-206. How many alpha and beta decays?</span><span class="yfa"><span class="yf" id="s18-f3"><span class="gap"></span> alpha, <span class="gap"></span> beta</span><span class="slot ya" data-b="s18-a3" data-label="answer 3">(222&nbsp;−&nbsp;206)&nbsp;÷&nbsp;4 = 4 alpha. 86&nbsp;−&nbsp;8 = 78. So 4 beta.</span></span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <p class="simcap lbl" id="s18-cap-m0" data-cap="s18-sim" data-k="0" data-label="model caption" data-zoom="caption"></p>
+  </div>
+  <aside class="notes">The steps card is the page's method for counting from the two ends (§11.2.4): "Only alpha decays change the mass number. Each one takes away 4. So divide the drop in mass number by 4 to get the number of alpha decays. Each alpha decay also takes 2 from the atomic number. Each beta decay adds 1 back." I do: the page's we10 (its check: "It matches the series in the simulation and in OpenStax 21.3."). We do: we11 (its slips: 24, the drop itself; 12, divided by 2; 4, the beta count). You do: row 1 is we12 (its slips: 10, Z only; 7, the alpha count); row 2 is the bank's u112-r11 (its wrong answers: 20, the drop; 10, divided by 2; 4); row 3 follows radon-222 down the uranium-238 series, computed from the page's series (plan call 15): radon-222, polonium-218, polonium-214 and polonium-210 decay by alpha, lead-214, bismuth-214, lead-210 and bismuth-210 by beta, 4 and 4. On the you do the picture steps back and the table takes the slide. While circulating, check the subtraction first.</aside>
+  <script>Deck.frames('s18',[
+    {show:"s18-steps",stage:"s18-sim:ends",focus:"s18-steps",t:0.5,note:"The steps of every count today: alpha decays are the drop in mass number divided by 4; each takes 2 from Z; then count the beta decays up to the final Z."},
+    {show:["s18-i", "s18-i1"],hide:"s18-steps",stage:"s18-sim:ends",focus:"s18-sim",t:0.25,note:"I do (the page's we10): uranium-238 ends as lead-206. How many alpha and beta decays? Think aloud: the drop in mass number first."},
+    {show:"s18-i2",t:0.25,note:"Alpha: (238 − 206) ÷ 4 = 32 ÷ 4 = 8 alpha decays."},
+    {show:"s18-i3",t:0.25,note:"Z after the alpha decays: 92 − 8 × 2 = 76."},
+    {show:"s18-i4",t:0.25,note:"Beta: from 76 up to 82 takes 82 − 76 = 6 beta decays. 14 steps in all, as on the chart."},
+    {show:["s18-w", "s18-w1"],hide:"s18-i",t:0.25,note:"We do (the page's we11): thorium-232 ends as lead-208. How many alpha decays? Students say each step before the press."},
+    {show:"s18-w2",t:0.25,note:"(232 − 208) ÷ 4 = 24 ÷ 4 = 6 alpha decays. The slip 24 is the drop itself; 12 divides by 2."},
+    {show:"s18-w3",t:0.25,note:"Then 90 − 12 = 78, and 4 beta decays bring it to 82. The slip 4 swaps the two counts."},
+    {show:["s18-yd", "s18-yq", "s18-ydt", "s18-f1", "s18-f2", "s18-f3"],hide:["s18-lc", "s18-steps", "s18-w"],cls:{"s18": "yd"},timer:240,label:"you do, 4 min",t:4.0,note:"You do: three counts in the notebook, one per row. Four minutes of silent work. Circulate: the drop in mass number first, then Z."},
+    {show:"s18-a1",hide:"s18-f1",t:0.25,note:"Uranium-235: (235 − 207) ÷ 4 = 7 alpha decays; 92 − 14 = 78; from 78 to 82 takes 4 beta decays. The slips: 10 (Z only) and 7 (the alpha count)."},
+    {show:"s18-a2",hide:"s18-f2",t:0.25,note:"(228 − 208) ÷ 4 = 5 alpha decays. Only alpha decays change the mass number. The slips: 20 (the drop) and 10 (divided by 2)."},
+    {show:"s18-a3",hide:"s18-f3",t:0.25,note:"Radon-222: (222 − 206) ÷ 4 = 4 alpha decays; 86 − 8 = 78; 4 beta decays reach 82. It follows the second half of the uranium-238 series."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s19" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 11.2.1 to 11.2.4">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Five steps per checkpoint.</p></div>
+    <ol class="rail"><li id="s19-r1">Think</li><li id="s19-r2">Talk</li><li id="s19-r3">Write</li><li id="s19-r4">Self-check</li><li id="s19-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s19-s1"><b class="lbl">Think · 30 s</b><span>alone, no talking</span></li>
+        <li id="s19-s2"><b class="lbl">Talk · 60 s</b><span>tell your partner, listen</span></li>
+        <li id="s19-s3"><b class="lbl">Write · 90 s</b><span>use the frames</span></li>
+        <li id="s19-s4"><b class="lbl">Self-check</b><span>Did you say what leaves the nucleus? Did you check both sums?</span></li>
+        <li id="s19-s5"><b class="lbl">Compare</b><span>read the sample, fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 20 to 22: think 30 s, talk 60 s, write 90 s, self-check, compare, as 7.1 and 11.1. The self-check adds the thread: "Did you say what leaves the nucleus? Did you check both sums?"</aside>
+  <script>Deck.frames('s19',[
+    {t:1.0,note:"Explain that the routine repeats for each question: think alone, talk with a partner, write with the frames, self-check, compare with the sample. The self-check asks what leaves the nucleus, and whether both sums were checked."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 11.2.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s20-pr"><p>A student says alpha emitters are harmless. Alpha cannot pass through skin. Explain the error.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s20-read" data-label="read"><p class="big">Read the question. Where can a source of alpha particles be?</p></div>
+        <div class="card phase" id="s20-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s20-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Outside the body, the skin stops <span class="gapk"><span class="gap"></span>.</span></li><li>Radon is a gas, so people <span class="gapk"><span class="gap"></span>.</span></li><li>Inside the lungs, alpha particles hit <span class="gap"></span> directly.</li></ol><p class="bank"><b>Word bank:</b> <span>alpha particles</span> <span>breathe it in</span> <span>living cells</span> <span>gamma rays</span> <span>lead</span></p></div>
+        <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>skin stops alpha only outside the body?</li><li>radon is breathed in?</li><li>alpha hits living cells inside?</li></ul></div>
+        <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Outside the body, the skin stops alpha particles. Radon is a gas, so people breathe it in. Inside the lungs, alpha particles hit living cells directly.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s20',[
+    {show:"s20-read",t:0.2,note:"Read the prompt aloud. Ask: on slide 9, where did the radon decay?"},
+    {show:"s20-think",hide:"s20-read",cls:{"s20-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s20-talk",hide:"s20-think",cls:{"s20-r1": "done", "s20-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"alpha is the weakest, so it is safe\" (Misconception 2 (the lesson sheet): \"Alpha particles cannot pass through skin, so alpha emitters are harmless.\" Its correction: \"Inside the body they strike living cells directly. Radon is a gas, so it is breathed in.\")"},
+    {show:"s20-write",hide:"s20-talk",cls:{"s20-r2": "done", "s20-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s20-check",cls:{"s20-r3": "done", "s20-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say what leaves the nucleus, and check both sums? The criteria in full: skin stops alpha only outside the body; radon is a gas and is breathed in, or a source is swallowed; inside, alpha particles strike living cells directly."},
+    {show:"s20-sample",hide:"s20-pr",cls:{"s20-r4": "done", "s20-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The page's §11.2.1: \"The danger depends on where the source is.\" Inside the body, alpha particles strike living cells directly (NRC). (slide 9)"}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 11.2.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s21-pr"><p>A student says this does not balance: <span class="eqn"><span class="nw"><span class="isn" role="img" aria-label="Rn, mass number 222, atomic number 86"><span class="isn-az"><span>222</span><span>86</span></span><span class="isn-s">Rn</span></span> →</span> <span class="nw"><span class="isn" role="img" aria-label="Po, mass number 218, atomic number 84"><span class="isn-az"><span>218</span><span>84</span></span><span class="isn-s">Po</span></span> + <span class="isn" role="img" aria-label="He, mass number 4, atomic number 2"><span class="isn-az"><span>4</span><span>2</span></span><span class="isn-s">He</span></span> + γ</span></span>.</p><p>The student says γ adds 1 to the mass number. Explain the error.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. What is a gamma ray?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>A gamma ray is a <span class="gap"></span> of light.</li><li>It has no mass number and no <span class="gapk"><span class="gap"></span>.</span></li><li>So it adds <span class="gap"></span> to both sums.</li></ol><p class="bank"><b>Word bank:</b> <span>photon</span> <span>charge</span> <span>0</span> <span>1</span> <span>particle</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a gamma ray is a photon?</li><li>no mass number and no charge?</li><li>both sums still match?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>A gamma ray is a photon of light. It has no mass number and no charge. So it adds 0 to both sums: 222&nbsp;=&nbsp;218&nbsp;+&nbsp;4 + 0.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: on slide 16, what did the gamma ray do to A and Z?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"γ counts as one particle\" (Misconception 5 (the lesson sheet): \"A gamma ray adds 1 to the mass number of an equation.\" Its correction: \"A gamma ray adds 0 to both sums.\"; u112-r12, plan call 16)"},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say what leaves the nucleus, and check both sums? The criteria in full: a gamma ray is a photon; it has no mass number and no charge; both sums still match, 222 = 218 + 4 + 0 and 86 = 84 + 2 + 0."},
+    {show:"s21-sample",hide:"s21-pr",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The bank's u112-r12, this checkpoint's source: \"222 = 218 + 4 + 0 and 86 = 84 + 2 + 0. Gamma rays often go with alpha and beta decays.\" (slide 16)"}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 11.2.4">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>A student says uranium-238 decays straight into lead in a single step. Explain the error.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. How many steps did the chart show?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Uranium-238 reaches lead-206 in <span class="gap"></span> steps.</li><li><span class="gap"></span> are alpha decays and <span class="gap"></span> are beta decays.</li><li>Each daughter before lead-206 is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>14</span> <span>8</span> <span>6</span> <span>radioactive</span> <span>stable</span> <span>1</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>14 steps?</li><li>8 alpha and 6 beta?</li><li>each daughter before lead-206 is radioactive?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Uranium-238 reaches lead-206 in 14 steps. 8 are alpha decays and 6 are beta decays. Each daughter before lead-206 is radioactive.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: on slide 17, how many steps did the series take?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"uranium turns into lead\" (Misconception 6 (the lesson sheet): \"Uranium-238 decays straight into lead in a single step.\" Its correction: \"It takes 14 steps, 8 alpha and 6 beta decays, to reach lead-206.\")"},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say what leaves the nucleus, and check both sums? The criteria in full: 14 steps; 8 alpha and 6 beta; every daughter before lead-206 is radioactive, so the chain goes on (thorium-234, protactinium-234m and radon-222 among them)."},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The page's §11.2.4: \"This chain is a decay series. It has 14 steps and ends at stable lead-206. Eight steps are alpha decays. Six are beta decays.\" (slides 17 and 18)"}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s23" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 11.2.1 to 11.2.4">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s23-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s23-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Gamma rays are a stream of tiny particles of matter.</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Disagree.</span></li></ol><p class="reason">A gamma ray is a photon of light: no mass and no charge.</p></div>
+      <div class="card check done" id="s23-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">After a nucleus emits an alpha particle, the atom is a different element.</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>Agree.</span></li></ol><p class="reason">It loses 2&nbsp;protons, so its atomic number drops by 2.</p></div>
+      <div class="card check done" id="s23-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Uranium-238 decays straight into lead in a single step.</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Disagree.</span></li></ol><p class="reason">It takes 14 steps, 8 alpha and 6 beta decays, to reach lead-206.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s23-B" data-label="exit ticket">
+        <div class="card prompt dq"><p>A radioactive nucleus can send out three kinds of radiation. What is each one? How does each change the nucleus that sends it out?</p></div>
+        <ol class="rail"><li id="s23-r1">Read</li><li id="s23-r2">Write</li><li id="s23-r3">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s23-fr" data-label="the starters"><p class="tag">Write: claim, evidence, reasoning</p><ol class="frames">
+              <li>An alpha particle is <span class="gapk"><span class="gap"></span>,</span> so alpha decay changes the nucleus by <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>In beta decay, a neutron <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>A gamma ray changes neither number, because <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>To check a nuclear equation, I add <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s23-bank"><b>Word bank:</b> <span>alpha particle</span> <span>beta particle</span> <span>gamma ray</span> <span>mass number</span> <span>atomic number</span></p>
+            <p class="bank bank2" id="s23-bank2"><span>parent nuclide</span> <span>daughter nuclide</span> <span>nuclear equation</span> <span>balanced</span> <span>decay series</span></p></div>
+            <div class="card reg" id="s23-s1" data-label="sample: alpha"><p class="tag">Sample: alpha</p><p>An alpha particle is 2&nbsp;protons and 2&nbsp;neutrons.</p><p>So alpha decay lowers A by 4 and Z by 2.</p></div>
+            <div class="card reg" id="s23-s2" data-label="sample: beta"><p class="tag">Sample: beta</p><p>In beta decay, a neutron becomes a proton, and a fast electron leaves.</p></div>
+            <div class="card reg" id="s23-s3" data-label="sample: gamma"><p class="tag">Sample: gamma</p><p>A gamma ray changes neither number, because it has no mass and no charge.</p></div>
+            <div class="card reg" id="s23-s4" data-label="sample: checking"><p class="tag">Sample: checking</p><p>To check a nuclear equation, I add the top numbers on each side.</p><p>Then I add the bottom numbers.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Each answer shows its slide-4 statement word for word above the picked chip, as in Lesson 11.1. Each reason is the page's own feedback for its anticipation guide, cut. Then the CER exit ticket on the driving question, which stays on screen throughout. The four starters and the word bank are the page's (its summary; SEP 3(A)); the page ends each starter with a gap, written here as a blank. The criteria: claim, alpha decay takes 2 protons and 2 neutrons, beta decay turns a neutron into a proton, gamma emission carries off energy only; evidence, the plates (+2 and heavy, −1 and light, no charge), the shields, ²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He, ¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e, ⁹⁹ᵐ₄₃Tc → ⁹⁹₄₃Tc + γ; reasoning, both sums stay equal, so Z tells the new element. Collect the exit tickets.</aside>
+  <script>Deck.frames('s23',[
+    {show:["s23-A", "s23-p1"],t:0.5,note:"Question 1 again, on screen: \"Gamma rays are a stream of tiny particles of matter.\" Answer: B, disagree. A gamma ray is a photon of high-energy light: no mass and no charge (slide 7). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s23-p2",hide:"s23-p1",t:0.25,note:"Question 2 again, on screen: \"After a nucleus emits an alpha particle, the atom is a different element.\" Answer: A, agree. It loses 2 protons, so its atomic number drops by 2 (slide 11)."},
+    {show:"s23-p3",hide:"s23-p2",t:0.25,note:"Question 3 again, on screen: \"Uranium-238 decays straight into lead in a single step.\" Answer: B, disagree. It takes 14 steps, 8 alpha and 6 beta decays, to reach lead-206 (slide 17)."},
+    {show:["s23-B", "s23-fr"],hide:"s23-A",cls:{"s23-r1": "now"},t:0.5,note:"Exit ticket on the driving question. Read the four starters aloud: the alpha particle, beta decay, the gamma ray, checking an equation. The word bank stays up."},
+    {cls:{"s23-r1": "done", "s23-r2": "now"},timer:180,label:"write 3 min",t:3.0,note:"Three minutes of writing. Circulate: what leaves the nucleus in each decay; both sums in the evidence."},
+    {show:"s23-s1",hide:"s23-fr",cls:{"s23-r2": "done", "s23-r3": "now"},t:0.25,note:"Compare with the sample, one part per press. Alpha: 2 protons and 2 neutrons, so A drops by 4 and Z by 2."},
+    {show:"s23-s2",hide:"s23-s1",t:0.25,note:"Beta: a neutron becomes a proton, and a fast electron leaves."},
+    {show:"s23-s3",hide:"s23-s2",t:0.25,note:"Gamma: neither number changes, because a gamma ray has no mass and no charge."},
+    {show:"s23-s4",hide:"s23-s3",t:0.25,note:"Checking: add the top numbers on each side, then the bottom numbers. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s24" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s24-t1"><span><b class="mono lbl">11.2.1</b> describe alpha, beta and gamma radiation, and what stops each.</span><span class="rev small">Review: slides 6 to 9</span></li>
+        <li id="s24-t2"><span><b class="mono lbl">11.2.2</b> write and balance an equation for alpha decay.</span><span class="rev small">Review: slides 10, 11</span></li>
+        <li id="s24-t3"><span><b class="mono lbl">11.2.3</b> write and balance equations for beta decay and gamma emission.</span><span class="rev small">Review: slides 14 to 16</span></li>
+        <li id="s24-t4"><span><b class="mono lbl">11.2.4</b> follow a decay series and count its alpha and beta decays.</span><span class="rev small">Review: slides 17, 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s24',[
+    {t:1.0,note:"Fingers 1 to 3 for each target in turn: 1 not yet, 2 almost, 3 I can teach it. Note who shows 1 and point to the review slides on the right."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s25" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 11.2">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a thick gold track, a thin blue track and a teal wave"><use href="#ic-m1"/></svg><b>Name the radiation</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: 238 equals 238 over 92 equals 92"><use href="#ic-m2"/></svg><b>Balance the equation</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a staircase of steps down a chart to a dark square"><use href="#ic-m3"/></svg><b>Follow the chain</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 11.3 asks how fast nuclei decay, and how medicine uses them.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 11.2 (the page): Name the radiation (4 cases, 11.2.1), Balance the equation (4 cases, 11.2.2 and 11.2.3), Follow the chain (4 cases, 11.2.4). Period 1 already started Name the radiation and the first case of Balance the equation. The page's Next: "Missions for Lesson 11.2: Name the radiation, Balance the equation, and Follow the chain. Lesson 11.3 then asks how fast nuclei decay, and how medicine uses them." (shortened to one line).</aside>
+  <script>Deck.frames('s25',[
+    {t:0.5,note:"Point to the three missions. Next: Lesson 11.3 asks how fast nuclei decay, and how medicine uses them."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
