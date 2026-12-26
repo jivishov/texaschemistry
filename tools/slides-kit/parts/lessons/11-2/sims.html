@@ -731,7 +731,9 @@ D.sim('decay',function(host){
     else if(o.k==='b'){const ni=S.discs.reduce((b,d,i)=>d[2]==='n'&&(b<0||d[0]-d[1]>S.discs[b][0]-S.discs[b][1])?i:b,-1),nd=S.discs[ni],tot=DEC.dur.b[0]+DEC.dur.b[1];
       const T=after?(mv?I.k*tot:tot):0,ph1=E5(clamp(T/DEC.dur.b[0],0,1)),ph2=E5(clamp((T-DEC.dur.b[0])/DEC.dur.b[1],0,1)),fill=after?D.mix(g.c('neut'),g.c('prot'),ph1):null;
       drawSketch(g,S,st,{each:(i,k)=>i===ni&&after?{fill,mark:'+',markA:ph1,markInk:inkOn(g.c('prot'))}:null});
-      if(after){g.circle(nd[0],nd[1],DEC.r+8,null,ink,4);st.add(2*(DEC.r+10))}
+      /* the ring crosses the neighbouring discs: a 2 px rim in the panel's colour under it (fix round 01a, F6: --ink on a neutron 2.81 : 1,
+         on a proton 2.55 : 1 light; 2.21 and 1.79 : 1 dark; now the ring meets the rim, 13.80 and 14.38 : 1) */
+      if(after){g.circle(nd[0],nd[1],DEC.r+8,null,PAN(g),8);g.circle(nd[0],nd[1],DEC.r+8,null,ink,4);st.add(2*(DEC.r+10))}
       const a=Math.atan2(L.ey-80-nd[1],L.ex-nd[0]),sx=nd[0]+Math.cos(a)*(DEC.r+DEC.er+16),sy=nd[1]+Math.sin(a)*(DEC.r+DEC.er+16),tx=L.ex,ty=L.ey-80,x=lerp(sx,tx,ph2),y=lerp(sy,ty,ph2);
       if(after&&ph2>0){const tail=Math.hypot(x-sx,y-sy);if(tail>DEC.er+HEAD+10)arrow(g,sx,sy,x-Math.cos(a)*(DEC.er+8),y-Math.sin(a)*(DEC.er+8),g.c('beta'),4);fade(g,clamp(ph2*6,0,1),()=>nucleon(g,x,y,DEC.er,'e',st))}
       done=after&&T>=tot;if(done)lb.push(isoLabel(g,'beta particle',0,-1,'e',tx,ty+DEC.er+14+37,{align:'center',color:ink}));
@@ -796,11 +798,15 @@ const modeCol=(g,m)=>m==='S'?g.c('ink'):m==='b'?g.c('beta'):m==='p'?g.c('prot'):
 const SKEY=[['a','alpha: 2 left, 2 down'],['b','beta: 1 right, 1 down']];
 const SRS_LABF=['alpha only: on to Z 76, N 130','too many neutrons','lead-206: stable','radon-222','the band','uranium-238:','A 238, Z 92','lead-206:','A 206, Z 82'];
 /* a step's arrow in the close view: a 6 px shaft in the step's colour on a 12 px --ink casing, a 40 px head outlined 2 px --ink, so it
-   reads over a cell of its own colour (11.1's chart arrows) */
-function stepArrow(g,x0,y0,x1,y1,col){const L=Math.hypot(x1-x0,y1-y0),h=40;if(L<1)return;const ux=(x1-x0)/L,uy=(y1-y0)/L,ink=g.c('ink'),c=g.ctx;
-  if(L>h)g.line(x0,y0,x1-ux*h*.8,y1-uy*h*.8,ink,12);
-  const bx=x1-ux*Math.min(h,L),by=y1-uy*Math.min(h,L),hw=Math.min(h,L)/2;c.beginPath();c.moveTo(x1,y1);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.closePath();c.lineWidth=5;c.strokeStyle=ink;c.lineJoin='round';c.stroke();
-  if(L>h)g.line(x0,y0,x1-ux*h*.8,y1-uy*h*.8,col,6);c.beginPath();c.moveTo(x1,y1);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.closePath();c.fillStyle=col;c.fill()}
+   reads over a cell of its own colour (11.1's chart arrows). (fix round 01a, F6) A 2 px rim in the panel's colour round the casing and
+   the head's edge: over a path cell (--beta, or --alpha in the dark theme) the --ink edge met the cell at 1.44 to 2.05 : 1; now it meets
+   the rim (13.80 : 1 light, 14.38 : 1 dark), and the rim the cell (4.24 : 1 or more) */
+const PAN=g=>D.mix(g.c('card'),g.c('slide'),.5);
+function stepArrow(g,x0,y0,x1,y1,col){const L=Math.hypot(x1-x0,y1-y0),h=40;if(L<1)return;const ux=(x1-x0)/L,uy=(y1-y0)/L,ink=g.c('ink'),pan=PAN(g),c=g.ctx;
+  const bx=x1-ux*Math.min(h,L),by=y1-uy*Math.min(h,L),hw=Math.min(h,L)/2,tri=()=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.closePath()};
+  if(L>h)g.line(x0,y0,x1-ux*h*.8,y1-uy*h*.8,pan,16);tri();c.lineWidth=9;c.strokeStyle=pan;c.lineJoin='round';c.stroke();
+  if(L>h)g.line(x0,y0,x1-ux*h*.8,y1-uy*h*.8,ink,12);tri();c.lineWidth=5;c.strokeStyle=ink;c.lineJoin='round';c.stroke();
+  if(L>h)g.line(x0,y0,x1-ux*h*.8,y1-uy*h*.8,col,6);tri();c.fillStyle=col;c.fill()}
 D.sim('series',function(host){
   const st=stats(),params={};SRS_ST.forEach((s,i)=>params[s]={s:i});let last={};captions(host,[srsCap]);
   const closeOf=s=>s==='start'||s==='step1'||s==='step2';
@@ -842,7 +848,11 @@ D.sim('series',function(host){
     const reached=new Set();for(let i=0;i<=done;i++)reached.add(i);
     const cells=[];const known=CH.cells.filter(c=>inWin(c.Z,c.N));
     known.forEach(c=>{const x=V.X(c.Z),y=V.Y(c.N),q=V.c;if(c.m==='S'){g.rrect(x-q/2,y-q/2,q,q,0,ink,null)}else g.rrect(x-q/2+.5,y-q/2+.5,q-1,q-1,0,g.c('card2'),mut,1);cells.push({x0:x-q/2,y0:y-q/2,x1:x+q/2,y1:y+q/2})});
-    const pathCells=[];P.forEach((n,i)=>{if(!reached.has(i)||!inWin(n.Z,n.N))return;const col=n.mode?modeCol(g,n.mode):ink,x=V.X(n.Z),y=V.Y(n.N),q=V.c;g.rrect(x-q/2,y-q/2,q,q,0,col,null);pathCells.push({i,Z:n.Z,N:n.N,mode:n.mode||'S'})});
+    /* the path's cells: under the close view's arrows; over the full view's polyline and the alpha-only path (fix round 01a, F6: a step's
+       line over a path cell of the other mode met it at 1.27 to 1.59 : 1, and the last alpha step met lead-206's --ink cell at 1.44 : 1 in
+       the dark theme; now those lines show only over the neutral cells, 3.89 : 1 or more) */
+    const pathCells=[],drawPath=()=>P.forEach((n,i)=>{if(!reached.has(i)||!inWin(n.Z,n.N))return;const col=n.mode?modeCol(g,n.mode):ink,x=V.X(n.Z),y=V.Y(n.N),q=V.c;g.rrect(x-q/2,y-q/2,q,q,0,col,null);pathCells.push({i,Z:n.Z,N:n.N,mode:n.mode||'S'})});
+    if(v<.5)drawPath();
     /* the axes, their numbers and titles */
     g.line(V.px0,F.py1,V.px1,F.py1,ink,4);g.line(V.px0,F.py1,V.px0,F.py0,ink,4);
     const zs=v<.5?1:4,ns=v<.5?1:5;
@@ -867,10 +877,15 @@ D.sim('series',function(host){
       if(q>=.999){const c=g.ctx,a=Math.atan2(tip[1]-all[all.length-2][1],tip[0]-all[all.length-2][0]),h=36;c.beginPath();c.moveTo(tip[0],tip[1]);c.lineTo(tip[0]-Math.cos(a)*h+Math.sin(a)*h/2,tip[1]-Math.sin(a)*h-Math.cos(a)*h/2);
         c.lineTo(tip[0]-Math.cos(a)*h-Math.sin(a)*h/2,tip[1]-Math.sin(a)*h+Math.cos(a)*h/2);c.closePath();c.fillStyle=g.c('alpha');c.fill();c.lineWidth=2;c.strokeStyle=ink;c.stroke()}
       only={cells:O.map(o=>[o.Z,o.N]),edge:[O[O.length-1].Z,O[O.length-1].N],end:[SER.only[SER.only.length-1].Z,SER.only[SER.only.length-1].N],tip:e.map(r2),drawn:r2(q)};
-      const fz=[80,82],fn=[122,126];const fw=(fz[1]-fz[0]+1)*V.c+12,fh=(fn[1]-fn[0]+1)*V.c+12;const fx0=V.X(fz[0])-V.c/2-6,fy0=V.Y(fn[1])-V.c/2-6;g.rrect(fx0,fy0,fw,fh,4,null,ink,4);only.frame={z:fz,n:fn,px:[r2(fw),r2(fh)]};
+      const fz=[80,82],fn=[122,126];const fw=(fz[1]-fz[0]+1)*V.c+12,fh=(fn[1]-fn[0]+1)*V.c+12;const fx0=V.X(fz[0])-V.c/2-6,fy0=V.Y(fn[1])-V.c/2-6;only.frame={z:fz,n:fn,px:[r2(fw),r2(fh)],x0:fx0,y0:fy0};
       only.at={tip:[tip[0],tip[1],0],band:[fx0-2,fy0+fh/2,0],bandY:[fy0,fy0+fh]}}
+    if(v>=.5)drawPath();
+    /* the band's frame and the rings with a 2 px rim in the panel's colour (fix round 01a, F6): where they cross a stable cell (--ink, 1 : 1),
+       a path cell (--beta 2.05 : 1; --alpha 1.44 : 1 in the dark theme) the --ink line now meets the rim (13.80 : 1, 14.38 : 1) */
+    const pan=PAN(g);
+    if(only&&only.frame){const q=only.frame,fw=q.px[0],fh=q.px[1];g.rrect(q.x0,q.y0,fw,fh,4,null,pan,8);g.rrect(q.x0,q.y0,fw,fh,4,null,ink,4);delete q.x0;delete q.y0}
     /* the rings */
-    const rings=[],ringAt=(n,r)=>{const x=V.X(n.Z),y=V.Y(n.N);g.circle(x,y,r,null,ink,4);st.add(2*r);rings.push({Z:n.Z,N:n.N,name:n.name,x:r2(x),y:r2(y),r});return [x,y,r]};
+    const rings=[],ringAt=(n,r)=>{const x=V.X(n.Z),y=V.Y(n.N);g.circle(x,y,r,null,pan,8);g.circle(x,y,r,null,ink,4);st.add(2*r);rings.push({Z:n.Z,N:n.N,name:n.name,x:r2(x),y:r2(y),r});return [x,y,r]};
     const rr=Math.max(30,V.c/Math.SQRT2+8),items=[];const settled=!mv||T>=1;
     if(s==='start'||s==='step1'||s==='step2')items.push({t:['uranium-238'],at:ringAt(P[0],rr)});
     /* a step label labels its arrow and the cell it lands on: the pointer goes to the arrow a quarter of the way from its right-hand end;

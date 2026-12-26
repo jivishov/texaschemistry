@@ -85,7 +85,9 @@ const SNAP=['detector:open','field:on','field:alpha','field:beta','field:gamma',
       const hex=s=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=s;return x.fillStyle};const card=hex(v('card')),slide=hex(v('slide')),panel=hex(Deck.mix(card,slide,.5));
       const T={};['ink','muted','prot','neut','beta','alpha','gam','pull','fis','card2','card','line'].forEach(n=>T[n]=hex(v(n)));
       const chip=n=>hex(Deck.mix(T[n],card,.93));
-      return {panel,card,slide,T,chips:{ink:chip('ink'),prot:chip('prot'),neut:chip('neut')}}},th);
+      /* (fix round 01a, F6) the mixed fills the lines meet: the outer layer of skin, the soil; the field's stepped-back tracks at 30% */
+      const X={outer:hex(Deck.mix(T.card2,T.muted,.12)),soil:hex(Deck.mix(T.card2,T.muted,.15))};['ink','alpha','beta','gam'].forEach(n=>X[n+'30']=hex(Deck.mix(panel,T[n],.3)));
+      return {panel,card,slide,T,X,chips:{ink:chip('ink'),prot:chip('prot'),neut:chip('neut')}}},th);
     const T=c.T,P=c.panel;
     const mk=fill=>{const lum=h=>{const q=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*q[0]+.7152*q[1]+.0722*q[2]};return lum(fill)>.3?'#10201c':'#ffffff'};
     const txt=CT[th+' text']={'labels --ink on the panel':contrast(T.ink,P),'labels --muted on the panel':contrast(T.muted,P),'"beta (β)" --beta on the panel':contrast(T.beta,P),
@@ -101,6 +103,26 @@ const SNAP=['detector:open','field:on','field:alpha','field:beta','field:gamma',
       'the plates --beta, --prot on the panel':Math.min(contrast(T.beta,P),contrast(T.prot,P))};
     const ls=Object.entries(shp).sort((a,b)=>a[1]-b[1])[0];
     ok(`${th} theme: discs, marks, rings, tracks, waves, plates and cells 3:1 or more against what they meet (lowest ${ls[0]} ${ls[1].toFixed(2)}:1)`,ls[1]>=3,shp);
+    /* (fix round 01a, F6) every thin line read against each fill it meets (the table in docs/handoff-11-2.md). The chart's rings, the band's
+       frame, the close view's step arrows and the decay's ring stand on a 2 px rim in the panel's colour: the line meets the rim, the rim the
+       cell or disc; in the full view the path's cells lie over the step polyline and the alpha-only path, which meet only neutral cells */
+    const X=c.X,lns=CT[th+' lines']={'--alpha tracks (8 px), rings (4 px), underline on the panel':contrast(T.alpha,P),'--alpha tracks on the chamber and the paper\'s face (--card)':contrast(T.alpha,T.card),
+      '--alpha tracks into the lung cells, spot on the screen, step polyline and alpha-only path on the neutral cells (--card2)':contrast(T.alpha,T.card2),
+      '--alpha tracks into the outer layer of skin (--card2, 12% --muted)':contrast(T.alpha,X.outer),'--beta tracks (4 px), arrow, underline, key on the panel':contrast(T.beta,P),
+      '--beta tracks across the paper (--card)':contrast(T.beta,T.card),'--beta spots, step polyline on --card2':contrast(T.beta,T.card2),'--gam waves (4 to 6 px), halo on the panel':contrast(T.gam,P),
+      '--gam waves across the paper (--card)':contrast(T.gam,T.card),'--gam waves across the aluminum and the lead (--card2)':contrast(T.gam,T.card2),
+      'leaders and pointers --muted (3 px) on the panel':contrast(T.muted,P),'the americium leader --muted on the inset (--card)':contrast(T.muted,T.card),
+      'the americium leader, hatching (2 px), vents (5 px), the cells\' 1 px edge --muted on --card2':contrast(T.muted,T.card2),
+      'hatching and the wavy arrows --muted on the soil (--card2, 15% --muted)':contrast(T.muted,X.soil),'the outer layer\'s cell lines --muted on the outer layer':contrast(T.muted,X.outer),
+      'axes, ticks, outlines --ink (2 to 4 px) on the panel':contrast(T.ink,P),'outlines --ink on --card':contrast(T.ink,T.card),'outlines, arrow casing --ink on --card2':contrast(T.ink,T.card2),
+      'rings, frame, arrow casing --ink on their rim (the panel\'s colour)':contrast(T.ink,P),
+      'the rim on a cell (--alpha, --beta, stable --ink) or a disc (--prot, --neut)':Math.min(...['alpha','beta','ink','prot','neut'].map(n=>contrast(P,T[n])))};
+    const ll=Object.entries(lns).sort((a,b)=>a[1]-b[1])[0];
+    ok(`${th} theme: every thin line 3:1 or more against what it meets (lowest ${ll[0]} ${ll[1].toFixed(2)}:1)`,ll[1]>=3,lns);
+    CT[th+' lines before 01a']={'step polyline on a path cell of the other mode (--alpha on --beta)':contrast(T.alpha,T.beta),'the last step into lead-206 (--alpha on --ink)':contrast(T.alpha,T.ink),
+      'rings, frame, casing --ink on --beta':contrast(T.ink,T.beta),'--ink on --alpha':contrast(T.ink,T.alpha),'--ink on a stable cell':1,'the decay ring --ink on a neutron, a proton':Math.min(contrast(T.ink,T.neut),contrast(T.ink,T.prot))};
+    CT[th+' lines exempt']={'the field\'s stepped-back tracks at 30% on the panel: --ink':contrast(X.ink30,P),'--alpha':contrast(X.alpha30,P),'--beta':contrast(X.beta30,P),'--gam':contrast(X.gam30,P),
+      'the neutral cells --card2 on the panel':contrast(T.card2,P),'the body\'s divider --line (3 px; a separator, as the panel\'s border)':contrast(T.line,P)};
     CT[th+' reported']={'--card2 objects on the panel (their --ink outline carries them)':contrast(T.card2,P),'--alpha as text on the panel (not drawn: the alpha label is --ink with an --alpha underline)':contrast(T.alpha,P),
       '--fis (defined for 11.4, not drawn)':contrast(T.fis,P)}}
   await page.evaluate(()=>Deck.theme('light'));await page.context().close();
