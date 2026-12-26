@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 00 (2.4): setup done; lesson sheet and plan next
-waiting_for: nothing; the orchestrator works on step 00
+step: 01 (2.4): build running (implementer, brief 01, phase P1: the bench)
+waiting_for: the implementer's P1 bench checkpoint; then the orchestrator's bench review
 
 ## Workshop 2.4 (Light and the quantized atom)
 
@@ -13,3 +13,5 @@ waiting_for: nothing; the orchestrator works on step 00
 
 ### Steps
 - **00, 2026-12-25:** setup (this section, ASSIGNMENT.md).
+- **00, 2026-12-26:** lesson sheet `lessons/2-4.md`; plan revision 1 (88161ff3), fidelity review `reviews/00-plan-2-4.md` (own pass and an independent reviewer: 4 blockers, 12 should-fix, 9 nits, all taken), plan revision 2 (64a65d49); brief `briefs/01-deck-2-4.md`.
+- **01, 2026-12-26:** implementer started (extra-high) on brief 01; P1 the bench, then a stop for the orchestrator's look.
