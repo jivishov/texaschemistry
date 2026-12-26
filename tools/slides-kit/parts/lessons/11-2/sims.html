@@ -250,9 +250,9 @@ function iso(g,A,Z,s,x,y,o){o=o||{};const np=o.np||36,sp=o.sp||52,col=o.color||g
 /* "alpha particle (⁴₂He)": the name, then the stacked symbol between parentheses as tall as the stack; left-aligned at x, centred on y */
 const PAR=74;
 function isoLabel(g,name,A,Z,s,x,y,o){o=o||{};const col=o.color||g.c('ink'),nw=tw(g,name,36),pw=tw(g,'(',PAR,400),qw=tw(g,')',PAR,400),I=iso(g,A,Z,s,0,0,{dry:true});
-  const W=nw+12+pw+4+I.w+4+qw;if(o.measure)return W;const x0=o.align==='right'?x-W:o.align==='center'?x-W/2:x;
+  const W=nw+12+pw+8+I.w+6+qw;if(o.measure)return W;const x0=o.align==='right'?x-W:o.align==='center'?x-W/2:x;
   const a=lab(g,name,x0,y,{align:'left',color:col}),p=lab(g,'(',x0+nw+12,y-3,{align:'left',px:PAR,wt:400,color:col});
-  const b=iso(g,A,Z,s,x0+nw+12+pw+4,y,{color:col}),q=lab(g,')',x0+nw+12+pw+4+I.w+4,y-3,{align:'left',px:PAR,wt:400,color:col});
+  const b=iso(g,A,Z,s,x0+nw+12+pw+8,y,{color:col}),q=lab(g,')',x0+nw+12+pw+8+I.w+6,y-3,{align:'left',px:PAR,wt:400,color:col});
   return uni(a,p,b,q)}
 /* a gamma wave: a sine along the line from (x0, y0) to (x1, y1), amplitude a, wavelength L, stroke lw; env: 1 an even wave, 'packet' a
    packet (its amplitude rises and falls); an arrowhead hd long and hd across at the end (0: none); returns its box */
@@ -272,6 +272,9 @@ function alphaP(g,cx,cy,r,st,o){o=o||{};const d=r+2;[[-d,-d,'p'],[d,-d,'n'],[-d,
 /* the shortest distance from a box to a polyline (for the labels' clearance from the tracks) */
 function boxToPoly(b,P){let d=Infinity;for(let i=1;i<P.length;i++){const [x0,y0]=P[i-1],[x1,y1]=P[i];for(let k=0;k<=8;k++){const x=lerp(x0,x1,k/8),y=lerp(y0,y1,k/8);
   d=Math.min(d,Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.y0-y,0,y-b.y1)))}}return d}
+/* a tall object that crosses several zoom sub-units (the shields, the detector column): a rounded rectangle drawn as a plain path, so the
+   crop rule (6.6's enclose) does not stretch one lane's sub-unit over all of it */
+function slab(g,x,y,w,h,r,fill,stroke,lw){const c=g.ctx;c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=lw||3;c.strokeStyle=stroke;c.stroke()}}
 /* a cross-hatch of 2 px --muted lines inside a box (lead) */
 function hatch(g,b,gap){const c=g.ctx;c.save();c.beginPath();c.rect(b.x0+3,b.y0+3,b.x1-b.x0-6,b.y1-b.y0-6);c.clip();c.beginPath();const H=b.y1-b.y0;
   for(let x=b.x0-H;x<b.x1;x+=gap){c.moveTo(x,b.y1);c.lineTo(x+H,b.y0)}c.lineWidth=2;c.strokeStyle=g.c('muted');c.stroke();c.restore()}
@@ -413,11 +416,13 @@ D.sim('field',function(host){
     if(s==='off'||onMove&&k<.25)fade(g,s==='off'?1:1-E5(k/.25),()=>lb.push(lab(g,'one beam',L.lx,L.yb-24-18,{align:'left',color:ink})));
     const show=B.lab&&(!mv||es>=.999)?(B.lab==='all'?[0,1,2]:[B.focus]):[];
     show.forEach(i=>{const t=FLAB[B.lab][i],w=tw(g,t,36);let x=L.lx,y;
-      if(i===0){y=yAt(x+w,dA,L)-6-14-18}
+      if(i===0){y=yAt(x+w,dA,L)-6-18-18}
       else if(i===2){for(;x<L.sx0-w-20;x+=4){if(yAt(x,L.dB*fan[0],L)-wid[1]/2-12>=gy+FLD.amp+3+12+36)break}y=gy+FLD.amp+3+12+18}
-      else{y=yAt(x+w,L.dB*fan[3],L)+wid[1]/2+12+18}
+      else{y=yAt(x+w,L.dB*fan[3],L)+wid[1]/2+16+18}
       const bx=lab(g,t,x,y,{align:'left',color:i===0?ink:i===1?g.c('beta'):g.c('gam')});if(i===0)g.line(bx.x0,bx.y1+5,bx.x1,bx.y1+5,g.c('alpha'),6);
-      lb.push(bx);tl.push({i,text:t,box:[bx.x0,bx.y0,bx.x1,bx.y1+(i===0?8:0)].map(r2),gap:r2(Math.min(...[PA,...PB,[[xs,gy],[L.sx0,gy]]].map(P=>boxToPoly(i===0?{x0:bx.x0,y0:bx.y0,x1:bx.x1,y1:bx.y1+8}:bx,P)))-(i===2?FLD.amp+3:4))})});
+      /* the label's clearance from every track: from the drawn edge of each (half its stroke; the wave's amplitude) */
+      const bb=i===0?{x0:bx.x0,y0:bx.y0,x1:bx.x1,y1:bx.y1+8}:bx,gaps=[boxToPoly(bb,PA)-wid[0]/2,...PB.map(P=>boxToPoly(bb,P)-wid[1]/2),boxToPoly(bb,[[xs,gy],[L.sx0,gy]])-FLD.amp*sty[2]-wid[2]/2];
+      lb.push(bx);tl.push({i,text:t,box:[bb.x0,bb.y0,bb.x1,bb.y1].map(r2),gap:r2(Math.min(...gaps))})});
     /* the facts: each track's end on the screen, its straightness beyond the plates, the fan's entry point */
     const straight=P=>{const Q=P.filter(q=>q[0]>=L.b);if(Q.length<3)return 0;const [x0,y0]=Q[0],[x1,y1]=Q[Q.length-1];let m=0;Q.forEach(([x,y])=>{m=Math.max(m,Math.abs(y-(y0+(y1-y0)*(x-x0)/(x1-x0))))});return r2(m)};
     const flat=P=>r2(Math.max(...P.filter(q=>q[0]<=L.a).map(q=>Math.abs(q[1]-L.yb))));
@@ -498,37 +503,42 @@ D.sim('shields',function(host){
     const lw=Math.max(...LANE.map(t=>tw(g,t,36))),iconW=2*ar,xs=X0+lw+18+iconW+18;
     const dw=64,dx1=X1,dx0=X1-dw,span=dx0-24-xs;
     /* the shields' left faces: paper, aluminum, lead (its 140 px), each placed along the tracks with room for the stopped tracks to show */
-    const fx=[0,xs+span*.26,xs+span*.42,xs+span*.58];
+    const fx=[0,xs+span*.2,xs+span*.36,xs+span*.52];
     const sw=tw(g,'some get through',36);
     /* the labels' rows: one row unless two shield labels (or the detector's) would meet */
     const names=[1,2,3].map(i=>({i,w:tw(g,SHD_NAME[i],36),cx:fx[i]+SHD.thick[i]/2}));names.push({i:4,w:tw(g,'detector',36),cx:X1-tw(g,'detector',36)/2});
-    let two=false;for(let i=1;i<names.length;i++){const a=names[i-1],b=names[i];if(a.cx+a.w/2+16>b.cx-b.w/2)two=true}
-    const rows=two?2:1,lt=Y0+rows*44-8+10;
-    const laneH=[Math.max(2*ar+8,4*SHD.pitch+24),4*SHD.pitch+40,4*SHD.pitch+40],gapL=10,sgH=44;
-    const need=laneH[0]+laneH[1]+laneH[2]+2*gapL;const free=(Y1-sgH)-lt-need;const g2=gapL+Math.max(0,Math.min(24,free/2));
-    const lc=[lt+laneH[0]/2,lt+laneH[0]+g2+laneH[1]/2,lt+laneH[0]+g2+laneH[1]+g2+laneH[2]/2],top=lt,bot=lc[2]+laneH[2]/2;
-    return {X0,X1,Y0,Y1,ar,lw,iconW,xs,dx0,dx1,fx,rows,names,lt,lc,laneH,top,bot,sw,
-      fits:span>=380&&bot+sgH<=Y1+.5&&fx[3]+SHD.thick[3]+40<=dx0&&fx[1]-xs>=60}}
+    /* each label in the first row where it stands 24 px clear of the label before it in that row (left to right) */
+    const ends=[];names.forEach(o=>{const x0=o.cx-o.w/2;let r=0;while(ends[r]!=null&&ends[r]+24>x0)r++;o.row=r;ends[r]=o.cx+o.w/2});
+    const rows=ends.length,lt=Y0+rows*44-8+12,sgH=8+36;
+    /* the lanes: tracks 28 px apart where the room allows (down to 24 px); each lane as tall as its five tracks (the alpha particle's ring
+       reaches a little above and below its lane, at the left, where no label or shield stands); the gaps share what is left (8 to 24 px);
+       "some get through" in the row under the gamma lane */
+    let pitch=28,laneH,gl;
+    for(;pitch>=24;pitch--){laneH=[4*pitch+20,4*pitch+20,4*pitch+20];gl=((Y1-sgH)-lt-laneH[0]-laneH[1]-laneH[2])/2;if(gl>=8&&gl+laneH[1]/2+laneH[0]/2>=ar+SHD.r+12)break}
+    gl=clamp(gl,0,24);
+    const lc=[lt+laneH[0]/2,lt+laneH[0]+gl+laneH[1]/2,lt+laneH[0]+gl+laneH[1]+gl+laneH[2]/2],top=lt,bot=lc[2]+laneH[2]/2;
+    return {X0,X1,Y0,Y1,ar,lw,iconW,xs,dx0,dx1,fx,rows,names,lt,lc,laneH,top,bot,sw,pitch,gl,
+      fits:span>=340&&gl>=8&&bot+sgH<=Y1+.5&&fx[3]+SHD.thick[3]+40<=dx0&&fx[1]-xs>=60&&dx1-sw>=fx[2]+SHD.thick[2]}}
   /* the shields that stand at a stage (1..n), and the one that drops on this stage's move */
   const nOf=s=>SHD_ST.indexOf(s);
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),lb=[],n=nOf(s);
     const mv=moving(I)&&I.from!==s&&nOf(I.from)===n-1,T=mv?I.k*(SHD.drop+SHD.end):SHD.drop+SHD.end,dropE=mv?E7(clamp(T/SHD.drop,0,1)):1,endE=mv?E5(clamp((T-SHD.drop)/SHD.end,0,1)):1;
     /* the detector column */
-    g.rrect(L.dx0,L.top,L.dx1-L.dx0,L.bot-L.top,8,g.c('card2'),ink,4);st.add(L.dx1-L.dx0);
+    slab(g,L.dx0,L.top,L.dx1-L.dx0,L.bot-L.top,8,g.c('card2'),ink,4);st.add(L.dx1-L.dx0);
     /* the shields, drawn under the tracks (a passing track crosses its shield; a gamma track stops inside the lead) */
     const sh=[];for(let i=1;i<=n;i++){const h=(L.bot-L.top)*(i===n?dropE:1),x=L.fx[i],w=SHD.thick[i];
-      if(h>.5){g.rrect(x,L.top,w,h,i===1?2:4,i===1?g.c('card'):g.c('card2'),ink,i===1?2:3);if(i===3)hatch(g,box4(x,L.top,x+w,L.top+h),20);if(i===3)st.add(w)}
+      if(h>.5){slab(g,x,L.top,w,h,i===1?2:4,i===1?g.c('card'):g.c('card2'),ink,i===1?2:3);if(i===3)hatch(g,box4(x,L.top,x+w,L.top+h),20);if(i===3)st.add(w)}
       sh.push({name:SHD_NAME[i],x:r2(x),w,h:r2(h),order:i})}
     /* the labels of the shields (two rows where they crowd), the detector's */
     const nm=L.names.filter(o=>o.i<=n||o.i===4);let row=0;
-    nm.forEach((o,j)=>{const y=L.Y0+18+(L.rows===2?(o.i===4?0:(o.i-1)%2)*44:0);const t=o.i===4?'detector':SHD_NAME[o.i];
+    nm.forEach((o,j)=>{const y=L.Y0+18+o.row*44;const t=o.i===4?'detector':SHD_NAME[o.i];
       if(o.i<=3&&o.i===n&&dropE<.999)return;lb.push(lab(g,t,o.i===4?L.X1:o.cx,y,{align:o.i===4?'right':'center',color:ink}))});
     /* the lanes */
     const lanes=[];
     LANE.forEach((k,li)=>{const cy=L.lc[li];lb.push(lab(g,k,L.X0,cy,{align:'left',color:ink}));const ix=L.X0+L.lw+18+L.ar;
       if(li===0)alphaP(g,ix,cy,SHD.r,st);else if(li===1)nucleon(g,ix,cy,SHD.r,'e',st);else{wave(g,ix-L.ar,cy,ix+L.ar,cy,30,56,6,g.c('gam'),40,'packet');st.add(60)}
       const tracks=[];
-      for(let t=0;t<5;t++){const y=cy+(t-2)*SHD.pitch,stop=SH.stopAt(k,t,n),prev=SH.stopAt(k,t,n-1);
+      for(let t=0;t<5;t++){const y=cy+(t-2)*L.pitch,stop=SH.stopAt(k,t,n),prev=SH.stopAt(k,t,n-1);
         const faceAt=j=>j===0?L.dx0:L.fx[j],endAt=j=>{if(j===0)return L.dx0-(k==='gamma'?2:(k==='alpha'?4:2));if(k==='gamma')return L.fx[j]+SHD.thick[j]*SHD.depth[[0,2,4].indexOf(t)];return L.fx[j]-(k==='alpha'?4:2)};
         let x1=endAt(stop);if(mv&&stop!==prev)x1=lerp(endAt(prev),endAt(stop),endE);
         const col=k==='alpha'?g.c('alpha'):k==='beta'?g.c('beta'):g.c('gam');
@@ -536,13 +546,14 @@ D.sim('shields',function(host){
         tracks.push({t,y:r2(y),end:r2(x1),stop:stop?SHD_NAME[stop]:'detector',face:r2(faceAt(stop)),reach:r2(x1+(k==='alpha'?4:k==='beta'?2:0))})}
       lanes.push({k,tracks,reach:tracks.filter(q=>q.stop==='detector').length})});
     let sg=null;if(s==='lead'&&endE>=.999){const y=L.lc[2]+L.laneH[2]/2+8+18,x=L.dx1;sg=lab(g,'some get through',x,y,{align:'right',color:g.c('gam')});lb.push(sg)}
-    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:shdCap,k:I.k,shields:sh,lanes,rows:L.rows,
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:shdCap,k:I.k,shields:sh,lanes,rows:L.rows,pitch:L.pitch,
       faces:L.fx.slice(1).map(r2),detector:r2(L.dx0),
-      pts:[[0,r2(L.top+(L.bot-L.top)*dropE)]].concat(lanes.flatMap(l=>l.tracks.map(q=>[q.end,q.y]))),labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))};SAID=null}
+      pts:[1,2,3].map(i=>[i,r2(L.top+(L.bot-L.top)*(i<n?1:i===n?dropE:0))]).concat(lanes.flatMap(l=>l.tracks.map(q=>[q.end,q.y]))),labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))};SAID=null}
   function parts(R,s){const g=g0(),L=plan(g,R),n=nOf(s);
-    const U=L.lc.map((cy,i)=>box4(L.X0-4,cy-L.laneH[i]/2-4,L.X1+4,cy+L.laneH[i]/2+(i===2&&s==='lead'?52:4)));
-    const S=[];for(let i=1;i<=n;i++)S.push(box4(L.fx[i]-60,L.Y0-4,L.fx[i]+SHD.thick[i]+60,L.bot+4));
-    return {u:U.concat(S),labs:LANE.map(k=>'the '+k+' lane').concat(SHD_NAME.slice(1,n+1).map(t=>'the '+t+' shield with its label')),all:box4(L.X0,L.Y0,L.X1,Math.min(L.Y1,L.bot+52))}}
+    const U=L.lc.map((cy,i)=>{const h=Math.max(L.laneH[i]/2,i===0?L.ar+2:0);return box4(L.X0-4,cy-h-4,L.X1+4,cy+h+(i===2&&s==='lead'?52:4))});
+    /* the shields with their labels, one unit (in the summary column their labels stand in two rows, too close to crop apart) */
+    const S=[];if(n){const nm=L.names.filter(o=>o.i<=n);S.push(box4(Math.min(L.fx[1],...nm.map(o=>o.cx-o.w/2))-8,L.Y0-4,Math.max(L.fx[n]+SHD.thick[n],...nm.map(o=>o.cx+o.w/2))+8,L.bot+4))}
+    return {u:U.concat(S),labs:LANE.map(k=>'the '+k+' lane').concat(n?['the shields with their labels']:[]),all:box4(L.X0,L.Y0,L.X1,Math.min(L.Y1,L.bot+52))}}
   return D.canvasSim(host,{stages:SHD_ST,params,draw,dur:{none:1,paper:SHD.drop+SHD.end,aluminum:SHD.drop+SHD.end,lead:SHD.drop+SHD.end},
     bounds:(p,I)=>bnd(parts(room(host,I),I.stage).all,0),
     units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>ub(b,P.labs[i],2)))},
@@ -553,88 +564,95 @@ D.sim('shields',function(host){
 /* ======================================================================================================================================
    body: why location matters (slide 9): the skin, a house on soil with radon, the lining of the lung
    ====================================================================================================================================== */
-/* skin (the whole room): a skin cross-section, the outer layer (a band of flattened dead cells) over living cells (rounded cells, --card2,
-   3 px --ink), "outer layer of skin", "living cells"; an alpha source outside (a --card2 block, "alpha source") with four 8 px --alpha
-   tracks ending inside the outer layer at staggered depths; "the outer layer stops alpha". house (the skin steps to the left third): a
-   house's lower floor on soil, a crack in the floor slab, the soil and rock under it ("rocks and soil with uranium"); four radon atoms
-   (60 px --card2 discs, 3 px --ink, "Rn" 36 px) rising through the crack with --muted wavy arrows; "radon-222 gas seeps up". lung (the
-   skin stays in the left third): the lining of an airway (a row of living cells, "cells that line the lung"), a radon atom in the air
-   beside it, and two 8 px --alpha tracks from it into the cells; "alpha particles hit living cells". Caption: "A sketch, not to scale." */
+/* skin (the whole room): a skin cross-section, the outer layer (a band of flattened dead cells, drawn as short lines) over two rows of
+   living cells (rounded cells, --card2, 3 px --ink), "outer layer of skin" and "living cells" right of them; an alpha source outside (a
+   --card2 block, "alpha source") with four 8 px --alpha tracks ending inside the outer layer at staggered depths; "the outer layer stops
+   alpha" beside the tracks. house (the skin steps into the left column, 38% of the room, with its key labels: "alpha source", "the outer
+   layer" / "stops alpha", "living cells"): a house's lower floor (roof, walls, a floor slab with a crack) on soil, "rocks and soil with
+   uranium" under it; four radon atoms (60 px --card2 discs, 3 px --ink, "Rn" 36 px), one in the soil, one in the crack, two in the room,
+   with --muted wavy arrows up between them; "radon-222 gas" / "seeps up". lung (the skin stays): an airway, its lining cells above and
+   below the air ("cells that line the lung"), a radon atom in the air, two 8 px --alpha tracks from it ending inside lining cells; "alpha
+   particles hit" / "living cells". Caption: "A sketch, not to scale." */
 const BOD_ST=['skin','house','lung'];
 const bodCap='A sketch, not to scale.';
-const BOD={outer:96,cell:[96,78],src:[150,64],rn:30};
+const BOD={outer:96,cell:[96,78],src:[150,64],rn:30,depth:[.3,.55,.42,.7]};
 D.sim('body',function(host){
   const st=stats(),params={};BOD_ST.forEach((s,i)=>params[s]={s:i});let last={};captions(host,[bodCap]);
-  /* the skin scene in a box: wide (the whole room: labels in a column at the right) or narrow (a third: labels on two lines above and below) */
-  function skinPlan(g,b){const W=b.x1-b.x0,wide=W>=900;
-    if(wide){const lc=b.x0+W*.62,sx0=b.x0,sx1=lc-40,y1=b.y1,liv=2*BOD.cell[1]+8,oy1=y1-liv-6,oy0=oy1-BOD.outer,srcY=b.y0+8;
-      return {wide,sx0,sx1,oy0,oy1,ly0:oy1+6,ly1:y1,src:box4((sx0+sx1)/2-BOD.src[0]/2-140,srcY,(sx0+sx1)/2+BOD.src[0]/2-140,srcY+BOD.src[1]),lx:lc,
-        labs:[['outer layer of skin',lc,(oy0+oy1)/2,'left'],['living cells',lc,oy1+6+liv/2,'left'],['the outer layer stops alpha',lc,srcY+BOD.src[1]/2,'left'],['alpha source',(sx0+sx1)/2-140+BOD.src[0]/2+20,srcY+BOD.src[1]/2,'left']]}}
-    const sx0=b.x0,sx1=b.x1,y0=b.y0,top2=[y0+18,y0+62],srcY=y0+88+8,oy0=srcY+BOD.src[1]+60,oy1=oy0+BOD.outer,liv=2*BOD.cell[1]+8,ly1=oy1+6+liv,cx=(sx0+sx1)/2;
-    return {wide,sx0,sx1,oy0,oy1,ly0:oy1+6,ly1,src:box4(sx0+8,srcY,sx0+8+BOD.src[0],srcY+BOD.src[1]),lx:sx0,
-      labs:[['the outer layer',cx,top2[0],'center'],['stops alpha',cx,top2[1],'center'],['alpha source',sx0+8+BOD.src[0]+16,srcY+BOD.src[1]/2,'left'],
-        ['outer layer of skin',cx,ly1+8+18,'center'],['living cells',cx,ly1+52+18,'center']]}}
-  function skin(g,P,o){const ink=g.c('ink'),lb=[],T=[];
-    /* the outer layer: a band, with the flattened cells as short lines; the living cells under it */
+  /* the skin scene in a box: wide (the whole room: the layers' labels in a column at the right) or narrow (the left column) */
+  function skinPlan(g,b){const W=b.x1-b.x0,wide=W>=900,sp=BOD.src;
+    if(wide){const sx0=b.x0,sx1=b.x0+W*.6,lc=sx1+40,liv=2*BOD.cell[1]+8,oy1=b.y1-liv-6,oy0=oy1-BOD.outer,srcY=b.y0+8,scx=sx0+W*.18;
+      const src=box4(scx-sp[0]/2,srcY,scx+sp[0]/2,srcY+sp[1]),spread=64,tx=scx+1.5*spread+60;
+      return {wide,sx0,sx1,oy0,oy1,ly0:oy1+6,rows:2,ly1:b.y1,src,spread,
+        labs:[['alpha source',src.x1+20,(src.y0+src.y1)/2,'left'],['the outer layer stops alpha',tx,(src.y1+oy0)/2+6,'left'],['outer layer of skin',lc,(oy0+oy1)/2,'left'],['living cells',lc,oy1+6+liv/2,'left']]}}
+    const sx0=b.x0,sx1=b.x1,srcY=b.y0+8,src=box4(sx0+8,srcY,sx0+8+sp[0],srcY+sp[1]),oy0=src.y1+96,oy1=oy0+90,liv=BOD.cell[1],ly1=oy1+6+liv,scx=(src.x0+src.x1)/2,spread=34,tx=scx+1.5*spread+44;
+    return {wide,sx0,sx1,oy0,oy1,ly0:oy1+6,rows:1,ly1,src,spread,
+      labs:[['alpha source',src.x1+16,(src.y0+src.y1)/2,'left'],['the outer layer',tx,(src.y1+oy0)/2-22,'left'],['stops alpha',tx,(src.y1+oy0)/2+22,'left'],['living cells',(sx0+sx1)/2,ly1+8+18,'center']]}}
+  function skin(g,P){const ink=g.c('ink'),lb=[],T=[];
+    /* the outer layer: a band, its flattened cells as short lines; the living cells under it */
     g.rrect(P.sx0,P.oy0,P.sx1-P.sx0,P.oy1-P.oy0,10,D.mix(g.c('card2'),g.c('muted'),.12),ink,3);st.add(P.oy1-P.oy0);
     for(let r=1;r<4;r++){const y=P.oy0+r*(P.oy1-P.oy0)/4;for(let x=P.sx0+18+(r%2)*40;x+70<P.sx1-10;x+=96)g.line(x,y,x+64,y,g.c('muted'),3)}
     const cw=BOD.cell[0],chh=BOD.cell[1],n=Math.max(1,Math.floor((P.sx1-P.sx0+6)/(cw+6))),w=(P.sx1-P.sx0-(n-1)*6)/n;
-    for(let r=0;r<2;r++)for(let i=0;i<n;i++){g.rrect(P.sx0+i*(w+6),P.ly0+r*(chh+8),w,chh,22,g.c('card2'),ink,3)}st.add(Math.min(w,chh));
-    /* the source and its four tracks, ending inside the outer layer at staggered depths */
+    for(let r=0;r<P.rows;r++)for(let i=0;i<n;i++){g.rrect(P.sx0+i*(w+6),P.ly0+r*(chh+8),w,chh,22,g.c('card2'),ink,3)}st.add(Math.min(w,chh));
+    /* the source and its four tracks, from its lower face, ending inside the outer layer at staggered depths */
     g.rrect(P.src.x0,P.src.y0,P.src.x1-P.src.x0,P.src.y1-P.src.y0,8,g.c('card2'),ink,3);st.add(P.src.y1-P.src.y0);
-    const D4=[.3,.55,.4,.7],n4=4,sx=(P.src.x0+P.src.x1)/2;
-    for(let i=0;i<n4;i++){const x1=sx+(i-1.5)*Math.min(70,(P.sx1-P.sx0)/6),y1=P.oy0+(P.oy1-P.oy0)*D4[i];const x0=sx+(i-1.5)*24,y0=P.src.y1+10;
+    const sx=(P.src.x0+P.src.x1)/2;
+    for(let i=0;i<4;i++){const x0=sx+(i-1.5)*24,y0=P.src.y1+10,x1=sx+(i-1.5)*P.spread,y1=P.oy0+(P.oy1-P.oy0)*BOD.depth[i];
       const L=Math.hypot(x1-x0,y1-y0),ex=x1-(x1-x0)/L*4,ey=y1-(y1-y0)/L*4;g.line(x0,y0,ex,ey,g.c('alpha'),8);T.push({end:[r2(x1),r2(y1)],inOuter:y1>P.oy0+2&&y1<P.oy1-2})}
     P.labs.forEach(([t,x,y,al])=>lb.push(lab(g,t,x,y,{align:al,color:ink})));
     return {lb,T,outer:[P.sx0,P.oy0,P.sx1,P.oy1].map(r2)}}
-  function houseScene(g,b){const ink=g.c('ink'),mut=g.c('muted'),lb=[],W=b.x1-b.x0,soil=box4(b.x0,b.y1-150,b.x1,b.y1),slab=box4(b.x0+40,soil.y0-40,b.x1-40,soil.y0);
-    const crack=b.x0+W*.62,cw=34;
-    g.rrect(soil.x0,soil.y0,soil.x1-soil.x0,soil.y1-soil.y0,10,D.mix(g.c('card2'),g.c('muted'),.15),ink,3);st.add(soil.y1-soil.y0);
-    for(let i=0;i<26;i++){const x=soil.x0+30+((i*97)%(W-60)),y=soil.y0+30+((i*53)%90);g.circle(x,y,5,mut,null)}
+  /* a radon atom: a 60 px --card2 disc, 3 px --ink, "Rn" */
+  function radon(g,x,y){g.circle(x,y,BOD.rn,g.c('card2'),g.c('ink'),3);lab(g,'Rn',x,y+1,{color:g.c('ink')});st.add(2*BOD.rn)}
+  function upArrow(g,x0,y0,x1,y1){const mut=g.c('muted');wave(g,x0,y0,x1,y1,6,22,4,mut,0,1);const a=Math.atan2(y1-y0,x1-x0),c=g.ctx;
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-Math.cos(a)*22+Math.sin(a)*11,y1-Math.sin(a)*22-Math.cos(a)*11);c.lineTo(x1-Math.cos(a)*22-Math.sin(a)*11,y1-Math.sin(a)*22+Math.cos(a)*11);c.closePath();c.fillStyle=mut;c.fill()}
+  function houseScene(g,b){const ink=g.c('ink'),lb=[],W=b.x1-b.x0,R=BOD.rn;
+    const soil=box4(b.x0,b.y1-44-120,b.x1,b.y1-44),slab=box4(b.x0+30,soil.y0-40,b.x1-30,soil.y0),roof=box4(b.x0+30,b.y0+4,b.x1-30,b.y0+30),wt=26;
+    const crack=b.x0+W*.42,cw=2*R+16;
+    g.rrect(soil.x0,soil.y0,soil.x1-soil.x0,soil.y1-soil.y0,10,D.mix(g.c('card2'),g.c('muted'),.15),ink,3);hatch(g,soil,26);st.add(soil.y1-soil.y0);
     g.rrect(slab.x0,slab.y0,crack-cw/2-slab.x0,slab.y1-slab.y0,4,g.c('card2'),ink,3);g.rrect(crack+cw/2,slab.y0,slab.x1-crack-cw/2,slab.y1-slab.y0,4,g.c('card2'),ink,3);
-    /* the walls and the roof line of the lower floor */
-    const wt=26,wy0=b.y0+60;g.rrect(slab.x0,wy0,wt,slab.y0-wy0,4,g.c('card2'),ink,3);g.rrect(slab.x1-wt,wy0,wt,slab.y0-wy0,4,g.c('card2'),ink,3);g.rrect(slab.x0,wy0-26,slab.x1-slab.x0,26,4,g.c('card2'),ink,3);st.add(60);
-    lb.push(lab(g,'rocks and soil with uranium',soil.x0+24,soil.y1-30,{align:'left',color:ink}));
-    /* the radon atoms: one in the soil under the crack, one in it, two in the room; wavy arrows up between them */
-    const R=BOD.rn,Ys=[soil.y0+52,slab.y0+(slab.y1-slab.y0)/2-6,slab.y0-90,slab.y0-196],Xs=[crack-10,crack,crack+60,crack+10];const atoms=[];
-    for(let i=0;i<4;i++){if(i>0){const x0=Xs[i-1],y0=Ys[i-1]-R-6,x1=Xs[i],y1=Ys[i]+R+6;wave(g,x0,y0,x1,y1,6,22,4,mut,0,1);const a=Math.atan2(y1-y0,x1-x0);
-        const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-Math.cos(a)*22+Math.sin(a)*11,y1-Math.sin(a)*22-Math.cos(a)*11);c.lineTo(x1-Math.cos(a)*22-Math.sin(a)*11,y1-Math.sin(a)*22+Math.cos(a)*11);c.closePath();c.fillStyle=mut;c.fill()}}
-    for(let i=0;i<4;i++){g.circle(Xs[i],Ys[i],R,g.c('card2'),ink,3);lab(g,'Rn',Xs[i],Ys[i]+1,{color:ink});atoms.push([r2(Xs[i]),r2(Ys[i])])}st.add(2*R);
-    lb.push(lab(g,'radon-222 gas',crack+R+90,Ys[3]-22,{align:'left',color:ink}),lab(g,'seeps up',crack+R+90,Ys[3]+22,{align:'left',color:ink}));
-    return {lb,atoms,crack:r2(crack),soil:[soil.x0,soil.y0,soil.x1,soil.y1].map(r2)}}
-  function lungScene(g,b){const ink=g.c('ink'),lb=[],W=b.x1-b.x0,cw=BOD.cell[0]+10,chh=BOD.cell[1]+10,n=Math.floor((W+8)/(cw+8)),w=(W-(n-1)*8)/n,cy0=b.y1-44-14-chh;
-    for(let i=0;i<n;i++)g.rrect(b.x0+i*(w+8),cy0,w,chh,24,g.c('card2'),ink,3);st.add(Math.min(w,chh));
+    g.rrect(roof.x0,roof.y0,roof.x1-roof.x0,roof.y1-roof.y0,4,g.c('card2'),ink,3);
+    g.rrect(slab.x0,roof.y1,wt,slab.y0-roof.y1,4,g.c('card2'),ink,3);g.rrect(slab.x1-wt,roof.y1,wt,slab.y0-roof.y1,4,g.c('card2'),ink,3);st.add(slab.y0-roof.y1);
+    lb.push(lab(g,'rocks and soil with uranium',(b.x0+b.x1)/2,b.y1-18,{color:ink}));
+    /* the atoms: in the soil under the crack, in the crack, two in the room; wavy arrows up between them */
+    const Ys=[soil.y0+R+20,(slab.y0+slab.y1)/2,slab.y0-R-70,roof.y1+R+30],Xs=[crack-14,crack,crack+56,crack+8],atoms=[];
+    for(let i=1;i<4;i++){const a=Math.atan2(Ys[i]-Ys[i-1],Xs[i]-Xs[i-1]),x0=Xs[i-1]+Math.cos(a)*(R+6),y0=Ys[i-1]+Math.sin(a)*(R+6),x1=Xs[i]-Math.cos(a)*(R+6),y1=Ys[i]-Math.sin(a)*(R+6);upArrow(g,x0,y0,x1,y1)}
+    for(let i=0;i<4;i++){radon(g,Xs[i],Ys[i]);atoms.push([r2(Xs[i]),r2(Ys[i])])}
+    const lx=crack+120,ly=(Ys[2]+Ys[3])/2;lb.push(lab(g,'radon-222 gas',lx,ly-22,{align:'left',color:ink}),lab(g,'seeps up',lx,ly+22,{align:'left',color:ink}));
+    return {lb,atoms,crack:r2(crack),inside:atoms.slice(2).every(([x,y])=>y-R>roof.y1&&y+R<slab.y0&&x-R>slab.x0+wt&&x+R<slab.x1-wt),soil:[soil.x0,soil.y0,soil.x1,soil.y1].map(r2)}}
+  function lungScene(g,b){const ink=g.c('ink'),lb=[],W=b.x1-b.x0,R=BOD.rn,cw=BOD.cell[0]+10,chh=88,n=Math.floor((W+8)/(cw+8)),w=(W-(n-1)*8)/n;
+    const top=b.y0+4,bot=b.y1-44-8-chh,rows=[top,bot],cells=[];
+    rows.forEach(y=>{for(let i=0;i<n;i++){g.rrect(b.x0+i*(w+8),y,w,chh,24,g.c('card2'),ink,3);cells.push(box4(b.x0+i*(w+8),y,b.x0+i*(w+8)+w,y+chh))}});st.add(Math.min(w,chh));
     lb.push(lab(g,'cells that line the lung',(b.x0+b.x1)/2,b.y1-18,{color:ink}));
-    const ax=b.x0+W*.36,ay=cy0-150,R=BOD.rn;g.circle(ax,ay,R,g.c('card2'),ink,3);lab(g,'Rn',ax,ay+1,{color:ink});st.add(2*R);
-    const T=[];[[-.6,.55],[.9,.62]].forEach(([dx,f])=>{const tx=ax+dx*130,ty=cy0+chh*f,L=Math.hypot(tx-ax,ty-ay),sx=ax+(tx-ax)/L*(R+10),sy=ay+(ty-ay)/L*(R+10);
-      g.line(sx,sy,tx-(tx-ax)/L*4,ty-(ty-ay)/L*4,g.c('alpha'),8);const ci=Math.floor((tx-b.x0)/(w+8));T.push({end:[r2(tx),r2(ty)],cell:ci,inCell:ty>cy0+4&&ty<cy0+chh-4&&tx>b.x0+ci*(w+8)+4&&tx<b.x0+ci*(w+8)+w-4})});
-    lb.push(lab(g,'alpha particles hit',ax+R+60,ay-22,{align:'left',color:ink}),lab(g,'living cells',ax+R+60,ay+22,{align:'left',color:ink}));
-    return {lb,T,atom:[r2(ax),r2(ay)],cells:[r2(b.x0),r2(cy0),r2(b.x1),r2(cy0+chh)]}}
-  function plan(g,R){const X0=R.x0+12,X1=R.x1-12,Y0=R.y0+12,Y1=R.y1-12,third=(X1-X0-40)/3;
-    return {X0,X1,Y0,Y1,full:box4(X0,Y0,X1,Y1),left:box4(X0,Y0,X0+third,Y1),right:box4(X0+third+40,Y0,X1,Y1),divider:X0+third+20}}
+    const ax=b.x0+W*.34,ay=(top+chh+bot)/2;radon(g,ax,ay);
+    const T=[];[[-118,top+chh*.5],[118,bot+chh*.5]].forEach(([deg,ty])=>{const a=deg*Math.PI/180,t=(ty-ay)/Math.sin(a),tx=ax+Math.cos(a)*t,sx=ax+Math.cos(a)*(R+10),sy=ay+Math.sin(a)*(R+10);
+      g.line(sx,sy,tx-Math.cos(a)*4,ty-Math.sin(a)*4,g.c('alpha'),8);const c=cells.find(q=>tx>q.x0+4&&tx<q.x1-4&&ty>q.y0+4&&ty<q.y1-4);T.push({end:[r2(tx),r2(ty)],inCell:!!c})});
+    const lx=ax+R+50;lb.push(lab(g,'alpha particles hit',lx,ay-22,{align:'left',color:ink}),lab(g,'living cells',lx,ay+22,{align:'left',color:ink}));
+    return {lb,T,atom:[r2(ax),r2(ay)],cells:[r2(b.x0),r2(top),r2(b.x1),r2(bot+chh)]}}
+  function plan(g,R){const X0=R.x0+12,X1=R.x1-12,Y0=R.y0+12,Y1=R.y1-12,lw=(X1-X0-40)*.38;
+    return {X0,X1,Y0,Y1,full:box4(X0,Y0,X1,Y1),left:box4(X0,Y0,X0+lw,Y1),right:box4(X0+lw+40,Y0,X1,Y1),divider:X0+lw+20}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),lb=[];
     const P=skinPlan(g,s==='skin'?L.full:L.left),S=skin(g,P);lb.push(...S.lb);let H=null,U=null;
-    if(s!=='skin'){g.line(L.divider,L.Y0+10,L.divider,L.Y1-10,g.c('line'),3)}
+    if(s!=='skin')g.line(L.divider,L.Y0+10,L.divider,L.Y1-10,g.c('line'),3);
     if(s==='house'){H=houseScene(g,L.right);lb.push(...H.lb)}
     if(s==='lung'){U=lungScene(g,L.right);lb.push(...U.lb)}
-    const fitsIn=(b,box)=>lb.every(l=>!(l.x0>=box.x0-2&&l.x1<=box.x1+2)||l.y0>=box.y0-1&&l.y1<=box.y1+1);
-    last={stage:s,fits:lb.every(b=>b.x0>=L.X0-.5&&b.x1<=L.X1+.5&&b.y0>=L.Y0-.5&&b.y1<=L.Y1+.5)&&(P.ly1<=L.Y1+.5),room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:bodCap,k:I.k,
-      skin:{wide:P.wide,outer:S.outer,tracks:S.T},house:H?{atoms:H.atoms,crack:H.crack}:null,lung:U?{tracks:U.T,atom:U.atom,cells:U.cells}:null,
+    const col=s==='skin'?L.full:L.left,inCol=lb.slice(0,S.lb.length).every(b=>b.x0>=col.x0-.5&&b.x1<=col.x1+.5);
+    last={stage:s,fits:inCol&&lb.every(b=>b.x0>=L.X0-.5&&b.x1<=L.X1+.5&&b.y0>=L.Y0-.5&&b.y1<=L.Y1+.5)&&P.ly1<=L.Y1+.5&&(!H||H.inside),room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:bodCap,k:I.k,
+      skin:{wide:P.wide,outer:S.outer,tracks:S.T},house:H?{atoms:H.atoms,crack:H.crack,inside:H.inside}:null,lung:U?{tracks:U.T,atom:U.atom,cells:U.cells}:null,
       pts:[[r2(P.sx0),r2(P.oy0)]],labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))};SAID=null}
   function parts(R,s){const g=g0(),L=plan(g,R);if(s==='skin')return {u:[L.full],labs:['the skin with its labels'],all:L.full};
     return {u:[L.left,L.right],labs:['the skin with its labels',s==='house'?'the house with its labels':'the lung with its labels'],all:L.full}}
   return D.canvasSim(host,{stages:BOD_ST,params,draw,dur:1,
     bounds:(p,I)=>bnd(parts(room(host,I),I.stage).all,0),
     units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>ub(b,P.labs[i],2)))},
-    meta:(p,s)=>({stage:s,live:false,labels:{skin:['outer layer of skin','living cells','the outer layer stops alpha','alpha source'],house:['rocks and soil with uranium','radon-222 gas seeps up'],
-      lung:['cells that line the lung','alpha particles hit living cells']},radonAtoms:s==='house'?4:s==='lung'?1:0,skinTracks:4,lungTracks:s==='lung'?2:0,dur:null,caption:bodCap,cur:last.stage===s?last:null})})});
+    meta:(p,s)=>({stage:s,live:false,labels:{skin:s==='skin'?['alpha source','the outer layer stops alpha','outer layer of skin','living cells']:['alpha source','the outer layer','stops alpha','living cells'],
+      house:s==='house'?['rocks and soil with uranium','radon-222 gas','seeps up']:[],lung:s==='lung'?['cells that line the lung','alpha particles hit','living cells']:[]},
+      radonAtoms:s==='house'?4:s==='lung'?1:0,skinTracks:4,lungTracks:s==='lung'?2:0,dur:null,caption:bodCap,cur:last.stage===s?last:null})})});
 
 /* ======================================================================================================================================
    decay: one nucleus changing (slides 10, 14 and 16), 11.1's change (nuclear half) copied and adapted
    ====================================================================================================================================== */
 /* A sketch nucleus of 72 px discs, the chips "name", "Z protons" (--prot), "N neutrons" (--neut) at its left (11.1's). alpha: uranium-238,
    8 protons and 13 neutrons (21 discs); alpha/after (from rest over 1.2 s): two protons and two neutrons on the right edge draw together
-   inside a 4 px --alpha ring (0 to 0.4 s) and leave along an 8 px --alpha track to the right (0.4 to 1.2 s), "alpha particle (⁴₂He)"; the
+   inside a 4 px --alpha ring (0 to 0.55 s) and leave along an 8 px --alpha track to the right (0.55 to 1.2 s), "alpha particle (⁴₂He)"; the
    nucleus closes up (17 discs: 6 p, 11 n); the chips read "thorium-234", "90 protons", "144 neutrons" when it stops. beta: iodine-131,
    8 protons and 11 neutrons, no ring (a ringed neutron would point at slide 14's answer); beta/after: one neutron is ringed (4 px --ink) at
    the press, its fill eases to --prot and its "+" appears over 0.7 s, then over 1.2 s an electron (60 px, --beta, "−") leaves along a 4 px
@@ -656,21 +674,29 @@ D.sim('decay',function(host){
     return {X0,X1,Y0,Y1,cw,nw,nh,nx,ny,ex,ey,ar,lwA,lwB,fits:nx-nw/2>=X0+cw+24&&ny-nh/2>=Y0&&ny+nh/2<=Y1&&ex+ar<=X1}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),lb=[],o=decOf(s),after=/after$/.test(s);
     const mv=after&&moving(I)&&I.from===s.replace('after','before'),[n,np]=DEC.drawn[o.k],S=sketch(L.nx,L.ny,n,np,DEC.r);let done=!after;const extra={};
-    if(o.k==='a'){/* the leaving four: the two protons and two neutrons farthest right */
-      const ix=S.discs.map((d,i)=>[d,i]),P2=ix.filter(([d])=>d[2]==='p').sort((a,b)=>b[0][0]-a[0][0]).slice(0,2),N2=ix.filter(([d])=>d[2]==='n').sort((a,b)=>b[0][0]-a[0][0]).slice(0,2);
-      const out=new Set([...P2,...N2].map(q=>q[1]));const stay=S.discs.filter((d,i)=>!out.has(i));
-      const T=after?(mv?I.k*DEC.dur.a:DEC.dur.a):0,ph1=E5(clamp(T/400,0,1)),ph2=E5(clamp((T-400)/800,0,1));
-      /* the remaining 17 close up: each to its place in a 17-disc cluster (greedy nearest, protons spread as the page's rule) */
-      const C=sketch(L.nx-20,L.ny,17,6,DEC.r),slots=C.discs.map(d=>({x:d[0],y:d[1],k:d[2],used:false}));
-      const pairs=stay.map(d=>{let best=null,bd=1e9;slots.forEach(q=>{if(q.used||q.k!==d[2])return;const dd=Math.hypot(q.x-d[0],q.y-d[1]);if(dd<bd){bd=dd;best=q}});best.used=true;return [d,best]});
-      pairs.forEach(([d,q])=>nucleon(g,lerp(d[0],q.x,ph2),lerp(d[1],q.y,ph2),DEC.r,d[2],st));
-      /* the four: from their places into a 2 × 2 cluster beside the nucleus (ph1), then along the track to (ex, ey) (ph2) */
-      const c0={x:L.nx+L.nw/2+L.ar*.2,y:L.ny},cx=lerp(c0.x,L.ex,ph2),cy=lerp(c0.y,L.ey,ph2),d=DEC.r+2,tg=[[-d,-d],[d,d],[d,-d],[-d,d]];
-      if(after&&ph2>.02){const x0=L.nx+L.nw/2-20;g.line(x0,L.ny,Math.max(x0,cx-L.ar-6),L.ny,g.c('alpha'),8)}
-      [...P2,...N2].forEach(([dd],j)=>{const x=lerp(dd[0],c0.x+tg[j][0],ph1)+(cx-c0.x),y=lerp(dd[1],c0.y+tg[j][1],ph1)+(cy-c0.y);nucleon(g,x,y,DEC.r,dd[2],st)});
-      if(after&&ph1>.01){fade(g,ph1,()=>g.circle(cx,cy,L.ar,null,g.c('alpha'),4));st.add(2*L.ar)}
+    if(o.k==='a'){/* the 21 places (cluster order): the four on the right edge (the ends of rows 1 to 4) are the ones that leave, a proton
+      and a neutron in each pair down the edge, so they gather with the protons on one diagonal; the other 17 hold 6 protons and 11 neutrons
+      spread by the page's rule. alpha/after: the four move out to the right and gather into a 2 × 2 beside the nucleus (0 to 0.55 s), the
+      ring appears as they meet; then they leave along the track (0.55 to 1.2 s) while the 17 close up together (one shift, no disc passes
+      another) */
+      const sp=2*DEC.r+4,pos=cluster(21,sp).map(([x,y])=>[L.nx+x,L.ny+y]);
+      const edge=pos.map((q,i)=>i).sort((a,b)=>pos[b][0]-pos[a][0]||pos[a][1]-pos[b][1]).slice(0,4).sort((a,b)=>pos[a][1]-pos[b][1]);
+      const rest=pos.map((q,i)=>i).filter(i=>!edge.includes(i)),isP=protonsIn(17,6),kind={};
+      ['p','n','n','p'].forEach((k,j)=>{kind[edge[j]]=k});rest.forEach((i,j)=>{kind[i]=isP[j]?'p':'n'});
+      const T=after?(mv?I.k*DEC.dur.a:DEC.dur.a):0,ph1=E7(clamp(T/550,0,1)),ph2=E5(clamp((T-550)/650,0,1));
+      const shift=after?sp/4*ph2:0;
+      rest.forEach(i=>nucleon(g,pos[i][0]+shift,pos[i][1],DEC.r,kind[i],st));
+      /* the four: out to the right into a 2 × 2 (ph1; the top pair to the top row, the left one of each pair to the left), then along the track */
+      const d=DEC.r+2,c0={x:L.nx+2*sp+DEC.r+40+d,y:edge.reduce((a,i)=>a+pos[i][1],0)/4},cx=lerp(c0.x,L.ex,ph2),cy=lerp(c0.y,L.ey,ph2);
+      const tg=[[-d,-d],[d,-d],[-d,d],[d,d]],slot=j=>{const pr=j<2?[edge[0],edge[1]]:[edge[2],edge[3]],left=pos[pr[0]][0]<=pos[pr[1]][0]?pr[0]:pr[1];return (j<2?0:2)+(edge[j]===left?0:1)};
+      const rmax=Math.max(...rest.map(i=>pos[i][0]))+DEC.r;
+      if(after&&ph2>.02){const x0=rmax+shift+6;g.line(x0,L.ny,Math.max(x0,cx-L.ar-6),L.ny,g.c('alpha'),8)}
+      const four=edge.map((i,j)=>{const q=tg[slot(j)],x=lerp(pos[i][0],c0.x+q[0],ph1)+(cx-c0.x),y=lerp(pos[i][1],c0.y+q[1],ph1)+(cy-c0.y);nucleon(g,x,y,DEC.r,kind[i],st);return [r2(x),r2(y)]});
+      const ra=after?clamp((ph1-.97)/.03,0,1):0;if(ra>.01){fade(g,ra,()=>g.circle(cx,cy,L.ar,null,g.c('alpha'),4));st.add(2*L.ar)}
       done=after&&T>=DEC.dur.a;if(done)lb.push(isoLabel(g,'alpha particle',4,2,'He',L.ex,L.ey-L.ar-14-37,{align:'center'}));
-      extra.drawn={p:after?6:8,n:after?11:13,out:after?{p:2,n:2}:null};extra.pts=pairs.map(([dd,q])=>[r2(lerp(dd[0],q.x,ph2)),r2(lerp(dd[1],q.y,ph2))]).concat([[r2(cx),r2(cy)]]);extra.ring=after&&ph1>.01?'alpha':null}
+      const cnt=(ix,k)=>ix.filter(i=>kind[i]===k).length;
+      extra.drawn=after?{p:cnt(rest,'p'),n:cnt(rest,'n'),out:{p:cnt(edge,'p'),n:cnt(edge,'n')}}:{p:cnt(rest,'p')+cnt(edge,'p'),n:cnt(rest,'n')+cnt(edge,'n')};
+      extra.pts=four.concat([[r2(pos[rest[0]][0]+shift),r2(pos[rest[0]][1])]]);extra.ring=ra>.01?'alpha':null;extra.edge=edge.map(i=>kind[i])}
     else if(o.k==='b'){const ni=S.discs.reduce((b,d,i)=>d[2]==='n'&&(b<0||d[0]-d[1]>S.discs[b][0]-S.discs[b][1])?i:b,-1),nd=S.discs[ni],tot=DEC.dur.b[0]+DEC.dur.b[1];
       const T=after?(mv?I.k*tot:tot):0,ph1=E5(clamp(T/DEC.dur.b[0],0,1)),ph2=E5(clamp((T-DEC.dur.b[0])/DEC.dur.b[1],0,1)),fill=after?D.mix(g.c('neut'),g.c('prot'),ph1):null;
       drawSketch(g,S,st,{each:(i,k)=>i===ni&&after?{fill,mark:'+',markA:ph1,markInk:inkOn(g.c('prot'))}:null});
@@ -679,12 +705,15 @@ D.sim('decay',function(host){
       if(after&&ph2>0){const tail=Math.hypot(x-sx,y-sy);if(tail>DEC.er+HEAD+10)arrow(g,sx,sy,x-Math.cos(a)*(DEC.er+8),y-Math.sin(a)*(DEC.er+8),g.c('beta'),4);fade(g,clamp(ph2*6,0,1),()=>nucleon(g,x,y,DEC.er,'e',st))}
       done=after&&T>=tot;if(done)lb.push(isoLabel(g,'beta particle',0,-1,'e',tx,ty+DEC.er+14+37,{align:'center',color:ink}));
       extra.drawn={p:8+(done?1:0),n:11-(done?1:0)};extra.ring=after?{color:'ink',disc:ni}:null;extra.electron=after&&ph2>0?[r2(x),r2(y)]:null;extra.pts=[[r2(after&&ph2>0?x:sx),r2(after&&ph2>0?y:sy)]];extra.phases=[r2(ph1),r2(ph2)]}
-    else{drawSketch(g,S,st);const T=after?(mv?I.k*DEC.dur.g:DEC.dur.g):0,ph=E5(clamp(T/DEC.dur.g,0,1)),hr=Math.max(L.nw,L.nh)/2+18;
-      const ha=after?1-ph:1;if(ha>.01){fade(g,ha,()=>{const c=g.ctx;c.save();c.setLineDash([16,12]);g.circle(L.nx,L.ny,hr,null,g.c('gam'),4);c.restore();lb.push(lab(g,'extra energy',L.nx,L.ny-hr-14-18,{color:g.c('gam')}))});st.add(2*hr)}
-      const len=3*60+30,x0=lerp(L.nx+L.nw/2+24,L.ex-len/2,ph),x1=x0+len;
+    else{drawSketch(g,S,st);const T=after?(mv?I.k*DEC.dur.g:DEC.dur.g):0,ph=E5(clamp(T/DEC.dur.g,0,1)),ext=Math.max(...S.discs.map(d=>Math.hypot(d[0]-L.nx,d[1]-L.ny)))+DEC.r,hr=ext+16;
+      /* the halo hugs the nucleus (dashed 4 px --gam); "extra energy" beside it, upper right */
+      const ha=after?1-ph:1;if(ha>.01){fade(g,ha,()=>{const c=g.ctx;c.save();c.setLineDash([16,12]);g.circle(L.nx,L.ny,hr,null,g.c('gam'),4);c.restore();
+        const a=-38*Math.PI/180;lb.push(lab(g,'extra energy',L.nx+hr*Math.cos(a)+16,L.ny+hr*Math.sin(a)-18,{align:'left',color:g.c('gam')}))});st.add(2*hr)}
+      extra.haloR=r2(hr);
+      const len=3*60+30,x0=lerp(L.nx+hr+20,L.ex-len/2,ph),x1=x0+len;
       if(after&&ph>.01){fade(g,clamp(ph*5,0,1),()=>wave(g,x0,L.ny,x1,L.ny,32,60,6,g.c('gam'),44,'packet'));st.add(64)}
       done=after&&T>=DEC.dur.g;if(done)lb.push(lab(g,'gamma ray (\u03b3)',(x0+x1)/2,L.ny-32-14-18-24,{color:g.c('gam')}));
-      extra.drawn={p:8,n:11};extra.halo=ha>.01?'gam':null;extra.wave=after&&ph>.01?[r2(x0),r2(x1)]:null;extra.pts=[[r2(after&&ph>.01?x0:L.nx+L.nw/2+24),r2(L.ny)]]}
+      extra.drawn={p:8,n:11};extra.halo=ha>.01?'gam':null;extra.wave=after&&ph>.01?[r2(x0),r2(x1)]:null;extra.pts=[[r2(x0),r2(L.ny)]]}
     /* the chips: the parent's until the move ends, then the daughter's */
     const nn=done?(o.k==='g'?NUC.tc99:o.d):o.p,names=[nn.label,nn.Z+' protons',nn.N+' neutrons'],cy0=L.ny-80;
     const cb=[chip(g,names[0],L.X0,cy0,ink,{align:'left',w:L.cw}),chip(g,names[1],L.X0,cy0+80,g.c('prot'),{align:'left',w:L.cw}),chip(g,names[2],L.X0,cy0+160,g.c('neut'),{align:'left',w:L.cw})];lb.push(...cb);
@@ -721,45 +750,56 @@ const SWIN={close:{z0:88,z1:93,n0:142,n1:147},full:{z0:80,z1:93,n0:122,n1:147},v
 const srsCap='Data: IAEA chart of nuclides (2023). Each square is one nuclide.';
 const modeCol=(g,m)=>m==='S'?g.c('ink'):m==='b'?g.c('beta'):m==='p'?g.c('prot'):m==='a'?g.c('alpha'):null;
 const SKEY=[['a','alpha: 2 left, 2 down'],['b','beta: 1 right, 1 down']];
+const SRS_LABF=['alpha only: on to Z 76, N 130','too many neutrons','lead-206: stable','radon-222','the band','uranium-238:','A 238, Z 92','lead-206:','A 206, Z 82'];
+/* a step's arrow in the close view: a 6 px shaft in the step's colour on a 12 px --ink casing, a 40 px head outlined 2 px --ink, so it
+   reads over a cell of its own colour (11.1's chart arrows) */
+function stepArrow(g,x0,y0,x1,y1,col){const L=Math.hypot(x1-x0,y1-y0),h=40;if(L<1)return;const ux=(x1-x0)/L,uy=(y1-y0)/L,ink=g.c('ink'),c=g.ctx;
+  if(L>h)g.line(x0,y0,x1-ux*h*.8,y1-uy*h*.8,ink,12);
+  const bx=x1-ux*Math.min(h,L),by=y1-uy*Math.min(h,L),hw=Math.min(h,L)/2;c.beginPath();c.moveTo(x1,y1);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.closePath();c.lineWidth=5;c.strokeStyle=ink;c.lineJoin='round';c.stroke();
+  if(L>h)g.line(x0,y0,x1-ux*h*.8,y1-uy*h*.8,col,6);c.beginPath();c.moveTo(x1,y1);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.closePath();c.fillStyle=col;c.fill()}
 D.sim('series',function(host){
   const st=stats(),params={};SRS_ST.forEach((s,i)=>params[s]={s:i});let last={};captions(host,[srsCap]);
   const closeOf=s=>s==='start'||s==='step1'||s==='step2';
   function frame(g,R){const X0=R.x0+12,X1=R.x1-12,Y0=R.y0+12,Y1=R.y1-12,nw=tw(g,'147',36),TB=44,BB=14+36+8,py0=Y0+TB,py1=Y1-BB,H=py1-py0;
     const cC=H/(SWIN.close.n1-SWIN.close.n0+1),cF=H/(SWIN.full.n1-SWIN.full.n0+1),px0=X0+nw+14;
-    return {X0,X1,Y0,Y1,nw,py0,py1,H,cC,cF,px0,colC:px0+6*cC+48,colF:px0+14*cF+48+tw(g,'protons, Z',36)*0,fits:cC>=50&&cF>=12}}
-  /* the view at v (0 close, 1 full): the window's left column and bottom row ease together, the cells fill the plot's height */
-  function view(F,v){const z0=lerp(SWIN.close.z0,SWIN.full.z0,v),n0=lerp(SWIN.close.n0,SWIN.full.n0,v),c=F.H/(SWIN.full.n1-n0+1);
-    return {v,c,z0,n0,z1:SWIN.full.z1,n1:SWIN.full.n1,X:Z=>F.px0+(Z-z0+.5)*c,Y:N=>F.py0+(SWIN.full.n1-N+.5)*c,px1:F.px0+(SWIN.full.z1-z0+1)*c}}
+    /* the label column: its widest label ends at the room's right margin (so the drawing spans the room), never nearer the plot than 48 px */
+    const wC=Math.max(...['uranium-238','alpha: 2 left, 2 down','beta: 1 right, 1 down'].map(t=>tw(g,t,44))),wF=Math.max(...SRS_LABF.map(t=>tw(g,t,36)));
+    return {X0,X1,Y0,Y1,nw,py0,py1,H,cC,cF,px0,colC:Math.max(px0+6*cC+48,X1-wC),colF:Math.max(px0+14*cF+48,X1-wF),fits:cC>=50&&cF>=12}}
+  /* the view at v (0 close, 1 full): every cell's place moves straight from the close view's to the full view's, so the cells shrink
+     evenly (side lerp(cC, cF, v)) about the plot's top-left corner; z0 and n0 are the window's left and bottom edges in cells (a cell is
+     drawn when it lies wholly in the plot) */
+  function view(F,v){const c=lerp(F.cC,F.cF,v),C=SWIN.close,W=SWIN.full,z0=lerp(C.z0*F.cC,W.z0*F.cF,v)/c,n0=W.n1+1-F.H/c;
+    return {v,c,z0,n0,z1:W.z1,n1:W.n1,X:Z=>F.px0+lerp((Z-C.z0+.5)*F.cC,(Z-W.z0+.5)*F.cF,v),Y:N=>F.py0+(W.n1-N+.5)*c,px1:F.px0+lerp((W.z1-C.z0+1)*F.cC,(W.z1-W.z0+1)*F.cF,v)}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,F=frame(g,R),ink=g.c('ink'),mut=g.c('muted'),lb=[],leads=[];
     const mv=moving(I)&&I.from!==s,T=mv?I.k:1;
     /* the view: close through step2, full from path on; the path's move: the view change, then the steps */
     const toFull=!closeOf(s),fromFull=!closeOf(I.from||s);
     let v=toFull?1:0,stepsK=1;
     if(mv&&s==='path'&&I.from==='step2'){const t=T*(SWIN.view+SWIN.steps);v=E5(clamp(t/SWIN.view,0,1));stepsK=clamp((t-SWIN.view)/SWIN.steps,0,1)}
-    const V=view(F,v),inWin=(Z,N)=>Z>=Math.ceil(V.z0-.5+1e-9)&&Z<=V.z1&&N>=Math.ceil(V.n0-.5+1e-9)&&N<=V.n1;
+    const V=view(F,v),inWin=(Z,N)=>Z>=Math.ceil(V.z0-1e-6)&&Z<=V.z1&&N>=Math.ceil(V.n0-1e-6)&&N<=V.n1;
     /* how many steps are drawn: start 0, step1 1, step2 2, path and later 14 (path counts up through its steps) */
-    const P=SER.path,nAll=SER.n;let shown=s==='start'?0:s==='step1'?1:s==='step2'?2:nAll,grow=1;
-    if((s==='step1'&&I.from==='start'||s==='step2'&&I.from==='step1')&&mv){grow=E5(T)}
-    if(s==='path'&&mv&&I.from==='step2'){const q=2+stepsK*(nAll-2);shown=Math.floor(q+1e-9);grow=q-shown;if(shown>=nAll){shown=nAll;grow=1}else grow=E3(grow)}
-    const full=shown,partial=(s==='step1'||s==='step2')&&mv?full-1:(s==='path'&&mv&&full<nAll?full:-1);
-    /* the cells: known neutral, stable --ink; the path's nuclides in their mode's colour once reached */
-    const reached=new Set();for(let i=0;i<=Math.min(full,nAll);i++)if(i<full||i===full&&partial<0)reached.add(i);
-    if(partial>=0)reached.delete(partial+1);
+    /* done: the steps complete; partial: the one that draws now (-1 none), grown by grow; full: the segments drawn (done, plus the partial) */
+    const P=SER.path,nAll=SER.n;let done=s==='start'?0:s==='step1'?1:s==='step2'?2:nAll,partial=-1,grow=1;
+    if((s==='step1'&&I.from==='start'||s==='step2'&&I.from==='step1')&&mv){done--;partial=done;grow=E5(T)}
+    if(s==='path'&&mv&&I.from==='step2'){const q=2+E3(stepsK)*(nAll-2);done=Math.min(nAll,Math.floor(q+1e-9));grow=q-done;if(done<nAll&&grow>1e-6)partial=done}
+    const full=done+(partial>=0?1:0);
+    /* the cells: known neutral, stable --ink; the path's nuclides in their mode's colour once reached (the start, and each completed step's end) */
+    const reached=new Set();for(let i=0;i<=done;i++)reached.add(i);
     const cells=[];const known=CH.cells.filter(c=>inWin(c.Z,c.N));
     known.forEach(c=>{const x=V.X(c.Z),y=V.Y(c.N),q=V.c;if(c.m==='S'){g.rrect(x-q/2,y-q/2,q,q,0,ink,null)}else g.rrect(x-q/2+.5,y-q/2+.5,q-1,q-1,0,g.c('card2'),mut,1);cells.push({x0:x-q/2,y0:y-q/2,x1:x+q/2,y1:y+q/2})});
     const pathCells=[];P.forEach((n,i)=>{if(!reached.has(i)||!inWin(n.Z,n.N))return;const col=n.mode?modeCol(g,n.mode):ink,x=V.X(n.Z),y=V.Y(n.N),q=V.c;g.rrect(x-q/2,y-q/2,q,q,0,col,null);pathCells.push({i,Z:n.Z,N:n.N,mode:n.mode||'S'})});
     /* the axes, their numbers and titles */
     g.line(F.px0,F.py1,V.px1,F.py1,ink,4);g.line(F.px0,F.py1,F.px0,F.py0,ink,4);
     const zs=v<.5?1:4,ns=v<.5?1:5;
-    for(let Z=Math.ceil(V.z0-.5+1e-9);Z<=V.z1;Z++){if(v>=.5?Z%4!==0:false)continue;const x=V.X(Z);g.line(x,F.py1,x,F.py1+10,ink,4);lb.push(lab(g,String(Z),x,F.py1+14+18,{color:ink}))}
-    for(let N=Math.ceil(V.n0-.5+1e-9);N<=V.n1;N++){if(v>=.5?N%5!==0:false)continue;const y=V.Y(N);g.line(F.px0-10,y,F.px0,y,ink,4);lb.push(lab(g,String(N),F.px0-14,y,{align:'right',color:ink}))}
+    for(let Z=Math.ceil(V.z0-1e-6);Z<=V.z1;Z++){if(v>=.5?Z%4!==0:false)continue;const x=V.X(Z);g.line(x,F.py1,x,F.py1+10,ink,4);lb.push(lab(g,String(Z),x,F.py1+14+18,{color:ink}))}
+    for(let N=Math.ceil(V.n0-1e-6);N<=V.n1;N++){if(v>=.5?N%5!==0:false)continue;const y=V.Y(N);g.line(F.px0-10,y,F.px0,y,ink,4);lb.push(lab(g,String(N),F.px0-14,y,{align:'right',color:ink}))}
     const tN=lab(g,'neutrons, N',F.px0+6,F.py0-22,{align:'left',color:ink}),tZ=lab(g,'protons, Z',V.px1+24,F.py1+14+18,{align:'left',color:ink});lb.push(tN,tZ);
     /* the steps: arrows in the close view (heads 40 px), a polyline in the full view */
     const seg=(i,f)=>{const a=P[i],b=P[i+1],x0=V.X(a.Z),y0=V.Y(a.N),x1=V.X(b.Z),y1=V.Y(b.N);return [x0,y0,lerp(x0,x1,f),lerp(y0,y1,f)]};
     const headA=clamp(1-v*2,0,1),tips=[];
     for(let i=0;i<Math.min(full,nAll);i++){const f=i===partial?grow:1,[x0,y0,x1,y1]=seg(i,f),col=modeCol(g,P[i].mode);
-      if(headA>.01&&i<2){const L=Math.hypot(x1-x0,y1-y0),sh=V.c*.3;if(L>sh+40){const ux=(x1-x0)/L,uy=(y1-y0)/L;
-          fade(g,headA,()=>arrow(g,x0+ux*sh,y0+uy*sh,x1-ux*sh*(f>=1?1:0),y1-uy*sh*(f>=1?1:0),col,6,null,40))}if(headA<.99)fade(g,1-headA,()=>g.line(x0,y0,x1,y1,col,6))}
+      if(headA>.01&&i<2){const [,,ex,ey]=seg(i,1),L=Math.hypot(ex-x0,ey-y0),ux=(ex-x0)/L,uy=(ey-y0)/L,sh=V.c*.25,sx=x0+ux*sh,sy=y0+uy*sh,tx=ex-ux*V.c*.12,ty=ey-uy*V.c*.12;
+          fade(g,headA,()=>stepArrow(g,sx,sy,lerp(sx,tx,f),lerp(sy,ty,f),col));if(headA<.99)fade(g,1-headA,()=>g.line(x0,y0,x1,y1,col,6))}
       else g.line(x0,y0,x1,y1,col,6);tips.push([r2(x1),r2(y1)])}
     /* the alpha-only path (dashed --alpha), to the window's left edge with an arrowhead */
     let only=null;
@@ -771,14 +811,14 @@ D.sim('series',function(host){
       if(q>=.999){const c=g.ctx,a=Math.atan2(tip[1]-all[all.length-2][1],tip[0]-all[all.length-2][0]),h=36;c.beginPath();c.moveTo(tip[0],tip[1]);c.lineTo(tip[0]-Math.cos(a)*h+Math.sin(a)*h/2,tip[1]-Math.sin(a)*h-Math.cos(a)*h/2);
         c.lineTo(tip[0]-Math.cos(a)*h-Math.sin(a)*h/2,tip[1]-Math.sin(a)*h+Math.cos(a)*h/2);c.closePath();c.fillStyle=g.c('alpha');c.fill();c.lineWidth=2;c.strokeStyle=ink;c.stroke()}
       only={cells:O.map(o=>[o.Z,o.N]),edge:[O[O.length-1].Z,O[O.length-1].N],end:[SER.only[SER.only.length-1].Z,SER.only[SER.only.length-1].N],tip:e.map(r2),drawn:r2(q)};
-      const fz=[80,82],fn=[122,126];g.rrect(V.X(fz[0])-V.c/2-6,V.Y(fn[1])-V.c/2-6,(fz[1]-fz[0]+1)*V.c+12,(fn[1]-fn[0]+1)*V.c+12,4,null,ink,4);only.frame={z:fz,n:fn}}
+      const fz=[80,82],fn=[122,126];const fw=(fz[1]-fz[0]+1)*V.c+12,fh=(fn[1]-fn[0]+1)*V.c+12;g.rrect(V.X(fz[0])-V.c/2-6,V.Y(fn[1])-V.c/2-6,fw,fh,4,null,ink,4);only.frame={z:fz,n:fn,px:[r2(fw),r2(fh)]}}
     /* the rings */
     const rings=[],ringAt=(n,r)=>{const x=V.X(n.Z),y=V.Y(n.N);g.circle(x,y,r,null,ink,4);st.add(2*r);rings.push({Z:n.Z,N:n.N,name:n.name,x:r2(x),y:r2(y),r});return [x,y,r]};
     const rr=Math.max(30,V.c/Math.SQRT2+8),items=[];const settled=!mv||T>=1;
     if(s==='start'||s==='step1'||s==='step2')items.push({t:['uranium-238'],at:ringAt(P[0],rr)});
     if(s==='step1'&&settled)items.push({t:['alpha: 2 left, 2 down'],at:[V.X(P[1].Z),V.Y(P[1].N),V.c*.6],u:'a'});
     if(s==='step2'&&settled){items.push({t:['alpha: 2 left, 2 down'],at:[(V.X(P[0].Z)+V.X(P[1].Z))/2,(V.Y(P[0].N)+V.Y(P[1].N))/2,8],u:'a'});items.push({t:['beta: 1 right, 1 down'],at:[V.X(P[2].Z),V.Y(P[2].N),V.c*.6],u:'b'})}
-    if((s==='path'&&settled)||s==='radon'||s==='alphaonly'||s==='ends'){if(s!=='ends')items.push({t:['lead-206: stable'],at:ringAt(P[nAll],30)})}
+    if((s==='path'&&settled)||s==='radon'){items.push({t:['lead-206: stable'],at:ringAt(P[nAll],30)})}
     if(s==='radon')items.push({t:['radon-222'],at:ringAt(P[SER.radon],30)});
     if(s==='alphaonly'&&only){items.push({t:['alpha only: on to Z 76, N 130','too many neutrons'],at:[F.px0+8,V.Y(only.edge[1])-V.c,6]});items.push({t:['the band'],at:[V.X(82)+V.c/2+6,V.Y(124),6]})}
     if(s==='ends'){items.push({t:['uranium-238:','A 238, Z 92'],at:ringAt(P[0],30)});items.push({t:['lead-206:','A 206, Z 82'],at:ringAt(P[nAll],30)})}
@@ -786,13 +826,14 @@ D.sim('series',function(host){
     const col=v<.5?F.colC:F.colF,cw=F.X1-col,tall=[];
     if(toFull&&s!=='ends'&&(!mv||v>=.999)){const cnt=P.slice(0,Math.min(full,nAll)).reduce((o,n,i)=>{if(i===partial&&grow<1)return o;o[n.mode]++;return o},{a:0,b:0});
       tall.push(lab(g,'alpha decays: '+cnt.a,F.X1,F.Y0+18,{align:'right',color:ink}),lab(g,'beta decays: '+cnt.b,F.X1,F.Y0+62,{align:'right',color:ink}));lb.push(...tall)}
-    const keyY=toFull?F.Y1-36-50-18:null,key=[];
-    if(toFull&&(!mv||v>=.999))SKEY.forEach(([m,t],i)=>{const y=F.Y1-18-(1-i)*50,w=tw(g,t,36),x=F.X1-w;g.line(x-80,y,x-20,y,modeCol(g,m),6);key.push(lab(g,t,F.X1,y,{align:'right',color:ink}))});lb.push(...key);
-    const yTop=F.Y0+(tall.length?100:0),yBot=F.Y1-(key.length?110:0)-(tZ.x1>col-8?50:0),pitch=44;
+    /* the step key, right-aligned, its last line just above the row of the Z numbers */
+    const key=[],keyTop=F.py1-24-50-18;
+    if(toFull&&s!=='ends'&&(!mv||v>=.999))SKEY.forEach(([m,t],i)=>{const y=F.py1-24-(1-i)*50,w=tw(g,t,36),x=F.X1-w;g.line(x-80,y,x-20,y,modeCol(g,m),6);key.push(lab(g,t,F.X1,y,{align:'right',color:ink}))});lb.push(...key);
+    const yTop=F.Y0+(tall.length?100:0),yBot=key.length?keyTop-14:F.py1-14,lpx=v<.5?44:36,pitch=lpx+8;
     const B=items.map(it=>({it,h:it.t.length*pitch-8,ty:it.at[1]})).sort((a,b)=>a.ty-b.ty);let yy=yTop;B.forEach(b=>{b.y=Math.max(b.ty-b.h/2,yy);yy=b.y+b.h+14});
     let yb=yBot;for(let i=B.length-1;i>=0;i--){const b=B[i];if(b.y+b.h>yb)b.y=yb-b.h;yb=b.y-14}
-    const placed=[];B.forEach(b=>{const bs=b.it.t.map((t,i)=>lab(g,t,col,b.y+18+i*pitch,{align:'left',color:ink}));const u=uni(...bs);if(b.it.u)g.line(u.x0,u.y1+5,u.x1,u.y1+5,modeCol(g,b.it.u),6);lb.push(u);
-      const [tx,ty,tr]=b.it.at,ly=b.y+18;const a=Math.atan2(ly-ty,col-10-tx);leads.push([tx+Math.cos(a)*(tr+4),ty+Math.sin(a)*(tr+4),col-10,ly]);placed.push({lines:b.it.t,box:[u.x0,u.y0,u.x1,u.y1].map(r2)})});
+    const placed=[];B.forEach(b=>{const bs=b.it.t.map((t,i)=>lab(g,t,col,b.y+lpx/2+i*pitch,{align:'left',color:ink,px:lpx}));const u=uni(...bs);if(b.it.u)g.line(u.x0,u.y1+5,u.x1,u.y1+5,modeCol(g,b.it.u),6);lb.push(u);
+      const [tx,ty,tr]=b.it.at,ly=b.y+lpx/2;const a=Math.atan2(ly-ty,col-10-tx);leads.push([tx+Math.cos(a)*(tr+4),ty+Math.sin(a)*(tr+4),col-10,ly]);placed.push({lines:b.it.t,box:[u.x0,u.y0,u.x1,u.y1].map(r2)})});
     leads.forEach(([x0,y0,x1,y1])=>g.line(x0,y0,x1,y1,mut,3));
     /* the facts: the least distance from a label to a cell; the steps drawn */
     const allCells=cells.concat(pathCells.map(c=>({x0:V.X(c.Z)-V.c/2,y0:V.Y(c.N)-V.c/2,x1:V.X(c.Z)+V.c/2,y1:V.Y(c.N)+V.c/2})));
@@ -802,7 +843,7 @@ D.sim('series',function(host){
       view:{v:r2(v),c:r2(V.c),z0:r2(V.z0),n0:r2(V.n0),z1:V.z1,n1:V.n1},window:v>=.999?'full':v<=.001?'close':'moving',cellsDrawn:known.length,stableDrawn:known.filter(c=>c.m==='S').map(c=>[c.Z,c.N]),
       pathCells,steps:stepsDrawn,rings,items:placed,tallies:tall.length?[said_.find(t=>/^alpha decays/.test(t)),said_.find(t=>/^beta decays/.test(t))]:null,only,leastLabelToCell:r2(least),
       squares:Math.abs(V.X(81)-V.X(80)-(V.Y(130)-V.Y(131)))<.01,axisZ:'across',axisN:'up',
-      pts:[[r2(V.X(92)),r2(V.Y(146))],[r2(V.X(82)),r2(V.Y(124))]].concat(tips.length?[tips[tips.length-1]]:[[0,0]]).concat([only?only.tip:[0,0]]),labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))};SAID=null}
+      pts:[[r2(V.X(92)),r2(V.Y(146))]].concat(tips.length?[tips[tips.length-1]]:[[r2(V.X(92)),r2(V.Y(146))]]).concat([only?only.tip:[r2(V.X(92)),r2(V.Y(146))]]),labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))};SAID=null}
   function parts(R,s){const g=g0(),F=frame(g,R),V=view(F,closeOf(s)?0:1);return {u:[box4(F.X0-4,F.Y0-4,Math.max(V.px1+8,V.px1+24+tw(g,'protons, Z',36)+8),F.Y1+4),box4((closeOf(s)?F.colC:F.colF)-16,F.Y0-4,F.X1+4,F.Y1+4)],
     labs:['the chart with its axes','the labels'],all:box4(F.X0,F.Y0,F.X1,F.Y1)}}
   return D.canvasSim(host,{stages:SRS_ST,params,draw,dur:{start:1,step1:SWIN.arrow,step2:SWIN.arrow,path:SWIN.view+SWIN.steps,radon:1,alphaonly:SWIN.only,ends:1},
