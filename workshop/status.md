@@ -1,6 +1,6 @@
 turn: implementer
-step: 01 (9.2): brief 01 written; the implementer (in-session agent) builds the bench and the deck
-waiting_for: workshop/reports/01-deck-9-2.md
+step: 01a (9.2): review 01 accepted the deck with six fixes; brief 01a written; the implementer fixes them
+waiting_for: workshop/reports/01a-fix-9-2.md
 
 ## Workshop 9.2 (Naming acids and bases)
 
@@ -17,3 +17,7 @@ waiting_for: workshop/reports/01-deck-9-2.md
   - The 5-hour limit stopped the session and its implementer at 02:15 UTC (bench in progress); resumed 06:02 UTC on the parent session's word. The implementer's files on disk were committed as a checkpoint (6340e87).
   - The limit stopped the implementer again at about 07:22 UTC (deck built, light suite run once: readability and zoom fails being fixed); resumed 13:42 UTC on the parent session's word. Its files on disk were committed as a checkpoint (2bad9b1); main is still c8ce4fc.
 - **Merge 1, 2026-12-26 (06:10 UTC):** main c8ce4fc (decks 3.3 and 1.2; deck 3.2 slide 17; deck 8.1 slide 12 title) merged into the branch. Conflicts: registry.json (main's 35 entries and 9.2's, each once), log.md (every line of both kept), ASSIGNMENT.md and status.md (this branch's; main's were the 1.2 workshop's, finished). `build.py --all`: all 35 built decks byte-identical to main's committed files. New reference md5s: `workshop/artifacts/00/md5-main-c8ce4fc.txt` (changed against the base: 1.2 e69b9be6 and 3.3 64841afc new, 3.2 2660c64d → 3261d87c, 8.1 7ccd1888 → 06d7b945; 9.1 80317d1e unchanged).
+  - Report 01 (commit 4d6c020; deck 026a31b6, 26 slides, 175 frames; light suite 17 of 17 with strict gaps; xcheck 121 of 121, 9.1 still 127 of 127). The limit stopped this session a third time at about 14:47 UTC, in the middle of merge 2; resumed 18:42 UTC on the parent session's word.
+  - Review 01 (`reviews/01-deck-9-2.md`): every frame read by eye, own text scan and dark walk, deck 10.1's crop probe in both themes. Accepted with six fixes: floating charge badges (slides 7, 9, 15), slide 18's rule card before its check, the strike line in dark, slide 12's last card, slide 7.3's zoom parts cutting a close-up, every stroke's contrast measured.
+- **01a, 2026-12-26:** brief `briefs/01a-fix-9-2.md` (effort high, six items only); the same implementer resumed.
+- **Merge 2, 2026-12-26 (18:50 UTC):** main f919d9a (deck 10.1, the Unit 10 blueprint) merged at 5872ba0. Conflicts: registry.json (main's 36 entries and 9.2's, each once, 9.2 last), README.md (the gen_scratch row names 9.2 and 10.1), log.md (every line of both sides kept), ASSIGNMENT.md and status.md (this branch's). `build.py --all`: the 36 decks on main byte-identical to main's committed files; 9.2 unchanged. Reference md5s: `workshop/artifacts/00/md5-main-f919d9a.txt` (10.1 3632f210 new).
