@@ -42,7 +42,7 @@ E = {
     "periods": [[1, 13], [14, 26]], "checks": 11,
     "markers": ["01-head-92", "02-runtime", "02b-shared", "sims-92", "slides-92"], "css": "css-92",
     "keys_cfg": {"cr": "s19", "sim": "s19-sim", "card": "s19-i", "tm": "s14", "ex": "s03", "hk": "s02", "notes": ["s08", 0]},
-    "extras_cfg": {"hash": "#9.4", "canvas": "#s09-sim canvas", "block": "s09-p2", "slides": 26},
+    "extras_cfg": {"hash": "#7.1", "canvas": "#s07-sim canvas", "block": "s07-p2", "slides": 26},
     "budget": "parts/lessons/9-2/budget.json", "chem": "parts/lessons/9-2/chem.js", "zoom_checks": "parts/lessons/9-2/zoomchecks.js",
     "blueprint": {"section": "l92", "next": "l93", "form": "unit9", "script": "audits/xcheck-unit9.js",
                   "teks_rows": {"C.12(A)": ["9.2.1", "9.2.2", "9.2.3", "9.2.4"]}},

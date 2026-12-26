@@ -1,6 +1,7 @@
 # Writes scratch.html: the Lesson 9.2 animation bench (brief 01 B1 to B3), one scratch slide per stage of every animation in brief B1's
 # order (44 stages: swap 14, shelf 3, jar 6, oxy 6, tiles 15), each in the room the deck gives it (the hook with its band; the launch with
-# its band; a wide concept slide's picture over its band b11, one caption row and one model-caption row; slide 13's picture over the
+# its band; a wide concept slide's picture over its band, b10 (one caption row) for the word tiles, b11 (one caption row and one
+# model-caption row) for the rest; slide 13's picture over the
 # review table; slide 19's left column with its caption under it); a stage the deck shows in two rooms gets a slide per room. The model
 # captions stand in the band as the deck's do (p.simcap[data-cap], filled by the animation). Copied from parts/lessons/9-1/gen_scratch.py
 # and adapted. Run by build.py 9 2 --scratch; never part of a repo build.
@@ -16,11 +17,11 @@ ORDER = [
                'fe/fe2', 'fe/ask', 'fe/fe3', 'cu/ask', 'cu/name']),
 ]
 assert sum(len(s) for _, s in ORDER) == 44
-# the deck's rooms per stage (gen_slides.py): slide 2 the hook; 3 the launch; 6, 7, 8, 9, 10, 12, 15, 16, 17, 18 b11; 13 the summary's
-# picture; 19 the example's left column
+# the deck's rooms per stage (gen_slides.py): slide 2 the hook; 3 the launch; 6, 8, 10 b10 (word tiles, no model caption); 7, 9, 12, 15,
+# 16, 17, 18 b11; 13 the summary's picture; 19 the example's left column
 def rooms(typ, st):
     if typ == 'swap':
-        return ['hook'] if st.split('/')[0] in ('make', 'ride', 'back') else ['b11']
+        return ['hook'] if st.split('/')[0] in ('make', 'ride', 'back') else ['b10']
     if typ == 'shelf':
         return ['launch', 's13'] if st == 'diff' else ['launch']
     if typ == 'tiles':

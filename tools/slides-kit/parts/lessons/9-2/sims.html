@@ -777,7 +777,7 @@ function ionTile(g,x,y,w,h,q,isCat,col,label,poly,studA){const ctx=g.ctx,C=g.c(c
   for(let i=0;i<q;i++){const cx=x+u*(i+.5);
     if(isCat){if(studA>.01)fade(g,studA,()=>{g.rrect(cx-sw/2,y-sh,sw,sh+4,6,C,null);g.line(cx-7,y-sh/2,cx+7,y-sh/2,g.c('on-ion'),4);g.line(cx,y-sh/2-7,cx,y-sh/2+7,g.c('on-ion'),4)})}
     else g.line(cx-12,y+h-sh-8,cx+12,y+h-sh-8,C,6)}
-  const lb=line(g,[F(label)],x+w/2,isCat?y+h/2:y+(h-sh-22)/2+5,48);if(!isCat&&g.ctx.globalAlpha>.5)for(let i=0;i<q;i++){const cx=x+u*(i+.5);if(cx+12>lb.x0&&cx-12<lb.x1)TCLR=Math.min(TCLR,y+h-sh-8-3-lb.y1)}   // the label clear of the − marks under it
+  const lb=line(g,[F(label)],x+w/2,isCat?y+h/2:y+(h-sh-22)/2+5,h>=130?56:48);if(!isCat&&g.ctx.globalAlpha>.5)for(let i=0;i<q;i++){const cx=x+u*(i+.5);if(cx+12>lb.x0&&cx-12<lb.x1)TCLR=Math.min(TCLR,y+h-sh-8-3-lb.y1)}   // the label clear of the − marks under it
   return {x0:x,x1:x+w,y0:y-(isCat?sh:0),y1:y+h,sh,sw}}
 let TCLR=1e9;
 /* a formula with its parentheses and the subscript after them picked out (paren) */
@@ -786,7 +786,7 @@ function formulaRuns(m,px,hi){const R=fRuns(m,px);if(!hi)return R;const out=[];R
 const TC={};
 function tileGeo(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h)+'|'+fontKey(g);if(TC[kk])return TC[kk];const S=TILE_SC[sc],wide=R.W>=1100,G={sc,R,wide};
   const maxU=Math.max(...S.keys.map((k,i)=>{const t=tileAt(sc,i);return Math.max(t.nAn*t.qAn,t.nCat*t.qCat)}));
-  const leftW=wide?R.W*.54:R.W*.52;G.u=Math.min(wide?210:150,(leftW-60)/maxU);G.th=112;G.gap=wide?70:56;
+  const leftW=wide?R.W*.54:R.W*.52;G.u=Math.min(wide?270:170,(leftW-60)/maxU);G.th=wide?136:120;G.gap=wide?70:56;
   G.hasLabel=!!S.label;G.labelY=R.y0+36;G.labelPx=S.label?[44,40,36].find(px=>segW(g,S.label,px)<=R.W-8)||36:44;G.hasName=sc==='fe'||sc==='cu';G.nameY=R.y1-46;G.nameTH=80;
   const top=G.hasLabel?G.labelY+46:R.y0+20,bot=G.hasName?G.nameY-G.nameTH/2-26:R.y1-10,snapOnly=S.keys.every((k,i)=>tileAt(sc,i).snapped),grpH=snapOnly?2*G.th+24:2*G.th+G.gap+24;   /* a scene that starts snapped (fe, cu) has no gap row */
   G.yA=top+(bot-top-grpH)/2+24;G.yC=G.yA+G.th+(snapOnly?0:G.gap);G.x0=R.x0+30+(leftW-30-maxU*G.u)/2;
@@ -851,7 +851,8 @@ D.sim('tiles',function(host){
       if(G.hasName){const nw=Math.max(nameTilesW(g,t.name),...TILE_SC[c.sc].keys.map((k,i)=>nameTilesW(g,tileAt(c.sc,i).name)))/2;P.name={x0:R.x0+R.W/2-nw-2,x1:R.x0+R.W/2+nw+2,y0:G.nameY-G.nameTH/2-4,y1:G.nameY+G.nameTH/2+4}}
       return {P,R,G}};
     return {draw,
-      bounds:(p,I)=>{const {P}=parts(I),u=uni(...Object.values(P));return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
+      /* bounds: the panel, as 4.2's charge tiles and nameBuilder use the whole picture; the tiles, the label and the formula column are its sub-units */
+      bounds:(p,I)=>{const R=room(host,I);return {x:R.x0-12,y:R.y0-12,w:R.W+24,h:R.H+24}},
       units:(p,I)=>{const {P}=parts(I),L={tiles:'the charge tiles',label:'the label line',formula:'the formula',card:'the side card',name:'the name tiles'},U=Object.keys(P).map(k=>ub(P[k],L[k],6));return unitsOf(draw,p,I,host,U)},
       meta:(p,s)=>{const c=tileKey(s),k=c.key,S=TILE_SC[c.sc],t=tileAt(c.sc,k),cur=last.stage===s?last:null;
         const studs=t.studs?t.nCat*t.qCat:0,sockets=t.nAn*t.qAn;
@@ -866,6 +867,8 @@ function tileFits(g,G,sc){const R=G.R,S=TILE_SC[sc];let ok=true;S.keys.forEach((
 
 /* for the bench and chem.js */
 window.__sims92={SWAP,SWAP_SC,SHELF,JAR,OXY,TILES,TILE_SC,ION,METAL,SPC,COV,K3,CPK9,CAP,acidName,acidFormula,baseName,baseFormula,sumAcid,sumBase,sumZ,PAGE_ACIDS,PAGE_BASES,RULECHECK,uniF,counts,
-  joined,SWAP_MS,SHELF_MS,JAR_MS,OXY_MS,TILE_MS,dev:{g0,swapLay,jarGeo,oxyGeo,tileGeo,tileAt,oxySeg,oxyBox,geomOf,symbolClear}};
+  joined,SWAP_MS,SHELF_MS,JAR_MS,OXY_MS,TILE_MS,dev:{g0,swapLay,jarGeo,oxyGeo,tileGeo,tileAt,oxySeg,oxyBox,geomOf,symbolClear,
+    /* chem.js: empty the layout caches (each keyed by its room and fontKey), so a redraw lays everything out with the fonts measured now */
+    clear:()=>[SWC,JC,OC,TC].forEach(o=>Object.keys(o).forEach(k=>delete o[k]))}};
 })();
 </script>
