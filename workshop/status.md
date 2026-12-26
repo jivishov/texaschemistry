@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 00 (9.2): setup done; lesson sheet written; plan next
+step: 01 (9.2): plan revision 2 accepted; brief 01 next
 waiting_for: nothing
 
 ## Workshop 9.2 (Naming acids and bases)
@@ -12,4 +12,4 @@ waiting_for: nothing
 - Reference md5s: `workshop/artifacts/00/md5-base.txt` (33 decks, full md5s). First 8 hex: 1.1 d14ff7e5, 2.1 3e47e582, 2.2 aecc460e, 2.3 a79b1c77, 3.1 fc71d7c2, 3.2 2660c64d, 4.1 ebd342f1, 4.2 c3fa219a, 5.1 f5bdd830, 5.2 6e65af0f, 5.3 44876806, 5.4 adb1eab7, 5.5 4c00c2f2, 6.1 be282a45, 6.2 d6bab391, 6.3 5a2509cc, 6.4 6304c51d, 6.5 c447f0ac, 6.6 0b10674d, 7.1 5cce4e8e, 7.2 150d619d, 7.3 dc327a29, 7.4 9acd0f50, 7.5 e9fea0b8, 7.6 c0ae6216, 8.1 7ccd1888, 8.2 7e523e22, 8.3 27d7f5a5, 8.4 87f9c922, 8.5 9c9c536e, 8.6 dd1ab0b7, 9.1 80317d1e, 11.1 1b309975.
 
 ### Steps
-- **00, 2026-12-26:** setup (this section, ASSIGNMENT.md); lesson sheet `lessons/9-2.md`.
+- **00, 2026-12-26:** setup (this section, ASSIGNMENT.md); lesson sheet `lessons/9-2.md`; plan revision 1, own fidelity review (`reviews/00-plan-9-2.md`, 8 findings), revision 2.
