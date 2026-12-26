@@ -25,10 +25,14 @@
   - Before the gate, Bash commands held an empty heredoc five times: twice the orchestrator's, twice the build agent's, once the fix agent's. None ran anything. They were disclosed in the gate message, and the teacher's reply restated the rule.
   - In step 03, `mockups/ui2/build.sh 3` also rewrote `unit3/lesson-3-1.html`. The brief said to stop and report; the agent restored the file and went on. The result is what the brief allowed (see Open items).
 
-**Status:** accepted by the orchestrator's reviews 03, 03a and 03b; ready to merge into `main` without a further gate, as the teacher's reply allows.
+**Status:** merged into `main` on 2026-12-26 as merge commit **`6ea00ba9`**. It was a `--no-ff` merge of branch commit `65218349` on top of main `233f5eac`, which had not moved since the branch merged it at `12ceb4f`.
 - Deck 3.3 md5 `64841afce448bf52a89e70287960ae89`; deck 3.2 md5 `3261d87c9b5ed29af976cc8ff689c1e9`.
-- Final suites: 3.3 23 of 23, 3.2 23 of 23, each in both themes with the full zoom matrix and the strict flags.
-- After the gate, the deck changed by the dashed lines and one chip placement, 3.2 by one feedback line (below).
+- Final suites: 3.3 23 of 23 (step 03b), 3.2 23 of 23 (step 03a), each in both themes with the full zoom matrix and the strict flags.
+- All 34 registered decks rebuild byte-identical on the merged tree, and the registry has 34 entries, each once.
+- After the gate:
+  - 3.3 changed by the dashed lines (step 03) and one chip placement (step 03b), with no word changed;
+  - 3.2 changed by one feedback line (step 03a);
+  - also changed: the blueprint numbers, the Slides links and `unit.json`, the README lines, both handoffs and this file (below).
 
 The teacher's reply to the gate, 2026-12-25 23:27 UTC (relayed by the managing session):
 

@@ -1,7 +1,7 @@
-turn: orchestrator
-step: merge prep; steps 03, 03a and 03b committed and accepted (reviews 03, 03a, 03b): deck 3.3 64841afce448bf52a89e70287960ae89, final suite 23 of 23 both themes with the matrix; deck 3.2 3261d87c9b5ed29af976cc8ff689c1e9, final suite 23 of 23 both themes with the matrix; main merged into the branch as 12ceb4f (deck 2.3)
-waiting_for: nothing (the teacher's reply allows the merge after step 03 if both final suites pass and the review accepts: both hold)
-resume: read workshop/ASSIGNMENT.md, then this file (the teacher's reply below), workshop/plan/3-3.md (revision 2, call 24), reviews 02 and 02a and briefs 03a and 03. The teacher allows the merge into main after step 03 without a further gate, if both final suites pass and the orchestrator's review accepts the step (merge main first, rebuild every deck, --no-ff; repeat if main moved).
+turn: teacher
+step: done (3.3): merged into main as 6ea00ba9 (--no-ff, of branch 65218349 on main 233f5eac, which had not moved since the branch merged it at 12ceb4f); deck unit3/slides-3-3.html md5 64841afce448bf52a89e70287960ae89, final suite 23 of 23 (both themes, matrix, strict gaps, step 03b); deck unit3/slides-3-2.html md5 3261d87c9b5ed29af976cc8ff689c1e9, final suite 23 of 23 (both themes, matrix, strict gaps, step 03a); 34 decks byte-identical on the merged tree, registry 34 entries once each
+waiting_for: nothing; the workshop is finished
+after the gate: 3.2 slide 17 option C feedback labelled "Cl 1251, P 1012, Na 496 kJ/mol" (03a, bd5dacca -> 3261d87c); share's halfway guide and "shared pair" leader dashed on slides 6 and 18 (03, 623eb48a -> 0aa6500f); slide 15 frame 5's "level 2: close in" chip moved 13 px clear of the ring, found by eye in review 03, no word changed (03b, 0aa6500f -> 64841afc); blueprint 3.3 numbers and safety line "slide 3"; Slides links and unit.json "3.3"; README lines; handoff-3-3.md (with the kit-owner section) and handoff-3-2.md md5; FINAL.md
 
 ## The teacher's reply to the gate (2026-12-25, 23:27 UTC, via the managing session)
 Accept; run the final step. The data and the arithmetic checked; judgment calls 1 to 11 stand; the 3.2 fix (bd5dacca) accepted. Three small changes in the final step:
