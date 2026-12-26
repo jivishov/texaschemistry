@@ -84,7 +84,11 @@ arrow", "stable nucleus". The gamma wave and the pull arrow stand in different c
   draws fission in `--fis` (violet). `--gam` equals the shared `--accent` in the light theme (plan call 17, left to the teacher): keep the
   wave shape and the word with it wherever gamma is drawn.
 
-Contrast (measured on the bench by `scratch-check.js`, the canvas colors; part B adds the deck's DOM colors from `chem.js`):
+Contrast in the deck (`chem.js`, each theme): text and chips 4.5 : 1 or more, lowest the `--neut` chip 4.53 (light) and 5.42 (dark);
+`--muted` on the cards (the Spanish, slide 4's question line) 7.08 and 7.70; `--gam` as text 8.13 and 7.92; shapes, icons, swatches and
+marks 3 : 1 or more, lowest the alpha tracks on `--card2` 3.89 (light) and the neutron on the panel 6.51 (dark); the icons and swatches on
+the cards (`--prot`, `--neut`, `--beta`, `--alpha`, `--gam`, `--pull`) 4.28 and 6.10; `--alpha` colors no DOM text.
+Contrast on the canvas (measured on the bench by `scratch-check.js`):
 
 | Pair (against what it meets) | Light | Dark | Need |
 |---|---|---|---|
