@@ -21,11 +21,11 @@ Brief: `workshop/briefs/02a-fix-1-2.md`. Scratch: `/tmp/claude-0/s/312394076707/
 - Handoff: zoom parts, crop probe, limitation, bench count, kit owner's crop-probe note with 1.1's counts, the four
   `workshop/artifacts/` paths removed.
 
-## Running
-- Final suite, both themes, matrix (started once, background).
-
-## Next
-- Suite outputs (summary, JSON, matrix tables, sheets as JPEG); handoff Deck paragraph; rebuild check; report; final commit.
+- Final suite, both themes, matrix, run once: 23 of 23, 2,659.9 s; matrix 0 fails, 0 warnings per theme (`final/`, `sheets/`).
+  Checkpoint 31498519.
+- Edge-pixel check (`edgepx/`): sub-pixel specks where fitCrops sets an edge on a neighbour's box; reported, no change.
+- Rebuild check: 33 OK against step 02 (1.2 differs); `md5-final.txt` 34 OK.
+- Handoff finished; report `workshop/reports/02a-fix-1-2.md` written. All done; final commit next.
 
 ## Open
 - Items 4 and 5: the label "water out" starts at x 304.4, left of the gauze's right end (x 309), so no clip edge parts the flask's rig

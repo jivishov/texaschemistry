@@ -1,15 +1,17 @@
 # Unit 1 deck 1.2: handoff
 
 **Deck.** `unit1/slides-1-2.html`, Lesson 1.2 Matter and its properties (TEKS C.1(F), C.1(G), C.2(A)): md5
-7a25f0d10558a0a11cfa0a82c3cc5f5e, 336,379 bytes, 26 slides, 193 frames, 11 checks (slides 6 to 12 and 15 to 18) and 3 Predict-now
+e69b9be6da326c4ef9872b6dcf2404a2, 341,623 bytes, 26 slides, 193 frames, 11 checks (slides 6 to 12 and 15 to 18) and 3 Predict-now
 questions on slide 4 (revisited on slide 24); period 1 = slides 1 to 13 (46.5 min), period 2 = 14 to 26 (46 min), per-slide minutes in
 `parts/lessons/1-2/budget.json` (period 1: 0.5, 2.5, 3.25, 2, 4, 4.5, 4, 3.75, 5.25, 4.5, 4.5, 3.75, 4; period 2: 2.5, 5, 5.25, 4, 4.5,
 6.5, 1, 3.25, 3.25, 3.25, 5.5, 1.5, 0.5). The checkpoint routine is slide 20, checkpoints 1 to 3 are slides 21 to 23 (objectives 1.2.1,
 1.2.2 and 1.2.4), the predictions revisited and the CER exit ticket slide 24, the self-rating slide 25, Next slide 26. Built by `python3
 build.py 1 2` from `parts/shared/` and `parts/lessons/1-2/` (markers `01-head-12`, `css-12`, `02-runtime`, `02b-shared`, `sims-12`,
 `slides-12`; build.py runs `gen_slides.py` first, which writes `slides.html`); audited by `python3 suite.py 1 2 --theme both` (add
-`--matrix --strict-gaps --small-screens-warn` once per workshop). Step 02's final run, with all three flags: 23 of 23 audits pass in both
-themes, 2,645.1 s (walk 193 of 193 at rest in each theme, layout overlap 0, xcheck 100 of 100, chem 236 of 236; the zoom matrix below).
+`--matrix --strict-gaps --small-screens-warn` once per workshop). The final run (step 02a, after the zoom part fix below), with all three
+flags: 23 of 23 audits pass in both themes, 2,659.9 s (walk 193 of 193 at rest in each theme, layout overlap 0, xcheck 100 of 100, chem
+236 of 236; the zoom matrix 0 fails and 0 warnings in each theme, below). The workshop's outputs (suite summaries, matrix tables, contact
+and zoom sheets, probe lists) are in the workshop branch's history, not in this repository's tree; `workshop/FINAL.md` names the commit.
 The rejected older deck is `unit1/old-slides/slides-1-2.html` (md5 d1bdce1ff484a9be9cc6c89cd3a56626, 952,431 bytes), moved there unread
 with `git mv` at the workshop's setup and never opened; `unit1/old-slides/README.md` says "Do not read or reuse them when building new
 decks", names `unit1/slides-1-1.html` and `unit1/slides-1-2.html` as the active decks, and ends with "The decks `unit1/slides-1-3.html`
@@ -223,7 +225,7 @@ slide 24 against `LESSON.ag`. `click` grades the 11 checks and the 3 Predict-now
 - **Slide 25's review lines:** "Review: slides 6 to 8", "9 to 12", "15 and 16", "17 and 18", the same ranges as the blueprint.
 
 **Zoom.** Every picture part, card, chip row, bin, table row and rail is a zoom unit: 813 zoomed states per theme (re-flow 435,
-transform 378), min fill 63%, 24 Back tests, bare text 0 out of 435 re-flowed states; the matrix at step 02: 12 cells per
+transform 378), min fill 63%, 24 Back tests, bare text 0 out of 435 re-flowed states; the matrix at steps 02 and 02a: 12 cells per
 theme (projector 1920 × 1080, laptop 1366 × 768 and 1536 × 864, tablet 1024 × 768, each at device scale 1, 1.25 and 1.5), 3,000 zoomed
 states and 1,452 re-flowed per theme, 0 fails and 0 warnings in light and in dark; bare text 0 out of 1,887 re-flowed states per theme.
 `zoomchecks.js` adds the teacher's explicit checks. The zoomed-state probe (below) finds 2 states in each theme, the cover's controls.
@@ -271,6 +273,11 @@ apply):
 - Zoomed, a drawing's part may show the bench line and its fill (slides 15 and 16) or the plan's ground line (slide 19) running through
   the clip's edge; the crop probe finds nothing else at an edge. The distillation side arm crosses no edge now: both distillation parts
   (slide 16, frames 5 to 7) hold the whole apparatus, so pressing Blank on them shows nearly the same view twice (above, under Zoom).
+  Where `fitCrops` sets a clip edge exactly on a neighbour's box, the canvas pixel that straddles the edge can show a faint speck of
+  that neighbour, 1 to 3 screen px: the mixture beaker's lip at the left edge of slide 19's step 1 (frame 6), the magnet's top under the
+  zoomed mixture name (19.6), the plan's arrow ends at the column edges (19.2 to 19.8), the leader ends left of the zoomed labels (15.0
+  to 15.3). Every object's box stays inside or outside the clip; the crop probe finds none of these. A drawing's part that reaches the
+  panel's edge also shows the panel's thin border line along that edge.
 
 **For the kit's owner** (the teacher's word: no kit change in this workshop; nothing here was changed in the kit, `parts/shared` or
 deck 1.1).
