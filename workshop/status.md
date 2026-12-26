@@ -1,12 +1,14 @@
 turn: orchestrator
-step: 00 (workshop unit 10, lesson 10.2; setup, lesson sheet, plan and its fidelity review)
-waiting_for: the fidelity review of plan/10-2.md, then brief 01
+step: 01 (brief 01: the 10.2 bench and deck; the implementer runs in-session at extra-high effort)
+waiting_for: report 01 (workshop/reports/01-deck-10-2.md)
 
 ## Handoff to a new orchestrator session
 
 **Current, 2026-12-26, step 00:** workshop unit 10, lesson 10.2 (in-session, lean; base main f919d9a; branch `claude/workshop-unit10-10-2`; no pull request). `build.py --all` reproduces all 36 registered decks byte-identical (table below). Blueprint `l102` checked against `unit10/lesson-10-2.html`: it agrees, nothing changed. Lesson page 10.2 arithmetic recomputed: no new plain error, no lesson-page commit. No `unit10/slides-10-2.html` exists, so nothing moves to `unit10/old-slides/`. `ASSIGNMENT.md` (wishes 1 to 10, calls 1 to 4), `lessons/10-2.md`, `plan/10-2.md` revision 1, `artifacts/00/` (xcheck dry run, form unit6: today's blueprint and a scratch copy with the planned lines, every item found on the copy).
 
-Next: fold the fidelity review into plan revision 2; brief 01 (bench and deck, extra-high); review 01; merge main; GATE MESSAGE.
+**2026-12-26, later:** plan revision 2 after the fidelity review (`reviews/00-plan-10-2.md`: my pass and an independent read-only reviewer; 25 changes; 25 slides, 11 checks, 8 animations in 46 stages; periods 41.5 (slides 1 to 12) and 43.5 (13 to 25) min); xcheck dry run re-run on revision 2's cells; brief 01 written; the implementer started.
+
+Next: report 01, review 01 (with my own crop probe), merge main, GATE MESSAGE.
 
 ### Reference md5s (must stay; 36 decks on main f919d9a)
 
