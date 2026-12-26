@@ -1355,7 +1355,12 @@ function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidt
     const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
     const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
   return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
-const unitsOf=(draw,p,I,host,U)=>{const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)};
+/* fix round 01a: deck 10.1's clip rule (copied from parts/lessons/10-1/sims.html, FIX and mkUnits, adapted): a part planned as a fixed
+   clip (fixU) is its clip exactly: the box as planned, pad 0, no enclose, apart or fitCrops (fitCrops holds labels but not shapes). Each
+   fixed box is drawn from the scene's geometry, 10 px clear of what it holds, so that every object it names is whole inside it and every
+   other object is wholly outside it; only a ground line (the bench) may cross an edge */
+const fixU=(b,label)=>({x:b.x0,y:b.y0,w:b.x1-b.x0,h:b.y1-b.y0,label,pad:0,fix:1});
+const unitsOf=(draw,p,I,host,U)=>{const B=drawn(draw,p,I),F=fitCrops(apart(enclose(U.filter(u=>!u.fix),B)),B,host);let i=0;return U.map(u=>u.fix?{x:u.x,y:u.y,w:u.w,h:u.h,label:u.label,pad:0}:F[i++])};
 
 /* ---------- formula runs (9.1's fRuns, with superscript charges and muted state symbols): letters at px, subscripts, charges and state
    symbols at 36 px or more ---------- */
@@ -1432,6 +1437,9 @@ const ph=(kf,k)=>clamp(kf-(k-1),0,1);   // the share of the move into key k that
 
 /* ---------- the sphere block (9.1's, copied): covalent radii (Cordero 2008) times K3, the fixed three-quarter view (yaw -10°, pitch 14°,
    no perspective), CPK colors with the symbol on every sphere ---------- */
+/* carbon and nitrogen a little lighter in the dark theme (fix round 01a, the stroke table): the short sticks between their spheres
+   keep 3 : 1 on --water (the painter's stick core is the atom's color with 15% white) */
+const CPK_DARK={C:'#717a85',N:'#4a7bdd'};
 const CPK9={H:'#f2f4f3',O:'#e5484d',N:'#3d6fd6',Cl:'#2fb35a',C:'#5b6470',S:'#e8c32e',P:'#f28c28'};
 const COV={H:31,C:76,N:71,O:66,S:105,P:107,Cl:102},CDBL=73,K3=.968;
 const VIEW=[-10,14];
@@ -1476,7 +1484,7 @@ const centerOf=atoms=>{const b=boxOf(atoms);return [(b.x0+b.x1)/2,(b.y0+b.y1)/2]
 function spheres(g,atoms,R,st){const bonds=[],ix=atoms.map((p,i)=>i);
   for(let i=0;i<atoms.length;i++)for(let j=i+1;j<atoms.length;j++){const p=atoms[i],q=atoms[j];if(p.g!==q.g||p.e==='H'&&q.e==='H')continue;if(p.nob||q.nob)continue;
     const d=Math.hypot(p.x-q.x,p.y-q.y),lim=(p.e==='H'||q.e==='H')?140:175;if(d<lim)bonds.push({a:i,b:j,w:16})}
-  const SP=atoms.map(p=>({p:[(p.x-R.w/2)/K3,-(p.y-R.h/2)/K3,p.z],r:p.r/K3,color:CPK9[p.e],label:p.e,labelPx:p.e==='H'?36:44,alpha:p.a==null?1:p.a}));
+  const dk=D.lum(g.c('slide'))<.3,SP=atoms.map(p=>({p:[(p.x-R.w/2)/K3,-(p.y-R.h/2)/K3,p.z],r:p.r/K3,color:dk&&CPK_DARK[p.e]||CPK9[p.e],label:p.e,labelPx:p.e==='H'?36:44,alpha:p.a==null?1:p.a}));
   const P=D.spheres(g,{atoms:SP,bonds},{cx:R.w/2,cy:R.h/2,scale:K3,yaw:0,pitch:0,dist:1e9,fog:.12,minLabel:36});
   if(st)atoms.forEach((p,i)=>{if((p.a==null?1:p.a)>.5)st.add(2*p.r)});return P}
 /* every symbol clear of the nearer spheres in front of it (the bench's check of each turn): the least distance from a symbol's 36 or 44 px
@@ -1661,7 +1669,10 @@ function badgeFor(P,others,cx,cy,r){const R0=P.ringR||Math.max(...P.atoms.map(p=
 function wedge(C){const a=Math.atan2(C.cy-C.ry,C.cx-C.rx),b=a+Math.PI,s=32*RAD;
   return [[[C.rx+30*Math.cos(a-Math.PI/2),C.ry+30*Math.sin(a-Math.PI/2)],[C.cx+C.r*Math.cos(b+s),C.cy+C.r*Math.sin(b+s)]],[[C.rx+30*Math.cos(a+Math.PI/2),C.ry+30*Math.sin(a+Math.PI/2)],[C.cx+C.r*Math.cos(b-s),C.cy+C.r*Math.sin(b-s)]]]}
 function pointerLines(g,C){wedge(C).forEach(([p,q])=>g.line(p[0],p[1],q[0],q[1],g.c('muted'),3))}
-function pointerRing(g,C,st){g.circle(C.rx,C.ry,30,null,g.c('ink'),4);st.add(60)}
+/* the ring is --ink on the cylinder and the beaker; on the brown glass (fix round 01a, the stroke table) a fixed light ring, as the
+   strike line across the old label is a fixed dark one, so it keeps 3 : 1 on the glass in both themes */
+const RING_GLASS='#ffffff',OLD_INK='#3b2f1a';
+function pointerRing(g,C,st,col){g.circle(C.rx,C.ry,30,null,col||g.c('ink'),4);st.add(60)}
 function closeUp(g,C,P,st,fill){g.circle(C.cx,C.cy,C.r,fill,g.c('ink'),4);st.add(2*C.r);
   const all=[].concat(...P.list.map(x=>x.atoms));spheres(g,all,C.R,st);
   P.list.forEach(x=>{if(x.ringR)g.circle(x.cx,x.cy,x.ringR,null,g.c('cat'),6)});
@@ -1694,9 +1705,12 @@ function jarGeo(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h)+'|'+
     let pg=null;for(const n of [3,2,1]){pg=placeIn(Array(n).fill('HCl'),G.cg.cx,G.cg.cy,ri(G.cg.r),'g');if(pg)break}
     let pw=placeIn(['H3O','Cl'],G.cw.cx,G.cw.cy,ri(G.cw.r),'w');G.ring=!!pw;if(!pw){NORING=1;pw=placeIn(['H3O','Cl'],G.cw.cx,G.cw.cy,ri(G.cw.r),'w');NORING=0}
     G.pg={list:pg||[],badges:[]};G.pw={list:pw||[],badges:[]};
-    if(pw)G.pw.badges=pw.map((P,i)=>{const mark=i===0?'+':'−',all=[].concat(...pw.map(o=>o.atoms));if(P.ringR){const b=badgeFor(P,pw.filter(o=>o!==P),G.cw.cx,G.cw.cy,ri(G.cw.r));return b?{x:b.x,y:b.y,mark}:null}
-      const oc=centerOf([].concat(...pw.filter(o=>o!==P).map(o=>o.atoms))),mc=centerOf(P.atoms),b=snugBadge(P.atoms,all,[],null,(x,y)=>Math.hypot(x-G.cw.cx,y-G.cw.cy)+BR+3<=ri(G.cw.r),oc[0]>mc[0]?-135:-45);   /* each badge on the side away from the other ion */return b&&b.gap<=16?{x:b.x,y:b.y,mark,gap:b.gap}:null});
-    G.fits=!!pg&&!!pw&&G.pw.badges.every(Boolean)&&cyl.top>=R.y0&&G.nameG.x-nmG/2>=R.x0&&G.nameW.x+nmW/2<=R.x1&&bk.yT-34-22>=R.y0&&G.cw.cx+G.cw.r<=R.x1&&G.cg.cx+G.cg.r<xR0}
+    /* the badges (fix round 01a): each touches its own ion (touchBadge, from above where it fits), 8 px or more inside the close-up's circle */
+    const inCw=(x,y)=>Math.hypot(x-G.cw.cx,y-G.cw.cy)+BR+8<=G.cw.r,othOf=i=>[].concat(...pw.filter((o,j)=>j!==i).map(o=>o.atoms));
+    if(pw)G.pw.badges=pw.map((P,i)=>{const mark=i===0?'+':'−';if(P.ringR){const b=badgeFor(P,pw.filter(o=>o!==P),G.cw.cx,G.cw.cy,ri(G.cw.r));return b?{x:b.x,y:b.y,mark}:null}
+      const b=touchBadge(P.atoms,othOf(i),inCw,-90);return b?Object.assign(b,{mark}):null});
+    G.pw.fit=pw?G.pw.badges.map((b,i)=>pw[i].ringR?null:badgeFit(b,pw[i].atoms,othOf(i),G.cw)):[];
+    G.fits=!!pg&&!!pw&&G.pw.badges.every(Boolean)&&G.pw.fit.every((f,i)=>pw[i].ringR||fitOk(f))&&cyl.top>=R.y0&&G.nameG.x-nmG/2>=R.x0&&G.nameW.x+nmW/2<=R.x1&&bk.yT-34-22>=R.y0&&G.cw.cx+G.cw.r<=R.x1&&G.cg.cx+G.cg.r<xR0}
   else{const Dn=Math.min(460,cBot-cTop),bw=380,tot=bw+30+Dn,x0=R.x0+(R.W-tot)/2;
     const bt={cx:x0+bw/2,w:bw,yF:G.bench-2,capH:44,neckH:36,shH:34};bt.yB=R.y0+4+bt.capH+bt.neckH+bt.shH;
     bt.old={x0:bt.cx-bw/2+22,x1:bt.cx+bw/2-22,y0:bt.yB+22,y1:bt.yB+22+116};bt.neu={x0:bt.cx-bw/2+22,x1:bt.cx+bw/2-22,y0:bt.old.y1+20,y1:bt.old.y1+20+116};
@@ -1706,6 +1720,23 @@ function jarGeo(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h)+'|'+
     let pn=null;for(const n of [3,2,1]){pn=placeIn(Array(n).fill('NH3'),G.cn.cx,G.cn.cy,ri(G.cn.r),'n');if(pn)break}
     G.pn={list:pn||[],badges:[]};G.fits=!!pn&&G.cn.ry+30<=bt.yF-4&&G.cn.ry-30>=bt.neu.y1+8&&x0>=R.x0}
   return JC[kk]=G}
+/* fix round 01a: slide 7.3's zoom parts as fixed clips (deck 10.1's clip rule). The objects each part names (host px, with their
+   strokes): the gas part holds the cylinder (its valve handle included), its pointer ring and lines, and the gas close-up with its
+   molecules; the solution part holds the beaker (its rim's lip included), the tag "HCl(aq)", its pointer and its close-up. Each box is
+   10 px clear of what it holds (less only where the neighbour is nearer: then the edge runs midway), its foot 8 px under the bench line,
+   above the two names, which stay wholly outside both parts (each name sits under the other part's edge); only the bench line crosses
+   an edge. ok: each part keeps the other's objects wholly outside */
+function jarClips(g,G){const C=G.cyl,B=G.bk,circ=(Q,s)=>({x0:Q.cx-Q.r-s,x1:Q.cx+Q.r+s,y0:Q.cy-Q.r-s,y1:Q.cy+Q.r+s}),ring=Q=>({x0:Q.rx-32,x1:Q.rx+32,y0:Q.ry-32,y1:Q.ry+32});
+  const cyl={x0:C.cx-C.w/2-2,x1:Math.max(C.cx+C.w/2+2,C.cx+61),y0:C.top-1.5,y1:C.yF+2},bk={x0:B.cx-B.w/2-12,x1:B.cx+B.w/2+2,y0:B.yT-2,y1:B.yF+2};
+  const tag=lineBox(g,[F('HCl(aq)')],G.tagW.x,G.tagW.y,40),cg=circ(G.cg,2),cw=circ(G.cw,2);
+  const nmG={x0:G.nameG.x-G.nameG.w/2,x1:G.nameG.x+G.nameG.w/2,y0:G.nameY-25,y1:G.nameY+25},nmW={x0:G.nameW.x-G.nameW.w/2,x1:G.nameW.x+G.nameW.w/2,y0:G.nameY-25,y1:G.nameY+25};
+  const objG={'the cylinder':cyl,'its pointer ring':ring(G.cg),'the gas close-up':cg},objW={'the beaker':bk,'HCl(aq)':tag,'its pointer ring':ring(G.cw),'the solution close-up':cw};
+  const UG=uni(...Object.values(objG)),UW=uni(...Object.values(objW)),foot=G.bench+8;
+  const gx1=Math.min(UG.x1+10,(UG.x1+UW.x0)/2+.5*Math.max(0,UW.x0-UG.x1-20)),wx0=Math.max(UW.x0-10,(UG.x1+UW.x0)/2-.5*Math.max(0,UW.x0-UG.x1-20));
+  const gas={x0:UG.x0-10,y0:UG.y0-10,x1:gx1,y1:foot},water={x0:wx0,y0:UW.y0-10,x1:UW.x1+10,y1:foot};
+  const out=(b,r)=>b.x1<=r.x0||b.x0>=r.x1||b.y1<=r.y0||b.y0>=r.y1;
+  return {gas,water,objG,objW,names:{'hydrogen chloride':nmG,'hydrochloric acid':nmW},
+    ok:Object.values(objW).every(b=>out(b,gas))&&Object.values(objG).every(b=>out(b,water))&&[nmG,nmW].every(b=>out(b,gas)&&out(b,water))&&gas.x0>=0&&water.y0>=0&&water.x1<=G.R.w&&foot<nmG.y0}}
 function cylinder(g,C,st){const ink=g.c('ink'),c=g.ctx,x=C.cx,w=C.w;
   c.save();c.beginPath();c.moveTo(x-w/2,C.yB);c.lineTo(x-w/2,C.yF-18);c.quadraticCurveTo(x-w/2,C.yF,x-w/2+18,C.yF);c.lineTo(x+w/2-18,C.yF);c.quadraticCurveTo(x+w/2,C.yF,x+w/2,C.yF-18);
   c.lineTo(x+w/2,C.yB);c.bezierCurveTo(x+w/2,C.yD+8,x+22,C.yD,x+18,C.yD);c.lineTo(x-18,C.yD);c.bezierCurveTo(x-22,C.yD,x-w/2,C.yD+8,x-w/2,C.yB);c.closePath();
@@ -1747,8 +1778,8 @@ D.sim('jar',function(host){
         if(ai>0)fade(g,ai,()=>pointerLines(g,G.cn));
         const bb=brownBottle(g,B,st);g.rrect(O.x0,O.y0,O.x1-O.x0,O.y1-O.y0,10,'#efe3c2',ink,2);
         lab(g,'“ammonium',(O.x0+O.x1)/2,O.y0+36,{px:40,color:'#3b2f1a'});lab(g,'hydroxide”',(O.x0+O.x1)/2,O.y0+82,{px:40,color:'#3b2f1a'});
-        if(ai>0)fade(g,ai,()=>{pointerRing(g,G.cn,st);closeUp(g,G.cn,G.pn,st,g.c('water'));line(g,[F('NH3'),T(' molecules')],G.nameN.x,G.nameN.y,40)});
-        if(pl>0)fade(g,pl,()=>{g.line(O.x0+10,O.y1-10,O.x1-10,O.y0+10,ink,4);const N=B.neu,px=B.neuPx;g.rrect(N.x0,N.y0,N.x1-N.x0,N.y1-N.y0,10,g.c('card'),ink,2);
+        if(ai>0)fade(g,ai,()=>{pointerRing(g,G.cn,st,RING_GLASS);closeUp(g,G.cn,G.pn,st,g.c('water'));line(g,[F('NH3'),T(' molecules')],G.nameN.x,G.nameN.y,40)});
+        if(pl>0)fade(g,pl,()=>{g.line(O.x0+10,O.y1-10,O.x1-10,O.y0+10,OLD_INK,4);   /* the strike line in the old label's own ink (fix round 01a): it reads on the cream in both themes */const N=B.neu,px=B.neuPx;g.rrect(N.x0,N.y0,N.x1-N.x0,N.y1-N.y0,10,g.c('card'),ink,2);
           line(g,[F('NH3(aq)'),T(',')],(N.x0+N.x1)/2,N.y0+36,40);lab(g,'aqueous ammonia',(N.x0+N.x1)/2,N.y0+84,{px,color:ink});
           lab(g,'base',G.base.x,G.base.y,{px:44,color:g.c('an')})});
         const inLiq=(x,y)=>x>B.cx-B.w/2+4&&x<B.cx+B.w/2-4&&y>B.liq&&y<B.yF-4;
@@ -1761,19 +1792,23 @@ D.sim('jar',function(host){
         if(k>=1)P.water=uni({x0:G.bk.cx-G.bk.w/2-14,x1:G.bk.cx+G.bk.w/2+4,y0:G.tagW.y-26,y1:G.bk.yF+4},circ(G.cw),k>=2?{x0:G.nameW.x-G.nameW.w/2-4,x1:G.nameW.x+G.nameW.w/2+4,y0:G.nameW.y-24,y1:G.nameW.y+24}:null)}
       else{const B=G.bt;P.bottle=uni({x0:B.cx-B.w/2-4,x1:B.cx+B.w/2+4,y0:B.yB-B.shH-B.neckH-B.capH-4,y1:B.yF+4},k>=2?{x0:G.base.x-60,x1:G.base.x+60,y0:G.base.y-30,y1:G.base.y+30}:null);
         if(k>=1)P.inside=uni(circ(G.cn),{x0:G.nameN.x-140,x1:G.nameN.x+140,y0:G.nameN.y-24,y1:G.nameN.y+24})}
-      return {P,R,G}};
+      return {P,R,G,c,k}};
+    const JL={gas:'the cylinder and its close-up',water:'the beaker and its close-up',bottle:'the bottle',inside:'the close-up'};
     return {draw,
       bounds:(p,I)=>{const R=room(host,I);return {x:R.x0-12,y:R.y0-12,w:R.W+24,h:R.H+24}},
-      units:(p,I)=>{const {P}=parts(I),L={gas:'the cylinder and its close-up',water:'the beaker and its close-up',bottle:'the bottle',inside:'the close-up'},U=Object.keys(P).map(k=>ub(P[k],L[k],4));return unitsOf(draw,p,I,host,U)},
+      /* hcl/names (slide 7.3): the two parts as fixed clips (fix round 01a), the same two units, in the same order, with the same names */
+      units:(p,I)=>{const {P,G,c,k}=parts(I);if(c.sc==='hcl'&&k===2){const Z=jarClips(g0(),G);if(Z.ok)return unitsOf(draw,p,I,host,[fixU(Z.gas,JL.gas),fixU(Z.water,JL.water)])}
+        const U=Object.keys(P).map(k=>ub(P[k],JL[k],4));return unitsOf(draw,p,I,host,U)},
       meta:(p,s)=>{const c=jarKey(s),k=c.key,g=g0(),cur=last.stage===s?last:null,G=jarGeo(g,c.sc,cur&&cur.Rfull?cur.Rfull:{w:1472,h:581,x0:16,y0:16,x1:1456,y1:565,W:1440,H:549});
         const sp=L=>L.list.map(x=>uniF(SPC[x.sp].f));
         if(c.sc==='hcl')return {stage:s,scene:'hcl',key:JAR_SC.hcl.keys[k],live:false,containers:k?['cylinder','beaker']:['cylinder'],tags:['HCl(g)'].concat(k?['HCl(aq)']:[]),
           closeUps:{gas:sp(G.pg),water:k?sp(G.pw):null},badges:k?G.pw.badges.map(b=>b&&b.mark):[],ring:k?G.pw.list.filter(x=>x.ringR).map(x=>uniF(SPC[x.sp].f)):[],
           names:['hydrogen chloride'].concat(k>=2?[acidName('Cl')]:[]),h3o:k?G.pw.list.filter(x=>x.sp==='H3O').length:0,cl:k?G.pw.list.filter(x=>x.sp==='Cl').length:0,
-          hcl:G.pg.list.length,ms:JAR_MS[JAR_SC.hcl.keys[k]]||0,caption:CAP.hcl,fits:G.fits,cur};
+          hcl:G.pg.list.length,ms:JAR_MS[JAR_SC.hcl.keys[k]]||0,caption:CAP.hcl,fits:G.fits,badgeFit:k?G.pw.fit:[],
+          zclip:k===2?(()=>{const Z=jarClips(g,G);return {gas:Z.gas,water:Z.water,objG:Z.objG,objW:Z.objW,names:Z.names,ok:Z.ok}})():null,cur};
         return {stage:s,scene:'nh3',key:JAR_SC.nh3.keys[k],live:false,containers:['bottle'],oldLabel:'“ammonium hydroxide”',crossed:k>=2,newLabel:k>=2?'NH₃(aq), aqueous ammonia':null,tag:k>=2?'base':null,
           closeUps:{ammonia:k?sp(G.pn):null},nh3:k?G.pn.list.length:0,ions:0,oxygen:k?G.pn.list.reduce((a,x)=>a+x.atoms.filter(t=>t.e==='O').length,0):0,
-          ms:JAR_MS[JAR_SC.nh3.keys[k]]||0,caption:CAP.nh3,fits:G.fits,cur}}}})});
+          ms:JAR_MS[JAR_SC.nh3.keys[k]]||0,caption:CAP.nh3,fits:G.fits,strike:k>=2?{color:OLD_INK,width:4,on:'#efe3c2'}:null,ringOnGlass:k?RING_GLASS:null,cur}}}})});
 
 /* =====================================================================================================================================
    oxy: 3D ball-and-stick (9.1's sphere block, K3, the fixed three-quarter view), slides 9 and 15. ions/no3: nitrate, NO₃⁻ (trigonal
@@ -1805,6 +1840,28 @@ function snugBadge(own,all,avoid,B,inside,pref){const c=centerOf(own);let best=n
       if((inside?!inside(x,y):x-BR<B.x0||x+BR>B.x1||y-BR<B.y0||y+BR>B.y1)||avoid.some(b=>x+BR>b.x0&&x-BR<b.x1&&y+BR>b.y0&&y-BR<b.y1))break;
       const sc=d+(s===0?0:6*Math.min(s,24-s));if(!best||sc<best.sc)best={x,y,sc,gap:Math.min(...own.map(p=>Math.hypot(x-p.x,y-p.y)-p.r-BR))};break}}
   return best}
+/* fix round 01a, 9.1's rule (each charge badge touches its own ion): the badge's circle stands 4 px into the drawn outline of one atom
+   of its own ion (the radius spheres() draws), no more than 6 px into any other atom of that ion, 8 px or more from every atom of any
+   other particle and from the rings to keep clear, and ok(x, y) holds (the bounds, the close-up's circle, the labels). The angles are
+   tried from pref (straight up, 9.1's "from above", unless given) in 5° steps either way; at the first angle that works, the highest
+   badge wins. pick limits the atoms it may touch (the acetate's O that gave up its H) */
+function touchBadge(own,other,ok,pref,pick,rings){pref=pref==null?-90:pref;rings=rings||[];const cand=pick?own.filter(pick):own;
+  for(let s=0;s<=72;s++){const ang=pref+(s%2?1:-1)*Math.ceil(s/2)*5;let best=null;
+    for(const a of cand){const t=ang*RAD,d=a.r+BR-4,x=a.x+d*Math.cos(t),y=a.y+d*Math.sin(t);
+      if(!own.every(q=>q===a||Math.hypot(x-q.x,y-q.y)>=q.r+BR-6))continue;
+      if(!other.every(q=>Math.hypot(x-q.x,y-q.y)-q.r-BR>=8))continue;
+      if(!rings.every(q=>Math.hypot(x-q.x,y-q.y)-q.r-BR>=8))continue;
+      if(ok&&!ok(x,y))continue;
+      if(!best||y<best.y)best={x,y,on:a.id||a.e,ang}}
+    if(best)return best}
+  return null}
+/* the numbers the bench asserts for a placed badge: touch, how far its circle stands into the nearest atom of its own ion (2 to 6 px);
+   own2, into the next one (6 or less); other, its least gap to an atom of any other particle (8 or more); circle, its gap to the
+   close-up's circle (8 or more); ring, its gap to a ring it keeps clear of */
+function badgeFit(b,own,other,C,ring){if(!b)return null;const into=own.map(p=>p.r+BR-Math.hypot(b.x-p.x,b.y-p.y)).sort((u,v)=>v-u),r1=v=>Math.round(v*10)/10;
+  return {mark:b.mark,on:b.on||null,touch:r1(into[0]),own2:into.length>1?r1(into[1]):null,other:other.length?r1(Math.min(...other.map(q=>Math.hypot(b.x-q.x,b.y-q.y)-q.r-BR))):null,
+    circle:C?r1(C.r-Math.hypot(b.x-C.cx,b.y-C.cy)-BR):null,ring:ring?r1(Math.hypot(b.x-ring.x,b.y-ring.y)-ring.r-BR):null}}
+function fitOk(f){return !!f&&f.touch>=2&&f.touch<=6&&(f.own2==null||f.own2<=6)&&(f.other==null||f.other>=8)&&(f.circle==null||f.circle>=8)&&(f.ring==null||f.ring>=8)}
 /* a chip near a point, clear of every sphere by 8 px and of the boxes to avoid, inside the bounds */
 function placeChip(w,h,tx,ty,all,avoid,B,prefer){let best=null;const half={x:w/2,y:h/2};
   for(let s=0;s<36;s++){const a=(prefer+s*(s%2?1:-1)*Math.ceil(s/2)*10)*RAD;for(let d=20;d<300;d+=4){const x=tx+d*Math.cos(a),y=ty+d*Math.sin(a);
@@ -1822,9 +1879,13 @@ function oxyGeo(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h)+'|'+
     const at=(sp,x)=>{const a=raw[sp],b=boxOf(a),cy=(zone.y0+zone.y1)/2;return a.map(p=>Object.assign(p,{x:p.x-(b.x0+b.x1)/2+x,y:p.y-(b.y0+b.y1)/2+cy}))};
     G.at={NO3:at('NO3',xs[0]),NO2:at('NO2',xs[1]),SO4:at('SO4',xs[0]),SO3:at('SO3',xs[1])};G.xs=xs;G.yT=[yT1,yT2];G.zone=zone;
     G.mid={x:(xs[0]+xs[1])/2,y:(zone.y0+zone.y1)/2};const mw=tw(g,'one O fewer',44),midB={x0:G.mid.x-mw/2,x1:G.mid.x+mw/2,y0:G.mid.y-26,y1:G.mid.y+26};
-    G.badge={};Object.entries(G.at).forEach(([k,a])=>{const bd=snugBadge(a,a,[midB],{x0:R.x0+2,x1:R.x1-2,y0:R.y0+2,y1:yT1-42});G.badge[k]=bd||{x:boxOf(a).x1+BR+8,y:boxOf(a).y0+BR,gap:null}});
+    /* the badges (fix round 01a): each touches its ion from above where it fits (touchBadge), inside the room above the tag lines, 8 px
+       clear of "one O fewer" */
+    const okI=(x,y)=>x-BR>=R.x0+2&&x+BR<=R.x1-2&&y-BR>=R.y0+2&&y+BR<=yT1-42&&!(x+BR+8>midB.x0&&x-BR-8<midB.x1&&y+BR+8>midB.y0&&y-BR-8<midB.y1);
+    const PAIR={NO3:'NO2',NO2:'NO3',SO4:'SO3',SO3:'SO4'};G.badge={};G.bfit={};
+    Object.entries(G.at).forEach(([k,a])=>{const bd=touchBadge(a,G.at[PAIR[k]],okI,-90);G.badge[k]=bd||{x:boxOf(a).x1+BR+8,y:boxOf(a).y0+BR};G.bfit[k]=bd?badgeFit(Object.assign({mark:markOf(qOf(SPC[k].f))},bd),a,G.at[PAIR[k]],null):null});
     G.slot={x0:xs[1]-220,x1:xs[1]+220,y0:Math.max(R.y0+2,y0g-14),y1:yT2+28};
-    G.fits=Object.values(G.at).every(a=>{const b=boxOf(a);return b.y0>=R.y0&&b.y1<=zone.y1+10})&&yT2<=R.y1-34&&Object.values(G.badge).every(b=>b.gap!=null&&b.gap<=16)}
+    G.fits=Object.values(G.at).every(a=>{const b=boxOf(a);return b.y0>=R.y0&&b.y1<=zone.y1+10})&&yT2<=R.y1-34&&Object.values(G.bfit).every(fitOk)}
   else{/* acetic acid at the left, the water on the line of its O-H bond, 310 pm past the H (one turn for all four species) */
     const h3=SPC.AcOH.atoms.find(a=>a.id==='h').p,o3=SPC.AcOH.atoms[3].p,dir=norm3(h3.map((v,i)=>v-o3[i])),wo3=h3.map((v,i)=>v+dir[i]*310);
     const ac=place3('AcOH',0,0,'L'),water=place3('H2Oa',0,0,'R',wo3),acO=place3('AcO',0,0,'L'),h3o=place3('H3O',0,0,'R',wo3);
@@ -1849,8 +1910,14 @@ function oxyGeo(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h)+'|'+
     const h0=F0.find(p=>p.id==='h'),h1=F2.find(p=>p.id==='h');G.seg={h0:[h0.x,h0.y],h1:[h1.x,h1.y],lift:0};
     for(let lift=0;lift<=200;lift+=10){G.seg.lift=lift;const f=oxySeg(G);if(f.hGap>=8)break}
     G.segF=oxySeg(G);G.bm=oxyBox(G);
-    G.badges=[['R','+'],['L','−']].map(([gid,mark])=>{const own=F2.filter(p=>p.g===gid),bd=snugBadge(own,F2,[],inB);return Object.assign(bd||{x:boxOf(own).x1+BR,y:boxOf(own).y0,gap:null},{mark,g:gid})});
-    G.fits=box.y1+36+22<=R.y1&&G.bm.min>=8&&b.x1-b.x0<=R.W-40&&G.badges.every(b=>b.gap!=null&&b.gap<=16)&&!!chipA&&!!chipC}
+    /* the badges after the pass (fix round 01a): the hydronium's "+" touches the hydronium from above where it fits, 8 px clear of the
+       ring on its new H; the acetate's "−" touches the O that gave up its H (the carboxylate end), on the side away from the water */
+    const hyd=F2.filter(p=>p.g==='R'),acet=F2.filter(p=>p.g==='L'),hN=F2.find(p=>p.id==='h'),o2=acet.find(p=>p.id==='o2'),wc=centerOf(hyd),rg={x:hN.x,y:hN.y,r:hN.r+14};
+    const inBB=(x,y)=>x-BR>=inB.x0&&x+BR<=inB.x1&&y-BR>=inB.y0&&y+BR<=inB.y1,away=(x,y)=>(x-o2.x)*(wc[0]-o2.x)+(y-o2.y)*(wc[1]-o2.y)<0;
+    const bP=touchBadge(hyd,acet,inBB,-90,null,[rg]),bM=touchBadge(acet,hyd,(x,y)=>inBB(x,y)&&away(x,y),Math.atan2(o2.y-wc[1],o2.x-wc[0])/RAD,p=>p.id==='o2');
+    G.badges=[[bP,'+','R',hyd,acet,rg],[bM,'−','L',acet,hyd,null]].map(([bd,mark,gid,own,oth,ring])=>{const b=Object.assign(bd||{x:boxOf(own).x1+BR,y:boxOf(own).y0},{mark,g:gid});
+      b.fit=bd?Object.assign(badgeFit(b,own,oth,null,ring),gid==='L'?{away:away(b.x,b.y)}:{}):null;return b});
+    G.fits=box.y1+36+22<=R.y1&&G.bm.min>=8&&b.x1-b.x0<=R.W-40&&G.badges.every(b=>fitOk(b.fit)&&(b.g!=='L'||b.fit.on==='o2'&&b.fit.away))&&!!chipA&&!!chipC}
   return OC[kk]=G}
 const qpt=(s,u)=>{const [x0,y0]=s.h0,[x1,y1]=s.h1,mx=(x0+x1)/2,my=(y0+y1)/2-2*s.lift;return [(1-u)*(1-u)*x0+2*u*(1-u)*mx+u*u*x1,(1-u)*(1-u)*y0+2*u*(1-u)*my+u*u*y1]};
 function oxyState(G,kf){const a=clamp(Math.floor(kf+1e-9),0,2),u=clamp(kf-a,0,1),b=Math.min(2,a+(u>0?1:0)),F0=G.frames[a],F1=G.frames[b],by=new Map(F1.map(p=>[p.id,p])),ids=new Set(F0.map(p=>p.id));
@@ -1889,7 +1956,7 @@ D.sim('oxy',function(host){
         g.rrect(G.box.x0,G.box.y0,G.box.x1-G.box.x0,G.box.y1-G.box.y0,22,g.c('water'),ink,3);st.add(G.box.y1-G.box.y0);
         spheres(g,ST.atoms,R,st);sym=symbolClear(ST.atoms.filter(p=>p.a>.5));
         /* the ring on the acidic H (ring, pass and after); its "H⁺" tag in flight */
-        const ringA=kf<1?clamp(kf,0,1):1,hh=ST.atoms.find(p=>p.id==='h');if(ringA>.01)fade(g,ringA,()=>g.circle(hh.x,hh.y,hh.r+9,null,e,6));
+        const ringA=kf<1?clamp(kf,0,1):1,hh=ST.atoms.find(p=>p.id==='h');if(ringA>.01)fade(g,ringA,()=>{g.circle(hh.x,hh.y,hh.r+9,null,g.c('card'),10);g.circle(hh.x,hh.y,hh.r+9,null,e,6)});   /* a 2 px --card casing each side (fix round 01a): the ring keeps 3 : 1 where it crosses the O sphere */
         if(a===1&&u>0&&u<1){const ta=clamp((u-.14)/.1,0,1)*clamp((.86-u)/.1,0,1);if(ta>.01)fade(g,ta,()=>line(g,[F('H+','e')],hh.x,hh.y-hh.r-14-26,40))}
         /* the chips on ring (they leave in the first 15% of the pass) */
         const chA=kf<=1?clamp(kf,0,1):clamp(1-(kf-1)/.15,0,1);if(chA>.01)fade(g,chA,()=>{chip(g,'acidic H',G.chipA.x,G.chipA.y,'cat');chip(g,'stay on carbon',G.chipC.x,G.chipC.y,'muted');if(chA>.5)lines.push('acidic H','stay on carbon')});
@@ -1916,10 +1983,10 @@ D.sim('oxy',function(host){
         if(c.sc==='ions'){const key=OXY_SC.ions.keys[k];return {stage:s,scene:'ions',key,live:false,
           ions:OXY_IONS[key].map(x=>({name:ION[x.k].name,formula:uniF(ION[x.k].f),charge:qOf(ION[x.k].f),O:SPC[x.sp].atoms.filter(a=>a.e==='O').length,shape:{NO3:'trigonal planar',NO2:'bent',SO4:'tetrahedral',SO3:'trigonal pyramid'}[x.sp],geometry:geomOf(x.sp)})),
           lines:[].concat(...OXY_IONS[key].map(x=>ionLines(x.k,key!=='so').map(segText))),acids:key==='so'?[]:OXY_IONS[key].map(x=>acidName(x.k)),oneFewer:OXY_IONS[key].length===2,slot:key==='no3',
-          badges:OXY_IONS[key].map(x=>markOf(qOf(ION[x.k].f))),ms:OXY_MS[key]||0,caption:CAP.part,cur}}
+          badges:OXY_IONS[key].map(x=>markOf(qOf(ION[x.k].f))),badgeFit:OXY_IONS[key].map(x=>G.bfit[x.sp]),ms:OXY_MS[key]||0,caption:CAP.part,cur}}
         const key=OXY_SC.acetic.keys[k],species=k<2?['CH3COOH','H2O']:['C2H3O2-','H3O+'];
         return {stage:s,scene:'acetic',key,live:false,species:species.map(f=>({formula:uniF(f),H:counts(fparse(f).core).H||0,charge:qOf(f)})),
-          acidicH:{on:'O',ring:k>=1,chip:k===1?'acidic H':null,carbonChip:k===1?'stay on carbon':null},tags:G.tags[k].map(segText),badges:k===2?oxyBadges(G).map(b=>b.mark):[],
+          acidicH:{on:'O',ring:k>=1,chip:k===1?'acidic H':null,carbonChip:k===1?'stay on carbon':null},tags:G.tags[k].map(segText),badges:k===2?oxyBadges(G).map(b=>b.mark):[],badgeFit:k===2?oxyBadges(G).map(b=>b.fit):[],
           balance:(()=>{const t=x=>{const c=counts(fparse(x).core);return c};const r=[t('CH3COOH'),t('H2O')],q=[t('C2H3O2'),t('H3O')],sum=L=>L.reduce((a,c)=>{for(const e in c)a[e]=(a[e]||0)+c[e];return a},{});return JSON.stringify(sum(r))===JSON.stringify(sum(q))})(),
           hOnO:(()=>{const at=SPC.AcOH.atoms,h=at.find(a=>a.id==='h'),near=at.filter(a=>a!==h).sort((p,q)=>Math.hypot(...p.p.map((v,i)=>v-h.p[i]))-Math.hypot(...q.p.map((v,i)=>v-h.p[i])))[0];return near.e})(),
           move:k===2?Object.assign({lift:G.seg.lift},G.segF):null,boxFit:G.bm,ms:OXY_MS[key]||0,caption:CAP.part,geometry:Object.fromEntries(['AcOH','AcO','H2Oa','H3O'].map(x=>[x,geomOf(x)])),cur}}}})});
@@ -2416,7 +2483,7 @@ window.__sims92={SWAP,SWAP_SC,SHELF,JAR,OXY,TILES,TILE_SC,ION,METAL,SPC,COV,K3,C
         <ol class="opts" id="s12-opts" data-lay="row"><li class="opt" id="s12-a" data-ok="0" data-fb="One H⁺ leaves a charge of 1−. A 2− anion needs two H⁺."><b>A</b><span>HCrO<sub>4</sub></span></li><li class="opt" id="s12-b" data-ok="1" data-fb="Right. A 2− anion needs two H⁺: 2(+1) + (−2) = 0."><b>B</b><span>H<sub>2</sub>CrO<sub>4</sub></span></li><li class="opt" id="s12-c" data-ok="0" data-fb="The anion stays whole: chromic acid keeps all four O atoms of chromate."><b>C</b><span>H<sub>2</sub>CrO<sub>3</sub></span></li></ol>
         <div class="af"><p class="ans" id="s12-ans" data-label="answer">B. A 2− anion needs two H<sup>+</sup>: 2(+1)&nbsp;+&nbsp;(−2)&nbsp;=&nbsp;0.</p><p class="fb" aria-live="polite"></p></div>
       </div></div>
-    <div class="pcover" id="s12-cv1" data-label="one H per charge"><div class="card prompt" id="s12-c1" data-label="one H per charge"><p class="big">An oxyacid has one acidic H for each negative charge.</p></div></div>
+    <div class="pcover" id="s12-cv1" data-label="one H per charge"><div class="card prompt" id="s12-c1" data-label="one H per charge"><p class="big">An acid has one acidic H for each negative charge on its anion.</p></div></div>
   </div>
   <aside class="notes">The page's §9.2.3: work back from the name to the anion (-ic and no hydro-: an -ate ion), then add one H⁺ for each negative charge, the H first and the anion whole, with no parentheses. The tiles are Unit 4's (Lesson 4.2): each + stud one positive charge, each − socket one negative charge; "the rows match" when every socket is filled. The card is the page's agree statement ag4, said as a rule (acetic acid's exception comes on slide 15). Listen for "the anion loses an O in the acid" (the page's H₂CrO₃).</aside>
   <script>Deck.frames('s12',[
@@ -2427,7 +2494,7 @@ window.__sims92={SWAP,SWAP_SC,SHELF,JAR,OXY,TILES,TILE_SC,ION,METAL,SPC,COV,K3,C
     {show:"s12-p3",hide:["s12-p2"],stage:"s12-sim:so4/formula",t:0.25,note:"H₂SO₄: 2(+1) + (−2) = 0. The H first, the sulfate whole. The tag: acid."},
     {show:["s12-check", "s12-cq"],hide:["s12-sim", "s12-row"],t:1.0,note:"Hands up for A, B or C. Listen for \"HCrO₄\" (one H for every acid)."},
     {show:"s12-ans",hide:"s12-q",cls:{"s12-b": "right", "s12-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: a 2− anion needs two H⁺: 2(+1) + (−2) = 0. A (HCrO₄): one H⁺ leaves a charge of 1−. A 2− anion needs two H⁺. C (H₂CrO₃): the anion stays whole: chromic acid keeps all four O atoms of chromate. The page's fourth option, dropped here: \"H(CrO₄)₂\" Its feedback: \"The H atoms balance the anion's charge: two H⁺ for one CrO₄²⁻, with no parentheses.\""},
-    {show:["s12-c1", "s12-cv1"],hide:"s12-cq",t:0.5,note:"An oxyacid has one acidic H for each negative charge: phosphate, PO₄³⁻, gives H₃PO₄ (slide 19). Acetic acid is the exception to watch (slide 15)."}
+    {show:["s12-c1", "s12-cv1"],hide:"s12-cq",t:0.5,note:"An acid has one acidic H for each negative charge on its anion: phosphate, PO₄³⁻, gives H₃PO₄ (slide 19). Acetic acid is the exception to watch (slide 15)."}
   ]);</script>
 </section>
 
@@ -2586,23 +2653,23 @@ window.__sims92={SWAP,SWAP_SC,SHELF,JAR,OXY,TILES,TILE_SC,ION,METAL,SPC,COV,K3,C
       <p class="caprow" id="s18-p2" data-label="inside">Most of the dissolved ammonia stays as NH<sub>3</sub> molecules.</p>
       <p class="caprow" id="s18-p3" data-label="the new label">Its solution is aqueous ammonia, <span class="nw">NH<sub>3</sub>(aq).</span></p>
     </div><p class="simcap lbl" id="s18-row-m0" data-cap="s18-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
-    <div class="pcover" id="s18-cv0" data-label="rule"><div class="card rule reg" id="s18-c0" data-label="rule"><p class="tag">Rule</p><p class="big">Ammonia is a molecular compound. It keeps its own name.</p><p class="big">Its solution is aqueous ammonia, <span class="nw">NH<sub>3</sub>(aq).</span></p></div></div>
     <div class="pcover pchk" id="s18-cq" data-label="check">      <div class="card check" id="s18-check" data-label="check" data-item="u92-r11">
         <p class="tag">Check</p>
         <p class="q" id="s18-q">How does this course write and name ammonia dissolved in water?</p>
         <ol class="opts col1" id="s18-opts" data-lay="col"><li class="opt" id="s18-a" data-ok="1" data-fb="Right. Ammonia is a molecular compound and keeps its common name."><b>A</b><span><span class="nw">NH<sub>3</sub>(aq),</span> aqueous ammonia</span></li><li class="opt" id="s18-b" data-ok="0" data-fb="Some older labels use that name. But the solution is NH₃(aq), not a hydroxide."><b>B</b><span>NH<sub>4</sub>OH, ammonium hydroxide</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="Most of the dissolved ammonia stays as NH₃ molecules. The solution is aqueous ammonia."><b>C</b><span><span class="nw">NH<sub>4</sub><sup>+</sup>(aq),</span> ammonium ion</span></li></ol>
         <div class="af"><p class="ans" id="s18-ans" data-label="answer">A. Ammonia is a molecular compound and keeps its common name.</p><p class="fb" aria-live="polite"></p></div>
       </div></div>
+    <div class="pcover" id="s18-cv0" data-label="rule"><div class="card rule reg" id="s18-c0" data-label="rule"><p class="tag">Rule</p><p class="big">Ammonia is a molecular compound. It keeps its own name.</p><p class="big">Its solution is aqueous ammonia, <span class="nw">NH<sub>3</sub>(aq).</span></p></div></div>
   </div>
   <aside class="notes">The page's §9.2.4: ammonia, NH₃, is a base with no OH in its formula (Lesson 9.1: it takes H⁺ from water, leaving OH⁻); it is a molecular compound and keeps its common name; its solution is aqueous ammonia, NH₃(aq). Some old labels say "ammonium hydroxide"; this course does not name it as a hydroxide. Most of the dissolved ammonia stays as NH₃ molecules: only a small fraction reacts (said, never a percent; Lesson 9.4). Safety (the unit's line): goggles and gloves; the teacher prepares every acid solution and alone handles the bottles; bases harm eyes and skin too; nothing is tasted. This lesson handles no solution: the bottles, the cylinder and the beaker are drawings. The close-up draws no ion: the page gives no ratio, and a drawn ratio would imply one. The models: A model of single particles. Atom colors show the element, not acid or base. Listen for "every base is a hydroxide" (Misconception 5 (the lesson sheet): "Ammonia, NH₃, should be named as a hydroxide." Its correction: "Ammonia is a molecular base with no OH in its formula. Its solution is written NH₃(aq) (§9.2.4).")</aside>
   <script>Deck.frames('s18',[
     {show:["s18-p0", "s18-sim", "s18-row"],stage:"s18-sim:nh3/bottle",focus:"s18-sim",t:0.5,note:"An old bottle of ammonia solution, with an old label: \"ammonium hydroxide\", in quotation marks. The caption: a drawing; bases harm eyes and skin too."},
     {show:"s18-p1",hide:["s18-p0"],t:0.5,note:"Prediction: NH₃ has no OH in its formula. Is \"ammonium hydroxide\" a good name? Hands up yes or no."},
     {show:"s18-p2",hide:["s18-p1"],stage:"s18-sim:nh3/inside",t:0.5,note:"Most of the dissolved ammonia stays as NH₃ molecules: N and three H, no O anywhere. Only a small fraction reacts with water (Lesson 9.1)."},
-    {show:["s18-c0", "s18-cv0"],hide:["s18-sim", "s18-row"],t:1.0,note:"The rule, the page's words: ammonia is a molecular compound; it keeps its own name. Its solution is aqueous ammonia, NH₃(aq)."},
-    {show:["s18-check", "s18-cq"],hide:"s18-cv0",t:1.0,note:"Hands up for A, B or C. Listen for \"ammonium hydroxide\" (misconception 5)."},
+    {show:["s18-check", "s18-cq"],hide:["s18-sim", "s18-row"],t:1.0,note:"Hands up for A, B or C. The class answers from the close-up and its caption: most of the dissolved ammonia stays as NH₃ molecules. Listen for \"ammonium hydroxide\" (misconception 5)."},
     {show:"s18-ans",hide:"s18-q",cls:{"s18-a": "right", "s18-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: ammonia is a molecular compound and keeps its common name. B (NH₄OH, ammonium hydroxide): some older labels use that name, but the solution is NH₃(aq), and this course does not name it as a hydroxide. C (NH₄⁺(aq), ammonium ion): most of the dissolved ammonia stays as NH₃ molecules. The solution is aqueous ammonia. The page's fourth option, dropped here: \"HNH₂(aq), hydronitric acid\" Its feedback: \"Ammonia is a base, not an acid: it takes H⁺. It keeps its name, ammonia.\""},
-    {show:["s18-p3", "s18-sim", "s18-row"],hide:["s18-cq", "s18-p2"],stage:"s18-sim:nh3/label",focus:"s18-sim",t:0.5,note:"The answer picture: the old label crossed out; the new label NH₃(aq), aqueous ammonia; the tag base."}
+    {show:["s18-c0", "s18-cv0"],hide:"s18-cq",t:1.0,note:"The rule closes the argument the check opened, in the page's words: ammonia is a molecular compound; it keeps its own name. Its solution is aqueous ammonia, NH₃(aq)."},
+    {show:["s18-p3", "s18-sim", "s18-row"],hide:["s18-cv0", "s18-p2"],stage:"s18-sim:nh3/label",focus:"s18-sim",t:0.5,note:"The answer picture: the old label crossed out; the new label NH₃(aq), aqueous ammonia; the tag base."}
   ]);</script>
 </section>
 

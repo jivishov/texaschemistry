@@ -129,6 +129,9 @@ const PAGETEXT=strip(F.PAGE.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/
   const s17a=fr('s17').findIndex(r=>/So iron is Fe³⁺/.test(r.text));
   fr('s17').filter(r=>r.f<s17a).forEach(r=>{if(/iron\(III\)|Fe³⁺/.test(r.text))pre.push('s17f'+r.f+' iron(III) on the slide');r.hosts.filter(h=>h.shown).forEach(h=>{if((h.texts||[]).some(t=>/\(III\)|Fe³⁺/.test(t)))pre.push('s17f'+r.f+' iron(III) on the canvas')})});
   ok(`no answer before its frame: no HI row before slide 6's answer, no sulfur acid name before slide 10's, no acidic-H ring before slide 15's, no new label before slide 18's, no iron(III) before slide 17's prediction is answered (frame ${s17a}) (${pre.length})`,!pre.length&&s17a>0,pre);
+  /* fix round 01a: slide 18 asks u92-r11 before its rule card, so the card closes the argument and never gives the answer early */
+  const r18=fr('s18').find(r=>/It keeps its own name/.test(r.text));
+  ok(`slide 18: the rule card after u92-r11's answer (answer frame ${ansF('s18')}, rule card frame ${r18?r18.f:'none'})`,!!r18&&r18.f>ansF('s18'),r18&&r18.f);
   const ckf=FR.filter(r=>r.check&&CHECKS[r.sid]),badck=ckf.filter(r=>r.check.ans&&r.check.q||!r.check.ans&&!r.check.q);
   ok(`every check frame shows its question and no answer; every answer frame its answer line (${ckf.length} frames)`,ckf.length>=22&&!badck.length,badck.map(r=>r.sid+'f'+r.f));
   /* 5. 8.6's stack guard */

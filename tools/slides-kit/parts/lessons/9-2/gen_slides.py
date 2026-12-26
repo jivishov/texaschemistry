@@ -16,7 +16,7 @@ TIMES = {
  's09':[1.0,0.25,0.5,0.5,0.5,0.5,1.0,0.5], 's10':[1.0,0.5,1.0,0.25,0.5,0.5,0.5,0.5,0.25], 's11':[1.0,0.75,0.25,0.25,0.25,0.25,0.25,0.25,1.0,0.5],
  's12':[1.0,0.25,0.5,0.25,0.25,1.0,0.5,0.5], 's13':[0.25,0.25,0.25,0.25,1.5,0.5],
  's14':[0.25,1.5,0.25,0.25,0.25], 's15':[0.5,1.0,0.5,0.5,1.0,1.0], 's16':[1.0,0.25,0.5,0.5,0.5,0.75,1.0,0.5],
- 's17':[1.0,0.25,0.5,0.25,0.25,0.25,0.25,0.75,1.0,0.5], 's18':[0.5,0.5,0.5,1.0,1.0,0.5,0.5],
+ 's17':[1.0,0.25,0.5,0.25,0.25,0.25,0.25,0.75,1.0,0.5], 's18':[0.5,0.5,0.5,1.0,0.5,1.0,0.5],
  's19':[0.5,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,4.0,0.25,0.25,0.25],
  's20':[0.5,0.1,0.1,0.1,0.1,0.1], 's21':[0.2,0.5,1,1.5,0.025,0.025], 's22':[0.2,0.5,1,1.5,0.025,0.025], 's23':[0.2,0.5,1,1.5,0.025,0.025],
  's24':[0.5,0.25,0.25,0.25,3.0,0.25,0.25,0.25,0.5], 's25':[0.2,0.2,0.2,0.2,0.2], 's26':[0.5]}
@@ -391,7 +391,7 @@ S.append(slide('s12','t-concept wide','From name to formula','Formulas','Reading
 {cover('s12-cq',check('s12','u92-r5','The chromate ion is CrO₄²⁻. What is the formula of chromic acid?',['HCrO₄','H₂CrO₄','H₂CrO₃'],False,
   'B. A 2− anion needs two H⁺: 2(+1) + (−2) = 0.','B',
   ['One H⁺ leaves a charge of 1−. A 2− anion needs two H⁺.','Right. A 2− anion needs two H⁺: 2(+1) + (−2) = 0.','The anion stays whole: chromic acid keeps all four O atoms of chromate.']),'check','pcover pchk')}
-{cover('s12-cv1',bigcard('s12-c1','An oxyacid has one acidic H for each negative charge.','one H per charge'),'one H per charge')}''',
+{cover('s12-cv1',bigcard('s12-c1','An acid has one acidic H for each negative charge on its anion.','one H per charge'),'one H per charge')}''',
  'The page\'s §9.2.3: work back from the name to the anion (-ic and no hydro-: an -ate ion), then add one H⁺ for each negative charge, the H first and the anion whole, with no parentheses. The tiles are Unit 4\'s (Lesson 4.2): each + stud one positive charge, each − socket one negative charge; "the rows match" when every socket is filled. '
  'The card is the page\'s agree statement ag4, said as a rule (acetic acid\'s exception comes on slide 15). Listen for "the anion loses an O in the acid" (the page\'s H₂CrO₃).',
  [dict(show=['s12-cv0','s12-c0'],note='The rule, the page\'s words: work back to the anion, -ide, -ate or -ite. Add one H⁺ for each negative charge on the anion. Write the H first; keep the anion whole.'),
@@ -401,7 +401,7 @@ S.append(slide('s12','t-concept wide','From name to formula','Formulas','Reading
   dict(show='s12-p3',stage='s12-sim:so4/formula',note='H₂SO₄: 2(+1) + (−2) = 0. The H first, the sulfate whole. The tag: acid.'),
   dict(hide=['s12-sim','s12-row'],show=['s12-cq','s12-check'],note='Hands up for A, B or C. Listen for "HCrO₄" (one H for every acid).'),
   dict(show='s12-ans',hide='s12-q',cls={'s12-b':'right','s12-check':'done'},note='The question steps back for the answer line. ' + ans_note('B','a 2− anion needs two H⁺: 2(+1) + (−2) = 0.',[('A','HCrO₄','one H⁺ leaves a charge of 1−. A 2− anion needs two H⁺.'),('C','H₂CrO₃','the anion stays whole: chromic acid keeps all four O atoms of chromate.')],('H(CrO₄)₂','The H atoms balance the anion\'s charge: two H⁺ for one CrO₄²⁻, with no parentheses.'))),
-  dict(hide='s12-cq',show=['s12-cv1','s12-c1'],note='An oxyacid has one acidic H for each negative charge: phosphate, PO₄³⁻, gives H₃PO₄ (slide 19). Acetic acid is the exception to watch (slide 15).')]))
+  dict(hide='s12-cq',show=['s12-cv1','s12-c1'],note='An acid has one acidic H for each negative charge on its anion: phosphate, PO₄³⁻, gives H₃PO₄ (slide 19). Acetic acid is the exception to watch (slide 15).')]))
 # ---------- 13 one picture: a name follows its anion (t-summary: shelf diff over the review table; its rows one per press; the write
 # step and the thread line take the picture's place)
 RV = [('-ide','hydro- + root + -ic acid','chloride → hydrochloric acid, HCl(aq)'),('-ate','root + -ic acid','sulfate → sulfuric acid, H₂SO₄'),('-ite','root + -ous acid','sulfite → sulfurous acid, H₂SO₃')]
@@ -503,19 +503,19 @@ S.append(slide('s17','t-concept wide','Roman numerals: iron(II) and iron(III)','
 S.append(slide('s18','t-concept wide','Ammonia keeps its name','Bases','Reading §9.2.4',f'''    {sim('s18-sim','jar','A drawing: an old brown bottle with a paper label reading ammonium hydroxide in quotation marks; a close-up circle shows three ammonia molecules, each a nitrogen with three hydrogens, no oxygen; then the old label is crossed out and a new label reads NH3(aq), aqueous ammonia, with the tag base.')}
 {band('s18-row','b11',caps('s18',[('An old bottle of ammonia solution, with an old label.','the old label'),('NH₃ has no OH in its formula. Is "ammonium hydroxide" a good name?','predict'),
   ('Most of the dissolved ammonia stays as NH₃ molecules.','inside'),('Its solution is aqueous ammonia, NH₃(aq).','the new label')]),'s18-sim')}
-{cover('s18-cv0',rulecard('s18-c0',['Ammonia is a molecular compound. It keeps its own name.','Its solution is aqueous ammonia, NH₃(aq).']),'rule')}
 {cover('s18-cq',check('s18','u92-r11','How does this course write and name ammonia dissolved in water?',['NH₃(aq), aqueous ammonia','NH₄OH, ammonium hydroxide','NH₄⁺(aq), ammonium ion'],True,
   'A. Ammonia is a molecular compound and keeps its common name.','A',
-  ['Right. Ammonia is a molecular compound and keeps its common name.','Some older labels use that name. But the solution is NH₃(aq), not a hydroxide.','Most of the dissolved ammonia stays as NH₃ molecules. The solution is aqueous ammonia.']),'check','pcover pchk')}''',
+  ['Right. Ammonia is a molecular compound and keeps its common name.','Some older labels use that name. But the solution is NH₃(aq), not a hydroxide.','Most of the dissolved ammonia stays as NH₃ molecules. The solution is aqueous ammonia.']),'check','pcover pchk')}
+{cover('s18-cv0',rulecard('s18-c0',['Ammonia is a molecular compound. It keeps its own name.','Its solution is aqueous ammonia, NH₃(aq).']),'rule')}''',
  'The page\'s §9.2.4: ammonia, NH₃, is a base with no OH in its formula (Lesson 9.1: it takes H⁺ from water, leaving OH⁻); it is a molecular compound and keeps its common name; its solution is aqueous ammonia, NH₃(aq). Some old labels say "ammonium hydroxide"; this course does not name it as a hydroxide. Most of the dissolved ammonia stays as NH₃ molecules: only a small fraction reacts (said, never a percent; Lesson 9.4). ' + SAFE + ' '
  'The close-up draws no ion: the page gives no ratio, and a drawn ratio would imply one. The models: ' + PCAP + ' Listen for "every base is a hydroxide" (' + mis(5) + ')',
  [dict(show=['s18-sim','s18-row','s18-p0'],stage='s18-sim:nh3/bottle',focus='s18-sim',note='An old bottle of ammonia solution, with an old label: "ammonium hydroxide", in quotation marks. The caption: a drawing; bases harm eyes and skin too.'),
   dict(show='s18-p1',note='Prediction: NH₃ has no OH in its formula. Is "ammonium hydroxide" a good name? Hands up yes or no.'),
   dict(show='s18-p2',stage='s18-sim:nh3/inside',note='Most of the dissolved ammonia stays as NH₃ molecules: N and three H, no O anywhere. Only a small fraction reacts with water (Lesson 9.1).'),
-  dict(hide=['s18-sim','s18-row'],show=['s18-cv0','s18-c0'],note='The rule, the page\'s words: ammonia is a molecular compound; it keeps its own name. Its solution is aqueous ammonia, NH₃(aq).'),
-  dict(hide='s18-cv0',show=['s18-cq','s18-check'],note='Hands up for A, B or C. Listen for "ammonium hydroxide" (misconception 5).'),
+  dict(hide=['s18-sim','s18-row'],show=['s18-cq','s18-check'],note='Hands up for A, B or C. The class answers from the close-up and its caption: most of the dissolved ammonia stays as NH₃ molecules. Listen for "ammonium hydroxide" (misconception 5).'),
   dict(show='s18-ans',hide='s18-q',cls={'s18-a':'right','s18-check':'done'},note='The question steps back for the answer line. ' + ans_note('A','ammonia is a molecular compound and keeps its common name.',[('B','NH₄OH, ammonium hydroxide','some older labels use that name, but the solution is NH₃(aq), and this course does not name it as a hydroxide.'),('C','NH₄⁺(aq), ammonium ion','most of the dissolved ammonia stays as NH₃ molecules. The solution is aqueous ammonia.')],('HNH₂(aq), hydronitric acid','Ammonia is a base, not an acid: it takes H⁺. It keeps its name, ammonia.'))),
-  dict(hide='s18-cq',show=['s18-sim','s18-row','s18-p3'],stage='s18-sim:nh3/label',focus='s18-sim',note='The answer picture: the old label crossed out; the new label NH₃(aq), aqueous ammonia; the tag base.')]))
+  dict(hide='s18-cq',show=['s18-cv0','s18-c0'],note='The rule closes the argument the check opened, in the page\'s words: ammonia is a molecular compound; it keeps its own name. Its solution is aqueous ammonia, NH₃(aq).'),
+  dict(hide='s18-cv0',show=['s18-sim','s18-row','s18-p3'],stage='s18-sim:nh3/label',focus='s18-sim',note='The answer picture: the old label crossed out; the new label NH₃(aq), aqueous ammonia; the tag base.')]))
 # ---------- 19 I do, we do, you do (t-example: the picture left with its caption under it, an accumulating column right; 9.1's slide 19)
 STEPS = ['Find the ion: its name or its charge.','Balance the charges: H⁺ or OH⁻.','Write the name or the formula.']
 YD = [('1. Name HNO₂(aq).','1. Nitrous acid: NO₂⁻ is nitrite, an -ite ion.'),

@@ -10,6 +10,8 @@
 // (or by half its duration if shorter), at rest by its duration plus 0.3 s; in acetic/pass the least gap between spheres of different
 // particles on every paint and the fastest sphere (400 px/s or less over every 1/60 s); the layout audit's overlap check at four
 // moments of each move; a press during a move finishes it first. Copied in part from parts/lessons/9-1/scratch-check.js and adapted.
+// Fix round 01a adds: every charge badge touching its own ion at rest (both numbers reported), the fixed clips of hcl/names (each part
+// holds its objects whole and keeps the neighbour out; no painter record cut by an edge), and every stroke's contrast in both themes.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/9-2/scratch-check.js
 const L=require('../../../audits/lib'),{instrument,overlap}=require('../../../audits/layout'),F=require('./facts');
 const {contrast,eq}=F;
@@ -24,9 +26,10 @@ const words=s=>s.split(/\s+/).filter(x=>/[A-Za-z]/.test(x)).length,sents=t=>Stri
       const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity!=='0'};
       const U=(m.units&&m.units()||[]);const B=h.__boxes||{labels:[]},P=B.shapes&&B.shapes[0];
       const inner=P?{x0:P.x0+2,y0:P.y0+2,x1:P.x1-2,y1:P.y1-2}:null,fm=inner?Math.min(...B.labels.map(l=>Math.min(l.x0-inner.x0,l.y0-inner.y0,inner.x1-l.x1,inner.y1-l.y1))):null;
-      return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:U.length,panel:window.__panel92(id),labelMargin:fm,
+      const UB=U.map(u=>({x:u.x,y:u.y,w:u.w,h:u.h,pad:u.pad,label:u.label})),REC={labels:(B.labels||[]).map(l=>({t:l.text,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1})),shapes:(B.shapes||[]).map(s=>({k:s.kind,x0:s.x0,y0:s.y0,x1:s.x1,y1:s.y1,disc:s.disc||null}))};
+      return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:U.length,UB,REC,panel:window.__panel92(id),labelMargin:fm,
         caps:[...S.querySelectorAll('.simcap[data-cap]')].filter(vis).map(e=>e.textContent.trim()).filter(Boolean)}},[x.i,x.host,f]);
-  const seen={},floors=[],allTexts=[],capTable={};
+  const seen={},floors=[],allTexts=[],capTable={},badgeRows=[];let clipRow=null;
   for(const r of list){const v=await visit(r,0),m=v.meta,c=m.cur||{},key=r.title.replace('Bench: ','');seen[r.sim+':'+r.stage]=1;
     ok(`${key}: labels at 36 px or more (painter minFont ${v.minFont})`,v.minFont>=36);
     ok(`${key}: shapes at 60 px or more (smallest ${c.minShape})`,c.minShape>=60);
@@ -35,6 +38,32 @@ const words=s=>s.split(/\s+/).filter(x=>/[A-Za-z]/.test(x)).length,sents=t=>Stri
     ok(`${key}: every label and shape 12 px or more inside the panel's border, so every canvas formula is 8 px or more inside it (closest ${v.panel.min} px${v.panel.worst?', '+v.panel.worst:''})`,v.panel.min!=null&&v.panel.min>=12,v.panel);
     if(r.sim==='tiles')ok(`${key}: every anion tile's label 2 px or more clear of its − marks (${c.markClear} px)`,c.markClear>=2,c.markClear);
     ok(`${key}: the layout fits its room (${c.room}${c.R?' '+c.R.join(' × '):''})`,c.fits===true,c.room);
+    /* fix round 01a: every charge badge touches its own ion at rest (2 to 6 px into one of its atoms, 6 or less into any other, 8 px or
+       more from every atom of another particle, from the close-up's circle and from a ring it keeps clear of; the acetate's on the O that
+       gave up its H, on the side away from the water) */
+    if(m.badgeFit&&m.badgeFit.length){const BF=m.badgeFit,txt=f=>f?`${f.mark} on ${f.on}: ${f.touch} px into it`+(f.own2!=null?`, ${f.own2} px into the next atom of its ion`:'')+(f.other!=null?`, ${f.other} px from the other particle`:'')+
+        (f.circle!=null?`, ${f.circle} px inside the close-up's circle`:'')+(f.ring!=null?`, ${f.ring} px from the ring`:'')+(f.away!=null?`, away from the water: ${f.away}`:''):'no badge';
+      badgeRows.push({at:key,fits:BF});
+      ok(`${key}: every charge badge touches its own ion (${BF.map(txt).join('; ')})`,BF.every(f=>f&&f.touch>=2&&f.touch<=6&&(f.own2==null||f.own2<=6)&&(f.other==null||f.other>=8)&&(f.circle==null||f.circle>=8)&&(f.ring==null||f.ring>=8)&&(f.away==null||f.away===true&&f.on==='o2')),BF)}
+    /* fix round 01a: slide 7.3's two zoom parts are fixed clips (deck 10.1's clip rule): each holds the objects it names whole, keeps the
+       other part's objects and both names wholly outside, and every label and shape the painter recorded (the panel aside) is wholly
+       inside or wholly outside each clip (the bench line, a ground line, is drawn as a line and crosses both) */
+    if(m.zclip){const Z=m.zclip,RADC=16,inRR=(x,y,c)=>{if(x<c.x0-.5||x>c.x1+.5||y<c.y0-.5||y>c.y1+.5)return false;const cx=x<c.x0+RADC?c.x0+RADC:x>c.x1-RADC?c.x1-RADC:null,cy=y<c.y0+RADC?c.y0+RADC:y>c.y1-RADC?c.y1-RADC:null;return cx==null||cy==null||Math.hypot(x-cx,y-cy)<=RADC+.5};
+      const disc=(n,b)=>/close-up|ring/.test(n)?{cx:(b.x0+b.x1)/2,cy:(b.y0+b.y1)/2,r:(b.x1-b.x0)/2}:null;
+      const pts=(b,d)=>d?[...Array(48)].map((_,i)=>[d.cx+d.r*Math.cos(i*Math.PI/24),d.cy+d.r*Math.sin(i*Math.PI/24)]):[[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1],[(b.x0+b.x1)/2,b.y0],[(b.x0+b.x1)/2,b.y1],[b.x0,(b.y0+b.y1)/2],[b.x1,(b.y0+b.y1)/2]];
+      const whole=(b,c,d)=>pts(b,d).every(([x,y])=>inRR(x,y,c)),apart=(b,c)=>b.x1<=c.x0+.5||b.x0>=c.x1-.5||b.y1<=c.y0+.5||b.y0>=c.y1-.5;
+      const clips=v.UB.map(u=>({label:u.label,pad:u.pad,x0:u.x-(u.pad||0),y0:u.y-(u.pad||0),x1:u.x+u.w+(u.pad||0),y1:u.y+u.h+(u.pad||0)}));
+      const [cg,cw]=clips,same=(c,b)=>c&&Math.abs(c.x0-b.x0)<.6&&Math.abs(c.y0-b.y0)<.6&&Math.abs(c.x1-b.x1)<.6&&Math.abs(c.y1-b.y1)<.6;
+      const bad=[];if(!(clips.length===2&&cg.label==='the cylinder and its close-up'&&cw.label==='the beaker and its close-up'&&cg.pad===0&&cw.pad===0&&same(cg,Z.gas)&&same(cw,Z.water)))bad.push('units: '+JSON.stringify(clips));
+      Object.entries(Z.objG).forEach(([n,b])=>{if(!whole(b,cg,disc(n,b)))bad.push('gas part cuts '+n);if(!apart(b,cw))bad.push('solution part takes in '+n)});
+      Object.entries(Z.objW).forEach(([n,b])=>{if(!whole(b,cw,disc(n,b)))bad.push('solution part cuts '+n);if(!apart(b,cg))bad.push('gas part takes in '+n)});
+      Object.entries(Z.names).forEach(([n,b])=>{if(!apart(b,cg)||!apart(b,cw))bad.push('a part edge meets the name '+n)});
+      const recs=v.REC.labels.map(l=>({n:'label "'+l.t+'"',b:l,d:null})).concat(v.REC.shapes.slice(1).map(s=>({n:s.k,b:s,d:s.disc?{cx:s.disc.cx,cy:s.disc.cy,r:s.disc.r}:null})));
+      const cutRec=[];recs.forEach(r=>clips.forEach(c=>{if(!whole(r.b,c,r.d)&&!apart(r.b,c))cutRec.push(r.n+' at the edge of '+c.label)}));
+      const gGap=Math.min(...Object.values(Z.objW).map(b=>b.x0-cg.x1)),wGap=Math.min(...Object.values(Z.objG).map(b=>cw.x0-b.x1));
+      clipRow={at:key,gas:Z.gas,water:Z.water,records:recs.length,cut:cutRec.length,gGap,wGap};
+      ok(`${key}: the two zoom parts are fixed clips (gas ${[Z.gas.x0,Z.gas.y0,Z.gas.x1,Z.gas.y1].map(x=>Math.round(x*10)/10).join(', ')}; solution ${[Z.water.x0,Z.water.y0,Z.water.x1,Z.water.y1].map(x=>Math.round(x*10)/10).join(', ')}): each holds its objects whole (${Object.keys(Z.objG).join(', ')}; ${Object.keys(Z.objW).join(', ')}), keeps the neighbour's out (the beaker ${Math.round(gGap*10)/10} px past the gas part, the gas close-up ${Math.round(wGap*10)/10} px before the solution part), both names outside; ${recs.length} painter records, none cut by an edge`,
+        !bad.length&&!cutRec.length,{bad,cutRec})}
     const want=m.caption?[m.caption]:[];
     ok(`${key}: the band holds the caption line ${want.length?'"'+want[0]+'"':'(none: the word tiles carry no caption)'}`,eq(v.caps,want),v.caps);
     capTable[r.sim+' '+r.stage]=want[0]||null;
@@ -77,6 +106,50 @@ const words=s=>s.split(/\s+/).filter(x=>/[A-Za-z]/.test(x)).length,sents=t=>Stri
       'outlines --ink on the panel':contrast(c.ink,c.panel),'the water box\'s edge --ink on --water':contrast(c.ink,c.water),'the dashed slot --muted on the panel':contrast(c.muted,c.panel)};
     const lm=Object.entries(M).sort((a,b)=>a[1]-b[1])[0];
     ok(`${th} theme: edges, studs, marks, rings and lines 3:1 or more against what they meet (lowest ${lm[0]} ${lm[1].toFixed(2)}:1)`,lm[1]>=3,M);
+    /* fix round 01a: every stroke the animations draw, against what it is drawn on (3 : 1 or more). A line or ring that crosses fills:
+       against each (the worse). An outline: against the ground the shape stands on; where the shape's own fill already has 3 : 1 against
+       that ground, the fill carries the edge on the ground's side and the outline is judged on the fill's side. The acidic-H ring: on its
+       --card casing, on the water where the casing is invisible, and where it crosses the O sphere the better of the ring and its casing
+       against each of the O's shades. A stick: the better of the painter's rim and core against the panel and the water */
+    const mx=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v*(1-t)+B[i]*t).toString(16).padStart(2,'0')).join('')};
+    const GL=['#7b4a22','#9a6434',mx('#7b4a22','#ffffff',.12),mx('#9a6434','#ffffff',.12)],OSH=['#e5484d',mx('#e5484d','#000000',.36)],dk=th==='dark';
+    const CPKc={H:'#f2f4f3',O:'#e5484d',N:dk?'#4a7bdd':'#3d6fd6',Cl:'#2fb35a',C:dk?'#717a85':'#5b6470',S:'#e8c32e'};
+    const lineR=(col,gr)=>Math.min(...gr.map(x=>contrast(col,x))),outR=(col,ground,fill)=>{const g=Math.min(...ground.map(x=>contrast(col,x)));if(g>=3||!fill)return g;
+      const carried=ground.every(x=>contrast(fill,x)>=3);return carried?Math.max(g,contrast(col,fill)):g};
+    const S=CT[th+' strokes']={
+      'bench line --ink, 4 px, on the panel':lineR(c.ink,[c.panel]),
+      'close-up pointer lines --muted, 3 px, on the panel':lineR(c.muted,[c.panel]),
+      'pointer ring on the cylinder --ink, 4 px, on --card2':lineR(c.ink,[c.card2]),
+      'pointer ring on the beaker --ink, 4 px, on --water':lineR(c.ink,[c.water]),
+      'pointer ring on the bottle #ffffff, 4 px, on the brown glass (#7b4a22, #9a6434, under the liquid line +12% white)':lineR('#ffffff',GL),
+      'strike line #3b2f1a, 4 px, on the old label #efe3c2':lineR('#3b2f1a',['#efe3c2']),
+      'shelf bracket and its end ticks --ink, 4 px, on the panel':lineR(c.ink,[c.panel]),
+      'shelf ending outline --accent, 4 px, on the label --card':lineR(c.accent,[c.card]),
+      'acidic-H ring --e, 6 px, on its --card casing':lineR(c.e,[c.card]),
+      'acidic-H ring --e on --water (the casing invisible there)':lineR(c.e,[c.water]),
+      'acidic-H ring where it crosses the O sphere: ring or casing against the O (lit, edge)':Math.min(...OSH.map(o=>Math.max(contrast(c.e,o),contrast(c.card,o)))),
+      'bond sticks, rim or core, on the panel and --water (H, O, N, Cl, C, S)':Math.min(...Object.values(CPKc).map(col=>Math.min(...[c.panel,c.water].map(gd=>Math.max(contrast(mx(col,'#000000',.5),gd),contrast(mx(col,'#ffffff',.15),gd)))))),
+      'close-up circles --ink, 4 px, on the panel and on their fill (--card, --water)':lineR(c.ink,[c.panel,c.card,c.water]),
+      'cylinder outline --ink, 4 px, on the panel (body --card2)':outR(c.ink,[c.panel],c.card2),
+      'beaker outline --ink, 4 px, on the panel (liquid --water)':outR(c.ink,[c.panel],c.water),
+      'bottle outlines --ink, 4 px, on the panel (glass #7b4a22 to #9a6434)':outR(c.ink,[c.panel],'#7b4a22'),
+      'bottle caps --ink, 3 px, round #2b2b2b, on the panel':outR(c.ink,[c.panel],'#2b2b2b'),
+      'valve parts --ink, 3 px, round --metal, on the panel and --card2':outR(c.ink,[c.panel,c.card2],c.metal),
+      'labels on the bottles --ink, 2 px, round --card or #efe3c2, on the glass':Math.min(outR(c.ink,GL,c.card),outR(c.ink,GL,'#efe3c2')),
+      'label on the cylinder --ink, 2 px, round --card, on --card2':outR(c.ink,[c.card2],c.card),
+      'shelf boards --ink, 4 px, round the wood #c79a5f, on the panel':outR(c.ink,[c.panel],'#c79a5f'),
+      'water box edge --ink, 3 px, on the panel (fill --water)':outR(c.ink,[c.panel],c.water),
+      'kept word tiles --ink, 3 px, on the panel (fill --card2)':outR(c.ink,[c.panel],c.card2),
+      'added piece --accent, 4 px, on the panel (fill --accent-soft)':outR(c.accent,[c.panel],c.soft),
+      'removed ending, dashed --muted, 3 px, on the panel (fill --card2)':outR(c.muted,[c.panel],c.card2),
+      'dashed slots ("?", "formula ?") --muted, 3 px, on the panel':lineR(c.muted,[c.panel]),
+      'charge tile edges and sockets --e, --an, --metal, 3 px, on the panel':Math.min(lineR(c.e,[c.panel]),lineR(c.an,[c.panel]),lineR(c.metal,[c.panel])),
+      'the − marks --an, --metal, 6 px, on their tints':Math.min(lineR(c.an,[c.tAn]),lineR(c.metal,[c.tMetal])),
+      'parentheses --accent on the panel':lineR(c.accent,[c.panel]),
+      'charge badges --ink, 3 px, round --card2, on the panel, --water and the atom they touch':Math.min(...[c.panel,c.water,...Object.values(CPKc)].map(gd=>outR(c.ink,[gd],c.card2))),
+      'chips --cat, --muted, 3 px, round --card, on --water':Math.min(outR(c.cat,[c.water],c.card),outR(c.muted,[c.water],c.card))};
+    const ls=Object.entries(S).sort((a,b)=>a[1]-b[1])[0];
+    ok(`${th} theme: every stroke 3:1 or more against what it is drawn on (${Object.keys(S).length} strokes; lowest ${ls[0]} ${ls[1].toFixed(2)}:1)`,ls[1]>=3,S);
     CT[th+' fills (reported)']={'--water on the panel':contrast(c.water,c.panel),'--metal on the panel':contrast(c.metal,c.panel),'H #f2f4f3 on --water':contrast('#f2f4f3',c.water),'S #e8c32e on the panel':contrast('#e8c32e',c.panel),
       'brown glass #7b4a22 on the panel':contrast('#7b4a22',c.panel)}}
   await page.evaluate(()=>Deck.theme('light'));await page.context().close();
@@ -131,9 +204,11 @@ const words=s=>s.split(/\s+/).filter(x=>/[A-Za-z]/.test(x)).length,sents=t=>Stri
   const stages=Object.keys(seen);
   ok(`every stage of section 4 has a scratch slide (44 stages: swap 14, shelf 3, jar 6, oxy 6, tiles 15; ${list.length} slides)`,stages.length===44&&F.STAGES.length===44,{slides:list.length,stages:stages.length});
   ok('no console errors',!errors.length,errors);
-  L.save('scratch-check-92.json',{res,floors,motions,contrast:CT,captions:capTable,reducedMotion:RMS});
+  L.save('scratch-check-92.json',{res,floors,motions,contrast:CT,captions:capTable,reducedMotion:RMS,badges:badgeRows,clip:clipRow});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   motions.forEach(m=>console.log(`  move ${m.sim} ${m.prev} → ${m.st}: ${m.ms} ms, ${m.d150} px at 150 ms, ${m.dMid} px at ${m.at} ms, end key ${m.atEnd}${m.least!=null?', least gap '+m.least+' px, peak '+m.peak+' px/s':''}`));
   Object.entries(CT).forEach(([k,v])=>console.log(`  contrast ${k}: `+Object.entries(v).map(([a,b])=>a+' '+b.toFixed(2)).join('; ')));
+  badgeRows.forEach(r=>console.log(`  badges ${r.at}: `+r.fits.map(f=>f?`${f.mark} on ${f.on} touch ${f.touch} own2 ${f.own2} other ${f.other} circle ${f.circle} ring ${f.ring}${f.away!=null?' away '+f.away:''}`:'none').join('; ')));
+  if(clipRow)console.log('  clip '+JSON.stringify(clipRow));
   const n=res.filter(r=>!r.pass).length;console.log(`scratch-check 9.2: ${n?'FAIL ('+n+')':'PASS'} ${res.length} assertions`);await browser.close();process.exitCode=n?1:0;
 })();
