@@ -1,5 +1,7 @@
 # Fix round: deck 8.1, slide 12's title (2026-12-26)
 
+Merge commit **12c5c48b**; deck 8.1 md5 now **`06d7b945778650364e29e8cb122d8c14`** (was `7ccd1888dba3ba83c9701b7324a06627`).
+
 **Merge.** `fix/deck-8-1-title` into main as **12c5c48b** (`--no-ff`, on main e8bf9adf). Main was merged into the branch twice
 before that (233f5eac at 760ab0ba, e8bf9adf at 0befd726), both clean; the registry holds 34 entries, each once.
 
