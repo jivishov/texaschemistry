@@ -1,0 +1,149 @@
+diff --git a/tools/slides-kit/parts/lessons/1-2/sims.html b/tools/slides-kit/parts/lessons/1-2/sims.html
+index f91caa84..c6a42310 100644
+--- a/tools/slides-kit/parts/lessons/1-2/sims.html
++++ b/tools/slides-kit/parts/lessons/1-2/sims.html
+@@ -650,6 +650,14 @@ function funnelPic(g,F,sand,level){const c=g.ctx,ink=g.c('ink'),z=F.z||1,sw=F.sw
+   cone();c.lineWidth=2.5;c.strokeStyle=ink;c.stroke();c.restore()}
+ /* a small tag beside a drawing: --ink text on a neutral chip */
+ const tagAt=(g,t,x,y)=>chip1(g,t,x,y,g.c('ink'));
++/* the zoom parts' objects (step 02a), for the bench: extents in host px, strokes included; ext grows a box by e, extP is the box of
++   points, rigX the burner rig's tripod (its legs), gauze and burner (its base, tube and flame) */
++const ext=(x0,y0,x1,y1,e)=>{e=e||0;return {x0:Math.min(x0,x1)-e,y0:Math.min(y0,y1)-e,x1:Math.max(x0,x1)+e,y1:Math.max(y0,y1)+e}};
++const extP=(P,e)=>ext(Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1])),e);
++/* the box of a part's objects (xu), and that box 2 px out (xg): what a zoom unit box grows to */
++const xu=o=>Object.values(o).reduce(uni2),xg=o=>{const q=xu(o);return ext(q.x0,q.y0,q.x1,q.y1,2)};
++function rigX(Rg){const h=(Math.round(9*Math.min(1.3,Rg.z||1))+4)/2;
++  return {tripod:ext(Rg.legs[0][0],Rg.gy+8,Rg.legs[1][0],Rg.bench,h),gauze:ext(Rg.gx0,Rg.gy,Rg.gx1,Rg.gy+8,1),burner:ext(Rg.base.x0,Rg.flame.tip,Rg.base.x1,Rg.bench,1.25)}}
+ 
+ /* ---------- separate (slides 15, 16; the reading's separator, drawn for the projector) ---------- */
+ const SPS=['mix','magnet','pour','filter','evap','evapDone','distill','distilled'];
+@@ -688,7 +696,7 @@ function tiltPose(L){const S=L.sb,lip=S.lip1,a=S.ang,
+ function crosses(a,b,Q){const s=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);for(let i=0;i+1<Q.length;i++){const c=Q[i],d=Q[i+1];if(s(a,b,c)*s(a,b,d)<0&&s(c,d,a)*s(c,d,b)<0)return true}return false}
+ D.sim('separate',function(host){return sim12(host,{S:SPS,PLAY:SPLAY,PMS:SPMS,
+   plan(g,s,R,I,st){const parts=[],units=[],P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));const L=sepLay(g,R,s),ink=g.c('ink');
+-    let mv=null;const geo={},tags=[],labs=[];
++    let mv=null;const geo={},tags=[],labs=[],ZC={},tagX=t=>{const q=tags.find(q=>q.t===t);return ext(q.x0,q.y0,q.x1,q.y1,1.5)},labX=t=>{const q=labs.find(q=>q.t===t);return ext(q.x0,q.y0,q.x1,q.y1)};
+     P('bench',()=>{g.ctx.fillStyle=D.mix(g.c('line'),g.c('card'),.3);g.ctx.fillRect(R.x0,L.bench,R.W,18);g.line(R.x0,L.bench,R.x1,L.bench,ink,3)});
+     /* a tag the room's right edge would push left by more than 40 px (onto the apparatus) wraps into balanced lines instead (a narrow room) */
+     const tag=(t,x,y)=>{let mw=1e4,z=chipDim(g,t);if(x+z.w>R.x1+40){mw=Math.max(R.x1-x,Math.max(...t.split(' ').map(w=>tw(g,w,PX)))+40);z=chipDim(g,t,mw)}x=Math.max(R.x0,Math.min(x,R.x1-z.w));tags.push({t,x0:x,y0:y,x1:x+z.w,y1:y+z.h});P('tag:'+t,()=>chip1(g,t,x,y,g.c('ink'),mw))};
+@@ -709,7 +717,11 @@ D.sim('separate',function(host){return sim12(host,{S:SPS,PLAY:SPLAY,PMS:SPMS,
+         throughTop:m0.x0>B.in.x0&&m0.x1<B.in.x1&&M.rest<B.top,noWall:![m0.x0,m0.x1].some(x=>crosses([x,M.rest],[x,M.low],wallL)||crosses([x,M.rest],[x,M.low],wallR))};
+       geo.liquids={water:B.water>B.top&&B.water<B.sand,inWalls:true};
+       if(mg&&I.playing){const y=pos(I.k);mv={tipL:[r1(m0.tips[0][0]),r1(y)],tipR:[r1(m0.tips[1][0]),r1(y)]}}
+-      units.push(ub(box(B.x0-10,mg?R.y0:B.top-10,B.x1-B.x0+20,B.bot-(mg?R.y0:B.top-10)),'the beaker'),ub(box(B.x1+40,ly.sw-24,250,ly.sand-ly.sw+48),'the parts'))}
++      const zh={beaker:ext(B.x0-6,B.top,B.x1+6,B.bot,1.5)};[['salt water',ly.sw,(B.water+B.fil)/2]].concat(mg?[]:[['iron filings',ly.fil,B.fil+7]],[['sand',ly.sand,B.sand+30]]).forEach(([t,y,y2])=>{
++        zh['the leader to '+t]=ext(lx-6,y,B.in.x1-14,y2,1.25);zh['the label '+t]=labX(t)});
++      if(mg){const mr=magnetPic(g0(),M.cx,M.rest,M.z,false);zh.magnet=ext(mr.x0,mr.top,mr.x1,mr.yb+30,1.5);zh['the tag magnet: iron is magnetic']=tagX('magnet: iron is magnetic')}
++      ZC['the beaker']={hold:zh,out:{}};
++      units.push(ub(uni2(box(B.x0-10,mg?R.y0:B.top-10,B.x1-B.x0+20,B.bot-(mg?R.y0:B.top-10)),xg(zh)),'the beaker'),ub(box(B.x1+40,ly.sw-24,250,ly.sand-ly.sw+48),'the parts'))}
+     if(s==='pour'||s==='filter'){const F=L.fun,Fl=L.fl,S=L.sb,fil=s==='filter',z=L.zf,kk=k2=>fil?(I.playing?k2:1):0,Pp=F.paper;
+       const arm=F.ry+40*z,T0=SPMS.filter/1000;
+       P('stand',()=>{g.rrect(L.rod.x-10,L.bench-12,50,12,3,g.c('metal'),ink,2);g.line(L.rod.x+8,L.rod.y-12,L.rod.x+8,L.rod.top,g.c('metal'),8);g.line(L.rod.x+8,arm,F.cx+F.wallAt(arm)+2,arm,g.c('metal'),6);st.add(L.rod.y-L.rod.top)});
+@@ -736,7 +748,12 @@ D.sim('separate',function(host){return sim12(host,{S:SPS,PLAY:SPLAY,PMS:SPMS,
+         flaskOnBench:Fl.base===L.bench,rodOnBench:L.rod.y===L.bench,footClear:L.rod.x+40<Fl.cx-Fl.hb,beakerBeside:S.x0>Fl.cx+Fl.hb+12,lipOverPaper:O1.lip[0]>F.cx-Pp.hw&&O1.lip[0]+3<F.cx+Pp.hw&&O1.lip[1]<F.ry,
+         beakerAboveRim:Math.max(...ys)<F.ry,beakerTop:r1(Math.min(...ys)-R.y0),clearOfWall:!edgeCross,dropSpeed:dropPeak};
+       if(fil&&I.playing){const lv=cone(I.k);mv={flask:[r1(Fl.cx),r1(flv(I.k))],cone:lv==null?null:[r1(F.cx),r1(lv)]}}
+-      units.push(ub(box(L.rod.x-10,Math.min(L.rod.top,F.ry)-10,F.cx+F.hw-L.rod.x+20,L.bench+18-(Math.min(L.rod.top,F.ry)-10)),'the funnel and flask'));
++      const zs={stand:ext(L.rod.x-11,L.rod.top-4,Math.max(L.rod.x+41,F.cx+F.wallAt(arm)+5),L.bench+1),funnel:ext(F.cx-F.hw,F.ry,F.cx+F.hw,F.sy,1.5),flask:ext(Fl.cx-Fl.hb,Fl.ry,Fl.cx+Fl.hb,Fl.base,1.5)},
++        zb=fil?{'the tilted beaker':extP([[-5.5,-1.5],[S.w+5.5,-1.5],[S.w+5.5,S.h+1.5],[-5.5,S.h+1.5]].map(O1.rot))}:{'the beaker on the bench':ext(S.x0-4,S.top,S.x0+S.w+4,L.bench,1.5)},
++        zt=fil?{'the tag on the paper: sand':tagX('on the paper: sand'),'the tag through the paper: salt water':tagX('through the paper: salt water')}:{};
++      ZC['the funnel and flask']=fil?{hold:Object.assign({},zs,zb,zt),out:{}}:{hold:zs,out:zb};
++      ZC['the beaker']={hold:zb,out:fil?{funnel:zs.funnel}:zs};
++      units.push(ub(uni2(box(L.rod.x-10,Math.min(L.rod.top,F.ry)-10,F.cx+F.hw-L.rod.x+20,L.bench+18-(Math.min(L.rod.top,F.ry)-10)),xg(ZC['the funnel and flask'].hold)),'the funnel and flask'));
+       units.push(ub(fil?box(Math.min(...xs)-6,Math.min(...ys)-6,Math.max(...xs)-Math.min(...xs)+12,Math.max(...ys)-Math.min(...ys)+12):box(S.x0-10,S.top-10,S.w+20,S.h+20),'the beaker'))}
+     if(s==='evap'||s==='evapDone'){const Rg=L.rig,Bw=L.bowl,done=s==='evapDone',z=L.ze;
+       P('rig',()=>rigPic(g,Rg,st));
+@@ -748,6 +765,8 @@ D.sim('separate',function(host){return sim12(host,{S:SPS,PLAY:SPLAY,PMS:SPMS,
+       geo.rig={bowlOnGauze:Bw.y===Rg.gy,gauzeOnTripod:Rg.legs.every(l=>Math.abs(l[3]-(Rg.gy+8))<1),feetOnBench:Rg.legs.every(l=>l[1]===L.bench),burnerOnBench:Rg.bench===L.bench,
+         flameBetween:Rg.flame.base<=Rg.base.y0&&Rg.flame.tip>Rg.gy+8,liquidInside:lev(0)>Bw.y-Bw.h+6,wispTop:r1(lev(1)-14*z-40*z-60*z-R.y0)};
+       if(done&&I.playing)mv={level:[r1(Bw.cx),r1(lev(easeS(I.k)))]};
++      const zr=Object.assign({dish:ext(Bw.cx-Bw.hw-5,Bw.y-Bw.h,Bw.cx+Bw.hw+5,Bw.y,1.5)},rigX(Rg));ZC['the dish on its burner']={hold:zr,out:{}};
++      if(done)ZC['the tags']={hold:Object.assign({'the tag stays: salt':tagX('stays: salt'),'the tag lost to the air: water':tagX('lost to the air: water')},zr),out:{}};
+       units.push(ub(box(Rg.gx0-10,Bw.y-Bw.h-20,Rg.gx1-Rg.gx0+20,L.bench-(Bw.y-Bw.h-20)+18),'the dish on its burner'))}
+     if(s==='distill'||s==='distilled'){const Rg=L.drig,F=L.rf,F2=L.f2,T=L.tube,n=L.n,J=L.jk,done=s==='distilled';
+       P('rig',()=>rigPic(g,Rg,st));
+@@ -783,13 +802,21 @@ D.sim('separate',function(host){return sim12(host,{S:SPS,PLAY:SPLAY,PMS:SPMS,
+         tubeEndInMouth:Math.abs(T.x1-F2.cx)+L.ti+3<=F2.hn&&T.y1>F2.ry&&T.y1<lv2(1)-20,clampOnJacket:Math.abs(L.clamp.y-(L.P(.55)[1]+J.hw/Math.cos(L.phi)))<1,rodOnBench:L.drod.y===L.bench,
+         arrowsInGlass:arrows.slice(0,2).every(([x0,y0,x1,y1])=>Math.abs(x0-F.cx)+5<F.nh&&y1>F.arm+13),dropSpeed:r1(DDROPS*(lv2(0)-8-(T.y1+8))/(SPMS.distilled/1000))};
+       if(done&&I.playing)mv={level2:[r1(F2.cx),r1(lv2(easeS(I.k)))],level1:[r1(F.cx),r1(lv1(easeS(I.k)))]};
+-      units.push(ub(box(R.x0,F.ntop-110,F.cx+F.r-R.x0+10,L.bench+18-(F.ntop-110)),'the flask on its burner'),ub(box(j0[0]-40,L.hout.b[1]-60,F2.cx+F2.hb-j0[0]+40,L.bench+18-(L.hout.b[1]-60)),'the condenser and second flask'))}
++      const tg=[Math.cos(L.phi),Math.sin(L.phi)],hose=h=>extP([[h.a[0]+8*tg[0],h.a[1]+8*tg[1]],[h.a[0]-8*tg[0],h.a[1]-8*tg[1]],[h.b[0]+8*tg[0],h.b[1]+8*tg[1]],[h.b[0]-8*tg[0],h.b[1]-8*tg[1]]]);
++      const z1=Object.assign({flask:ext(F.cx-F.r-1.5,F.ntop-103,F.cx+F.r+1.5,F.cy+F.r+1.5),'the label flask':labX('flask')},rigX(Rg));
++      const z2={condenser:extP([[j0[0]+26*n[0],j0[1]+26*n[1]],[j0[0]-26*n[0],j0[1]-26*n[1]],[j1[0]+26*n[0],j1[1]+26*n[1]],[j1[0]-26*n[0],j1[1]-26*n[1]]]),'the hose in':hose(L.hin),'the hose out':hose(L.hout),
++        'the stand':ext(L.drod.x-36,Math.min(L.drod.top,L.clamp.y),Math.max(L.drod.x+36,L.clamp.x),L.bench-3,2.5),'the second flask':ext(F2.cx-F2.hb,F2.ry,F2.cx+F2.hb,F2.base,1.5)};
++      ['condenser','water out','cold water in','second flask'].forEach(t=>z2['the label '+t]=labX(t));
++      /* the label "water out" starts left of the gauze's right end, above it, so no clip edge parts the first flask's rig from the
++         condenser's labels: each of the two parts holds the whole apparatus, every object whole */
++      const zA=Object.assign({},z1,z2);ZC['the flask on its burner']={hold:zA,out:{}};ZC['the condenser and second flask']={hold:zA,out:{}};
++      units.push(ub(uni2(box(R.x0,F.ntop-110,F.cx+F.r-R.x0+10,L.bench+18-(F.ntop-110)),xg(zA)),'the flask on its burner'),ub(uni2(box(j0[0]-40,L.hout.b[1]-60,F2.cx+F2.hb-j0[0]+40,L.bench+18-(L.hout.b[1]-60)),xg(zA)),'the condenser and second flask'))}
+     P('cap',()=>drawCap(g,L.cap,R.x0,L.capY));units.push(ub(box(R.x0,L.capY,Math.max(...L.cap.map(t=>tw(g,t,36))),capH(L.cap)),'the caption'));
+-    if(tags.length)units.push(ub(tags.map(q=>box(q.x0,q.y0,q.x1-q.x0,q.y1-q.y0)).reduce(uni2),'the tags'));
++    if(tags.length){const tb=tags.map(q=>box(q.x0,q.y0,q.x1-q.x0,q.y1-q.y0)).reduce(uni2);units.push(ub(ZC['the tags']?uni2(tb,xg(ZC['the tags'].hold)):tb,'the tags'))}
+     const all=tags.concat(labs),hit=(a,b)=>a.x0<b.x1+12&&b.x0<a.x1+12&&a.y0<b.y1+4&&b.y0<a.y1+4,clash=[];
+     all.forEach((a,i)=>all.slice(i+1).forEach(b=>{if(hit(a,b))clash.push(a.t+' / '+b.t)}));
+     const fits=all.every(q=>q.x1<=R.x1&&q.x0>=R.x0&&q.y0>=R.y0)&&L.bench+18<=L.capY&&!clash.length;
+-    return {parts,units,facts:{caption:L.capT,tags:tags.map(q=>q.t),labels:labs.map(q=>q.t),clash,geo},fits,mv}}})});
++    return {parts,units,facts:{caption:L.capT,tags:tags.map(q=>q.t),labels:labs.map(q=>q.t),clash,geo,crop:ZC},fits,mv}}})});
+ /* ---------- plan (slide 19: I do, we do, you do; one host) ---------- */
+ /* a chain left to right on a bench line: the mixture's beaker, then one method per step drawn by separate's painters at a smaller scale
+    (the magnet with the filings on its tips; the funnel with its paper and the sand on it, its stem in a flask; the dish of salt on its
+@@ -817,17 +844,19 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
+     lab2(S.mix,R.x0,L.top+22);
+     if(S.goal){const x=R.x0+L.mixW+28;chips.push({t:GOAL,x0:x,y0:L.top,x1:x+L.gz.w,y1:L.top+L.gz.h});P('goal',()=>chip1(g,GOAL,x,L.top,g.c('accent')))}
+     P('bench',()=>g.line(R.x0,b,L.right,b,ink,3));
+-    const mixed=S.mix===MIX2;
++    const mixed=S.mix===MIX2,ic=[],ar=[],jb=[];
+     L.cols.forEach((C,i)=>{const cx=C.cx,key='col'+i+':'+C.k;
+-      if(C.k==='beaker')P(key,()=>{const w=ex?124:110,h=ex?140:110,G=uglass(g,cx-w/2,b-h,cx+w/2,b,5,10,4);st.add(w);sandBand(g,G.x0,G.x1,G.floor-26,G.floor);
+-        if(mixed)filBand(g,G.x0,G.x1,G.floor-36,G.floor-26);liquid(g,G.x0,G.x1,G.floor-(ex?96:76),G.floor-(mixed?36:26))});
++      if(C.k==='beaker'){P(key,()=>{const w=ex?124:110,h=ex?140:110,G=uglass(g,cx-w/2,b-h,cx+w/2,b,5,10,4);st.add(w);sandBand(g,G.x0,G.x1,G.floor-26,G.floor);
++        if(mixed)filBand(g,G.x0,G.x1,G.floor-36,G.floor-26);liquid(g,G.x0,G.x1,G.floor-(ex?96:76),G.floor-(mixed?36:26))});const w=ex?124:110,h=ex?140:110;ic[i]=ext(cx-w/2-4,b-h,cx+w/2+4,b,1.5)}
+       if(C.k==='magnet'){const z=.9,yb=b-48;P(key,()=>{const m=magnetPic(g,cx,yb,z,true);st.add(m.W);m.tips.forEach(([x,y])=>filTuft(g,x,y,m.lw,28))});
+-        const m0=magnetPic(g0(),cx,yb,z,false);geo.magnet={inCol:m0.x0>=C.x0&&m0.x1<=C.x1,top:r1(m0.top-L.top),aboveBench:yb+28<b}}
++        const m0=magnetPic(g0(),cx,yb,z,false);geo.magnet={inCol:m0.x0>=C.x0&&m0.x1<=C.x1,top:r1(m0.top-L.top),aboveBench:yb+28<b};ic[i]=ext(m0.x0,m0.top,m0.x1,yb+28,1.5)}
+       if(C.k==='filter'){const z=ex?1.05:.7,Fl={cx,base:b,hb:52*z,sy:b-56*z,hn:15*z,ry:b-96*z},cy=Fl.ry-22*z,F=funLay(cx,cy-82*z,62*z,cy,Fl.ry+16*z,z);
+         P(key,()=>{erlen(g,Fl,b-6-14*z);funnelPic(g,F,1,null);st.add(2*F.hw)});
+-        geo.filter={inCol:cx-F.hw>=C.x0&&cx+F.hw<=C.x1,paperInside:F.paper.hw<=F.wallAt(F.paper.ry)-3,stemInNeck:F.sw<Fl.hn&&F.sy>Fl.ry,flaskOnBench:Fl.base===b,top:r1(F.ry-L.top)}}
++        geo.filter={inCol:cx-F.hw>=C.x0&&cx+F.hw<=C.x1,paperInside:F.paper.hw<=F.wallAt(F.paper.ry)-3,stemInNeck:F.sw<Fl.hn&&F.sy>Fl.ry,flaskOnBench:Fl.base===b,top:r1(F.ry-L.top)};
++        ic[i]=ext(cx-Math.max(F.hw,Fl.hb),F.ry,cx+Math.max(F.hw,Fl.hb),b,1.5)}
+       if(C.k==='evaporate'){const z=.53,Rg=rigLay(cx,b,b-176*z,130*z,z),Bw={hw:120*z,h:80*z};P(key,()=>{rigPic(g,Rg,st);bowl(g,cx,Rg.gy,Bw.hw,Bw.h,null,1,z);st.add(2*Bw.hw)});
+-        geo.evaporate={inCol:Rg.gx0>=C.x0&&Rg.gx1<=C.x1,bowlOnGauze:true,feetOnBench:Rg.legs.every(l=>l[1]===b),flameBetween:Rg.flame.base<=Rg.base.y0&&Rg.flame.tip>Rg.gy+8,top:r1(Rg.gy-Bw.h-L.top)}}
++        geo.evaporate={inCol:Rg.gx0>=C.x0&&Rg.gx1<=C.x1,bowlOnGauze:true,feetOnBench:Rg.legs.every(l=>l[1]===b),flameBetween:Rg.flame.base<=Rg.base.y0&&Rg.flame.tip>Rg.gy+8,top:r1(Rg.gy-Bw.h-L.top)};
++        ic[i]=xu(Object.assign({dish:ext(cx-Bw.hw-5,Rg.gy-Bw.h,cx+Bw.hw+5,Rg.gy,1.5)},rigX(Rg)))}
+       if(C.k==='distill'){const z=.46,fx=C.x0+66,Rg=rigLay(fx,b,b-176*z,60,z),r=34,fcy=Rg.gy-r,nh=11,ntop=fcy-r-40,arm=ntop+18,F2={cx:C.x1-34,base:b,hb:30,sy:b-40,hn:10,ry:b-64};
+         const T={x0:fx+nh,y0:arm,xb:F2.cx,yb:F2.ry-22,x1:F2.cx,y1:F2.ry+12},Pt=t=>[lerp(T.x0,T.xb,t),lerp(T.y0,T.yb,t)],j0=Pt(.3),j1=Pt(.82);
+         P(key,()=>{rigPic(g,Rg,st);const c=g.ctx;c.save();c.beginPath();c.arc(fx,fcy,r,-Math.PI/2+.33,Math.PI*1.5-.33);c.lineTo(fx-nh,ntop);c.lineTo(fx+nh,ntop);c.closePath();c.fillStyle=g.c('glass');c.fill();
+@@ -836,21 +865,27 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
+           pl([j0,j1],26,ink);pl([j0,j1],20,D.mix(g.c('glass'),g.c('sea'),.45));const tp=[[T.x0-2,T.y0],[T.xb,T.yb],[T.x1,T.y1]];pl(tp,12,ink);pl(tp,7,g.c('glass'));c.restore();
+           g.rrect(fx-nh-3,ntop-8,2*nh+6,18,3,D.mix(g.c('muted'),g.c('card'),.2),ink,2);erlen(g,F2,b-6-16);st.add(2*r);st.add(2*F2.hb)});
+         geo.distill={inCol:fx-60>=C.x0&&F2.cx+F2.hb<=C.x1,flaskOnGauze:Math.abs(fcy+r-Rg.gy)<1,feetOnBench:Rg.legs.every(l=>l[1]===b),armAboveLiquid:arm<fcy+8,
+-          tubeEndInMouth:Math.abs(T.x1-F2.cx)+6<=F2.hn&&T.y1>F2.ry,bendAboveRim:T.yb+6<F2.ry-4,top:r1(ntop-8-L.top)}}
+-      if(C.k==='?')P(key,()=>{const w=120,h=ex?150:120,x0=cx-w/2,y0=b-h-8;g.ctx.save();g.ctx.setLineDash([12,9]);g.rrect(x0,y0,w,h,14,null,g.c('muted'),3);g.ctx.restore();say(g,'?',cx,y0+h/2,64,{align:'center'})});
+-      if(i>0){const a=L.cols[i-1],y=b-(ex?110:80);P('arrow'+i,()=>arrow(g,a.x1+4,y,C.x0-4,y,ink,5))}
++          tubeEndInMouth:Math.abs(T.x1-F2.cx)+6<=F2.hn&&T.y1>F2.ry,bendAboveRim:T.yb+6<F2.ry-4,top:r1(ntop-8-L.top)};
++        ic[i]=xu(Object.assign({flask:ext(fx-r,ntop-8,fx+r,fcy+r,1.5),second:ext(F2.cx-F2.hb,F2.ry,F2.cx+F2.hb,b,1.5)},rigX(Rg)))}
++      if(C.k==='?'){P(key,()=>{const w=120,h=ex?150:120,x0=cx-w/2,y0=b-h-8;g.ctx.save();g.ctx.setLineDash([12,9]);g.rrect(x0,y0,w,h,14,null,g.c('muted'),3);g.ctx.restore();say(g,'?',cx,y0+h/2,64,{align:'center'})});
++        ic[i]=ext(cx-60,b-(ex?150:120)-8,cx+60,b-8,1.5)}
++      if(i>0){const a=L.cols[i-1],y=b-(ex?110:80);P('arrow'+i,()=>arrow(g,a.x1+4,y,C.x0-4,y,ink,5));ar[i]=ext(a.x1+1.5,y-20*Math.sin(.45),C.x0-4,y+20*Math.sin(.45))}
+       /* the jars under the method, each with its label */
+       (JARS[C.k]||[]).forEach(([t,tint],j,arr)=>{const n=arr.length,jx=n===1?cx-L.jw/2:C.x0+16+j*(C.x1-C.x0-32-L.jw),jcx=jx+L.jw/2;
+-        P('jar:'+t,()=>{jarPic(g,jx,L.jy,L.jw,L.jh,tint);st.add(L.jw)});lab2(t,jcx,L.labY,'center')})});
++        P('jar:'+t,()=>{jarPic(g,jx,L.jy,L.jw,L.jh,tint);st.add(L.jw)});lab2(t,jcx,L.labY,'center');(jb[i]=jb[i]||[]).push([t,ext(jx-4,L.jy,jx+L.jw+4,L.jy+L.jh,1.5)])})});
++    /* the zoom parts' objects (step 02a): each column holds its drawing, jars and labels; an arrow its objects reach is held whole, the
++       others kept wholly outside */
++    const ZP=L.cols.map((C,i)=>{const h={['the '+C.k]:ic[i]},o={};(jb[i]||[]).forEach(([t,e])=>{h['the jar '+t]=e;const q=labs.find(q=>q.t===t);h['the label '+t]=ext(q.x0,q.y0,q.x1,q.y1)});
++      const hx=xu(h);if(ar[i])(hx.x0<ar[i].x1?h:o)['the arrow in']=ar[i];if(ar[i+1])(hx.x1>ar[i+1].x0?h:o)['the arrow out']=ar[i+1];return {name:C.k==='beaker'?'the mixture\'s beaker':'step '+i,hold:h,out:o}});
+     if(S.lost){const C3x=L.cols[L.cols.length-1].x1+PGAP,maxW=R.x1-C3x,z=chipDim(g,LOST,maxW);chips.push({t:LOST,x0:C3x,y0:L.jy,x1:C3x+z.w,y1:L.jy+z.h});P('lost',()=>chip1(g,LOST,C3x,L.jy,ink,maxW))}
+     /* the facts: the steps in order, the jars, the chips; every label and chip apart and inside the room; no shape outside its column */
+     const all=labs.concat(chips),hit=(a,c)=>a.x0<c.x1+12&&c.x0<a.x1+12&&a.y0<c.y1+4&&c.y0<a.y1+4,clash=[];all.forEach((a,i)=>all.slice(i+1).forEach(c=>{if(hit(a,c))clash.push(a.t+' / '+c.t)}));
+     const jars=[].concat(...S.m.map(k=>(JARS[k]||[]).map(j=>j[0])));
+     const fits=all.every(q=>q.x0>=R.x0&&q.x1<=R.x1&&q.y0>=R.y0&&q.y1<=R.y1)&&L.right<=R.x1&&!clash.length&&Object.values(geo).every(o=>o.inCol!==false&&(o.top==null||o.top>=L.rowH));
+     units.push(ub(box(R.x0,L.top,Math.max(L.mixW,S.goal?L.mixW+28+L.gz.w:0),L.rowH),'the mixture'));
+-    L.cols.forEach((C,i)=>units.push(ub(box(C.x0,L.top+L.rowH+12,C.x1-C.x0,(jars.length?L.labY+22:b+8)-(L.top+L.rowH+12)),C.k==='beaker'?'the mixture\'s beaker':'step '+i)));
++    L.cols.forEach((C,i)=>{const q=xg(ZP[i].hold),y0=Math.min(L.top+L.rowH+12,q.y0);units.push(ub(uni2(box(C.x0,y0,C.x1-C.x0,(jars.length?L.labY+22:b+8)-y0),q),ZP[i].name))});
+     if(S.lost)units.push(ub(box(chips[chips.length-1].x0,chips[chips.length-1].y0,chips[chips.length-1].x1-chips[chips.length-1].x0,chips[chips.length-1].y1-chips[chips.length-1].y0),'the lost water'));
+-    return {parts,units,facts:{mixture:S.mix,steps:S.m.slice(),jars,goal:S.goal?GOAL:null,lost:S.lost?LOST:null,slots:S.m.filter(k=>k==='?').length,labels:labs.map(q=>q.t),clash,geo},fits}}})});
++    return {parts,units,facts:{mixture:S.mix,steps:S.m.slice(),jars,goal:S.goal?GOAL:null,lost:S.lost?LOST:null,slots:S.m.filter(k=>k==='?').length,labels:labs.map(q=>q.t),clash,geo,crop:Object.fromEntries(ZP.map(z=>[z.name,{hold:z.hold,out:z.out}]))},fits}}})});
+ /* @@NEXT@@ */
+ })();
+ </script>

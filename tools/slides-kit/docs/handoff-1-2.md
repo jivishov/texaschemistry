@@ -24,12 +24,13 @@ slide 19 (`s19-sim`, card `s19-i3`), the warm-up `s14`, the launch `s03`, the ho
 `#3.2` (the dishes' `bare8` play under reduced motion), `#s03-sim canvas`, block `s03-dq`.
 
 **Animations** (`parts/lessons/1-2/sims.html`; the bench is `gen_scratch.py`, 49 scratch slides of one frame each, one per stage in the
-room the deck gives it, checked by `scratch-check.js`: 475 assertions in light and dark, reduced motion and motion on; report 01, rerun
-at 01a and at step 02 on the final parts, 475 of 475). `chem.js` (236 checks) checks every placed stage against the independent
-recomputation in `facts.js`, which reads the reading's own data from `unit1/reading-1-2.html` (its page script and text: `COL`, `RAD`,
-`SAMPLES`, `SDAYS`, the dishes' code, `PART`, `MIX`, `GLOSS`, `ITEMS`, `SORTS.prop`, `LESSON.ag` and the clue table). `suite.py` runs
-`chem.js` with no theme, so a suite run checks it light; `DECK=<deck> OUT=<folder> node parts/lessons/1-2/chem.js dark` runs it dark
-(it switches back to the theme given after its color section): 236 of 236 in light and in dark at step 02. Six animations, 49 stages:
+room the deck gives it, checked by `scratch-check.js`: 506 assertions in light and dark, reduced motion and motion on; report 01, rerun
+at 01a and at step 02 on the final parts, 475 of 475; step 02a added 31 for the drawings' zoom parts, below under Zoom: 506 of 506).
+`chem.js` (236 checks) checks every placed stage against the independent recomputation in `facts.js`, which reads the reading's own
+data from `unit1/reading-1-2.html` (its page script and text: `COL`, `RAD`, `SAMPLES`, `SDAYS`, the dishes' code, `PART`, `MIX`,
+`GLOSS`, `ITEMS`, `SORTS.prop`, `LESSON.ag` and the clue table). `suite.py` runs `chem.js` with no theme, so a suite run checks it
+light; `DECK=<deck> OUT=<folder> node parts/lessons/1-2/chem.js dark` runs it dark (it switches back to the theme given after its color
+section): 236 of 236 in light and in dark at steps 02 and 02a. Six animations, 49 stages:
 
 | Animation | Stages | Slides |
 |---|---|---|
@@ -176,8 +177,8 @@ byte). Roles get colors; values never do: a reading, a count or a mass is always
 - The picked option (Predict now, `css-11`'s rule): filled solid `--accent` with `--slide` text, its letter badge inverted, the other
   options at 0.4, no ✓ or ✗; graded checks keep the shared style.
 
-Contrast, measured on the final deck in both themes (step 02's contrast table, in the workshop branch's history; WCAG; text 4.5 : 1, large bold text 3 : 1,
-shapes 3 : 1 or an outline that does). Light / dark; every pair passes.
+Contrast, measured on the final deck in both themes (step 02's contrast table, in the workshop branch's history; WCAG; text 4.5 : 1,
+large bold text 3 : 1, shapes 3 : 1 or an outline that does). Light / dark; every pair passes.
 - Role text on `--card`, `--card2`, `--slide`: `--accent` 8.20, 7.45, 8.04 / 7.85, 8.31, 8.91; `--e` 7.01, 6.37, 6.88 / 7.11, 7.53,
   8.08; `--warm` 6.23, 5.66, 6.11 / 8.82, 9.34, 10.01; `--iv` 5.58, 5.07, 5.47 / 8.76, 9.27, 9.94; `--dv` 6.79, 6.17, 6.66 / 7.48, 7.92,
   8.49; `--muted` 7.08, 6.43, 6.94 / 7.70, 8.16, 8.75. Every DOM text on every frame (2,168 text boxes): lowest 5.58 (light, the legend's
@@ -236,9 +237,10 @@ leader lines) is whole inside the clip or wholly outside it. Only the bench line
 one part to the next (the distillation side arm) may cross the edge. Step 02a changed only these unit boxes in `sims.html`, each now the
 old box joined with the box of the objects it holds, 2 px out (`xg`); no drawing, word, unit count, order or name changed, and the 193
 frames at rest are pixel-identical to step 02's:
-- slide 15, frames 0 to 3, unit 2 "the beaker": the three leader lines and their labels (on the magnet frames, 2 and 3, the two the frames
-  show, the magnet and the tag "magnet: iron is magnetic", which the wider box reaches);
-- slide 15, frames 5 to 9, unit 2 "the funnel and flask": the tilted pouring beaker and, as the box then reaches them, the two tags;
+- slide 15, frames 0 to 3, unit 2 "the beaker": the leader lines and their labels (three on frames 0 and 1, two on the magnet frames 2
+  and 3, which also hold the magnet and the tag "magnet: iron is magnetic", as the wider box reaches them);
+- slide 15, frames 4 to 9, unit 2 "the funnel and flask": on frame 4 the stand's foot (the box 3 px wider on the left); on frames 5 to 9
+  the tilted pouring beaker and, as the box then reaches them, the two tags;
 - slide 16, frames 2 to 4, unit 4 "the tags": the dish, and as the dish stands on the gauze, the gauze, the tripod and the burner;
 - slide 16, frames 5 to 7, units 2 "the flask on its burner" and 3 "the condenser and second flask": each holds the whole apparatus. The
   label "water out" starts 4.6 px left of the gauze's right end (x 304.4 against 309, host px), above it, so no clip edge parts the first
@@ -291,6 +293,10 @@ deck 1.1).
   chip row holds one chip alone and for a wrapped text block whose last line is one word. The zoom audit checks neither. Step 02: deck
   1.2 813 zoomed states and 2 findings (the cover's key row) in light and in dark, about 8 minutes each (479 s); deck 1.1 light 1139
   states and 56 findings in about 11 minutes (643 s).
+- **The crop probe.** `parts/lessons/1-2/cropprobe.js` with `cropprobe.py` (above, under Zoom) checks what neither the zoom audit nor
+  the zoom probe checks: ink at the edge of a zoomed part's clip, where the clip may cut a drawing. It reads only the runtime's zoom (the
+  `.zoomed` unit's `clip-path`), so it runs on any deck unchanged; a kit audit could take it over. Deck 1.1, once, light, not triaged:
+  1139 zoomed states, 619 clipped, 219 with ink at an edge, in about 13 minutes (752 s).
 
 **For the next work** (Lesson 1.3 and the rest of Unit 1).
 - Slide 26's line: "Next: Lesson 1.3 measures matter in SI units. It converts between them."; the three mission cards Classify matter (5
