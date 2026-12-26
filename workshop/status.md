@@ -8,6 +8,8 @@ waiting_for: report 01 (workshop/reports/01-deck-10-2.md)
 
 **2026-12-26, later:** plan revision 2 after the fidelity review (`reviews/00-plan-10-2.md`: my pass and an independent read-only reviewer; 25 changes; 25 slides, 11 checks, 8 animations in 46 stages; periods 41.5 (slides 1 to 12) and 43.5 (13 to 25) min); xcheck dry run re-run on revision 2's cells; brief 01 written; the implementer started.
 
+**2026-12-26, 19:52 to 23:40 UTC:** the 5-hour limit stopped the session with the implementer mid-step; on resume its bench work was committed as found (cdaecc0a: parts/lessons/10-2 with sims.html, css, gen_scratch, facts.js, scratch-check 458 of 458; registry entry built false; bench sheets). The same implementer resumed with five bench notes (cities gridlines 50 to 80 °F, benches' chips off the arms and real hands, the night's "not to scale" in a corner, flames 60 px, cline's axis numbers clear of the metal ticks) and may now commit checkpoints of its own paths.
+
 Next: report 01, review 01 (with my own crop probe), merge main, GATE MESSAGE.
 
 ### Reference md5s (must stay; 36 decks on main f919d9a)
