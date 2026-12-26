@@ -21,19 +21,43 @@ Branch `claude/workshop-unit1-1-2`, implementer head 19e0734b (local head equals
   numbers come from the raw `zoom-light.json` and `zoom-dark.json` (`matrix` key: 12 cells each, 250 states and 121 re-flowed per cell,
   `fails` and `warns` empty in every cell). Overlap 0 in both themes. Nothing waived, nothing fixed.
 - **xcheck.** The suite's log reads 100 of 100 for 1.2 (the four objective rows, the three TEKS rows, the deck line, the rate slide).
-  My own `--only walk,xcheck` runs on 1.2 and 1.1: PENDING.
+  My own `suite.py 1 2 --only walk,xcheck` run: walk 193 of 193 at rest, xcheck **100 of 100**; `suite.py 1 1 --only walk,xcheck`:
+  xcheck **120 of 120**.
 - **Zoom probe.** The three outputs in `artifacts/02/zoomprobe/` equal my `ref/` files byte for byte (`cmp`); `zoomprobe.js` differs from
   my `zorph01a.js` in the first comment line and the relative `require` only; `node --check` passes; the deck holds no "zoomprobe" or
   "zorph".
-- **Sheets.** Opened: contact light 1a, 1b, 2a, 2b; contact dark 1a, 1b, 2a, 2b; zoom sheet light 1a, 1b, 2. PENDING: the dark zoom
-  sheets.
+- **Sheets.** Opened all fourteen: contact light 1a, 1b, 2a, 2b; contact dark 1a, 1b, 2a, 2b; zoom sheet light 1a, 1b, 2; zoom sheet
+  dark 1a, 1b, 2. At rest nothing wrong in either theme (the frames are the gate's, pixel for pixel). Zoomed: the finding below.
 - **Docs.** `handoff-1-2.md` read in its zoom, limitations and kit-owner parts and the rust paragraph ("The rust box is not a formula",
   2 iron to 4 oxygen is no ratio, the Unit 6 decks must not cite it). README diff read: 5 lines added, 4 extended, as 1.1's.
 
-## Found by eye (in progress)
+## Finding C: zoom crops that cut a drawing (by eye, then swept)
 
-- s15f0, zoom unit 2 "the beaker": the three leader lines run out of the crop to nothing; unit 3 shows the labels alone at 4x.
-  Part box `sims.html` line 712 ends at the beaker's wall plus 10 px; the leaders reach the labels at the wall plus 40 px.
-- s16f5, zoom unit 2 "the flask on its burner": the crop clips the tripod's right foot and the gauze's right end (and the side arm,
-  which the next unit carries). Part box `sims.html` line 786 ends at the flask's right edge plus 10 px; the tripod is wider.
-- A sweep of every clipped zoom state (my probe `scratchpad/zcrop02.js` and `.py`): PENDING.
+The teacher's rule: "check by eye ... for zoom crops that cut a drawing short: the audits miss both." The zoom sheets show one state
+per unit type per slide, so most part crops are on no sheet, and no audit looks at them. The runtime clips a sub-unit (a drawing's
+part) at its box plus a 12 px pad (`02-runtime.html` lines 243 to 258).
+
+- Seen first in the zoom sheet and the step 02 report's open question: 15.0 u2 "the beaker", whose three leader lines run out of the
+  clip to nothing (unit 3 shows the labels alone at 4x). Then in my own shots: 16.5 u2 "the flask on its burner" clips the tripod's
+  right foot and the gauze's right end.
+- **Sweep.** My probe (`workshop/artifacts/02a/ref/zcrop02.js`, `.py`) zooms every unit of every frame, and for each clipped state
+  screenshots the clip and counts ink in a 3 px band inside each edge. 813 zoomed states, 278 clipped, **43 with ink at an edge**
+  (`zc02-edges.txt`, marked montages). Triaged by eye at full size:
+  - **Allowed by design (24 states):** the bench line and its fill (15.4 u2 and u3, 16.0 to 16.4 u2, 16.8 and 16.9 u2), the plan's
+    ground line (the 21 px bands on slide 19), and the side arm from the distillation flask into the next part.
+  - **Cuts (19 states; projector and laptop alike, as the zoom is the same at every size):**
+    - 15.0 to 15.3 u2 "the beaker": the leader lines (box line 712);
+    - 15.5 to 15.9 u2 "the funnel and flask": the tilted pouring beaker shows as a sliver in the corner (line 739);
+    - 16.2 to 16.4 u4 "the tags": the union of the two tags cuts the dish in half (line 788);
+    - 16.5 to 16.7 u2 "the flask on its burner": the tripod's foot and the gauze (line 786);
+    - 16.5 to 16.7 u3 "the condenser and second flask": the second flask cut in half, pieces of the first tripod at the left (line 786);
+    - 19.6 u4, the magnet step of the plan: arrow stubs at both edges, the magnet's top on the edge (line 851).
+- These are in the gate deck too: I read its zoom sheets in review 01b and missed them, since the sheets show few part crops. They
+  are zoom only; the slides at rest are right.
+
+## Verdict
+Step 02 is accepted for items 0 to 9 as reported (every number above checked). Finding C is a laptop and projector finding of the
+teacher's rule 5. Under the teacher's reply (item 1: a laptop or projector finding is fixed, words unchanged, and recorded in
+FINAL.md) it is fixed before the merge: **fix round 02a** (`workshop/briefs/02a-fix-1-2.md`). It changes only the drawings' zoom
+boxes, with bench assertions for them, keeps the 193 frames at rest pixel-identical, and reruns the final suite in both themes with
+the matrix. The handoff also stops pointing at `workshop/artifacts/` paths, which leave main at the merge.
