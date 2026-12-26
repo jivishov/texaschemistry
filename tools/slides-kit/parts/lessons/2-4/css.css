@@ -7,6 +7,8 @@
 :root[data-theme="dark"]{--e:#cc99ff}
 /* wide concept slides (css-23): a band under the picture (.ptrow) with the frame's caption lines; d1 two 44 px lines */
 .t-concept.wide .ptrow.d1{height:124px}
+/* 2.4: d3 three 44 px lines (slide 6, whose answer and three chips sit in its band, and slide 16, whose prediction takes three lines) */
+.t-concept.wide .ptrow.d3{height:172px}
 .ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
 .ptrow.rows>.stack{height:auto;justify-items:center}
 .ptrow .stack>.blk:not(.on){display:none}
@@ -14,8 +16,9 @@
 /* the side column (css-23): a check, its answer or a card beside the picture */
 .sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
 .sidecol.acc{display:flex;gap:12px}
-/* an equation line (8.6's eqline()): each "=" part keeps together */
+/* an equation line (8.6's eqline()): each "=" part keeps together; a power of ten with its mantissa and unit keeps together */
 .nw{white-space:nowrap}
+.p10{white-space:nowrap}
 /* a cognate stays on one line (a whole cognate may move to the next line) */
 .es{white-space:nowrap}
 /* slide 2 (t-hook): the band's lines at 44 px, the band tighter (css-23) */
@@ -34,3 +37,165 @@
 .t-summary.s12>.body{grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:minmax(0,1fr);align-content:stretch}
 .s12 .thread{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 36px}
 .s12 .thread>p:not(.tag){font-size:48px;line-height:1.15;margin:0}
+/* ===== the deck's other slides (gen_slides.py): rules copied from css-23 (and css-22 for the warm-up) where marked, ids adapted; the
+   rest new for 2.4 ===== */
+/* Unit 2 color code (2.1's legend, css-23): grams --warm, counts --e, the legend's atom oxygen in its CPK red with a white symbol */
+.i-g{background:var(--warm)}.i-n{background:var(--e)}.i-atom{background:#e3332a;color:#ffffff!important}
+.legend .larr{width:64px;height:30px;flex:none}
+.legend .lcap{flex-basis:100%;margin:0;font-size:34px;font-weight:600;color:var(--muted)}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep, css-23) */
+.gapk{white-space:nowrap}
+/* an equation line's parts stay inline inside an answer line (css-23) */
+.check .ans .nw{display:inline}
+/* a card, a table or a check that stands alone covers the picture area, one at a time (css-23) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+.pchk .check .af>p{font-size:44px}
+.pchk .check .opts:not(.col1) .opt{font-size:48px}
+/* a cover with its timer under the card (slide 2's think, css-23) */
+.pcover.ptime>.timer{align-self:center;flex:none}
+/* a rule card's formula line (css-23), --e */
+.card.rule .fml{font-family:var(--mono);font-weight:700;color:var(--e);font-size:42px;line-height:1.25;margin:14px 0 0;text-align:center}
+/* word chips with their Spanish under a rule card or in an answer (plan call 4: the Spanish on the card or a chip, after the evidence);
+   one chip per row, so a re-flowed zoom never leaves one chip alone on a row */
+.chips.ch1,.chips.ch3{flex-direction:column;align-items:center;gap:8px;margin:0}
+.chips.ch1 .chip,.chips.ch3 .chip{font-size:40px}
+.chips.ch1 .chip>.line,.chips.ch3 .chip>.line{font-size:inherit;line-height:inherit;white-space:nowrap}
+/* slide 15: each chip two lines at 34 px, the term and its Spanish under it (one line ran past the 691 px side column) */
+.chips.ch2l .chip{font-size:34px;padding:0 16px 2px}.chips.ch2l .chip>.line{white-space:normal;line-height:1.1}.chips.ch2l .es{font-size:34px;display:block}
+.pcover>.chips{flex:none}
+/* slide 6: the first check, alone on its frame, steps down into the d3 band on its answer frame (pband): the answer line at 44 px on
+   the left, the three region chips stacked on the right, under the whole spectrum */
+.pcover.pband{top:auto;height:172px}
+.pcover.pband>.card.check{flex-direction:row;align-items:center;justify-content:center;gap:36px;padding:8px 28px}
+.pcover.pband .check>.tag{display:none}
+.pcover.pband .check .af{margin:0;justify-items:start;flex:1 1 auto}
+.pcover.pband .check .af>p.ans{font-size:40px;line-height:1.15;margin:0}
+.pcover.pband .check .chips.ch3{align-items:stretch;gap:6px}
+.pcover.pband .check .chips.ch3 .chip{font-size:36px}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-23) */
+.check .opts:not(.col1){margin-top:28px}
+.check>.blk:not(.on){display:none}
+/* a check in the side column beside its picture (css-23): the stem at 40 px, the options and the answer line at 36 px */
+.sidecol>.card.check{justify-content:center;flex:1}
+.sidecol .check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}.sidecol .check .q{font-size:40px}
+.sidecol .check .af>p{font-size:36px}
+/* a check in an accumulating column (css-23): the you dos of slides 8, 10 and 17, their options in one row at 38 px, their timers */
+.acc>.card.check{padding-left:22px;padding-right:22px}.acc .check .q{font-size:38px}
+.acc .check .opts:not(.col1){gap:12px}.acc .check .opts:not(.col1) .opt{font-size:38px}
+.acc .check .af>p{font-size:36px}
+/* 2.4: the you do's options stacked on the left, its timer beside them on the right (the column is 648 px; a timer under the options
+   ran out of it) */
+#s08-check.on,#s10-check.on,#s17-check.on{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-content:center}
+#s08-check>*,#s10-check>*,#s17-check>*{grid-column:1/-1}
+#s08-check>.opts,#s10-check>.opts,#s17-check>.opts{grid-column:1;grid-row:3}
+#s08-check>.timer,#s10-check>.timer,#s17-check>.timer{grid-column:2;grid-row:3;align-self:center;justify-self:center}
+.acc .check .opts.col1 .opt{font-size:38px;line-height:1.15}
+#s08-check .timer,#s10-check .timer,#s17-check .timer{font-size:64px;padding:6px 18px 10px}
+#s08-check .timer:not(.run),#s10-check .timer:not(.run),#s17-check .timer:not(.run){display:none}
+#s08-check.lone>p.q,#s10-check.lone>p.q,#s17-check.lone>p.q{font-size:38px}
+/* an answer line takes no room until its frame (the question and the options keep theirs) */
+.check .af>.ans.blk:not(.on){display:none}
+/* a check alone in the side column keeps the side column's sizes (the runtime's lone card would set its stem to 48 px) */
+.sidecol.acc>.card.check.lone>p.q{font-size:38px}
+/* a side check keeps room for the feedback line a click shows (the click audit: every feedback on the slide): tighter card and option
+   padding, 42 px letters (css-23) */
+.sidecol .card.check{padding:12px 16px}
+.sidecol .check .opts.col1 .opt{padding:2px 10px 2px 4px;gap:8px}
+.sidecol .check .opt>b{width:42px;height:42px}
+.sidecol .check .q{line-height:1.12}
+/* a rule card or a card in the side column (slides 15 and 18): 40 px lines; the chips under slide 15's card */
+.sidecol>.card.rule{flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 24px}
+.sidecol>.card.rule .big{font-size:40px;line-height:1.15;margin:6px 0}
+.sidecol>.card:not(.check):not(.rule){flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 24px}
+.sidecol>.card:not(.check):not(.rule)>p:not(.tag){font-size:40px;line-height:1.2;margin:6px 0}
+.sidecol>.chips{flex:none}
+/* slide 15: the key idea and its three chips in one block (an earlier card of an accumulating column turns muted) */
+.sidecol>.rk.on{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.rk>.card.rule{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 24px}
+.rk>.card.rule .big{font-size:38px;line-height:1.15;margin:3px 0}
+.rk>.chips{flex:none}
+/* a line with a power of ten under 44 px: room above the raised exponent (its 34 px floor) so it never touches the line above */
+.cnt .crow>p:not(.tag):has(sup),.cnt .head>p:not(.tag):has(sup),.sidecol .check .q:has(sup),.acc .check .q:has(sup),
+.sidecol .check .opts.col1 .opt:has(sup),.acc .check .opts.col1 .opt:has(sup),.sidecol .check .af>p:has(sup),.acc .check .af>p:has(sup),
+.sidecol>.card:not(.check):not(.rule)>p:not(.tag):has(sup){line-height:1.4}
+/* slide 2 (t-hook): the cover over the body */
+#s02>.body{position:relative}
+/* slide 3 (t-launch): once the driving question is up it fills the room, at 56 px; the fuel line and the starter at 44 px; the
+   starter's timer at 64 px (css-23) */
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
+#s03-dq.on{display:flex}
+#s03-dq>p{font-size:56px;line-height:1.15}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}
+#s03-st .fuel{font-size:44px;font-weight:700;margin:0 0 6px}
+#s03-st .frames li{font-size:44px}
+/* slide 4: each question card fills the row below the prompt (css-23) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+.pn .check .q{font-size:52px}.pn .check .opts.col1 .opt{font-size:48px}.pn .check .opts:not(.col1) .opt{font-size:44px}
+/* Predict now (pick mode, css-23): the picked option filled solid --accent with --slide text, its letter badge inverted; the others
+   drop to 0.4; no ✓ or ✗; the layout does not move */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+/* slide 5: word cards in two groups of two, each replacing the last, one column (css-23); the targets two a frame with their period
+   chips */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr))}
+.words.w2{grid-template-columns:minmax(0,1fr)}
+.t-words .wcard{grid-template-columns:120px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:120px;height:120px}
+.t-words .wcard .t{font-size:44px}.wcard .es{font-size:36px;font-weight:600}.t-words .wcard .m{font-size:40px}
+.stack>.card:has(>.ican){align-self:start}
+.stack>.card.ican-c{align-self:stretch;display:flex;flex-direction:column}.ican-c>.ican{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin:0}
+.ican.tg{gap:12px}.ican.tg li{font-size:44px;line-height:1.15;padding:8px 22px}
+.ican .pchip{font-size:34px;margin-left:10px;vertical-align:.08em;color:var(--muted)}
+/* slides 11 and 14: the reading's tables over the picture area, 44 px, numbers --ink with their units; the table's two lines under it */
+.pcover.ptab>.card.tcard{padding:14px 28px;gap:14px;justify-content:center}
+.pcover>.card.tcard>p.tl{font-size:44px;line-height:1.2;margin:0;text-align:center}
+.tbl.ltab,.tbl.stab{border-spacing:0 8px}
+.tbl.ltab th,.tbl.stab th{font-size:36px;padding:0 22px}
+.tbl.ltab td,.tbl.stab td{font-size:44px;line-height:1.15;padding:8px 22px;vertical-align:middle}
+/* slide 14: four columns at 40 px (two salts a row); a hyphenated color keeps together */
+.tbl.stab td{font-size:40px;padding:6px 18px}
+.tbl.ltab td.num{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl.stab td.none{background:none;border:0}
+/* slides 8, 10 and 17 (t-example): the worked column; a row shrinks to its result once the next row starts (css-23's counting column) */
+.cnt{gap:10px}.cnt>.card{padding:6px 18px 8px}.cnt>.card>.tag{margin:0}
+.cnt .head>p:not(.tag){font-size:34px;line-height:1.15;margin:2px 0 0;font-weight:600}
+.cnt .crow>p:not(.tag){font-size:36px;line-height:1.15;margin:4px 0 0}.cnt .crow>.ev{font-weight:700}
+.cnt .crow>.st{color:var(--ink);font-variant-numeric:tabular-nums}
+.cnt .crow>.blk:not(.on){display:none}
+.cnt>.four>p{font-size:40px;font-weight:700;margin:0;text-align:center}
+/* slide 13 (t-turn two): the warm-up, the frames and the bank over the questions and their answer slots (css-22's slide 14) */
+#s13>.body{grid-template-rows:minmax(0,1fr)}
+.s13s{min-height:0}.s13s>*{min-height:0}
+#s13-A{display:flex;flex-direction:column;gap:16px;min-height:0}
+#s13-A>.qrow.blk:not(.on){display:none}#s13-A>.tbl{flex:1 1 auto}
+.tbl.wu td{font-size:40px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:50%}
+.zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
+#s13 .qrow .card{padding:10px 22px}#s13 .qrow .chips{margin:0 0 4px}#s13 .qrow .chip{font-size:34px}#s13 .qrow .frames{margin:2px 0}
+#s13 .qrow .frames li{font-size:38px;line-height:1.2}#s13 .qrow .gap{width:3.4em}#s13 .qrow .bank span{font-size:34px;padding:0 12px}#s13 .qrow .bank{gap:8px;margin-top:6px}
+#s13 .timer{font-size:64px;padding:6px 18px 10px}
+/* the checkpoints (slides 20 to 22): a frame's blanks and its words on one line; the bank's chips at 34 px (css-23) */
+#s20 .frames li,#s21 .frames li,#s22 .frames li{font-size:40px}#s20 .gap,#s21 .gap,#s22 .gap{width:3.6em}#s20 .bank span,#s21 .bank span,#s22 .bank span{font-size:34px;padding:0 14px}
+#s20 .phase .frames,#s21 .phase .frames,#s22 .phase .frames{gap:2px}#s20 .phase,#s21 .phase,#s22 .phase{padding-top:10px;padding-bottom:10px}
+/* slide 23: the driving question stays on screen while students write; the exit ticket tighter (css-23's slide 17) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+#s23>.body>.stack{min-height:0}
+#s23 .phaseA .check{padding:24px 36px}#s23 .phaseA .check .q{font-size:52px}#s23 .phaseA .opt{font-size:48px}#s23 .phaseA .reason{font-size:44px;margin-top:16px}
+#s23 .frames li{font-size:36px;line-height:1.15}#s23 .bank span{font-size:34px;padding:0 10px}
+#s23 .acc>.card.reg{padding:12px 24px}#s23 .acc>.card.reg>p:not(.tag){font-size:36px;line-height:1.2;margin:0}
+/* slide 24: three frames of targets (css-23) */
+.rate>.blk:not(.on){display:none}
+/* slide 25: three mission cards (css-23) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
+/* in a zoomed (re-flowed) card a row of options keeps the card's inner margin on the right (css-23) */
+.zflow .opts:not(.col1){width:max-content;max-width:none;padding-right:32px}

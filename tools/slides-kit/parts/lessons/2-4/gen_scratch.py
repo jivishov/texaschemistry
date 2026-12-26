@@ -1,7 +1,7 @@
 # Writes scratch.html: the Lesson 2.4 animation bench, one scratch slide per stage of every animation (brief A1's order, 45 stages).
 # Each slide holds one host in the template and the rooms the deck gives that stage (plan section 5): the hook (slide 2's two-line
-# band); the launch (slide 3's band, two lines); a wide concept slide's picture over its two-line caption band d1 (slides 6, 7, 9, 11, 14,
-# 15, 16 and 18), or beside the 691 px side column (side: the check, its answer or the card beside the picture on slides 7, 9, 11, 14, 15,
+# band); the launch (slide 3's band, two lines); a wide concept slide's picture over its two-line caption band d1 (slides 7, 9, 11, 14, 15
+# and 18) or its three-line band d3 (slides 6 and 16, P2), or beside the 691 px side column (side: the check, its answer or the card beside the picture on slides 7, 9, 11, 14, 15,
 # 16 and 18); slide 12's summary (sum: the spectrum and its trend rows beside the thread card); the t-example picture beside its column
 # (ex: slides 8, 10 and 17, the picture 55%). A label names the animation and the stage; the stage is set on frame 0; a stage the deck
 # shows in more than one room gets one frame per room (frame 0 the first), and a room of another template gets its own scratch slide
@@ -26,12 +26,12 @@ assert sum(len(s) for _, s in ORDER) == 45
 ROOMS = {
     'stove': {'*': ['hook']},
     'fireworks': {'*': ['launch']},
-    'emSpectrum': {'visible': ['d1'], 'regions': ['d1'], 'trends': ['sum'], '*': ['ex']},
+    'emSpectrum': {'visible': ['d3'], 'regions': ['d3'], 'trends': ['sum'], '*': ['ex']},
     'waves': {'two': ['d1', 'side'], 'pass': ['side']},
     'photons': {'packets': ['d1', 'side'], 'bars': ['side'], 'lamps': ['d1'], 'fade': ['d1', 'side'], 'each': ['side'], '*': ['ex']},
     'flame': {'na': ['d1', 'side'], 'ba': ['side'], '*': ['d1']},
     'scope': {'cont': ['d1'], 'emis': ['d1'], '*': ['side']},
-    'levels': {'ladder': ['d1'], 'up': ['d1'], 'drop32': ['d1'], 'ask42': ['side'], 'drop42': ['side'], '*': ['ex']},
+    'levels': {'ladder': ['d3'], 'up': ['d3'], 'drop32': ['d3'], 'ask42': ['side'], 'drop42': ['side'], '*': ['ex']},
     'prints': {'library': ['d1'], 'sun': ['side', 'd1'], '*': ['side']},
 }
 def rooms(typ, st):
@@ -40,12 +40,16 @@ def rooms(typ, st):
 LONG = 'and a second caption line under it, as the two-line captions of the deck take'
 TWO = 'a second line, as the deck\'s two-line frames take'
 THREAD = ['One wavelength, one frequency, one photon energy.', 'Shorter wavelength, higher frequency, more energy per photon.']
-BANDS = ('d1',)
+BANDS = ('d1', 'd3')
 SIDES = ('side',)
 
 def band(sid, cls, label):
+    # d1: two 44 px lines (slides 7, 9, 11, 14, 15, 18); d3: three (slide 6, whose answer and three chips sit in its band, and slide
+    # 16, whose prediction takes three lines)
     if cls == 'd1':
         return f'<div class="ptrow rows d1" id="{sid}-d1"><div class="stack"><p class="caprow" data-zoom="none">{label}, {LONG}</p></div></div>'
+    if cls == 'd3':
+        return f'<div class="ptrow rows d3" id="{sid}-d3"><div class="stack"><p class="caprow" data-zoom="none">{label}, a caption line<br>{TWO}<br>and a third line, as slide 16\'s prediction takes</p></div></div>'
     raise ValueError(cls)
 
 out = ['<main id="stage">\n<div id="prog"><i></i></div>\n']
