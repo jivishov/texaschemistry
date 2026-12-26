@@ -1,6 +1,7 @@
-turn: orchestrator
-step: 01a (2.4): fix round running (implementer, brief 01a: two zoom parts and one notes line)
-waiting_for: the implementer's 01a report; then the orchestrator's check and the teacher gate
+PAUSED by the teacher, 26 Dec 06:35 UTC. Stands at step 01a (fix round, brief `briefs/01a-fix-2-4.md`): the implementer was stopped mid-round; its unverified work is WIP commit aa669858 (slide 17 drop zoom parts, slides 6/8/12 source zoom parts, slide 18 notes line, first checks; deck md5 6fb654a6, not checked against a rebuild). Left: finish and verify 01a (checks, suite light `--strict-gaps --small-screens-warn`, build --all against md5-base, light sheets, report section, one dark run), the orchestrator's 01a check, the teacher gate, then step 02 and the merge on the teacher's word.
+turn: orchestrator (paused)
+step: 01a (2.4): fix round stopped by the pause (implementer, brief 01a: two zoom parts and one notes line)
+waiting_for: a message from the managing session to resume
 
 ## Workshop 2.4 (Light and the quantized atom)
 
