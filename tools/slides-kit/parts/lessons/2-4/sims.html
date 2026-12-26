@@ -1,0 +1,970 @@
+<script>
+/* ===== Animations for Lesson 2.4, Light and the quantized atom (workshop/plan/2-4.md revision 2, section 4; brief 01 A1 and A2). Nine
+   animations, 45 stages: stove (start, spill), fireworks (sky, metals), emSpectrum (visible, regions, h656, na589, mw, trends), waves
+   (two, pass), photons (packets, bars, pair, e-red, e-violet, uv-q, uv, lamps, fade, each), flame (burner, li, na, ba), scope (cont,
+   emis, ask, abs, same), levels (ladder, up, drop32, ask42, drop42, e32, e42, ask52, all), prints (library, mystery, match, lamp, sun).
+   Each is a Deck.sim over Deck.canvasSim with named stages; every stage is a full parameter set, so Back replays it exactly; stage
+   changes are 700 ms tweens, except the five plays (stove spill from start, waves pass from two, photons fade from lamps, levels drop32
+   from up and drop42 from ask42), which run on the play controller below for PLAY_MS (1 s) from their own start stage, each holding
+   still for its last 50 ms (from any other stage a play stage is a 700 ms tween); under reduced motion every stage is its end state. A
+   stage that moves opens at rest on its own frame and plays on the next press; a press during a play lets it finish, rests 0.3 s, then
+   goes on. No live stage.
+   Unit 2 color code (plan section 3): electrons --an with "−" (the electron on the ladder); counts --e bold (the crest counts); probes
+   and beams --accent (light A and light B, the light path into the spectroscope, the spectrum's wave); spectral colors wl2rgb(λ) (2.1's
+   function), never alone (each with its nm, its color word or an nm scale), on 2.1's fixed dark strip (#0b0b12) with 12 px bright and
+   8 px faint lines, the 2 px #8d93a6 keyline and #eef0f6 labels; the continuous and absorption bands the wl2rgb gradient with dark lines
+   in #000 with a 2 px #eef0f6 keyline (3:1 on every part of the band, where #8d93a6 gives 2.6:1 on its blue); photon packets in their spectral color with a 2 px --ink keyline; ultraviolet in the fixed false color #8a7fd6
+   with a dashed --ink keyline and "UV light, shown in false color"; flame and firework colors the lesson sheet's constants (lithium
+   #ff2d55, sodium #ffa21a, barium #b6e64a; fireworks #ff2030, #b6e64a, #ffa21a, #4f8dff on the sky #0b0d1a, labels #eef0f6; the lab
+   burner's own flame #9cc8ff, the stove's flame cores #3d7bff), each with its color word; the hydrogen tube 2.1's --h-glow; energies
+   --ink bold with J (no --warm: it stays "mass"); apparatus and objects --card2 with 3 px --ink outlines (the stove, the pot, the burner,
+   the wire handle, the lamps, the spectroscope tube, the gas cell, the dye card, the source icons); energy levels 3 px --ink lines, the
+   break two slanted --muted strokes; labels, captions and "Simulation only." --muted; no --ok or --bad.
+   Physical sense (plan section 4, "Geometry"): every apparatus, lamp, flame and object drawn as the real thing works; meta() reports the
+   coordinates each drawing used, and scratch-check.js asserts every rule from them.
+   Labels 36 px or more, shapes 60 px or more (the electron 30 px in radius, packets 60 px long); no label crosses another or cuts a
+   shape; every drawing 12 px inside its panel.
+   Every frequency, photon energy, energy gap, bar height, level height and line position is computed here from the lesson sheet's data
+   (workshop/lessons/2-4.md, "Data the deck may use"); only those data are typed in.
+   The canvas helpers (text runs, chips, the status badge, the zoom crops, the room, the panel, the play controller, the word chips,
+   mkSim) are copied from parts/lessons/2-3/sims.html; 2.1's wl2rgb, wavy, kArrow, its strip's line style and the ladder's break from
+   parts/lessons/2-1/sims.html; lessons never import each other. 2.4: a text run "^−19" is a superscript drawn as real 36 px text
+   (2.3's subscripts, raised) ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+const RAD=Math.PI/180,TAU=Math.PI*2;
+/* ---------- drawing helpers (2.3's, copied; 2.4: runs carry superscripts, written "10^−19", drawn as real text 36 px or more) ---------- */
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+let SAID=null;
+const SUPC={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','−':'⁻','+':'⁺'};
+const uni=s=>String(s).replace(/\^([−+]?\d+)/g,(m,e)=>[...e].map(c=>SUPC[c]).join(''));          // "10^−19" -> "10⁻¹⁹"
+const said=(g,s)=>{if(SAID&&g.ctx.globalAlpha>.5)SAID.push(uni(s))};
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+const SUPPX=px=>Math.max(36,Math.round(px*.75));
+/* runs of a line: its words, and each power of ten's exponent as a raised run (36 px or more, the baseline 0.4 em higher) */
+function textRuns(s,px,col){const out=[];String(s).split(/\^([−+]?\d+)/).forEach((t,i)=>{if(!t)return;if(i%2)out.push({t,px:SUPPX(px),dy:-.4*px,col:col||'ink',k:'p'});else out.push({t,px,dy:0,col:col||'ink',k:'w'})});return out}
+const runsW=(g,R)=>R.reduce((a,r)=>a+tw(g,r.t,r.px,r.wt),0);
+/* the vertical extent of runs about their baseline (em boxes as the layout audit records them: top .8 em above, .2 em below) */
+const runsV=R=>({up:Math.max(...R.map(r=>.8*r.px-r.dy)),dn:Math.max(...R.map(r=>.2*r.px+r.dy))});
+function drawRuns(g,R,x,yb,col){const out=[];R.forEach(r=>{const w=tw(g,r.t,r.px,r.wt),c=col||g.c(r.col);
+  if(r.t.trim())g.text(r.t,x,yb+r.dy,r.px,{align:'left',base:'alphabetic',color:c,wt:r.wt});out.push({t:r.t,k:r.k,x0:x,x1:x+w,y0:yb+r.dy-.8*r.px,y1:yb+r.dy+.2*r.px});x+=w});return out}
+/* a text line centred on y (its words' em box centred there); align left, right or center about x; returns its box */
+function line(g,s,x,y,px,col,o){o=o||{};const R=textRuns(s,px),w=runsW(g,R),x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x,yb=y+.3*px;
+  said(g,s);drawRuns(g,R,x0,yb,col);const v=runsV(R);return {x0,x1:x0+w,y0:yb-v.up,y1:yb+v.dn,w}}
+const lineW=(g,s,px)=>runsW(g,textRuns(s,px||36));
+const lab=(g,s,x,y,o)=>{o=o||{};return line(g,s,x,y,o.px||36,o.color||g.c('muted'),o)};
+const say=(g,s,x,y,px,o)=>{o=o||{};return line(g,s,x,y,px,o.color||g.c('ink'),o)};
+/* a chip: the value inside a rounded box in its quantity's colour; the box holds every run's em box with 10 px to spare */
+const chipW=(g,s,px)=>runsW(g,textRuns(s,px||40))+36;
+const chipH=(s,px)=>{const v=runsV(textRuns(s,px||40));return Math.round(v.up+v.dn+20)};
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,R=textRuns(s,px),w=runsW(g,R)+36,v=runsV(R),h=v.up+v.dn+20,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,y0=y-h/2;
+  said(g,s);g.rrect(x0,y0,w,h,14,D.mix(col,g.c('card'),o.mixK||.86),col,3);if(g.mark)g.mark(x0-1.5,y0-1.5,x0+w+1.5,y0+h+1.5,'chip');
+  drawRuns(g,R,x0+18,y0+10+v.up,col);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+/* a status badge ("Simulation only."): --muted, a dashed outline and a small gauge icon */
+const tagW=(g,s)=>tw(g,s,36)+84;
+function tag(g,s,x,y,o){o=o||{};const w=tagW(g,s),h=60,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,c=g.ctx,col=g.c('muted');said(g,s);
+  g.rrect(x0,y-h/2,w,h,30,D.mix(col,g.c('card'),.9),null);c.save();c.setLineDash([9,6]);c.beginPath();c.roundRect(x0,y-h/2,w,h,30);c.lineWidth=3;c.strokeStyle=col;c.stroke();c.restore();
+  c.save();c.strokeStyle=col;c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(x0+36,y+9,15,Math.PI,2*Math.PI);c.stroke();c.beginPath();c.moveTo(x0+36,y+9);c.lineTo(x0+45,y-3);c.stroke();c.restore();
+  g.text(s,x0+60,y+2,36,{align:'left',color:col});return {x0,x1:x0+w,y0:y-h/2,y1:y+h/2,w,h}}
+/* an arrow (shaft and head) */
+function arrow(g,x0,y0,x1,y1,col,lw){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=18;g.line(x0,y0,x1-Math.cos(a)*6,y1-Math.sin(a)*6,col,lw);
+  const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
+function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null}}}
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni2=(a,b)=>a&&b?{x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}:a||b;
+const uniN=L=>L.filter(Boolean).reduce((a,b)=>uni2(a,b),null);
+/* what the painter draws at a stage, as boxes in host px (2.3's drawn(), copied) */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  const W={mark(x0,y0,x1,y1,s){add(x0,y0,x1,y1,'label',s)},badge(x,y,txt,col,r){const R=r||36;add(x-R,y-R,x+R,y+R);return g.badge(x,y,txt,col,r)},
+    circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+/* the crop of a canvas unit never slices a label (2.3's fitCrops, copied unchanged; its rules are in parts/lessons/2-3/sims.html) */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;let q=leave(L,CL,true);if(!q){const q2=leave(L,CL,false);q=q2&&ownP.some(b=>!inR(b,q2,0)&&Math.min(b.x1-b.x0,b.y1-b.y0)<=12)?null:q2}
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+/* the room an animation has (2.3's room(), copied): the whole host, or on a wide slide the host left of its side column and above its band */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full',cut=null;
+  if(host.closest('.sidecol'))mode='col';
+  else if(host.classList.contains('blk')&&!shown(host)){}
+  else if(par){const side=par.querySelector(':scope>.sidecol'),all=[...par.querySelectorAll(':scope>.ptrow')].filter(shown),bands=all.filter(b=>!b.classList.contains('dr')),dr=all.filter(b=>b.classList.contains('dr'));
+    if(shown(side)){w=I.w-side.offsetWidth-32;mode='side'}
+    if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight));mode=mode==='side'?'side+band':'band'}
+    else if(dr.length&&mode==='full'){const b=dr[0];cut={x0:I.w-b.offsetWidth-16,y0:0,x1:I.w,y1:b.offsetHeight+16};mode='band-r'}}
+  return {w,h,mode,x0:18,y0:18,x1:w-18,y1:h-18,W:w-36,H:h-36,cut}}
+function panel(g,R){const pf=D.mix(g.c('card'),g.c('slide'),.5);g.rrect(3,3,R.w-6,R.h-6,22,pf,g.c('line'),2);
+  if(R.cut){const c=g.ctx,k=R.cut,rr=22,X1=R.w-3,yb=k.y1+rr+2,xa=k.x0-rr-2;c.save();c.fillStyle=g.c('slide');c.fillRect(xa,0,R.w-xa,yb);
+    const P=()=>{c.moveTo(xa,3);c.lineTo(k.x0-rr,3);c.arcTo(k.x0,3,k.x0,3+rr,rr);c.lineTo(k.x0,k.y1-rr);c.arcTo(k.x0,k.y1,k.x0+rr,k.y1,rr);c.lineTo(X1-rr,k.y1);c.arcTo(X1,k.y1,X1,k.y1+rr,rr);c.lineTo(X1,yb)};
+    c.beginPath();P();c.lineTo(xa,yb);c.closePath();c.fillStyle=pf;c.fill();c.beginPath();P();c.strokeStyle=g.c('line');c.lineWidth=2;c.stroke();c.restore()}}
+/* ---------- the play controller (2.3's, copied) ---------- */
+const REST=300,RMQ=matchMedia('(prefers-reduced-motion: reduce)');
+const PLAY_MS=1000;
+function playCtl(api,PLAY,DUR){
+  const set0=api.set.bind(api),get0=api.get.bind(api),act0=api.active.bind(api);let run=null,pend=null;
+  const now=()=>performance.now(),cancel=()=>{if(pend){clearTimeout(pend.t);pend=null}run=null};
+  const start=(s,waited)=>{let f=get0();if(waited&&PLAY[s]&&PLAY[s]!==f&&!RMQ.matches){set0(PLAY[s],true);f=PLAY[s]}set0(s);run=PLAY[s]===f&&!RMQ.matches?{s,from:f,end:now()+(DUR[s]||700)}:null};
+  api.set=function(s,instant){const t=now();if(run&&t>=run.end)run=null;
+    if(instant){const cur=pend?pend.s:run?run.s:null;
+      if(cur!=null&&s===cur){const C0=D.cur&&{s:D.cur.s,f:D.cur.f};queueMicrotask(()=>{const C=D.cur;if(C0&&C&&C.s===C0.s&&C.f<C0.f){cancel();set0(s,true)}});return}
+      cancel();set0(s,true);return}
+    if(pend){clearTimeout(pend.t);pend=null}
+    if(run){const s2=s;pend={s:s2,t:setTimeout(()=>{pend=null;run=null;start(s2,true)},Math.max(0,run.end-t)+REST)};return}
+    start(s)};
+  api.get=()=>pend?pend.s:get0();
+  api.active=v=>{if(!v)cancel();act0(v)};
+  api.playing=()=>({run:run&&now()<run.end?run.s:null,pending:pend?pend.s:null});
+  return api}
+const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let HX=null;const hex=s=>{if(!HX)HX=document.createElement('canvas').getContext('2d');HX.fillStyle='#000';HX.fillStyle=s;return HX.fillStyle};
+const lumOf=s=>{const h=hex(s),q=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*q[0]+.7152*q[1]+.0722*q[2]};
+const inkOn=f=>lumOf(f)>.207?'#10201c':'#ffffff';
+function wrapLab(g,s,maxW,px){px=px||36;const W=String(s).split(' '),L=[];let cur='';W.forEach(w=>{const t=cur?cur+' '+w:w;if(cur&&lineW(g,t,px)>maxW){L.push(cur);cur=w}else cur=t});if(cur)L.push(cur);return L}
+/* a word chip: --ink on --card2 with a 2 px --line outline, one or more lines (36 px); 2.4: a line with a raised power of ten is as tall
+   as its runs' em boxes and 8 px more, so the exponent stays inside the chip */
+const wLH=(t,px)=>{const v=runsV(textRuns(t,px));return {v,h:Math.max(Math.round(px*1.22),Math.ceil(v.up+v.dn+8))}};
+function wchip(g,lines,x,y,o){o=o||{};lines=[].concat(lines);const px=o.px||36,LH=lines.map(t=>wLH(t,px)),w=Math.max(...lines.map(t=>lineW(g,t,px)))+(o.padX||36),h=LH.reduce((a,b)=>a+b.h,0)+16;
+  const x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,y0=o.top?y:y-h/2;g.rrect(x0,y0,w,h,14,g.c('card2'),g.c('line'),2);
+  let acc=y0+8;lines.forEach((t,i)=>{const {v,h:lh}=LH[i],yb=acc+(lh-v.up-v.dn)/2+v.up;said(g,t);drawRuns(g,textRuns(t,px),x0+w/2-lineW(g,t,px)/2,yb,o.color||g.c('ink'));acc+=lh});
+  return {x0,y0,x1:x0+w,y1:y0+h,w,h}}
+const wchipW=(g,lines,o)=>Math.max(...[].concat(lines).map(t=>lineW(g,t,(o&&o.px)||36)))+((o&&o.padX)||36);
+const wchipH=(lines,o)=>[].concat(lines).reduce((a,t)=>a+wLH(t,(o&&o.px)||36).h,0)+16;
+function sdisc(g,x,y,r,fill,sym,o){o=o||{};g.circle(x,y,r,fill,o.edge||null,o.lw||3);if(sym)g.text(sym,x,y+(o.dy||1),o.px||Math.max(36,Math.round(r*1.05)),{color:o.ink||inkOn(fill)})}
+const electron=(g,x,y,r,col)=>sdisc(g,x,y,r||30,col||g.c('an'),'−',{edge:D.mix(col||g.c('an'),'#000000',.35),lw:3});
+/* the generic animation (2.3's mkSim, copied) */
+function mkSim(host,o){let last={},dry=null;
+  const scene=s=>o.scene?o.scene(s):'one',P=s=>Object.assign({},typeof o.params==='function'?o.params(s):o.params[s]);
+  function draw(g,p,I){g.ctx.save();try{draw1(g,p,I)}finally{g.ctx.restore()}}
+  function draw1(g,p,I){const R=room(host,I);panel(g,R);const st=stats(),U=[],T=[];
+    const G=new Proxy(g,{get:(t,k)=>k==='text'?function(s,...a){if(t.ctx.globalAlpha>.01)T.push(String(s));return t.text(s,...a)}:t[k]});
+    const play=!!(o.play&&o.play[I.stage]===I.from&&I.k<1&&!I.dry);
+    const X={R,st,U,T,play,k:play?I.k:1,I,unit:(b,label,pad)=>U.push(ub(b,label,pad==null?8:pad))};
+    let f;
+    if(!I.dry&&I.k<1&&I.from&&I.from!==I.stage&&scene(I.from)!==scene(I.stage)){
+      const pl=!!(o.play&&o.play[I.stage]===I.from);g.ctx.save();g.ctx.globalAlpha=Math.max(0,Math.min(1,pl?I.k/.25:I.k));
+      if(pl){X.play=true;X.k=I.k;f=o.draw(G,P(I.stage),I,X)||{}}
+      else{X.play=false;X.k=1;f=o.draw(G,P(I.stage),Object.assign({},I,{from:I.stage,k:1}),X)||{}}
+      g.ctx.restore()}
+    else f=o.draw(G,p,I,X)||{};
+    const rec={R,room:R.mode,units:U,minShape:st.min,facts:f,texts:T,fits:f.fits!==false};if(I.dry)dry=rec;else last=rec}
+  let from0=null;const dur=o.play&&typeof o.dur==='object'?new Proxy(o.dur,{get:(t,s)=>o.play[s]&&o.play[s]!==from0?700:t[s]}):o.dur;
+  const api=D.canvasSim(host,{stages:o.stages,params:o.params,dur,draw,
+    units:(p,I)=>{const B=drawn(draw,p,I),U0=(dry?dry.units:[]).map(u=>Object.assign({},u));return fitCrops(apart(enclose(U0,B)),B,host)},
+    meta:(p,s)=>Object.assign({stage:s,room:last.room,R:last.R?[Math.round(last.R.w),Math.round(last.R.h)]:null,cut:last.R&&last.R.cut?[Math.round(last.R.cut.x0),Math.round(last.R.cut.y1)]:null,fits:last.fits,minShape:last.minShape,texts:last.texts,
+      units:(last.units||[]).length,live:false},last.facts||{},o.meta?o.meta(p,s,last):{})});
+  const set1=api.set.bind(api),get1=api.get.bind(api);api.set=function(s,i){from0=get1();return set1(s,i)};
+  return playCtl(api,o.play||{},typeof o.dur==='object'?o.dur:{})}
+const DUR=(stages,play,ms)=>Object.fromEntries(stages.map(s=>[s,s in play?play[s]:(ms||700)]));
+const BADGE='Simulation only.';
+const r1=v=>Math.round(v*10)/10;
+const within=(b,R)=>b.x0>=R.x0-.5&&b.y0>=R.y0-.5&&b.x1<=R.x1+.5&&b.y1<=R.y1+.5;
+const meets=(a,b)=>!!(a&&b&&a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1);
+/* every box inside the room's drawing area (and clear of the caption band's notch); the boxes that are not go in f.outside */
+const fitsR=(R,B,f)=>{const k=R.cut&&{x0:R.cut.x0-14,y0:-1e9,x1:1e9,y1:R.cut.y1+14},bad=B.filter(Boolean).filter(b=>!(within(b,R)&&!meets(b,k)));if(f&&bad.length)f.outside=bad.map(bx);return !bad.length};
+function tri(g,x,y,dir,col,w,h){w=w||14;h=h||24;const c=g.ctx;c.save();c.fillStyle=col;c.beginPath();c.moveTo(x,y);c.lineTo(x-w,y+dir*h);c.lineTo(x+w,y+dir*h);c.closePath();c.fill();c.restore()}
+function dash(g,x0,y0,x1,y1,col,lw,d){const c=g.ctx;c.save();c.setLineDash(d||[10,8]);c.lineCap='butt';c.strokeStyle=col;c.lineWidth=lw||4;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.restore()}
+const bx=b=>b?[b.x0,b.y0,b.x1,b.y1].map(r1):null;
+/* a label that fades in over the second half of a change and out over its first half: two labels at one place never show together */
+const late=v=>clamp(2*v-1,0,1);
+
+/* ---------- lesson data (workshop/lessons/2-4.md, "Data the deck may use"; NIST CODATA rounded, the reading's U2.C, U2.H, U2.SPEC and
+   U2.SALTS, its table and its drop table): only these are typed in; every f, λ, E, gap, bar, level and line position is computed ---------- */
+const C=2.998e8,H=6.626e-34;                       /* m/s, J·s */
+const NM=1e-9;                                     /* 1 nm = 10⁻⁹ m */
+/* the spectrum's sources (the reading's table): KUT radio and the microwave oven by frequency, the rest by wavelength */
+const KUT_HZ=9.05e7,MW_HZ=2.45e9,TV_NM=940,RED_NM=656.3,VIOLET_NM=410.2,UV_NM=254,BG_NM=486.1,NA_NM=589.0;
+/* visible light about 380 to 700 nm */
+const VIS=[380,700];
+/* the lines (U2.SPEC, nm in air) the deck draws */
+const SPEC={hydrogen:[656.3,486.1,434.0,410.2],helium:[447.1,471.3,492.2,501.6,587.6,667.8,706.5],sodium:[589.0,589.6],mercury:[404.7,435.8,546.1,577.0,579.1]};
+const HE_SUN=587.6;                                 /* helium's solar line (1868): a bright line, never a dark one in the Sun's strip */
+/* hydrogen: E_n = −2.18 × 10⁻¹⁸ J ÷ n² (Honors: used to draw to scale and to work the drops, never printed) */
+const E1=-2.18e-18;
+/* flame tests (U2.SALTS, the lab's drawn colors) and the burner alone */
+const SALT={li:{name:'lithium chloride',word:'red',col:'#ff2d55'},na:{name:'sodium chloride',word:'yellow-orange',col:'#ffa21a'},ba:{name:'barium chloride',word:'yellow-green',col:'#b6e64a'}};
+const BURNER='#9cc8ff';
+/* the opener's fireworks on the reading's sky */
+const FIRE=[{metal:'strontium',word:'red',col:'#ff2030'},{metal:'barium',word:'green',col:'#b6e64a'},{metal:'sodium',word:'yellow',col:'#ffa21a'},{metal:'copper',word:'blue',col:'#4f8dff'}];
+const SKY='#0b0d1a',SKY_INK='#eef0f6';
+/* drawing constants (plan 2-4 revision 2): ultraviolet's false color, the stove's flame cores; 2.1's strip and keyline */
+const UVC='#8a7fd6',STOVE_CORE='#3d7bff';
+const STRIP='#0b0b12',STRIP_INK='#eef0f6',STRIP_KEY='#8d93a6';
+/* ---------- computed ---------- */
+const fOf=nm=>C/(nm*NM);                            /* f = c ÷ λ */
+const EofF=f=>H*f;                                  /* E = hf */
+const EofNm=nm=>EofF(fOf(nm));
+const En=n=>E1/(n*n);
+const dE=(a,b)=>En(a)-En(b);
+const lamOfE=E=>C/(E/H)/NM;                         /* λ = c ÷ (E ÷ h), in nm */
+/* a number in scientific notation to three figures, with its power of ten as a run: "3.03 × 10^−19" */
+function sci(v){let e=Math.floor(Math.log10(Math.abs(v))),m=(v/Math.pow(10,e)).toFixed(2);if(+m>=10){e++;m=(v/Math.pow(10,e)).toFixed(2)}return m+' × 10^'+(e<0?'−'+(-e):String(e))}
+const Jt=E=>sci(E)+' J';
+const NA_FLAME=SALT.na.col;                         /* the stove's spill: sodium chloride, the same yellow-orange */
+/* 2.1's wl2rgb (hex; the reading's for visible light), with the reading's false color below 380 nm */
+function wl2rgb(nm){if(nm<380)return UVC;let r=0,g=0,b=0;if(nm>=380&&nm<440){r=-(nm-440)/60;b=1}else if(nm<490){g=(nm-440)/50;b=1}else if(nm<510){g=1;b=-(nm-510)/20}else if(nm<580){r=(nm-510)/70;g=1}
+  else if(nm<645){r=1;g=-(nm-645)/65}else if(nm<=780)r=1;const f=nm<420?.3+.7*(nm-380)/40:nm>700?.3+.7*(780-nm)/80:1,G=v=>Math.round(255*Math.pow(Math.max(0,v)*f,.8));return '#'+[r,g,b].map(v=>G(v).toString(16).padStart(2,'0')).join('')}
+/* 2.1's wavy photon and its colored arrow, copied (kArrow: 2.4 points either way) */
+function wavy(g,x0,y0,x1,y1,col,q){const c=g.ctx,L=Math.hypot(x1-x0,y1-y0),a=Math.atan2(y1-y0,x1-x0),n=Math.max(2,Math.round(L/34));if(q<=0)return;const Lq=L*q;
+  const path=()=>{c.beginPath();for(let d=0;d<=Lq;d+=3){const w=Math.sin(d/L*n*TAU)*10;c.lineTo(x0+Math.cos(a)*d-Math.sin(a)*w,y0+Math.sin(a)*d+Math.cos(a)*w)}};
+  c.save();c.lineCap='round';c.lineJoin='round';path();c.strokeStyle=g.c('ink');c.lineWidth=9;c.stroke();path();c.strokeStyle=col;c.lineWidth=5;c.stroke();
+  if(q>=1){const hx=x1,hy=y1,H=20;c.beginPath();c.moveTo(hx+Math.cos(a)*6,hy+Math.sin(a)*6);c.lineTo(hx-H*Math.cos(a-.5),hy-H*Math.sin(a-.5));c.lineTo(hx-H*Math.cos(a+.5),hy-H*Math.sin(a+.5));c.closePath();
+    c.fillStyle=col;c.strokeStyle=g.c('ink');c.lineWidth=2;c.fill();c.stroke()}c.restore()}
+function kArrow(g,x,y0,y1,col){const c=g.ctx,dn=y1>y0?1:-1;c.save();c.lineCap='round';[[g.c('ink'),9],[col,5]].forEach(([s,w])=>{c.strokeStyle=s;c.lineWidth=w;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y1-dn*14);c.stroke()});
+  c.beginPath();c.moveTo(x,y1);c.lineTo(x-13,y1-dn*22);c.lineTo(x+13,y1-dn*22);c.closePath();c.fillStyle=col;c.strokeStyle=g.c('ink');c.lineWidth=2;c.fill();c.stroke();c.restore()}
+/* a photon packet (plan section 4): a short wave inside its envelope, 60 px long, its inner wavelength in proportion to its λ (30 px for
+   hydrogen's red), in its spectral color over a 2 px --ink keyline (dashed for ultraviolet's false color); (x, y) its left end, centre line */
+const PK_L=60,PK_A=13,PK_K=30/RED_NM;
+const pkLam=nm=>PK_K*nm;
+function packet(g,x,y,nm){const c=g.ctx,col=wl2rgb(nm),lam=pkLam(nm),uv=nm<380,env=s=>Math.pow(Math.sin(Math.PI*s/PK_L),1.4);
+  c.save();c.beginPath();c.roundRect(x-4,y-PK_A-8,PK_L+8,2*PK_A+16,PK_A+8);c.fillStyle=D.mix(col,g.c('card'),.82);c.fill();c.restore();
+  const path=()=>{c.beginPath();for(let s=0;s<=PK_L+.01;s+=1){const yy=y-PK_A*env(s)*Math.sin(TAU*s/lam);s?c.lineTo(x+s,yy):c.moveTo(x+s,yy)}};
+  c.save();c.lineCap='round';c.lineJoin='round';path();if(uv)c.setLineDash([7,5]);c.strokeStyle=g.c('ink');c.lineWidth=8;c.stroke();c.setLineDash([]);path();c.strokeStyle=col;c.lineWidth=4;c.stroke();c.restore();
+  return {x0:x-4,y0:y-PK_A-8,x1:x+PK_L+4,y1:y+PK_A+8,lam:r1(lam),nm}}
+/* a strip on a wavelength scale (2.1's strip(), widened): the dark strip #0b0b12 with a 2 px --ink edge; bright lines 12 px (faint 8 px)
+   with the 2 px #8d93a6 keyline; a band (the wl2rgb gradient) with dark #000 lines 10 px and a 2 px #eef0f6 keyline; returns the scale and each line's x */
+function nmStrip(g,x0,y0,w,h,lo,hi,o){o=o||{};const c=g.ctx,X=nm=>x0+(nm-lo)/(hi-lo)*w,out={x0,y0,x1:x0+w,y1:y0+h,X,lines:[],lo,hi};
+  g.rrect(x0,y0,w,h,10,STRIP,g.c('ink'),2);
+  const ba=o.band===true?1:(o.band||0);
+  if(ba>.01)fade(g,ba,()=>{c.save();c.beginPath();c.roundRect(x0+1,y0+1,w-2,h-2,9);c.clip();for(let x=x0;x<x0+w;x+=2){const nm=lo+(x+1-x0)/w*(hi-lo);c.fillStyle=wl2rgb(nm);c.fillRect(x,y0,2.6,h)}c.restore()});
+  if(ba>.5)out.band=true;
+  (o.lines||[]).forEach(L=>{const nm=L.nm,x=X(nm),dark=L.dark,wd=dark?10:L.faint?8:12,yy=y0+6,hh=h-12,a=L.a==null?1:L.a,col=L.col||wl2rgb(nm);
+    if(a>.01)fade(g,a,()=>{c.save();if(dark){c.fillStyle='#000000'}else{c.save();c.globalAlpha*=.4;c.fillStyle=col;c.fillRect(x-wd/2-5,yy,wd+10,hh);c.restore();c.fillStyle=col}
+      c.fillRect(x-wd/2,yy,wd,hh);c.strokeStyle=dark?STRIP_INK:STRIP_KEY;c.lineWidth=2;c.strokeRect(x-wd/2-1,yy-1,wd+2,hh+2);c.restore()});
+    if(a>.5)out.lines.push({nm,x:r1(x),dark:!!dark,pair:L.pair||null,w:wd,color:dark?'#000000':col,key:dark?STRIP_INK:STRIP_KEY})});
+  return out}
+/* lines for a strip: a pair closer than 3 nm drawn as one mark at its mean (plan section 4) */
+function marks(list,dark){const s=[...list].sort((a,b)=>a-b),out=[];for(let i=0;i<s.length;i++){if(i+1<s.length&&s[i+1]-s[i]<3){out.push({nm:(s[i]+s[i+1])/2,pair:[s[i],s[i+1]],dark});i++}else out.push({nm:s[i],dark})}return out}
+/* the ticks of a strip every 50 nm (36 px labels, --muted), under it (y its lower edge) or over it (o.up, y its upper edge),
+   the unit "nm" stands in the label column, at the tick labels' height */
+function nmTicks(g,S,y,o){o=o||{};const ink=g.c('ink'),vs=[],d=o.up?-1:1,xmin=o.xmin!=null?o.xmin:-1e9,xmax=o.xmax!=null?o.xmax:S.X(S.hi),av=o.avoid||[];for(let v=Math.ceil(S.lo/50)*50;v<=S.hi+1e-9;v+=50)vs.push(v);
+  vs.forEach(v=>{const x=S.X(v);g.line(x,y,x,y+d*12,ink,3)});
+  /* a tick every 50 nm; its label centered on it, kept inside [xmin, xmax], and left out where a leader in o.avoid passes within 8 px;
+     where labels every 50 nm would come within 14 px of each other, the labels go every 100 nm (the ticks stay every 50) */
+  const place=step=>{const P=[];let clash=false;for(let i=vs.length-1;i>=0;i--){const v=vs[i];if(v%step)continue;const t=String(v),w=lineW(g,t,36),x0=clamp(S.X(v)-w/2,xmin,xmax-w);
+    if(av.some(a=>a>x0-8&&a<x0+w+8))continue;if(P.some(q=>x0<q.x1+14&&q.x0<x0+w+14)){clash=true;continue}P.push({v,t,x0,x1:x0+w})}return {P,clash}};
+  let L=place(50);if(L.clash)L=place(100);
+  const B=L.P.map(q=>lab(g,q.t,q.x0,y+d*34,{align:'left'}));return {boxes:B,ticks:vs,labeled:L.P.map(q=>q.v).reverse(),step:L.P.some(q=>q.v%100)?50:100,box:uniN(B)}}
+/* labels for marks on a strip, in rows away from it (row 0 the nearest): each centered on its mark where it can be, else moved along its
+   row up to 70 px (its mark stays under it); 16 px between labels in one row; a leader that passes a nearer row keeps 8 px from that row's
+   labels. The least-moved layout is found by a bounded search (nearer rows preferred) and kept per input; returns each label's row and box */
+const RL_CACHE=new Map();
+function rowLabels(g,items,xmin,xmax,rows){rows=rows||2;const key=JSON.stringify([items.map(i=>[i.t,Math.round(i.x*10)]),Math.round(xmin),Math.round(xmax),rows]);
+  if(RL_CACHE.has(key))return RL_CACHE.get(key).map(q=>({...q}));
+  const S=[...items].sort((a,b)=>a.x-b.x).map(it=>({...it,w:lineW(g,it.t,36)})),SH=[0,8,-8,16,-16,24,-24,32,-32,40,-40,50,-50,60,-60,70,-70];
+  const opts=S.map(it=>{const o=[],seen=new Set();for(let r=0;r<rows;r++)SH.forEach(sh=>{const x0=clamp(it.x-it.w/2+sh,xmin,xmax-it.w),x1=x0+it.w,k=r+':'+Math.round(x0);
+    if(it.x<x0+6||it.x>x1-6||seen.has(k))return;seen.add(k);o.push({r,x0,x1,c:Math.abs(x0-(it.x-it.w/2))+40*r})});return o.sort((a,b)=>a.c-b.c)});
+  const ok=(a,ia,b,ib)=>a.r===b.r?!(a.x0<b.x1+16&&b.x0<a.x1+16):a.r<b.r?!(S[ib].x>a.x0-8&&S[ib].x<a.x1+8):!(S[ia].x>b.x0-8&&S[ia].x<b.x1+8);
+  let best=null,bestC=Infinity,steps=0;const cur=[];
+  (function dfs(i,c){if(c>=bestC||steps++>200000)return;if(i===S.length){bestC=c;best=cur.slice();return}
+    for(const o of opts[i]){if(c+o.c>=bestC)break;if(cur.every((q,j)=>ok(q,j,o,i))){cur.push(o);dfs(i+1,c+o.c);cur.pop()}}})(0,0);
+  const P=S.map((it,i)=>{if(best)return {...it,r:best[i].r,x0:best[i].x0,x1:best[i].x1};const x0=clamp(it.x-it.w/2,xmin,xmax-it.w);return {...it,r:rows-1,x0,x1:x0+it.w,bad:true}});
+  RL_CACHE.set(key,P);return P.map(q=>({...q}))}
+/* ====================================================================================================================================
+   1. stove (slide 2, the hook): a gas burner seen from the front at a slight angle (an oblique view: a point at radius r, angle θ and
+   height h is drawn at x = cx + k r cos θ, y = yb − 0.97 k h + 0.25 k r sin θ, sin θ > 0 toward the viewer). The drip pan, the burner
+   cap with its ring of ports, twelve flames rising from the ports and leaning out (#3d7bff cores, pale blue tips), the grate's four
+   arms on legs, and a small pot (--card2, 3 px --ink) resting on the arms with water (--muted tint) below its rim. Drawn back to front:
+   the back arms and the back flames, the cap, the front flames, the front arms, the pot (which hides what is under and behind it).
+   start: "salty pasta water" (an arrow to the pot) and "blue flame" (to the leftmost flame's tip). spill (plays 1 s): the water rises
+   and foams over the rim; two drips run down the outside of the wall (at 0° and 30°, on the right) and fall from its bottom edge onto
+   the flames below them, whose tips turn yellow-orange (#ffa21a, sodium's color) with "yellow-orange flame"; the others stay blue.
+   The flame ring reaches out past the pot's bottom (its tips at radius 178 against the pot's 160), so every drip lands on a flame */
+const SV_ST=['start','spill'],SV_PLAY={spill:'start'};
+const SV={RP:250,RC:118,HC:34,HP:22,RT:178,HT:110,HG:122,PR:160,PH:150,A0:92,A1:236,TL:.25,VK:.97,K:1.2,NF:12,DRIP:[0,30],ARMS:[60,120,240,300]};
+SV.HW=SV.HG+SV.PH-34;
+SV.RD=SV.PR+2;                                      /* a drip runs 2 units outside the wall */
+SV.HL=SV.HP+(SV.RD-SV.RC)*(SV.HT-SV.HP)/(SV.RT-SV.RC); /* where a drip's fall meets its flame's center line */
+const PALE=D.mix(STOVE_CORE,'#ffffff',.55),FOAM='#f4f7fb';
+D.sim('stove',(host)=>mkSim(host,{stages:SV_ST,play:SV_PLAY,dur:DUR(SV_ST,{spill:PLAY_MS}),
+  params:{start:{s:0},spill:{s:1}},
+  draw(g,p,I,X){const {R,st}=X,c=g.ctx,ink=g.c('ink'),card2=g.c('card2'),mu=g.c('muted'),K=SV.K;
+    const kk=X.play?X.k:p.s,foam=clamp(kk/.35,0,1),run=clamp((kk-.25)/.45,0,1),fall=clamp((kk-.6)/.25,0,1),turn=clamp((kk-.8)/.2,0,1);
+    const LW=Math.max(lineW(g,'salty pasta water',36),lineW(g,'blue flame',36))+70,RW=lineW(g,'yellow-orange flame',36)+70,DW=2*K*SV.RP,TOT=LW+DW+RW;
+    const cx=R.x0+Math.max(0,(R.W-TOT)/2)+LW+DW/2,topH=K*SV.VK*(SV.HG+SV.PH+8)+K*SV.TL*SV.PR+26,botH=K*SV.TL*SV.RP+4,yb=R.y0+Math.max(0,(R.H-topH-botH)/2)+topH;
+    const P=(r,d,h)=>[cx+K*r*Math.cos(d*RAD),yb-K*SV.VK*h+K*SV.TL*r*Math.sin(d*RAD)],ry=r=>K*SV.TL*r,yH=h=>yb-K*SV.VK*h;
+    const B=[],f={k:K,tilt:SV.TL,vk:SV.VK,cx:r1(cx),yb:r1(yb),flames:[],drips:[],orange:[],labels:[]};
+    /* the drip pan */
+    c.save();c.beginPath();c.ellipse(cx,yb,K*SV.RP,ry(SV.RP),0,0,TAU);c.fillStyle=card2;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    c.beginPath();c.ellipse(cx,yb,K*(SV.RP-34),ry(SV.RP-34),0,0,TAU);c.lineWidth=2;c.strokeStyle=g.c('line');c.stroke();c.restore();st.add(DW);
+    const arm=d=>{const a=P(SV.A0,d,SV.HG),b=P(SV.A1,d,SV.HG),e=P(SV.A1,d,0);c.save();c.lineCap='round';c.lineJoin='round';[[ink,13],[card2,7]].forEach(([s,w])=>{c.strokeStyle=s;c.lineWidth=w;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(...e);c.stroke()});c.restore();return {a,b,e}};
+    const flames=[];for(let i=0;i<SV.NF;i++){const d=i*360/SV.NF,drip=SV.DRIP.includes(d);flames.push({d,drip,base:P(SV.RC,d,SV.HP),tip:P(SV.RT,d,SV.HT),front:Math.sin(d*RAD)>-.01})}
+    const flameCol=F=>F.drip?D.mix(PALE,NA_FLAME,turn):PALE;
+    const flame=F=>{const [bx0,by0]=F.base,[tx,ty]=F.tip,L=Math.hypot(tx-bx0,ty-by0),ux=(tx-bx0)/L,uy=(ty-by0)/L,nx=-uy,ny=ux,wb=13,col=flameCol(F);
+      const shape=(w,t)=>{const Tx=bx0+(tx-bx0)*t,Ty=by0+(ty-by0)*t,mx=bx0+(Tx-bx0)*.45,my=by0+(Ty-by0)*.45;c.beginPath();c.moveTo(bx0-nx*w,by0-ny*w);c.quadraticCurveTo(mx-nx*w*1.25,my-ny*w*1.25,Tx,Ty);
+        c.quadraticCurveTo(mx+nx*w*1.25,my+ny*w*1.25,bx0+nx*w,by0+ny*w);c.quadraticCurveTo(bx0-ux*w*.9,by0-uy*w*.9,bx0-nx*w,by0-ny*w);c.closePath()};
+      c.save();shape(wb,1);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle=D.mix(col,'#000000',.45);c.stroke();shape(wb*.55,.5);c.fillStyle=STOVE_CORE;c.fill();c.restore()};
+    /* back to front: the back arms, the back flames, the cap, the front flames, the front arms, the pot */
+    const arms={};SV.ARMS.filter(d=>Math.sin(d*RAD)<0).forEach(d=>arms[d]=arm(d));
+    flames.filter(F=>!F.front).forEach(flame);
+    const capT=yH(SV.HC);c.save();c.beginPath();c.moveTo(cx-K*SV.RC,capT);c.lineTo(cx-K*SV.RC,yb);c.ellipse(cx,yb,K*SV.RC,ry(SV.RC),0,Math.PI,0,true);c.lineTo(cx+K*SV.RC,capT);c.ellipse(cx,capT,K*SV.RC,ry(SV.RC),0,0,Math.PI,false);c.closePath();
+    c.fillStyle=D.mix(card2,ink,.28);c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.beginPath();c.ellipse(cx,capT,K*SV.RC,ry(SV.RC),0,0,TAU);c.fillStyle=D.mix(card2,ink,.12);c.fill();c.stroke();
+    flames.filter(F=>F.front).forEach(F=>{const [x,y]=P(SV.RC,F.d,SV.HP);c.beginPath();c.ellipse(x,y,6,4,0,0,TAU);c.fillStyle=ink;c.fill()});c.restore();
+    flames.filter(F=>F.front).forEach(flame);
+    SV.ARMS.filter(d=>Math.sin(d*RAD)>=0).forEach(d=>arms[d]=arm(d));
+    /* the pot: its body, its inside, the water, the rim */
+    const hB=SV.HG,hR=SV.HG+SV.PH,yB=yH(hB),yR=yH(hR),RX=K*SV.PR,RY=ry(SV.PR),hW=lerp(SV.HW,hR-4,foam),yW=yH(hW);
+    c.save();c.beginPath();c.moveTo(cx-RX,yR);c.lineTo(cx-RX,yB);c.ellipse(cx,yB,RX,RY,0,Math.PI,0,true);c.lineTo(cx+RX,yR);c.ellipse(cx,yR,RX,RY,0,0,Math.PI,false);c.closePath();
+    c.fillStyle=card2;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    [-1,1].forEach(sg=>{c.beginPath();c.roundRect(sg<0?cx-RX-30:cx+RX-2,yR+14,32,16,6);c.fillStyle=ink;c.fill()});
+    c.beginPath();c.ellipse(cx,yR,RX,RY,0,0,TAU);c.fillStyle=D.mix(card2,ink,.2);c.fill();c.save();c.clip();c.beginPath();c.ellipse(cx,yW,RX-4,RY-1,0,0,TAU);c.fillStyle=D.mix(mu,card2,.45);c.fill();c.restore();
+    c.beginPath();c.ellipse(cx,yR,RX,RY,0,0,TAU);c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();st.add(2*RX);
+    /* the foam over the rim (spill) */
+    /* the foam: overlapping bubbles along the rim, drawn as one mass (every outline first, then every fill over them) */
+    const foamB=[];if(foam>.01){for(let a=0;a<360;a+=10){const [x,y]=P(SV.PR-8,a,hR+2),r=(11+4*Math.sin(a*2.7*RAD))*foam;foamB.push([x,y-5*foam,r])}
+      SV.DRIP.forEach(d=>{const [x,y]=P(SV.RD,d,hR);foamB.push([x,y+2,12*foam],[x,y+14,8*foam])});
+      c.save();foamB.forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r+2,0,TAU);c.fillStyle=mu;c.fill()});foamB.forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=FOAM;c.fill()});c.restore()}
+    /* the drips: down the outside of the wall at 2 units out, then straight down from the bottom edge onto the flame below */
+    SV.DRIP.forEach(d=>{const [x,yt]=P(SV.RD,d,hR),[,yb2]=P(SV.RD,d,hB),[lx,ly]=P(SV.RD,d,SV.HL),F=flames.find(q=>q.d===d);
+      const out={deg:d,r:SV.RD,x:r1(x),wall:[r1(yt),r1(yb2)],fall:[r1(yb2),r1(ly)],land:[r1(lx),r1(ly)],landH:r1(SV.HL),flame:d,flameBase:F.base.map(r1),flameTip:F.tip.map(r1),run:r1(run),fallQ:r1(fall)};
+      if(run>.01){c.save();c.lineCap='round';const y1=yt+(yb2-yt)*run;[[mu,9],[FOAM,5]].forEach(([s,w])=>{c.strokeStyle=s;c.lineWidth=w;c.beginPath();c.moveTo(x,yt);c.lineTo(x,y1);c.stroke()});c.restore()}
+      if(fall>.01){[.45,.9].forEach(s=>{const y=yb2+(ly-yb2)*s*fall;c.save();c.beginPath();c.moveTo(x,y-9);c.quadraticCurveTo(x+6,y,x,y+5);c.quadraticCurveTo(x-6,y,x,y-9);c.fillStyle=FOAM;c.fill();c.lineWidth=2;c.strokeStyle=mu;c.stroke();c.restore()})}
+      f.drips.push(out)});
+    flames.forEach(F=>f.flames.push({deg:F.d,base:F.base.map(r1),tip:F.tip.map(r1),port:P(SV.RC,F.d,SV.HP).map(r1),baseR:SV.RC,baseH:SV.HP,tipR:SV.RT,tipH:SV.HT,front:F.front,color:hex(flameCol(F))}));
+    f.orange=flames.filter(F=>F.drip&&turn>.5).map(F=>F.d);
+    f.pot={r:SV.PR,hBottom:hB,hRim:hR,hWater:r1(hW),rimY:r1(yR),bottomY:r1(yB),rx:r1(RX),ry:r1(RY),cx:r1(cx)};
+    f.grate={h:SV.HG,arms:SV.ARMS.map(d=>({deg:d,r0:SV.A0,r1:SV.A1,potAt:P(SV.PR,d,hB).map(r1),armAt:P(SV.PR,d,SV.HG).map(r1),leg:[arms[d].b.map(r1),arms[d].e.map(r1)]}))};
+    f.cap={r:SV.RC,h:SV.HC};f.ringR=[SV.RC,SV.RT];
+    /* the labels: "salty pasta water" and "blue flame" on the left, "yellow-orange flame" on the right */
+    const xL=cx-DW/2-50,yS=yH(hB+SV.PH*.62),t180=flames.find(F=>F.d===180).tip,t0=flames.find(F=>F.d===0).tip;
+    const L1=lab(g,'salty pasta water',xL,yS,{align:'right'});arrow(g,xL+12,yS,cx-RX-10,yS,mu,4);
+    const L2=lab(g,'blue flame',xL,t180[1],{align:'right'});g.line(xL+12,t180[1],t180[0]-10,t180[1],mu,3);
+    B.push(L1,L2);f.labels.push({t:'salty pasta water',box:bx(L1),to:[r1(cx-RX-10),r1(yS)]},{t:'blue flame',box:bx(L2),to:[r1(t180[0]-10),r1(t180[1])],flame:180});
+    const xR=cx+DW/2+50;let L3=null;if(late(turn)>.01)fade(g,late(turn),()=>{L3=lab(g,'yellow-orange flame',xR,t0[1],{align:'left'});g.line(xR-12,t0[1],t0[0]+10,t0[1],mu,3)});
+    if(L3){B.push(L3);if(turn>.5)f.labels.push({t:'yellow-orange flame',box:bx(L3),to:[r1(t0[0]+10),r1(t0[1])],flame:0})}
+    const cap=lab(g,'Illustration.',R.x1,R.y1-18,{align:'right'});B.push(cap);f.caption='Illustration.';
+    const potBox={x0:cx-RX-32,y0:yR-RY-30,x1:cx+RX+32,y1:yB+RY+6},ring={x0:cx-K*SV.RT-16,y0:Math.min(...flames.map(F=>F.tip[1]))-16,x1:cx+K*SV.RT+16,y1:yb+ry(SV.RC)+8};
+    B.push({x0:cx-DW/2-2,y0:potBox.y0,x1:cx+DW/2+2,y1:yb+ry(SV.RP)+2});X.unit(potBox,'the pot');X.unit(ring,'the flame ring');
+    f.fits=fitsR(R,B,f);return f}}));
+
+/* ====================================================================================================================================
+   2. fireworks (slide 3, the launch): the reading's opener as a projector picture, four bursts on the fixed dark sky (#0b0d1a), each a
+   ring of rays from its center in its color, 240 px across (150 px or more), their outer radii well apart. sky: the bursts and the
+   caption "Illustration."; metals: under each burst its label in #eef0f6, "strontium: red", "barium: green", "sodium: yellow",
+   "copper: blue" */
+const FW_ST=['sky','metals'];
+D.sim('fireworks',(host)=>mkSim(host,{stages:FW_ST,dur:DUR(FW_ST,{},700),
+  params:{sky:{m:0},metals:{m:1}},
+  draw(g,p,I,X){const {R,st}=X,c=g.ctx,CAPH=50,sy0=R.y0,sh=R.H-CAPH,slot=R.W/FIRE.length,Rb=Math.min(120,slot/2-40,(sh-20-24-36-34)/2);
+    g.rrect(R.x0,sy0,R.W,sh,16,SKY,null);const B=[{x0:R.x0,y0:sy0,x1:R.x1,y1:sy0+sh}],f={sky:SKY,bursts:[],caption:'Illustration.'};
+    const oy=Math.max(20,(sh-(2*Rb+24+52))/2);
+    FIRE.forEach((F,i)=>{const cx=R.x0+slot*(i+.5),cy=sy0+oy+Rb+(i%2?24:0),rays=[];
+      c.save();const gr=c.createRadialGradient(cx,cy,4,cx,cy,Rb*.5);gr.addColorStop(0,D.util.rgba(F.col,.55));gr.addColorStop(1,D.util.rgba(F.col,0));c.fillStyle=gr;c.beginPath();c.arc(cx,cy,Rb*.5,0,TAU);c.fill();c.restore();
+      c.save();c.lineCap='round';c.strokeStyle=F.col;c.fillStyle=F.col;
+      for(let k=0;k<24;k++){const a=(k/24)*TAU+i*.13,r0=Rb*.3,rr=Rb*(k%2?.86:1),x0=cx+r0*Math.cos(a),y0=cy+r0*Math.sin(a),x1=cx+(rr-5)*Math.cos(a),y1=cy+(rr-5)*Math.sin(a);
+        c.lineWidth=5;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.beginPath();c.arc(cx+(rr-2)*Math.cos(a),cy+(rr-2)*Math.sin(a),4.5,0,TAU);c.fill();
+        rays.push([r1(x0),r1(y0),r1(x1),r1(y1)])}
+      for(let k=0;k<12;k++){const a=(k/12+.5/12)*TAU+i*.13,r0=Rb*.12,rr=Rb*.55;c.lineWidth=3;c.beginPath();c.moveTo(cx+r0*Math.cos(a),cy+r0*Math.sin(a));c.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a));c.stroke();rays.push([r1(cx+r0*Math.cos(a)),r1(cy+r0*Math.sin(a)),r1(cx+rr*Math.cos(a)),r1(cy+rr*Math.sin(a))])}
+      c.restore();st.add(2*Rb);
+      const box={x0:cx-Rb-4,y0:cy-Rb-4,x1:cx+Rb+4,y1:cy+Rb+4},t=F.metal+': '+F.word;let L=null;
+      if(p.m>.01)fade(g,p.m,()=>{L=say(g,t,cx,cy+Rb+34,36,{align:'center',color:SKY_INK})});
+      const u=L&&p.m>.5?uni2(box,L):box;X.unit(u,'the '+F.word+' burst');B.push(u);
+      f.bursts.push({metal:F.metal,word:F.word,color:F.col,cx:r1(cx),cy:r1(cy),R:r1(Rb),rays,label:p.m>.5?t:null,labelBox:L&&p.m>.5?bx(L):null})});
+    const cap=lab(g,'Illustration.',R.x0+R.W/2,R.y1-18,{align:'center'});B.push(cap);
+    f.fits=fitsR(R,B,f);return f}}));
+
+/* ====================================================================================================================================
+   3. emSpectrum (slides 6, 8 and 12): the electromagnetic spectrum, the reading's way round (long wavelengths at the left, plan call 8).
+   visible: a wide band of the visible colors (wl2rgb, 700 nm at the left, 380 nm at the right), ticks every 50 nm, "red, about 700 nm"
+   and "violet, about 380 nm". regions (a 700 ms tween: the band shrinks into its place in the bar): one long bar in seven regions, left
+   to right radio waves, microwaves, infrared, visible light, ultraviolet, X-rays, gamma rays (widths not to scale; visible light 160 px
+   or more), named above the bar (one row, or two rows on a narrow room, each name on a tick to its own region); above them a wave whose
+   wavelength shortens steadily from left to right (--accent, λ(x) = λ0 e^(−ax)); over it the arrows "longer wavelength" (left) and
+   "shorter wavelength" (right); under the bar the reading's sources, each a 60 px icon with its label, under its own region; "Not to
+   scale." h656, na589, mw (slide 8): one marker under the bar (a 6 px --ink pointer and its label) at 656.3 nm or 589.0 nm in the
+   visible band at its computed place, or at the microwave oven ("2.45 × 10⁹ Hz"; no wavelength). trends (slide 12): under the sources
+   three rows, each a label then a word chip. The regions' widths are fitted to their names and sources (emFit): every name, icon and
+   label at 36 px with 16 px between neighbours on its row, the ticks of the upper row 8 px clear of the lower row's names */
+const EM_ST=['visible','regions','h656','na589','mw','trends'];
+const REG=[{n:'radio waves',n2:['radio','waves'],src:'KUT radio',s2:['KUT','radio'],ic:'radio'},{n:'microwaves',src:'microwave oven',s2:['microwave','oven'],ic:'oven'},
+  {n:'infrared',src:'TV remote',s2:['TV','remote'],ic:'remote'},{n:'visible light',n2:['visible','light'],src:'lamp',ic:'bulb'},{n:'ultraviolet',src:'UV lamp',s2:['UV','lamp'],ic:'uvlamp'},
+  {n:'X-rays',src:'dental X-ray',s2:['dental','X-ray'],ic:'xray'},{n:'gamma rays',n2:['gamma','rays']}];
+const EM_MK={h656:{nm:RED_NM,label:'656.3 nm',reg:3},na589:{nm:NA_NM,label:'589.0 nm',reg:3},mw:{label:sci(MW_HZ)+' Hz',reg:1,src:true}};
+const TRENDS=[['wavelength','longer → shorter'],['frequency','lower → higher'],['energy per photon','less → more']];
+const EMCAP='Not to scale.';
+/* a source icon in a 60 px box centred on (x, y): --card2 with 3 px --ink (the UV lamp's tube in false color with a dashed keyline) */
+function icon(g,k,x,y){const c=g.ctx,ink=g.c('ink'),c2=g.c('card2');c.save();c.lineWidth=3;c.strokeStyle=ink;c.lineCap='round';c.lineJoin='round';
+  if(k==='radio'){g.rrect(x-30,y-12,60,42,8,c2,ink,3);c.beginPath();c.arc(x-12,y+9,11,0,TAU);c.stroke();c.beginPath();c.moveTo(x+6,y+2);c.lineTo(x+20,y+2);c.moveTo(x+6,y+12);c.lineTo(x+20,y+12);c.moveTo(x+6,y+22);c.lineTo(x+20,y+22);c.stroke();
+    c.beginPath();c.moveTo(x+14,y-12);c.lineTo(x+26,y-30);c.stroke()}
+  else if(k==='oven'){g.rrect(x-30,y-22,60,44,6,c2,ink,3);c.beginPath();c.roundRect(x-24,y-15,34,30,4);c.fillStyle=D.mix(c2,ink,.25);c.fill();c.stroke();[y-10,y,y+10].forEach(yy=>{c.beginPath();c.arc(x+20,yy,3,0,TAU);c.fillStyle=ink;c.fill()})}
+  else if(k==='remote'){g.rrect(x-14,y-30,28,60,8,c2,ink,3);c.fillStyle=ink;[[0,-18],[-6,-4],[6,-4],[-6,8],[6,8],[-6,20],[6,20]].forEach(([dx,dy],i)=>{c.beginPath();c.arc(x+dx,y+dy,i?3:4.5,0,TAU);c.fill()})}
+  else if(k==='bulb'){c.beginPath();c.arc(x,y-8,20,0,TAU);c.fillStyle='#fff1b8';c.fill();c.stroke();g.rrect(x-10,y+11,20,19,4,c2,ink,3);c.beginPath();c.moveTo(x-6,y-6);c.lineTo(x,y-14);c.lineTo(x+6,y-6);c.stroke()}
+  else if(k==='uvlamp'){g.rrect(x-30,y-26,60,12,4,c2,ink,3);c.beginPath();c.roundRect(x-27,y-6,54,20,10);c.fillStyle=UVC;c.fill();c.setLineDash([6,4]);c.stroke();c.setLineDash([]);
+    c.beginPath();c.moveTo(x-20,y-14);c.lineTo(x-20,y-6);c.moveTo(x+20,y-14);c.lineTo(x+20,y-6);c.stroke()}
+  else if(k==='xray'){c.beginPath();c.moveTo(x-28,y-30);c.lineTo(x-16,y-14);c.stroke();g.rrect(x-24,y-20,30,24,5,c2,ink,3);c.beginPath();c.moveTo(x+6,y-14);c.lineTo(x+28,y+12);c.lineTo(x+16,y+22);c.lineTo(x-6,y+4);c.closePath();c.fillStyle=c2;c.fill();c.stroke()}
+  c.restore();return {x0:x-31.5,y0:y-31.5,x1:x+31.5,y1:y+31.5}}
+/* the regions' layout on a bar Wb wide: names on one or two rows above (o.nr), one or two lines each (o.n2), sources on one or two rows
+   (o.sr), one or two lines each (o.s2). Each region's center c_i is pushed right until every rule holds; the spare width is spread */
+function emFit(g,Wb,o){const n=REG.length,GAP=16,TK=8,m=REG.map((r,i)=>i===3?160:r.src?72:44),lastS=n-2;
+  const nameL=i=>o.n2&&REG[i].n2?REG[i].n2:[REG[i].n],srcL=i=>!REG[i].src?null:o.s2&&REG[i].s2?REG[i].s2:[REG[i].src];
+  const nw=i=>Math.max(...nameL(i).map(t=>lineW(g,t,36))),sw=i=>srcL(i)?Math.max(...srcL(i).map(t=>lineW(g,t,36))):0;
+  const nRow=i=>o.nr===2?i%2:0,sRow=i=>o.sr===2?i%2:0;
+  const box=(cc,w,i,last)=>{let x0=cc-w/2;if(i===0&&x0<0)x0=0;if(last&&x0+w>Wb)x0=Wb-w;return [x0,x0+w]};
+  const NB=(cs,i)=>box(cs[i],nw(i),i,i===n-1),SB=(cs,i)=>box(cs[i],sw(i),i,i===lastS);
+  const cs=[];
+  for(let i=0;i<n;i++){let L=i?cs[i-1]+(m[i-1]+m[i])/2:m[0]/2;
+    for(let j=0;j<i;j++){
+      if(nRow(j)===nRow(i))L=Math.max(L,box(cs[j],nw(j),j)[1]+GAP+nw(i)/2);
+      else if(o.nr===2){const bj=box(cs[j],nw(j),j);L=Math.max(L,nRow(i)===0?bj[1]+TK:cs[j]+TK+nw(i)/2)}
+      if(REG[i].src&&REG[j].src&&sRow(j)===sRow(i))L=Math.max(L,box(cs[j],sw(j),j)[1]+GAP+sw(i)/2)}
+    cs.push(L)}
+  const ok=()=>{for(let i=1;i<n;i++)for(let j=0;j<i;j++){
+      if(nRow(j)===nRow(i)&&NB(cs,i)[0]<NB(cs,j)[1]+GAP-.5)return false;
+      if(o.nr===2&&nRow(j)!==nRow(i)){const up=nRow(i)===0?i:j,lo=up===i?j:i,b=NB(cs,lo);if(cs[up]>b[0]-TK+.5&&cs[up]<b[1]+TK-.5)return false}
+      if(REG[i].src&&REG[j].src&&sRow(j)===sRow(i)&&SB(cs,i)[0]<SB(cs,j)[1]+GAP-.5)return false}
+    for(let i=0;i<n;i++){const b=NB(cs,i);if(cs[i]<b[0]-.5||cs[i]>b[1]+.5||b[1]>Wb+.5||b[0]<-.5)return false;if(REG[i].src){const s=SB(cs,i);if(s[1]>Wb+.5||cs[i]<s[0]-.5||cs[i]>s[1]+.5)return false}}
+    return cs[n-1]+m[n-1]/2<=Wb+.5};
+  const E=Math.max(cs[n-1]+m[n-1]/2,...cs.map((cc,i)=>NB(cs,i)[1]),...cs.map((cc,i)=>REG[i].src?SB(cs,i)[1]:0));
+  if(E>Wb+.5&&!ok())return null;
+  const spare=Math.max(0,Wb-E);for(let i=0;i<n;i++)cs[i]+=spare*i/(n-1);
+  if(!ok())return null;
+  const b=[0];for(let i=1;i<n;i++){const lo=cs[i-1]+m[i-1]/2,hi=cs[i]-m[i]/2;b.push(clamp((cs[i-1]+cs[i])/2,lo,hi))}b.push(Wb);
+  return {cs,b,nameL,srcL,nw,sw,nRow,sRow,nb:REG.map((r,i)=>NB(cs,i)),sb:REG.map((r,i)=>r.src?SB(cs,i):null),o}}
+const EM_CFG=[{nr:1,n2:0,sr:1,s2:0},{nr:1,n2:1,sr:1,s2:0},{nr:1,n2:1,sr:1,s2:1},{nr:2,n2:0,sr:1,s2:0},{nr:2,n2:0,sr:1,s2:1},{nr:2,n2:1,sr:1,s2:1},{nr:2,n2:0,sr:2,s2:0},{nr:2,n2:1,sr:2,s2:0}];
+/* the rows from the top: the arrows, the wave, the names, the bar, the marker, the sources, the trends; two spacings, the second
+   tighter, tried in turn with every configuration */
+const EM_SP=[{arr:12,wave:44,wg:12,ng:8,bg:10,mk:[14,24,12],sg:14,sr:12,tg:16,tr:70},{arr:6,wave:40,wg:8,ng:6,bg:8,mk:[10,22,8],sg:10,sr:8,tg:12,tr:66}];
+function emLayout(g,R,s){const marker=EM_MK[s]||null,trends=s==='trends',Wb=R.W;
+  for(const sp of EM_SP)for(const o of EM_CFG){const F=emFit(g,Wb,o);if(!F)continue;
+    const nh=row=>{let L=0;REG.forEach((r,i)=>{if(F.nRow(i)===row)L=Math.max(L,F.nameL(i).length)});return L?L*42-6:0};
+    const sh=row=>{let L=0;REG.forEach((r,i)=>{if(r.src&&F.sRow(i)===row)L=Math.max(L,F.srcL(i).length)});return L?60+8+L*42-6:0};
+    /* the marker's label under its pointer, kept inside the bar's span; the caption beside it on its row where they keep 40 px apart */
+    let mkX=null,capRow=false;
+    if(marker){const xm=marker.src?F.cs[marker.reg]:F.b[3]+(VIS[1]-marker.nm)/(VIS[1]-VIS[0])*(F.b[4]-F.b[3]),w=lineW(g,marker.label,36);mkX=[xm,clamp(xm,w/2,Wb-w/2)];
+      capRow=mkX[1]+w/2+40>Wb-lineW(g,EMCAP,36)}
+    else if(!trends)capRow=Wb-lineW(g,'longer wavelength',36)-lineW(g,'shorter wavelength',36)-2*68<lineW(g,EMCAP,36)+40;
+    const Y={};let y=0;Y.arr=y+18;y+=36+sp.arr;Y.wave=y+sp.wave/2;y+=sp.wave+sp.wg;Y.n0=y;y+=nh(0);if(o.nr===2){y+=sp.ng;Y.n1=y;y+=nh(1)}y+=sp.bg;Y.bar=y;y+=60;
+    if(marker){Y.mkTip=y+2;y+=sp.mk[0]+sp.mk[1];Y.mkStem=y;y+=sp.mk[2];Y.mkLab=y+18;y+=36}
+    y+=sp.sg;Y.s0=y;y+=sh(0);if(o.sr===2){y+=sp.sr;Y.s1=y;y+=sh(1)}
+    if(trends){y+=sp.tg;Y.tr=y;y+=3*sp.tr-(sp.tr-60)}
+    if(capRow){y+=sp.sg;Y.cap=y+18;y+=36}
+    const H=y;
+    if(H<=R.H+.5)return Object.assign(F,{H,Y,sp,marker,trends,capRow,mkX,nh,sh,Wb})}
+  return null}
+D.sim('emSpectrum',(host)=>mkSim(host,{stages:EM_ST,dur:DUR(EM_ST,{},700),
+  params:{visible:{k:0,mk:0,tr:0},regions:{k:1,mk:0,tr:0},h656:{k:1,mk:1,tr:0},na589:{k:1,mk:1,tr:0},mw:{k:1,mk:1,tr:0},trends:{k:1,mk:0,tr:1}},
+  draw(g,p,I,X){const {R,st}=X,c=g.ctx,ink=g.c('ink'),mu=g.c('muted'),s=I.stage,Lo=emLayout(g,R,s==='visible'?'regions':s);
+    const f={regions:[],wave:null,visible:null,sources:[],marker:null,trends:[],labels:[],caption:null,layout:null};const B=[];
+    if(!Lo){f.fits=false;return f}
+    const x0=R.x0,Wb=Lo.Wb,top=R.y0+Math.max(0,(R.H-Lo.H)/2),Y=Lo.Y,yArr=top+Y.arr,yWave=top+Y.wave,yN0=top+Y.n0,yN1=top+(Y.n1||0),yBar=top+Y.bar,BH=60;
+    const ySrc=top+Y.s0,yS1=top+(Y.s1||0),yTr=top+(Y.tr||0),TR=Lo.sp.tr;
+    const xb=i=>x0+Lo.b[i],cx=i=>x0+Lo.cs[i],vis0=xb(3),vis1=xb(4),visX=nm=>vis0+(VIS[1]-nm)/(VIS[1]-VIS[0])*(vis1-vis0);
+    const k=p.k,aOld=clamp(1-2*k,0,1),aNew=clamp(2*k-1,0,1);
+    /* the visible band: from its own wide place (visible) to its region in the bar (regions) */
+    const BW={x0:R.x0+44,x1:R.x1-44,y0:R.y0+R.H/2-110,y1:R.y0+R.H/2+40},q=easeIO(k);
+    const vb={x0:lerp(BW.x0,vis0,q),x1:lerp(BW.x1,vis1,q),y0:lerp(BW.y0,yBar,q),y1:lerp(BW.y1,yBar+BH,q)};
+    if(aNew>.01)fade(g,aNew,()=>{
+      /* the bar: six plain regions and the visible band, the dividers, the outline */
+      c.save();c.fillStyle=g.c('card2');c.fillRect(xb(0),yBar,Wb,BH);c.restore();
+      for(let i=1;i<REG.length;i++)g.line(xb(i),yBar,xb(i),yBar+BH,ink,3);
+      st.add(BH);
+      /* the names on their rows, each on a tick to its region */
+      REG.forEach((r,i)=>{const L=Lo.nameL(i),row=Lo.nRow(i),rowY=row?yN1:yN0,rowH=Lo.nh(row),nb=Lo.nb[i],bxN=x0+(nb[0]+nb[1])/2,yl=rowY+rowH-18-(L.length-1)*42;
+        const bs=L.map((t,j)=>say(g,t,bxN,yl+j*42,36,{align:'center'})),bb=uniN(bs);B.push(bb);g.line(cx(i),bb.y1+4,cx(i),yBar-3,mu,2);
+        f.labels.push({t:r.n,box:bx(bb),tick:r1(cx(i))})});
+      /* the wave: its local wavelength λ0 e^(−ax), λ0 = 0.18 of the bar, down to 16 px at its right end */
+      const l0=Math.max(120,Wb*.18),l1=16,a=Math.log(l0/l1)/Wb,amp=18,ph=x=>TAU*(Math.exp(a*x)-1)/(a*l0);
+      c.save();c.strokeStyle=g.c('accent');c.lineWidth=4;c.lineJoin='round';c.beginPath();for(let x=0;x<=Wb;x+=1.5){const y=yWave-amp*Math.sin(ph(x));x?c.lineTo(x0+x,y):c.moveTo(x0+x,y)}c.stroke();c.restore();
+      const samples=[];for(let j=0;j<20;j++){const x=(j+.5)*Wb/20;samples.push(r1(l0*Math.exp(-a*x)))}f.wave={x0:r1(x0),x1:r1(x0+Wb),y:r1(yWave),amp,lambda0:r1(l0),lambda1:l1,samples};
+      const wb={x0,y0:yWave-amp-3,x1:x0+Wb,y1:yWave+amp+3};B.push(wb);X.unit(wb,'the wave');
+      /* the arrows over the wave */
+      const AL=Wb>1000?48:34,aL=lab(g,'longer wavelength',x0+AL+12,yArr,{align:'left'}),aR=lab(g,'shorter wavelength',x0+Wb-AL-12,yArr,{align:'right'});arrow(g,x0+AL,yArr,x0+2,yArr,ink,4);arrow(g,x0+Wb-AL,yArr,x0+Wb-2,yArr,ink,4);
+      B.push(aL,aR);f.labels.push({t:'longer wavelength',box:bx(aL)},{t:'shorter wavelength',box:bx(aR)});f.arrows={left:[r1(x0+AL),r1(x0+2)],right:[r1(x0+Wb-AL),r1(x0+Wb-2)],gap:r1(aR.x0-aL.x1)};
+      /* the sources under their regions */
+      REG.forEach((r,i)=>{if(!r.src)return;const row=Lo.sRow(i),y=row?yS1:ySrc,ic=icon(g,r.ic,cx(i),y+30),L=Lo.srcL(i),sb=Lo.sb[i],sx=x0+(sb[0]+sb[1])/2;st.add(60);
+        const bs=L.map((t,j)=>lab(g,t,sx,y+60+8+18+j*42,{align:'center'})),bb=uniN(bs),u=uni2(ic,bb);B.push(u);X.unit(u,'the '+r.src);
+        f.sources.push({name:r.src,cx:r1(cx(i)),region:i,icon:bx(ic),label:bx(bb)})})});
+    /* the visible band itself, then the bar's outline over it */
+    c.save();for(let x=vb.x0;x<vb.x1;x+=1.5){const nm=VIS[1]-(x+.75-vb.x0)/(vb.x1-vb.x0)*(VIS[1]-VIS[0]);c.fillStyle=wl2rgb(nm);c.fillRect(x,vb.y0,2,vb.y1-vb.y0)}c.restore();
+    if(aNew>.01)fade(g,aNew,()=>g.rrect(xb(0),yBar,Wb,BH,6,null,ink,3));
+    if(aOld>.01)fade(g,aOld,()=>g.rrect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0,6,null,ink,3));
+    st.add(Math.min(vb.x1-vb.x0,vb.y1-vb.y0));
+    f.visible={x0:r1(vb.x0),x1:r1(vb.x1),leftNm:VIS[1],rightNm:VIS[0],leftColor:wl2rgb(VIS[1]),rightColor:wl2rgb(VIS[0]),region:k>.5?3:null};
+    if(aOld>.01)fade(g,aOld,()=>{const T=[];for(let v=700;v>=400;v-=50){const x=BW.x0+(VIS[1]-v)/(VIS[1]-VIS[0])*(BW.x1-BW.x0);g.line(x,BW.y1,x,BW.y1+12,ink,3);T.push(lab(g,String(v),x,BW.y1+34,{align:'center'}))}
+      const tb=uniN(T),t2=lab(g,'wavelength (nm)',BW.x0+(BW.x1-BW.x0)/2,BW.y1+80,{align:'center'});
+      const e1=say(g,'red, about 700 nm',BW.x0,BW.y0-30,36,{align:'left'}),e2=say(g,'violet, about 380 nm',BW.x1,BW.y0-30,36,{align:'right'});B.push(tb,t2,e1,e2,BW);
+      X.unit({x0:BW.x0,y0:e1.y0,x1:BW.x1,y1:t2.y1},'the visible band');if(aOld>.5){f.labels.push({t:'red, about 700 nm',box:bx(e1)},{t:'violet, about 380 nm',box:bx(e2)});f.ticks=[700,650,600,550,500,450,400]}});
+    if(aNew>.5){REG.forEach((r,i)=>f.regions.push({name:r.n,x0:r1(xb(i)),x1:r1(xb(i+1)),c:r1(cx(i))}));X.unit({x0:x0,y0:yBar-4,x1:x0+Wb,y1:yBar+BH+4},'the bar');X.unit({x0:vis0-4,y0:yBar-4,x1:vis1+4,y1:yBar+BH+4},'the visible band');
+      f.layout={names:Lo.o.nr,nameLines:Lo.o.n2?2:1,sources:Lo.o.sr,sourceLines:Lo.o.s2?2:1,H:r1(Lo.H)}}
+    /* the marker: an --ink pointer up to the bar's lower edge, its stem 6 px, its label under it */
+    if(Lo.marker){const M=EM_MK[s],xm=M.src?cx(M.reg):visX(M.nm);let mb=null;
+      fade(g,late(p.mk),()=>{tri(g,xm,top+Y.mkTip,1,ink,13,22);g.line(xm,top+Y.mkTip+20,xm,top+Y.mkStem,ink,6);mb=say(g,M.label,x0+Lo.mkX[1],top+Y.mkLab,36,{align:'center'})});
+      if(mb){B.push(mb);X.unit({x0:Math.min(mb.x0,xm-14)-4,y0:yBar-4,x1:Math.max(mb.x1,xm+14)+4,y1:mb.y1+4},'the marker')}
+      if(p.mk>.5)f.marker={label:uni(M.label),x:r1(xm),region:M.reg,nm:M.nm||null,regionSpan:[r1(xb(M.reg)),r1(xb(M.reg+1))],box:bx(mb)}}
+    if(Lo.trends)fade(g,late(p.tr),()=>{const LW=Math.max(...TRENDS.map(t=>lineW(g,t[0],36)));TRENDS.forEach(([a,b],j)=>{const y=yTr+30+j*TR,l=say(g,a,x0,y,36,{align:'left'}),ch=wchip(g,b,x0+LW+28,y,{align:'left'});
+      B.push(l,ch);X.unit(uni2(l,ch),'the '+a+' row');if(p.tr>.5)f.trends.push({label:a,chip:b,box:bx(uni2(l,ch))})})});
+    /* the caption: on the arrows' row where it fits, else beside the marker's label or the trend rows, else on its own row */
+    if(aNew>.01)fade(g,aNew,()=>{let cb;
+      if(Lo.capRow)cb=lab(g,EMCAP,x0+Wb/2,top+Y.cap,{align:'center'});
+      else if(Lo.marker)cb=lab(g,EMCAP,x0+Wb,top+Y.mkLab,{align:'right'});
+      else if(Lo.trends)cb=lab(g,EMCAP,x0+Wb,yTr+30+2*TR,{align:'right'});
+      else cb=lab(g,EMCAP,x0+Wb/2,yArr,{align:'center'});
+      B.push(cb);if(aNew>.5)f.caption=EMCAP});
+    f.fits=fitsR(R,B,f);return f}}));
+
+/* ====================================================================================================================================
+   4. waves (slide 7): two waves at the same speed, light A (wavelength 2λ) above light B (wavelength λ), both --accent 4 px, the same
+   height and the same left edge, each with a bracket over one wavelength, "one wavelength (λ)", and the labels "light A" and "light B";
+   a dashed --muted vertical line, "a point". two: at rest. pass (plays 1 s): both slide right by the same distance, 4 λB = 2 λA, under the
+   arrow "same distance, same time"; the crests that cross the point are counted, and at rest the chips (--e) read "2 tops passed" and
+   "4 tops passed". The crests sit a quarter wavelength left of the point at rest, so the count is the crests that started within the
+   distance before it. "Slowed down. Not to scale." */
+const WV_ST=['two','pass'],WV_PLAY={pass:'two'};
+const WVCAP='Slowed down. Not to scale.';
+D.sim('waves',(host)=>mkSim(host,{stages:WV_ST,play:WV_PLAY,dur:DUR(WV_ST,{pass:PLAY_MS}),
+  params:{two:{m:0,ch:0},pass:{m:1,ch:1}},
+  draw(g,p,I,X){const {R,st}=X,c=g.ctx,ink=g.c('ink'),mu=g.c('muted'),acc=g.c('accent'),E=g.c('e'),wide=R.W>1000,lB=wide?100:76,lA=2*lB,amp=wide?40:34,D4=4*lB;
+    const kk=X.play?X.k:p.m,mv=easeIO(clamp(kk/.95,0,1)),d=D4*mv,LW=Math.max(lineW(g,'light A',36),lineW(g,'light B',36))+28,xw0=R.x0+LW,xw1=R.x1-6,xp=Math.round(xw0+.6*(xw1-xw0));
+    const showMove=!wide,CH=chipH('4 tops passed',36);
+    /* rows: (side) the arrow's label and the arrow; each wave: its bracket's label, the bracket, the wave, (side) its chip; (wide) "a
+       point" under the line; the caption */
+    const AH=showMove?60+10:0,BRK=36+8+10+10,rowH=BRK+2*amp+(showMove?12+CH:0),gap=wide?40:18,H0=AH+2*rowH+gap+(wide?12+36+8:12)+36;
+    const top=R.y0+Math.max(0,(R.H-H0)/2),y0=top+AH;
+    const B=[],f={lambdaA:lA,lambdaB:lB,amp,left:r1(xw0),point:xp,distance:r1(d),fullDistance:D4,counts:null,labels:[],caption:WVCAP,waves:[]};
+    const W=[{n:'light A',lam:lA,t:'2 tops passed'},{n:'light B',lam:lB,t:'4 tops passed'}];
+    const YC=[];
+    W.forEach((w,j)=>{const yb=y0+j*(rowH+gap),yc=yb+BRK+amp,c0=xp-w.lam/4;YC.push(yc);
+      /* the wave: a crest at xp − λ/4 at rest; it moves right by d */
+      c.save();c.beginPath();c.rect(xw0,yc-amp-6,xw1-xw0,2*amp+12);c.clip();c.strokeStyle=acc;c.lineWidth=4;c.lineJoin='round';c.beginPath();
+      for(let x=xw0;x<=xw1;x+=1.5){const y=yc-amp*Math.cos(TAU*(x-c0-d)/w.lam);x>xw0?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.restore();st.add(2*amp);
+      const nl=say(g,w.n,R.x0,yc,36,{align:'left'});B.push(nl);
+      /* the bracket over one wavelength, the crest pair left of the point, its label right-aligned at its right end; hidden while moving */
+      const bR=c0,bL=bR-w.lam;let bl=null;const ba=X.play?clamp(Math.max(1-kk*12,(kk-.9)*12),0,1):1;
+      if(ba>.01)fade(g,ba,()=>{const yB=yb+36+8;c.save();c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(bL,yB+10);c.lineTo(bL,yB);c.lineTo(bR,yB);c.lineTo(bR,yB+10);c.stroke();c.restore();
+        bl=lab(g,'one wavelength (λ)',bR,yb+18,{align:'right'})});
+      if(bl)B.push(bl);
+      const crests=[];for(let q=0;q<14;q++){const x=c0-q*w.lam;if(x>=xw0-1)crests.push(r1(x))}
+      const passed=crests.filter(x=>x<xp&&x>xp-D4-.01).length;
+      let cb=null;if(showMove)fade(g,late(p.ch)*(X.play?clamp((kk-.9)/.08,0,1):1),()=>{cb=chip(g,w.t,xp-18,yc+amp+12+CH/2,E,{px:36,align:'right'})});
+      if(cb)B.push(cb);
+      const ubx={x0:R.x0,y0:yb,x1:xw1,y1:yc+amp+6};B.push(ubx);X.unit(ubx,w.n);
+      f.waves.push({name:w.n,lambda:w.lam,x0:r1(xw0),x1:r1(xw1),y:r1(yc),amp,crests,bracket:[r1(bL),r1(bR)],passedAtRest:passed,chip:cb&&p.ch>.5?w.t:null,chipBox:bx(cb)});
+      f.labels.push(w.n);if(bl)f.labels.push('one wavelength (λ)')});
+    /* the point: a dashed --muted line through both waves */
+    /* the point: a dashed --muted line through both waves; its label under it (wide) or right of it on light B's chip row (side) */
+    const yP0=y0+36+4,yBot=YC[1]+amp+6,yP1=wide?yBot+8:yBot+12+CH/2+18;dash(g,xp,yP0,xp,yP1,mu,4);
+    const pl=wide?lab(g,'a point',xp,yBot+12+18,{align:'center'}):lab(g,'a point',xp+14,yBot+12+CH/2-6,{align:'left'});B.push(pl);f.labels.push('a point');f.pointLabel=bx(pl);
+    X.unit({x0:Math.min(pl.x0,xp-90),y0:yP0-4,x1:Math.max(pl.x1,xp+90),y1:Math.max(pl.y1,yP1)+4},'the point');
+    if(showMove){let al=null;fade(g,late(p.m),()=>{const xa=xp-lA/4-lA;arrow(g,xa,top+50,xa+D4,top+50,ink,4);al=lab(g,'same distance, same time',xa+D4/2,top+18,{align:'center'})});
+      if(al){B.push(al);if(p.m>.5){f.labels.push('same distance, same time');f.arrow=[r1(xp-lA/4-lA),r1(xp-lA/4-lA+D4)]}}}
+    const cp=lab(g,WVCAP,R.x0+R.W/2,top+H0-18,{align:'center'});B.push(cp);
+    f.counts=f.waves.map(w=>w.passedAtRest);f.moved=r1(d);
+    f.fits=fitsR(R,B,f);return f}}));
+
+/* ====================================================================================================================================
+   5. photons (slides 9, 10 and 11): light as packets of energy (photons). A packet is packet() above, 60 px long, its inner wavelength in
+   proportion to its λ. packets: three beams, red 656.3 nm, blue-green 486.1 nm and violet 410.2 nm, each a row of packets moving right,
+   labeled with its color word and nm; no energy anywhere. bars: "energy per photon", one bar each, heights in proportion to E = hc ÷ λ,
+   the color words under them, no number and no unit. pair, e-red, e-violet: one red and one violet packet, each with its nm and "E = ?",
+   which becomes the energy worked on the slide. uv-q: the UV lamp with one UV packet (false color), "254 nm" and "E = ? J". uv: "energy
+   per photon (J)", red, violet and UV, heights in proportion, each value above its bar. lamps: a bright red lamp and a dim UV lamp, each
+   aiming its packets in a straight line from its front at its own patch of a dye card (--card2 with a dye patch, #b8327a); the red beam 3
+   lanes of 4 packets (12 in view), the UV beam 1 lane of 3. fade (plays 1 s): every packet moves the beam's length at one speed (light's
+   speed is one), so each reaches the card; the UV patch fades to a pale tint, "faded"; the red patch keeps its color, "no change". each:
+   the two chips. "Not to scale." on every stage; "UV light, shown in false color" wherever ultraviolet is drawn */
+const PH_ST=['packets','bars','pair','e-red','e-violet','uv-q','uv','lamps','fade','each'],PH_PLAY={fade:'lamps'};
+const PHCAP='Not to scale.',UVLAB='UV light, shown in false color',DYE='#b8327a',DYE_PALE=D.mix(DYE,'#ffffff',.78);
+const BEAMS=[{nm:RED_NM,word:'red'},{nm:BG_NM,word:'blue-green'},{nm:VIOLET_NM,word:'violet'}];
+const PH_SC={packets:'beams',bars:'bars',pair:'pair','e-red':'pair','e-violet':'pair','uv-q':'uvq',uv:'uv',lamps:'lamps',fade:'lamps',each:'lamps'};
+const E_RED=EofNm(RED_NM),E_BG=EofNm(BG_NM),E_VIO=EofNm(VIOLET_NM),E_UV=EofNm(UV_NM);
+const nmT=nm=>nm.toFixed(1)+' nm';
+const PH_BARS=[{nm:RED_NM,word:'red',E:E_RED},{nm:BG_NM,word:'blue-green',E:E_BG},{nm:VIOLET_NM,word:'violet',E:E_VIO}];
+const PH_UVBARS=[{nm:RED_NM,word:'red',E:E_RED},{nm:VIOLET_NM,word:'violet',E:E_VIO},{nm:UV_NM,word:'UV',E:E_UV}];
+const PH_CHIPS=['many photons, each about 3 × 10^−19 J','few photons, each '+sci(E_UV)+' J'];
+/* a lamp seen from the side, facing right: a --card2 body and reflector with 3 px --ink, the red bulb glowing (wl2rgb of hydrogen's red)
+   or the UV tube in false color with a dashed keyline; (x, y) the body's left end on the beam's axis; dim: a fainter glow */
+const LMP={BW:96,RW:54,BH:80,MH:150};
+function lamp(g,x,y,uv,dim,MH){const c=g.ctx,ink=g.c("ink"),c2=g.c("card2"),col=uv?UVC:wl2rgb(RED_NM),fx=x+LMP.BW+LMP.RW,mh=(MH||LMP.MH)/2,bh=LMP.BH/2;
+  g.rrect(x,y-bh,LMP.BW+8,LMP.BH,12,c2,ink,3);
+  const refl=()=>{c.beginPath();c.moveTo(x+LMP.BW,y-bh);c.lineTo(fx,y-mh);c.lineTo(fx,y+mh);c.lineTo(x+LMP.BW,y+bh);c.closePath()};
+  c.save();refl();c.fillStyle=c2;c.fill();refl();c.clip();const gr=c.createRadialGradient(fx-26,y,6,fx-26,y,dim?46:90);gr.addColorStop(0,D.util.rgba(col,dim?.45:.95));gr.addColorStop(1,D.util.rgba(col,0));
+  c.fillStyle=gr;c.fillRect(x,y-mh,fx-x,2*mh);c.restore();
+  c.save();if(uv){c.beginPath();c.roundRect(fx-38,y-46,20,92,10);c.fillStyle=UVC;c.fill();c.setLineDash([7,5]);c.lineWidth=2;c.strokeStyle=ink;c.stroke()}
+  else{c.beginPath();c.arc(fx-28,y,22,0,TAU);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle=ink;c.stroke()}c.restore();
+  c.save();refl();c.lineWidth=3;c.lineJoin='round';c.strokeStyle=ink;c.stroke();c.restore();
+  return {x0:x-1.5,y0:y-mh-1.5,x1:fx+1.5,y1:y+mh+1.5,front:fx,mouth:[y-mh,y+mh]}}
+/* the captions under a photons picture: "Not to scale." and, where ultraviolet is drawn, its false-color note (one row where both fit) */
+const phCapH=(g,R,uv)=>!uv||lineW(g,PHCAP,36)+lineW(g,UVLAB,36)+48<=R.W?36:80;
+function phCaps(g,R,y0,uv,B,f){const one=!uv||lineW(g,PHCAP,36)+lineW(g,UVLAB,36)+48<=R.W;
+  if(!uv)B.push(lab(g,PHCAP,R.x0+R.W/2,y0+18,{align:'center'}));
+  else if(one)B.push(lab(g,UVLAB,R.x0,y0+18,{align:'left'}),lab(g,PHCAP,R.x1,y0+18,{align:'right'}));
+  else B.push(lab(g,UVLAB,R.x0,y0+18,{align:'left'}),lab(g,PHCAP,R.x0,y0+62,{align:'left'}));
+  f.caption=PHCAP;if(uv)f.falseColor=UVLAB}
+/* a bar chart of the energy per photon: an --ink axis with its title, bars in their colors (ultraviolet's false color with a dashed
+   keyline), heights in proportion to E, the words under them, the values over them where given */
+function phBars(g,R,X,list,title,vals,y0,H0,B,f){const c=g.ctx,ink=g.c('ink'),ax=R.x0+14,top=y0,VH=vals?44:0,base=y0+H0-36-12,maxH=base-(top+36+16+VH)-4,Em=Math.max(...list.map(b=>b.E));
+  const slot=Math.min(250,(R.x1-(ax+30))/list.length),bw=Math.min(130,slot-60),x00=ax+30+(R.x1-(ax+30)-slot*list.length)/2;
+  c.save();c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(ax,base);c.lineTo(ax,top+40);c.stroke();c.beginPath();c.moveTo(ax,top+26);c.lineTo(ax-10,top+46);c.lineTo(ax+10,top+46);c.closePath();c.fillStyle=ink;c.fill();
+  c.beginPath();c.moveTo(ax,base);c.lineTo(R.x1,base);c.stroke();c.restore();
+  const tl=say(g,title,ax+24,top+18,36,{align:'left'});B.push(tl);f.title=title;f.bars=[];
+  list.forEach((b,i)=>{const cx=x00+slot*(i+.5),h=maxH*b.E/Em,col=b.nm<380?UVC:wl2rgb(b.nm);
+    g.rrect(cx-bw/2,base-h,bw,h,6,col,b.nm<380?null:ink,3);if(b.nm<380){c.save();c.setLineDash([9,6]);c.lineWidth=3;c.strokeStyle=ink;c.beginPath();c.roundRect(cx-bw/2,base-h,bw,h,6);c.stroke();c.restore()}
+    X.st.add(Math.min(bw,h));
+    const wl=say(g,b.word,cx,base+12+18,36,{align:'center'});let vl=null;if(vals)vl=say(g,sci(b.E),cx,base-h-10-18,36,{align:'center'});B.push(wl,vl);
+    f.bars.push({word:b.word,nm:b.nm,E:b.E,h:r1(h),x:r1(cx),base:r1(base),value:vals?uni(sci(b.E)):null,color:col})});
+  const u={x0:R.x0,y0:top,x1:R.x1,y1:base+48};X.unit(u,'the bar chart');return u}
+D.sim('photons',(host)=>mkSim(host,{stages:PH_ST,play:PH_PLAY,dur:DUR(PH_ST,{fade:PLAY_MS}),scene:s=>PH_SC[s],
+  params:{packets:{},bars:{},pair:{er:0,ev:0},'e-red':{er:1,ev:0},'e-violet':{er:1,ev:1},'uv-q':{},uv:{},lamps:{t:0,ch:0},fade:{t:1,ch:0},each:{t:1,ch:1}},
+  draw(g,p,I,X){const {R,st}=X,c=g.ctx,ink=g.c('ink'),mu=g.c('muted'),c2=g.c('card2'),s=I.stage,sc=PH_SC[s],B=[],f={scene:sc,packets:[],labels:[],counts:null};
+    const pk=(x,y,nm)=>{const b=packet(g,x,y,nm);st.add(PK_L);f.packets.push({nm,lam:b.lam,x:r1(x),y:r1(y)});return b};
+    if(sc==='beams'){const wide=R.W>1000,LWd=Math.max(...BEAMS.map(b=>lineW(g,b.word+', '+nmT(b.nm),36))),bx0=wide?R.x0+LWd+32:R.x0+4,rowH=wide?112:36+10+42+34;
+      const Hc=wide?2*rowH+42:3*rowH-34,H0=Hc+24+36,top=R.y0+Math.max(0,(R.H-H0)/2);f.beams=[];
+      BEAMS.forEach((b,i)=>{const y=wide?top+21+i*rowH:top+36+10+21+i*rowH,t=b.word+', '+nmT(b.nm),L=wide?say(g,t,bx0-32,y,36,{align:'right'}):say(g,t,R.x0,y-21-10-18,36,{align:'left'});
+        const sp=PK_L+56,n=Math.floor((R.x1-40-bx0)/sp),P=[];for(let k=0;k<n;k++)P.push(pk(bx0+k*sp,y,b.nm));arrow(g,bx0+n*sp-20,y,R.x1-2,y,mu,4);
+        const u=uni2(L,{x0:bx0-4,y0:y-30,x1:R.x1,y1:y+30});B.push(u);X.unit(u,'the '+b.word+' beam');f.labels.push(t);f.beams.push({word:b.word,nm:b.nm,n,y:r1(y)})});
+      phCaps(g,R,top+Hc+24,false,B,f)}
+    else if(sc==='bars'){const Hc=Math.min(R.H-36-24,560),top=R.y0+Math.max(0,(R.H-Hc-24-36)/2);phBars(g,R,X,PH_BARS,'energy per photon',false,top,Hc,B,f);phCaps(g,R,top+Hc+24,false,B,f)}
+    else if(sc==='uv'){const ch=phCapH(g,R,true),Hc=Math.min(R.H-ch-24,560),top=R.y0+Math.max(0,(R.H-Hc-24-ch)/2);phBars(g,R,X,PH_UVBARS,'energy per photon (J)',true,top,Hc,B,f);phCaps(g,R,top+Hc+24,true,B,f)}
+    else if(sc==='pair'){const rows=[{nm:RED_NM,word:'red',E:E_RED,k:p.er},{nm:VIOLET_NM,word:'violet',E:E_VIO,k:p.ev}],rh=36+24+40,gap=110,H0=2*rh+gap+30+36,top=R.y0+Math.max(0,(R.H-H0)/2),tx=R.x0+24+PK_L+40;
+      f.energies={};rows.forEach((r,i)=>{const y=top+i*(rh+gap),yc=y+rh/2,b=pk(R.x0+24,yc,r.nm),t=r.word+', '+nmT(r.nm),L1=say(g,t,tx,y+18,36,{align:'left'});let L2=null,L3=null;
+        fade(g,clamp(1-2*r.k,0,1),()=>{L2=say(g,'E = ?',tx,y+36+24+20,40,{align:'left'})});fade(g,late(r.k),()=>{L3=say(g,'E = '+sci(r.E)+' J',tx,y+36+24+20,40,{align:'left'})});
+        const u=uniN([b,L1,L2,L3]);B.push(u);X.unit(u,'the '+r.word+' packet');f.labels.push(t);f.energies[r.word]=r.k>.5?uni(sci(r.E))+' J':'?'});
+      phCaps(g,R,top+H0-36,false,B,f)}
+    else if(sc==='uvq'){const ch=phCapH(g,R,true),H0=LMP.MH+12+36+30+ch,top=R.y0+Math.max(0,(R.H-H0)/2),yc=top+LMP.MH/2,lb=lamp(g,R.x0+2,yc,true,false);st.add(LMP.MH);
+      const x=lb.front+90,b=pk(x,yc,UV_NM),L1=say(g,'254 nm',x+PK_L/2,yc-PK_A-8-14-18,36,{align:'center'}),L2=say(g,'E = ? J',x+PK_L/2,yc+PK_A+8+14+20,40,{align:'center'}),L0=lab(g,'UV lamp',R.x0,yc+LMP.MH/2+12+18,{align:'left',color:ink});
+      dash(g,lb.front+6,yc,x-10,yc,mu,3,[8,8]);arrow(g,x+PK_L+14,yc,x+PK_L+70,yc,mu,4);
+      B.push(lb,L0,uniN([b,L1,L2]));X.unit(uni2(lb,L0),'the UV lamp');X.unit(uniN([b,L1,L2]),'the UV packet');f.labels.push('254 nm','E = ? J','UV lamp');f.energies={uv:'?'};
+      phCaps(g,R,top+H0-ch,true,B,f)}
+    else{/* lamps, fade, each */
+      const MH=R.W>1000?150:120,LN=R.W>1000?46:42,kk=X.play?X.k:p.t,ch=phCapH(g,R,true),CHH=wchipH(PH_CHIPS[0]),chips=s==='each'||p.ch>.01,CW=Math.max(lineW(g,'no change',36),lineW(g,'faded',36))+44,ROW=MH+8+36,GAP=26;
+      const H0=2*ROW+GAP+(chips?2*(CHH+10)+6:0)+16+ch,top=R.y0+14+Math.max(0,(R.H-14-H0)/2),xc0=R.x1-CW,xc1=R.x1,pX0=xc0+16,pX1=xc1-16;
+      const rows=[{uv:false,y:top+MH/2,name:'bright red lamp',nm:RED_NM,lanes:[-LN,0,LN],per:4,status:'no change'},{uv:true,y:top+ROW+GAP+MH/2,name:'dim UV lamp, 254 nm',nm:UV_NM,lanes:[0],per:3,status:'faded'}];
+      const cardY0=top-14,cardY1=top+2*ROW+GAP+4;g.rrect(xc0,cardY0,CW,cardY1-cardY0,14,c2,ink,3);st.add(CW);
+      const fadeK=clamp((kk-.2)/.7,0,1),endA=late(clamp((kk-.8)/.2,0,1));f.beams=[];f.patches={};let count={};
+      rows.forEach((r,i)=>{const lb=lamp(g,R.x0+2,r.y,r.uv,r.uv,MH);st.add(MH);const L=pX0-lb.front,y0p=r.y-MH/2,pc=r.uv?D.mix(DYE,DYE_PALE,fadeK):DYE;
+        g.rrect(pX0,y0p,pX1-pX0,MH,8,pc,ink,2);
+        /* the packets: lane j's packets every L ÷ per, lane j shifted by j/3 of that, all moved by kk × L (one speed); clipped to the beam */
+        const S=L/r.per,P=[];c.save();c.beginPath();c.rect(lb.front,y0p-4,pX0-lb.front,MH+8);c.clip();
+        r.lanes.forEach((dy,j)=>{for(let q=0;q<r.per;q++){const xs=lb.front-PK_L+((S/2+j*S/3+q*S+kk*L)%L+L)%L;packet(g,xs,r.y+dy,r.nm);P.push({x:r1(xs),y:r1(r.y+dy),seen:xs+PK_L>lb.front&&xs<pX0})}});c.restore();st.add(PK_L);
+        const nl=say(g,r.name,R.x0,y0p+MH+8+18,36,{align:'left'});let sl=null;const sa=X.play?endA:late(p.t);if(sa>.01)fade(g,sa,()=>{sl=say(g,r.status,(xc0+xc1)/2,y0p+MH+8+18,36,{align:'center'})});
+        B.push(lb,nl,sl);X.unit(uniN([lb,nl,{x0:pX0-4,y0:y0p-4,x1:pX1+4,y1:y0p+MH+4},sl]),'the '+r.name);
+        const seen=P.filter(q=>q.seen).length;count[r.uv?'uv':'red']=seen;
+        f.beams.push({lamp:r.name,uv:r.uv,nm:r.nm,front:r1(lb.front),mouth:lb.mouth.map(r1),patch:[r1(pX0),r1(y0p),r1(pX1),r1(y0p+MH)],lanes:r.lanes.map(d=>r1(r.y+d)),packets:P,length:r1(L),lam:r1(pkLam(r.nm))});
+        f.patches[r.uv?'uv':'red']={color:hex(pc),faded:r.uv?r1(fadeK):0,label:sl&&sa>.5?r.status:null};f.labels.push(r.name)});
+      f.counts=count;f.speed='one';
+      if(chips){let cb=[];fade(g,late(p.ch),()=>{const y=top+2*ROW+GAP+6;cb=PH_CHIPS.map((t,j)=>wchip(g,t,R.x0,y+j*(CHH+10)+CHH/2,{align:'left'}))});
+        cb.forEach((b,j)=>{B.push(b);X.unit(b,'the chip "'+uni(PH_CHIPS[j])+'"')});if(p.ch>.5)f.chips=PH_CHIPS.map(uni)}
+      phCaps(g,R,top+H0-ch,true,B,f)}
+    f.fits=fitsR(R,B,f);return f}}));
+
+/* ====================================================================================================================================
+   6. flame (slide 14): the reading's flame-test lab as a projector picture. A lab burner (its base, its vertical barrel with an air hole
+   in a collar near its foot, the gas tube to the base), its flame on the barrel's mouth (an outer flame, its half-width hw(t) at the
+   fraction t of its height, around a pale blue inner cone), and a wire loop on a handle coming in from the left, the loop in the outer
+   flame above the inner cone's tip, the handle's grip outside the flame. Badge "Simulation only." burner: the outer flame pale blue
+   (#9cc8ff), "burner alone: pale blue", the loop empty. li, na, ba: the loop carries a white salt and the outer flame takes the salt's
+   color (the reading's constants), "lithium chloride: red", "sodium chloride: yellow-orange", "barium chloride: yellow-green"; the inner
+   cone stays blue. The label at the right of the flame (two lines in a narrow room); the labels swap at one place (late()) */
+const FL_ST=['burner','li','na','ba'];
+const FL_LAB={burner:'burner alone: pale blue',li:SALT.li.name+': '+SALT.li.word,na:SALT.na.name+': '+SALT.na.word,ba:SALT.ba.name+': '+SALT.ba.word};
+const FL={FH:230,BAR:46,BARH:170,BASEH:26,BASEW:190,CONEH:92,CONEW:17,LOOPH:136,LOOPR:12,COLH:30};
+const flHW=t=>t>=1?0:23*Math.pow(1-t,.45)+95*t*Math.pow(1-t,1.6);           /* the outer flame's half-width (px) at the fraction t of its height */
+const flCW=t=>t>=1?0:FL.CONEW*Math.pow(1-t,.7);                               /* the inner cone's */
+function mixW(list){let r=0,gg=0,b=0,w=0;list.forEach(([h,k])=>{if(k<=0)return;const x=parseInt(hex(h).slice(1),16);r+=(x>>16&255)*k;gg+=(x>>8&255)*k;b+=(x&255)*k;w+=k});
+  if(w<=0)return hex(list[0][0]);return '#'+[r,gg,b].map(v=>Math.round(v/w).toString(16).padStart(2,'0')).join('')}
+D.sim('flame',(host)=>mkSim(host,{stages:FL_ST,dur:DUR(FL_ST,{},700),
+  params:{burner:{li:0,na:0,ba:0},li:{li:1,na:0,ba:0},na:{li:0,na:1,ba:0},ba:{li:0,na:0,ba:1}},
+  draw(g,p,I,X){const {R,st}=X,c=g.ctx,ink=g.c('ink'),c2=g.c('card2'),mu=g.c('muted'),B=[],f={labels:[]};
+    const wb=clamp(1-p.li-p.na-p.ba,0,1),col=mixW([[BURNER,wb],[SALT.li.col,p.li],[SALT.na.col,p.na],[SALT.ba.col,p.ba]]),salt=1-wb,wide=R.W>1000;
+    const LBL=Object.entries(FL_LAB).map(([k,t])=>({k,t,a:k==='burner'?late(wb):late(p[k]),L:wide?[t]:[t.split(': ')[0]+':',t.split(': ')[1]]}));
+    const LW=Math.max(...LBL.map(l=>Math.max(...l.L.map(t=>lineW(g,t,36))))),HND=wide?330:300;
+    /* across: the handle, the flame, 44 px, the label; down: the flame's tip to the base's foot */
+    const TOT=HND+60+44+LW,cx=R.x0+Math.max(0,(R.W-TOT)/2)+HND,H0=FL.FH+FL.BARH+FL.BASEH;
+    const yBase=R.y0+Math.min(R.H,(R.H+H0)/2),mouth=yBase-FL.BASEH-FL.BARH,tip=mouth-FL.FH;
+    /* the gas tube, from the base's left to the panel's left edge */
+    c.save();c.lineCap='round';[[ink,16],[c2,10]].forEach(([s,w])=>{c.strokeStyle=s;c.lineWidth=w;c.beginPath();c.moveTo(cx-60,yBase-12);c.quadraticCurveTo(cx-140,yBase-10,cx-200,yBase-8);c.lineTo(R.x0+8,yBase-8);c.stroke()});c.restore();
+    /* the base, the barrel, the collar with its air hole */
+    c.save();c.beginPath();c.moveTo(cx-FL.BASEW/2,yBase);c.lineTo(cx+FL.BASEW/2,yBase);c.lineTo(cx+FL.BASEW/2-26,yBase-FL.BASEH);c.lineTo(cx-FL.BASEW/2+26,yBase-FL.BASEH);c.closePath();c.fillStyle=c2;c.fill();c.lineWidth=3;c.lineJoin='round';c.strokeStyle=ink;c.stroke();c.restore();
+    g.rrect(cx-FL.BAR/2,mouth,FL.BAR,FL.BARH,4,c2,ink,3);
+    const colY=yBase-FL.BASEH-12-FL.COLH;g.rrect(cx-FL.BAR/2-6,colY,FL.BAR+12,FL.COLH,5,c2,ink,3);c.save();c.beginPath();c.roundRect(cx-8,colY+8,16,FL.COLH-16,3);c.fillStyle=ink;c.fill();c.restore();
+    st.add(FL.BASEW);
+    /* the outer flame on the mouth, then the inner cone */
+    const out=[],cone=[];for(let i=0;i<=40;i++){const t=i/40;out.push([r1(cx-flHW(t)),r1(mouth-t*FL.FH)])}for(let i=40;i>=0;i--){const t=i/40;out.push([r1(cx+flHW(t)),r1(mouth-t*FL.FH)])}
+    for(let i=0;i<=24;i++){const t=i/24;cone.push([r1(cx-flCW(t)),r1(mouth-t*FL.CONEH)])}for(let i=24;i>=0;i--){const t=i/24;cone.push([r1(cx+flCW(t)),r1(mouth-t*FL.CONEH)])}
+    const poly=(P,fill,stroke,lw)=>{c.save();c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=lw;c.lineJoin='round';c.strokeStyle=stroke;c.stroke()}c.restore()};
+    poly(out,col,D.mix(col,'#000000',.35),2);poly(cone,D.mix(STOVE_CORE,BURNER,.35),D.mix(STOVE_CORE,'#000000',.3),2);st.add(2*flHW(.4));
+    /* the wire and its loop (in the outer flame, above the cone's tip), the salt on it, the handle's grip outside the flame */
+    const lx=cx,ly=mouth-FL.LOOPH,gx1=cx-170,gy=ly+44,gx0=cx-HND+8;
+    c.save();c.lineCap='round';c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(lx-FL.LOOPR,ly+3);c.lineTo(gx1,gy);c.stroke();c.beginPath();c.arc(lx,ly,FL.LOOPR,0,TAU);c.stroke();c.restore();
+    if(salt>.01)fade(g,salt,()=>{c.save();c.beginPath();c.ellipse(lx,ly+FL.LOOPR-2,10,7,0,0,TAU);c.fillStyle='#ffffff';c.fill();c.lineWidth=2;c.strokeStyle=mu;c.stroke();c.restore()});
+    g.rrect(gx0,gy-13,gx1-gx0,26,13,c2,ink,3);st.add(gx1-gx0);
+    /* the label, the badge */
+    const ly0=mouth-FL.FH*.55,lx0=cx+60+44;
+    LBL.forEach(l=>{if(l.a<=.01)return;fade(g,l.a,()=>{const bs=l.L.map((t,j)=>say(g,t,lx0,ly0+(j-(l.L.length-1)/2)*44,36,{align:'left'})),bb=uniN(bs);B.push(bb);if(l.a>.5){f.label=l.t;f.labelBox=bx(bb)}})});
+    const tg=tag(g,BADGE,R.x1,R.y0+30,{align:'right'});B.push(tg);f.badge=BADGE;
+    const bur={x0:Math.min(gx0,cx-FL.BASEW/2)-4,y0:tip-6,x1:cx+FL.BASEW/2+4,y1:yBase+4};B.push(bur,{x0:R.x0+4,y0:yBase-20,x1:cx,y1:yBase});X.unit(bur,'the burner with its flame');
+    X.unit({x0:lx0-8,y0:ly0-60,x1:lx0+LW+8,y1:ly0+60},'the label');
+    Object.assign(f,{color:hex(col),salt:salt>.5,stageWord:wb>.5?'pale blue':null,cx:r1(cx),mouth:r1(mouth),barrel:[r1(cx-FL.BAR/2),r1(cx+FL.BAR/2)],outline:out,cone,coneTip:[r1(cx),r1(mouth-FL.CONEH)],
+      loop:{c:[r1(lx),r1(ly)],r:FL.LOOPR},handle:{wire:[[r1(lx-FL.LOOPR),r1(ly+3)],[r1(gx1),r1(gy)]],grip:[r1(gx0),r1(gy-13),r1(gx1),r1(gy+13)]},airHole:{x:r1(cx),y0:r1(colY+8),y1:r1(colY+FL.COLH-8)},flameBase:r1(mouth),tip:r1(tip),base:r1(yBase)});
+    f.fits=fitsR(R,B,f);return f}}));
+
+/* ====================================================================================================================================
+   7. scope (slide 15): spectra through a hand spectroscope. Top, on one axis: a source (a glowing bulb, "light bulb", or a hydrogen tube in
+   --h-glow, "glowing hydrogen gas"), a clear gas cell where used ("cooler hydrogen gas"), the spectroscope (a tube with "slit" at the end
+   facing the source and "grating" at the eyepiece), and an eye; the light path --accent. Below: a wide strip "what you see", 380 to
+   700 nm, ticks every 50 nm. cont: the bulb, a full band. emis: the tube, four bright lines at hydrogen's wavelengths, each with its nm
+   on two label rows. ask: the bulb and the cell; the strip blank with "?". abs: a full band with four dark lines at the same wavelengths.
+   same: the emission strip over the absorption strip, a dashed --muted line through each pair, "same wavelengths". "Simplified." on ask,
+   abs and same */
+const SC_ST=['cont','emis','ask','abs','same'];
+const SCCAP='Simplified.',SC_LO=380,SC_HI=700;
+const HLN=SPEC.hydrogen;
+D.sim('scope',(host)=>mkSim(host,{stages:SC_ST,dur:DUR(SC_ST,{},700),scene:s=>s==='same'?'same':'inst',
+  params:{cont:{tube:0,cell:0,band:1,br:0,dk:0,q:0,cap:0},emis:{tube:1,cell:0,band:0,br:1,dk:0,q:0,cap:0},ask:{tube:0,cell:1,band:0,br:0,dk:0,q:1,cap:1},abs:{tube:0,cell:1,band:1,br:0,dk:1,q:0,cap:1},same:{}},
+  draw(g,p,I,X){const {R,st}=X,c=g.ctx,ink=g.c('ink'),c2=g.c('card2'),mu=g.c('muted'),acc=g.c('accent'),s=I.stage,B=[],f={labels:[]},wide=R.W>1000;
+    if(s==='same'){const L1=['glowing','hydrogen gas'],L2=['cooler','hydrogen gas'],LC=Math.max(...L1.concat(L2).map(t=>lineW(g,t,36)))+20,sx0=R.x0+LC,sw=R.x1-34-sx0,SH=88,GAP=56;
+      const H0=SH+GAP+SH+46+16+36,top=R.y0+Math.max(0,(R.H-H0)/2);
+      const S1=nmStrip(g,sx0,top,sw,SH,SC_LO,SC_HI,{lines:HLN.map(nm=>({nm}))}),S2=nmStrip(g,sx0,top+SH+GAP,sw,SH,SC_LO,SC_HI,{band:1,lines:HLN.map(nm=>({nm,dark:true}))});st.add(SH);
+      HLN.forEach(nm=>{const x=S1.X(nm);dash(g,x,top+SH+6,x,top+SH+GAP-6,mu,4,[8,6])});
+      const t1=L1.map((t,j)=>say(g,t,R.x0,top+SH/2+(j-.5)*42,36,{align:'left'})),t2=L2.map((t,j)=>say(g,t,R.x0,top+SH+GAP+SH/2+(j-.5)*42,36,{align:'left'}));
+      const tk=nmTicks(g,S2,top+2*SH+GAP,{xmax:R.x1}),nmL=lab(g,'nm',R.x0,top+2*SH+GAP+34,{align:'left'}),sl=lab(g,'same wavelengths',R.x0,top+H0-18,{align:'left',color:ink}),cp=lab(g,SCCAP,R.x1,top+H0-18,{align:'right'});
+      B.push(uniN(t1),uniN(t2),tk.box,nmL,sl,cp,{x0:sx0,y0:top,x1:sx0+sw,y1:top+2*SH+GAP});X.unit(uni2(uniN(t1),S1),'the emission strip');X.unit(uniN([uniN(t2),S2,tk.box]),'the absorption strip');
+      Object.assign(f,{strips:[{name:'glowing hydrogen gas',kind:'bright',x0:r1(sx0),w:r1(sw),lo:SC_LO,hi:SC_HI,lines:S1.lines},{name:'cooler hydrogen gas',kind:'dark',band:true,x0:r1(sx0),w:r1(sw),lo:SC_LO,hi:SC_HI,lines:S2.lines}],
+        joins:HLN.map(nm=>r1(S1.X(nm))),caption:SCCAP,labels:['glowing hydrogen gas','cooler hydrogen gas','same wavelengths']});
+      f.fits=fitsR(R,B,f);return f}
+    /* the instrument row */
+    const HH=wide?96:70,LRs=wide?0:88*clamp(2*p.br,0,1),top=R.y0+Math.max(0,(R.H-(36+8+2*HH+8+36+20+(wide?80:46+LRs)+76+46))/2),ya=top+36+8+HH;
+    const L=wide?{sx:R.x0+190,cx:R.x0+330,t0:R.x0+480,t1:R.x0+1040,ex:R.x0+1120}:{sx:R.x0+84,cx:R.x0+232,t0:R.x0+332,t1:R.x0+590,ex:R.x0+652};
+    const cellA=p.cell,tubeA=p.tube,bulbA=1-p.tube,ri=46;
+    /* the light path: from the source through the cell to the slit, from the eyepiece to the eye */
+    c.save();c.strokeStyle=acc;c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(L.sx+ri+6,ya);c.lineTo(L.t0-4,ya);c.moveTo(L.t1+18,ya);c.lineTo(L.ex-38,ya);c.stroke();
+    [L.t0-4,L.ex-38].forEach(x=>{c.beginPath();c.moveTo(x+2,ya);c.lineTo(x-16,ya-11);c.lineTo(x-16,ya+11);c.closePath();c.fillStyle=acc;c.fill()});c.restore();
+    /* the sources */
+    let sl=null;
+    if(bulbA>.01)fade(g,bulbA,()=>{g.rrect(L.sx-ri-34,ya-20,40,40,6,c2,ink,3);g.circle(L.sx,ya,ri,'#fff1b8',ink,3);c.save();c.strokeStyle=D.mix('#c97a00',ink,.2);c.lineWidth=3;c.beginPath();c.moveTo(L.sx-ri+8,ya+6);c.lineTo(L.sx-12,ya+6);
+      for(let k=0;k<5;k++)c.lineTo(L.sx-12+k*6+3,ya+(k%2?6:-8));c.lineTo(L.sx+18,ya+6);c.stroke();c.restore()});
+    if(tubeA>.01)fade(g,tubeA,()=>{const th=2*HH-34;g.rrect(L.sx-22,ya-th/2,44,th,22,g.c('h-glow'),ink,3);g.rrect(L.sx-16,ya-HH,32,18,5,c2,ink,2);g.rrect(L.sx-16,ya+HH-18,32,18,5,c2,ink,2)});
+    st.add(2*ri);
+    const srcT=tubeA>.5?'glowing hydrogen gas':'light bulb';
+    [['light bulb',bulbA],['glowing hydrogen gas',tubeA]].forEach(([t,a])=>{if(a>.01)fade(g,late(a),()=>{const w=lineW(g,t,36),b=wide?say(g,t,clamp(L.sx,R.x0+w/2,R.x1),ya+HH+8+18,36,{align:'center'}):t==='light bulb'?say(g,t,R.x0,ya-HH-8-18,36,{align:'left'}):say(g,t,R.x0,ya+HH+8+18,36,{align:'left'});B.push(b);if(a>.5)sl=b})});
+    /* the cell */
+    let cl=null;if(cellA>.01)fade(g,cellA,()=>{g.rrect(L.cx-48,ya-48,96,96,10,D.mix(c2,'#ffffff',.25),ink,3);c.save();c.strokeStyle=acc;c.lineWidth=6;c.beginPath();c.moveTo(L.cx-46,ya);c.lineTo(L.cx+46,ya);c.stroke();c.restore()});
+    /* its label hands over with the tube's (late): in the side room both sit under the source */
+    if(late(cellA)>.01)fade(g,late(cellA),()=>{const w=lineW(g,'cooler hydrogen gas',36);cl=say(g,'cooler hydrogen gas',clamp(L.cx,R.x0+w/2,R.x1-w/2),ya+HH+8+18,36,{align:'center'});B.push(cl)});
+    /* the spectroscope: the tube, its slit end, its eyepiece with the grating */
+    g.rrect(L.t0,ya-30,L.t1-L.t0,60,10,c2,ink,3);g.rrect(L.t0-8,ya-38,22,76,5,D.mix(c2,ink,.25),ink,3);c.save();c.fillStyle=ink;c.fillRect(L.t0-1.5,ya-22,5,44);c.restore();
+    g.rrect(L.t1-6,ya-38,24,76,5,D.mix(c2,ink,.25),ink,3);st.add(L.t1-L.t0);
+    const s1=say(g,'slit',L.t0+3,ya-38-10-18,36,{align:'center'}),s2=say(g,'grating',L.t1+6,ya-38-10-18,36,{align:'center'});B.push(s1,s2);
+    /* the eye, looking left into the eyepiece */
+    c.save();c.beginPath();c.moveTo(L.ex-34,ya);c.quadraticCurveTo(L.ex,ya-34,L.ex+34,ya-6);c.lineTo(L.ex+34,ya+6);c.quadraticCurveTo(L.ex,ya+34,L.ex-34,ya);c.closePath();c.fillStyle='#ffffff';c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    c.beginPath();c.arc(L.ex-12,ya,13,0,TAU);c.fillStyle=D.mix(acc,ink,.3);c.fill();c.beginPath();c.arc(L.ex-14,ya,6,0,TAU);c.fillStyle=ink;c.fill();c.restore();
+    const row={x0:R.x0,y0:top,x1:R.x1,y1:ya+HH+8+36};B.push({x0:L.sx-ri-36,y0:ya-HH,x1:L.ex+36,y1:ya+HH});X.unit(row,'the instrument row');
+    /* the strip "what you see". The side room (ask, abs, same) shows emis only during the change out of it: there the line labels take
+       their two rows above the strip in space that opens with them (88 px, closing once they have faded), in the short form the levels strip uses ("410.2", ..., "656.3 nm"),
+       and "glowing hydrogen gas" sits under the source, where the cell's label takes over from it */
+    const TT=wide?['what you see']:['what','you see'],TC=Math.max(...TT.map(t=>lineW(g,t,36)))+24,sx0=R.x0+TC,sw=R.x1-34-sx0,LR=wide?80:LRs,sy=ya+HH+8+36+20+LR,SH=76;
+    const S=nmStrip(g,sx0,sy,sw,SH,SC_LO,SC_HI,{band:p.band,lines:HLN.map(nm=>({nm,a:p.br})).concat(HLN.map(nm=>({nm,dark:true,a:p.dk})))});st.add(SH);
+    const tt=uniN(TT.map((t,j)=>say(g,t,R.x0,sy+SH/2+(j-(TT.length-1)/2)*44,36,{align:'left'}))),nmL=lab(g,'nm',R.x0,sy+SH+34,{align:'left'});B.push(tt,nmL);
+    if(p.q>.01)fade(g,p.q,()=>{g.text('?',sx0+sw/2,sy+SH/2+2,52,{color:STRIP_INK})});
+    let LB=[];if(p.br>.01)fade(g,late(p.br),()=>{const P=rowLabels(g,HLN.map(nm=>({x:S.X(nm),t:wide||nm===Math.max(...HLN)?nmT(nm):nm.toFixed(1),nm})),sx0,R.x1,2);P.forEach(q=>{const y=sy-12-18-q.r*44;LB.push(lab(g,q.t,q.x0,y,{align:'left',color:ink}));
+      c.save();c.strokeStyle=mu;c.lineWidth=2;c.beginPath();c.moveTo(q.x,sy-2);c.lineTo(q.x,y+18+3);c.stroke();c.restore()});if(p.br>.5)f.lineLabels=P.map(q=>({t:q.t,nm:q.nm,row:q.r,box:[r1(q.x0),r1(q.x1)],bad:!!q.bad}))});
+    const tk=nmTicks(g,S,sy+SH,{xmax:R.x1});B.push(tk.box,...LB);
+    let cp=null;if(p.cap>.01)fade(g,p.cap,()=>{cp=lab(g,SCCAP,R.x1,sy+SH+46+12+18,{align:'right'})});if(cp)B.push(cp);
+    B.push({x0:sx0,y0:sy,x1:sx0+sw,y1:sy+SH});X.unit(uniN([{x0:sx0,y0:sy-(LR||0)-8,x1:R.x1,y1:sy+SH},tk.box,tt]),'the strip');
+    Object.assign(f,{axis:r1(ya),parts:{source:[r1(L.sx),r1(ya)],cell:cellA>.5?[r1(L.cx),r1(ya)]:null,tube:[r1((L.t0+L.t1)/2),r1(ya)],slit:r1(L.t0),grating:r1(L.t1),eye:[r1(L.ex),r1(ya)]},
+      source:srcT,cell:cellA>.5?'cooler hydrogen gas':null,strips:[{name:'what you see',kind:p.br>.5?'bright':p.dk>.5?'dark':p.band>.5?'band':'blank',band:p.band>.5,x0:r1(sx0),w:r1(sw),lo:SC_LO,hi:SC_HI,lines:S.lines}],
+      question:p.q>.5,caption:p.cap>.5?SCCAP:null,labels:[srcT,'slit','grating','what you see'].concat(cellA>.5?['cooler hydrogen gas']:[])});
+    f.fits=fitsR(R,B,f);return f}}));
+
+/* ====================================================================================================================================
+   8. levels (slides 16 and 17): hydrogen's energy ladder in joules, to scale above a break just over n = 1 (the reading's hJumps). Levels
+   n = 2 to 6 as 3 px --ink lines at heights in proportion to E_n = −2.18 × 10⁻¹⁸ J ÷ n² (computed, never printed: Honors), labeled
+   "n = 2" to "n = 6" (2, 4 and 6 at the left, 3 and 5 at the right: 5 and 6 are close); n = 1 below the break, "n = 1, ground state"; an
+   "energy" arrow up the left side, broken at the break by two slanted --muted strokes; the electron a 30 px --an disc with "−", centered
+   on its level. ladder: the electron on n = 1. up: an up arrow from n = 1 to n = 3, broken where it crosses the break, "energy from
+   electricity"; the electron on n = 3, "excited state". drop32 (plays 1 s): the electron drops to n = 2 along a down arrow from level to
+   level and a red packet leaves, "photon: 3.03 × 10⁻¹⁹ J" and "red line, 656.3 nm". ask42: no electron, no arrow, "photon: 4.09 × 10⁻¹⁹ J"
+   at the top left. drop42 (plays 1 s): the electron appears on n = 4 and drops to n = 2, "blue-green line, 486.1 nm". e32, e42, ask52
+   (stills): one --ink down arrow (3 → 2, 4 → 2, 5 → 2) with its photon energy in the top row (e32 with its electron, on n = 3), no line
+   named. all: the four drops side by side in the lines' colors, each with its energy, and under the ladder 2.1's strip with the four lines
+   and their nm. Photon energies are the computed gaps, to three figures */
+const LV_ST=['ladder','up','drop32','ask42','drop42','e32','e42','ask52','all'],LV_PLAY={drop32:'up',drop42:'ask42'};
+const DROPS=[3,4,5,6],HNM={3:RED_NM,4:BG_NM,5:SPEC.hydrogen[2],6:VIOLET_NM},HWORD={3:'red',4:'blue-green',5:'blue-violet',6:'violet'};
+const LV_SC=s=>['e32','e42','ask52','all'].includes(s)?'ex':'lad';
+const phT=n=>'photon: '+sci(dE(n,2))+' J',lnT=n=>HWORD[n]+' line, '+nmT(HNM[n]);
+/* the ladder's frame in a room: the energy axis, the levels' x span, each level's y (to scale from E_n above the break) */
+function ladder(g,R,o){const c=g.ctx,ink=g.c('ink'),mu=g.c('muted'),ax=R.x0+12,E2=En(2),E6=En(6),y2=o.y2,y6=o.y6,y1=y2+o.brk,S=(y2-y6)/(E6-E2),yE=E=>y2-(E-E2)*S,yN=n=>n===1?y1:yE(En(n));
+  const LX0=o.LX0,LX1=o.LX1,yb0=y1-o.brk*.62,yb1=y1-o.brk*.38;
+  /* the axis: up from below n = 1 to its head over n = 6, broken at the break */
+  c.save();c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(ax,y1+14);c.lineTo(ax,yb1+4);c.moveTo(ax,yb0-4);c.lineTo(ax,y6-26);c.stroke();c.beginPath();c.moveTo(ax,y6-44);c.lineTo(ax-11,y6-22);c.lineTo(ax+11,y6-22);c.closePath();c.fillStyle=ink;c.fill();
+  c.strokeStyle=mu;c.lineWidth=3;[yb0,yb1].forEach(y=>{c.beginPath();c.moveTo(ax-12,y+6);c.lineTo(ax+12,y-6);c.stroke()});c.restore();
+  const el=say(g,'energy',ax+22,y6-44+4,36,{align:'left'});
+  const lv=[],LB=[];for(let n=1;n<=6;n++){const y=yN(n);g.line(LX0,y,LX1,y,ink,3);let t='n = '+n,b;
+    if(n===1)b=o.n1below?say(g,'n = 1, ground state',LX0,y+12+18,36,{align:'left'}):say(g,'n = 1, ground state',LX0-14,y,36,{align:'right'});
+    else{const left=n%2===0;b=say(g,t,left?LX0-14:LX1+14,y,36,{align:left?'right':'left'})}LB.push(b);lv.push({n,E:En(n),y:r1(y)})}
+  return {ax,y1,y2,y6,yN,S,LX0,LX1,levels:lv,labels:LB,axisLabel:el,brk:[r1(yb0),r1(yb1)]}}
+/* an up arrow broken at the break (two slanted --muted strokes in the gap) */
+function brokenUp(g,x,yFrom,yTo,yb0,yb1,col){const c=g.ctx,mu=g.c('muted');c.save();c.strokeStyle=col;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(x,yFrom);c.lineTo(x,yb1+4);c.moveTo(x,yb0-4);c.lineTo(x,yTo+16);c.stroke();
+  c.beginPath();c.moveTo(x,yTo);c.lineTo(x-13,yTo+22);c.lineTo(x+13,yTo+22);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=mu;c.lineWidth=3;[yb0,yb1].forEach(y=>{c.beginPath();c.moveTo(x-12,y+6);c.lineTo(x+12,y-6);c.stroke()});c.restore()}
+const LV_P={ladder:{el:1,ea:1,up:0,a32:0,q42:0,a42:0},up:{el:3,ea:1,up:1,a32:0,q42:0,a42:0},drop32:{el:2,ea:1,up:0,a32:1,q42:0,a42:0},ask42:{el:2,ea:0,up:0,a32:0,q42:1,a42:0},drop42:{el:2,ea:1,up:0,a32:0,q42:1,a42:1},
+  e32:{s0:1,s1:0,s2:0,all:0},e42:{s0:0,s1:1,s2:0,all:0},ask52:{s0:0,s1:0,s2:1,all:0},all:{s0:1,s1:1,s2:1,all:1}};
+D.sim('levels',(host)=>mkSim(host,{stages:LV_ST,play:LV_PLAY,dur:DUR(LV_ST,{drop32:PLAY_MS,drop42:PLAY_MS}),scene:LV_SC,
+  params:LV_P,
+  draw(g,p,I,X){const {R,st}=X,c=g.ctx,ink=g.c('ink'),mu=g.c('muted'),s=I.stage,B=[],f={labels:[],arrows:[],electron:null,photon:null,lineNamed:null};
+    const arrowRec=(n,to,x,y0,y1,col,broken)=>f.arrows.push({from:n,to,x:r1(x),y0:r1(y0),y1:r1(y1),color:col,broken:!!broken});
+    if(LV_SC(s)==='lad'){const wide=R.W>1000,TOPR=wide?0:2*46+14,n1b=!wide;
+      const y6=R.y0+TOPR+36+30,y1=R.y1-(n1b?12+36+4:32),brk=76,y2=y1-brk,LX0=wide?R.x0+360:R.x0+150,LX1=wide?LX0+460:R.x1-104;
+      const Lr=ladder(g,R,{y2,y6,brk,LX0,LX1,n1below:n1b});B.push(...Lr.labels,Lr.axisLabel);st.add(LX1-LX0);f.levels=Lr.levels;f.S=Lr.S;
+      const EX=wide?LX0+300:LX0+Math.round((LX1-LX0)*.55),UX=LX0+120,yN=Lr.yN,kk=X.k,pl=X.play;
+      /* the up arrow and its labels */
+      const upA=pl&&s==='drop32'?clamp(1-kk/.1,0,1):p.up;
+      if(upA>.01)fade(g,upA,()=>{brokenUp(g,UX,yN(1),yN(3),Lr.brk[0],Lr.brk[1],ink);const ym=(yN(2)+yN(3))/2,l1=say(g,'energy from electricity',UX+18,ym+30,36,{align:'left'}),l2=say(g,'excited state',EX,yN(3)+30+6+18,36,{align:'center'});B.push(l1,l2);
+        if(upA>.5){arrowRec(1,3,UX,yN(1),yN(3),'ink',true);f.labels.push('energy from electricity','excited state')}});
+      /* the electron */
+      let ey=null,eA=p.ea,dropN=null,phQ=1,labA=1;
+      const yAt=v=>{const a=Math.floor(v),b=Math.ceil(v);return a===b?yN(a):lerp(yN(a),yN(b),v-a)};
+      if(pl&&s==='drop32'){ey=lerp(yN(3),yN(2),easeIO(clamp((kk-.1)/.35,0,1)));phQ=clamp((kk-.4)/.4,0,1);labA=clamp((kk-.8)/.2,0,1);dropN=3}
+      else if(pl&&s==='drop42'){eA=clamp(kk/.15,0,1);ey=lerp(yN(4),yN(2),easeIO(clamp((kk-.15)/.35,0,1)));phQ=clamp((kk-.45)/.4,0,1);labA=clamp((kk-.85)/.15,0,1);dropN=4}
+      /* a stage change that is not a play moves the electron by a jump: it fades out on its level and in on the new one, never passing
+         between them (ladder → up and the Back changes) */
+      let eJ=null;
+      if(!pl){const e0=LV_P[I.from]&&LV_SC(I.from)==='lad'?LV_P[I.from].el:p.el,e1=LV_P[s].el;if(e0!==e1){const t=clamp((p.el-e0)/(e1-e0),0,1);eJ=[[e0,1-t],[e1,t]];ey=yN(t>.5?e1:e0)}}
+      if(!pl&&!eJ){ey=yAt(p.el)}
+      if(!pl){if(p.a32>.5)dropN=3;if(p.a42>.5)dropN=4;labA=1}
+      const da=pl?1:Math.max(p.a32,p.a42),dn=pl?dropN:(p.a32>=p.a42?3:4);
+      /* the drop's arrow (from level to level, in the line's color), the packet leaving, its labels */
+      if(da>.01&&dn)fade(g,pl?1:da,()=>{const col=wl2rgb(HNM[dn]);kArrow(g,EX,yN(dn),yN(2),col);if(da>.5||pl)arrowRec(dn,2,EX,yN(dn),yN(2),col);
+        const ym=(yN(2)+yN(3))/2,xs=EX+44,xe=wide?LX1+130:R.x1-PK_L-8,x=lerp(xs,xe,easeIO(phQ));if(phQ>.01){c.save();c.globalAlpha*=clamp(phQ*4,0,1);packet(g,x,ym,HNM[dn]);c.restore();st.add(PK_L)}
+        /* the labels: at the play's end; on any other change over the second half in, the first half out (late), so they never show
+           together with the next stage's label at the same place */
+        const la=pl?late(labA):late(da)/da;if(labA>.01)fade(g,la,()=>{let a,b;if(wide){a=say(g,phT(dn),xe+PK_L+24,ym-24,36,{align:'left'});b=say(g,lnT(dn),xe+PK_L+24,ym+24,36,{align:'left'})}
+          else{a=dn===4?null:say(g,phT(dn),R.x0,R.y0+32,36,{align:'left'});b=say(g,lnT(dn),R.x0,R.y0+32+46,36,{align:'left'})}B.push(a,b);if(labA>.5){f.lineNamed=lnT(dn);if(a)f.labels.push(uni(phT(dn)));f.labels.push(lnT(dn))}});
+        f.photon={from:dn,to:2,nm:HNM[dn],E:dE(dn,2),x:r1(x),y:r1(ym),lam:r1(pkLam(HNM[dn])),q:r1(phQ)}});
+      /* ask42's label (kept on drop42) */
+      const qa=pl&&s==='drop42'?1:p.q42;if(qa>.01)fade(g,late(qa),()=>{const b=say(g,phT(4),R.x0,R.y0+32,36,{align:'left'});B.push(b);if(qa>.5)f.labels.push(uni(phT(4)))});
+      if(eJ)eJ.forEach(([n,a])=>{if(eA*a>.01)fade(g,eA*a,()=>electron(g,EX,yN(n),30))});
+      else if(eA>.01&&ey!=null)fade(g,eA,()=>electron(g,EX,ey,30));
+      if(ey!=null&&eA>.5)f.electron={x:r1(EX),y:r1(ey),r:30,level:Lr.levels.find(l=>Math.abs(l.y-ey)<.6)?Lr.levels.find(l=>Math.abs(l.y-ey)<.6).n:null}
+      X.unit({x0:R.x0,y0:Lr.y6-50,x1:LX1+110,y1:Lr.y1+(n1b?52:32)},'the ladder');
+      if(f.photon)X.unit(wide?{x0:EX-40,y0:yN(3)-36,x1:R.x1,y1:yN(2)+36}:{x0:R.x0,y0:R.y0,x1:R.x1,y1:R.y0+106},'the drop with its labels');
+      f.fits=fitsR(R,B,f);return f}
+    /* slide 17's stills and all: the top row of energies, the ladder, the strip under it (all) */
+    const LBL2=n=>[sci(dE(n,2)).replace(/ 10\^.*$/,''),'10^'+sci(dE(n,2)).split('^')[1]+' J'],LH=54+36,yTop=R.y0,y6=yTop+LH+12+36+30,ST_H=60+8+36,y1=R.y1-ST_H-16-48,brk=56,y2=y1-brk;
+    const LX0=R.x0+130,LX1=R.x1-100,slot=i=>LX0+66+i*Math.min(148,(LX1-LX0-80)/3);
+    const Lr=ladder(g,R,{y2,y6,brk,LX0,LX1,n1below:true});B.push(...Lr.labels,Lr.axisLabel);st.add(LX1-LX0);f.levels=Lr.levels;f.S=Lr.S;const yN=Lr.yN;
+    const A=[p.s0,p.s1,p.s2,p.all];
+    DROPS.forEach((n,i)=>{const a=i<3?Math.max(A[i],p.all):p.all;if(a<=.01)return;const x=slot(i),col=wl2rgb(HNM[n]);
+      fade(g,a,()=>{if(p.all<.99)fade(g,1-p.all,()=>kArrow(g,x,yN(n),yN(2),ink));if(p.all>.01)fade(g,p.all,()=>kArrow(g,x,yN(n),yN(2),col));
+        const L=LBL2(n),bs=L.map((t,j)=>say(g,t,x,yTop+18+j*54,36,{align:'center'})),bb=uniN(bs);B.push(bb);
+        const eOn=i===0&&A[0]>.01&&p.all<.99;c.save();c.setLineDash([6,6]);c.strokeStyle=g.c('line');c.lineWidth=2;c.beginPath();c.moveTo(x,bb.y1+6);c.lineTo(x,yN(n)-(eOn?36:8));c.stroke();c.restore();
+        if(eOn)fade(g,A[i]*(1-p.all),()=>electron(g,x,yN(n),30));
+        if(a>.5){arrowRec(n,2,x,yN(n),yN(2),p.all>.5?col:'ink');f.labels.push(uni(sci(dE(n,2)))+' J');if(eOn&&A[i]>.5)f.electron={x:r1(x),y:r1(yN(n)),r:30,level:n}}
+        X.unit({x0:x-70,y0:yTop-4,x1:x+70,y1:yN(2)+8},'the drop from n = '+n)})});
+    if(p.all>.01)fade(g,p.all,()=>{const sy=R.y1-ST_H,S=nmStrip(g,R.x0,sy,R.W,60,SC_LO,SC_HI,{lines:DROPS.map(n=>({nm:HNM[n]}))});st.add(60);
+      const P=rowLabels(g,DROPS.map(n=>({x:S.X(HNM[n]),t:HNM[n]===RED_NM?nmT(HNM[n]):HNM[n].toFixed(1),nm:HNM[n]})),R.x0,R.x1,1),LB=[];
+      P.forEach(q=>{const y=sy+60+8+18+q.r*44;LB.push(lab(g,q.t,q.x0,y,{align:'left',color:ink}));c.save();c.strokeStyle=mu;c.lineWidth=2;c.beginPath();c.moveTo(q.x,sy+62);c.lineTo(q.x,y-18-3);c.stroke();c.restore()});
+      B.push(...LB);X.unit(uniN([S].concat(LB)),'the strip');if(p.all>.5){f.strip={x0:R.x0,w:R.W,lo:SC_LO,hi:SC_HI,lines:S.lines,labels:P.map(q=>({t:q.t,nm:q.nm,row:q.r,bad:!!q.bad}))};f.lineNamed='all four'}});
+    X.unit({x0:R.x0,y0:Lr.y6-50,x1:R.x1,y1:Lr.y1+52},'the ladder');
+    f.fits=fitsR(R,B,f);return f},
+  meta:()=>({drops:DROPS.map(n=>({n,to:2,E:dE(n,2),shown:uni(sci(dE(n,2)))+' J',nm:HNM[n]})),En:[1,2,3,4,5,6].map(n=>({n,E:En(n)}))})}));
+
+/* ====================================================================================================================================
+   9. prints (slide 18): spectral fingerprints. Reference strips on one shared scale, 380 to 720 nm (the reading's fingerprint range), its
+   ticks every 50 nm over the first strip ("nm" at the left), each strip named in the label column: hydrogen, helium, sodium, mercury
+   (U2.SPEC); lines closer than 3 nm drawn as one pair mark at their mean (sodium 589.0 and 589.6; mercury 577.0 and 579.1); no per-line
+   labels on the references. library: the four strips. mystery: a fifth strip, "mystery lamp", with mercury's lines, labeled "404.7",
+   "435.8", "546.1" and "577.0 and 579.1" on two rows. match: the mercury and mystery strips joined by dashed lines through each line, "all
+   five lines match". lamp: a "street lamp" strip with one yellow pair mark, "589.0 and 589.6 nm", and a magnified inset (587 to 592 nm)
+   that shows the two lines apart, joined to a bracket around 589 nm on the strip. sun: the Sun's strip, a full band with dark lines at
+   sodium's pair and hydrogen's four, "hydrogen" over a bracket to its four lines and "sodium" over its pair; no line at helium's 587.6 nm.
+   "Simplified. The real Sun shows thousands of dark lines." on sun */
+const PR_ST=['library','mystery','match','lamp','sun'];
+const PR_LO=380,PR_HI=720,SUNCAP='Simplified. The real Sun shows thousands of dark lines.',INSET=[587,592];
+const PR_REF=['hydrogen','helium','sodium','mercury'];
+D.sim('prints',(host)=>mkSim(host,{stages:PR_ST,dur:DUR(PR_ST,{},700),scene:s=>s==='sun'?'sun':'lib',
+  params:{library:{x:0,my:0,jn:0,lp:0},mystery:{x:1,my:1,jn:0,lp:0},match:{x:1,my:1,jn:1,lp:0},lamp:{x:1,my:0,jn:0,lp:1},sun:{}},
+  draw(g,p,I,X){const {R,st}=X,c=g.ctx,ink=g.c('ink'),mu=g.c('muted'),s=I.stage,B=[],f={strips:[],labels:[]},wide=R.W>1000;
+    if(s==='sun'){const LC=lineW(g,'the Sun',36)+24,sx0=R.x0+LC,sw=R.x1-sx0,SH=70,capL=wide?[SUNCAP]:wrapLab(g,SUNCAP,R.W,36);
+      /* down: "hydrogen", its bracket, the strip, the tick labels, "sodium" on its own row under them, the caption */
+      const H0=36+10+24+SH+52+12+36+16+capL.length*44-8,top=R.y0+Math.max(0,(R.H-H0)/2);
+      const X0=nm=>sx0+(nm-PR_LO)/(PR_HI-PR_LO)*sw,Hs=SPEC.hydrogen,Na=marks(SPEC.sodium,true)[0],yH=top+18,yBr=top+36+10,sy=yBr+24,yNa=sy+SH+52+12+18,yCap=yNa+18+16+18;
+      const S=nmStrip(g,sx0,sy,sw,SH,PR_LO,PR_HI,{band:1,lines:Hs.map(nm=>({nm,dark:true})).concat([{nm:Na.nm,dark:true,pair:Na.pair}])});st.add(SH);
+      /* hydrogen's bracket over its four lines (above the strip); sodium's label under the strip, its leader passing between the tick labels */
+      const xa=X0(Math.min(...Hs)),xb=X0(Math.max(...Hs)),xn=X0(Na.nm);c.save();c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(xa,yBr);c.lineTo(xb,yBr);Hs.forEach(nm=>{c.moveTo(X0(nm),yBr);c.lineTo(X0(nm),sy-4)});c.stroke();
+      c.strokeStyle=mu;c.lineWidth=2;c.beginPath();c.moveTo(xn,sy+SH+3);c.lineTo(xn,yNa-18-4);c.stroke();c.restore();
+      const tk=nmTicks(g,S,sy+SH,{avoid:[xn],xmax:R.x1}),nmL=lab(g,'nm',R.x0,sy+SH+34,{align:'left'});
+      const hl=say(g,'hydrogen',(xa+xb)/2,yH,36,{align:'center'}),nl=say(g,'sodium',clamp(xn,R.x0+lineW(g,'sodium',36)/2,R.x1-lineW(g,'sodium',36)/2),yNa,36,{align:'center'}),sl=say(g,'the Sun',R.x0,sy+SH/2,36,{align:'left'});
+      const cps=capL.map((t,j)=>lab(g,t,wide?R.x0+R.W/2:R.x0,yCap+j*44,{align:wide?'center':'left'}));
+      B.push(hl,nl,sl,tk.box,nmL,...cps,{x0:sx0,y0:sy,x1:R.x1,y1:sy+SH});X.unit(uniN([hl,nl,sl,S,tk.box]),'the Sun\'s strip');
+      Object.assign(f,{strips:[{name:'the Sun',band:true,x0:r1(sx0),w:r1(sw),lo:PR_LO,hi:PR_HI,lines:S.lines}],brackets:{hydrogen:{x:[r1(xa),r1(xb)],y:r1(yBr),drops:Hs.map(nm=>r1(X0(nm)))},sodium:{x:r1(xn),label:bx(nl)}},
+        ticks:{values:tk.ticks,labeled:tk.labeled},caption:SUNCAP,labels:['hydrogen','sodium','the Sun']});
+      f.fits=fitsR(R,B,f);return f}
+    /* the library and the fifth strip */
+    const NAMES=PR_REF.concat(['mystery lamp','street lamp']),LC=Math.max(...NAMES.map(t=>lineW(g,t,36)))+24,sx0=R.x0+LC,sw=R.x1-sx0,SH=60,SG=12,XG=44;
+    /* the height below the fifth strip blends with the stage's own parts (the mystery's two label rows, the sentence, the inset), so a
+       change moves the whole picture smoothly and never past the room */
+    const ext=p.x>.01,inH=Math.max(p.my,p.jn)*(8+36+8+36)+p.jn*(12+36)+p.lp*(44+50+8+36);
+    const H0=36+12+4*SH+3*SG+p.x*(XG+SH)+inH,top=R.y0+Math.max(0,(R.H-H0)/2),y0s=top+36+12,X0=nm=>sx0+(nm-PR_LO)/(PR_HI-PR_LO)*sw;
+    const scale={X:X0,lo:PR_LO,hi:PR_HI};const tk=nmTicks(g,scale,y0s,{up:true,xmax:R.x1});const nmL=lab(g,'nm',R.x0,y0s-34,{align:'left'});B.push(tk.box,nmL);
+    PR_REF.forEach((el,i)=>{const y=y0s+i*(SH+SG),S=nmStrip(g,sx0,y,sw,SH,PR_LO,PR_HI,{lines:marks(SPEC[el])}),nl=say(g,el,R.x0,y+SH/2,36,{align:'left'});B.push(nl,{x0:sx0,y0:y,x1:R.x1,y1:y+SH});X.unit({x0:R.x0,y0:i?y-4:top,x1:R.x1,y1:y+SH+4},'the '+el+' strip');
+      f.strips.push({name:el,x0:r1(sx0),w:r1(sw),lo:PR_LO,hi:PR_HI,y:r1(y),lines:S.lines})});st.add(SH);
+    
+    if(ext){const y=y0s+4*(SH+SG)-SG+XG;
+      /* the fifth strip: the mystery lamp's lines (mercury's) or the street lamp's pair */
+      c.save();c.globalAlpha*=Math.min(1,p.x);const S=nmStrip(g,sx0,y,sw,SH,PR_LO,PR_HI,{lines:marks(SPEC.mercury).map(L=>Object.assign(L,{a:p.my})).concat(marks(SPEC.sodium).map(L=>Object.assign(L,{a:p.lp})))});c.restore();
+      [['mystery lamp',p.my],['street lamp',p.lp]].forEach(([t,a])=>{if(late(a)>.01)fade(g,late(a),()=>{const b=say(g,t,R.x0,y+SH/2,36,{align:'left'});B.push(b)});if(a>.5){f.strips.push({name:t,x0:r1(sx0),w:r1(sw),lo:PR_LO,hi:PR_HI,y:r1(y),lines:S.lines});f.labels.push(t)}});
+      B.push({x0:sx0,y0:y,x1:R.x1,y1:y+SH});X.unit({x0:R.x0,y0:y-8,x1:R.x1,y1:y+SH+inH},p.lp>.5?'the street lamp':'the mystery lamp');
+      /* the mystery's labels on two rows */
+      if(p.my>.01)fade(g,late(p.my),()=>{const items=marks(SPEC.mercury).map(L=>({x:X0(L.nm),t:L.pair?L.pair.map(v=>v.toFixed(1)).join(' and '):L.nm.toFixed(1),nm:L.nm})),P=rowLabels(g,items,R.x0,R.x1,2);
+        P.forEach(q=>{const ly=y+SH+8+18+q.r*44;B.push(lab(g,q.t,q.x0,ly,{align:'left',color:ink}));c.save();c.strokeStyle=mu;c.lineWidth=2;c.beginPath();c.moveTo(q.x,y+SH+2);c.lineTo(q.x,ly-18-3);c.stroke();c.restore()});
+        if(p.my>.5)f.lineLabels=P.map(q=>({t:q.t,nm:q.nm,row:q.r,box:[r1(q.x0),r1(q.x1)],bad:!!q.bad}))});
+      /* match: the dashed joins between mercury's strip and the mystery's, and the sentence */
+      if(p.jn>.01)fade(g,late(p.jn),()=>{const ym=y0s+3*(SH+SG);marks(SPEC.mercury).forEach(L=>dash(g,X0(L.nm),ym+SH+4,X0(L.nm),y-4,mu,4,[7,5]));
+        const b=say(g,'all five lines match',R.x0+R.W/2,y+SH+8+36+8+36+12+18,36,{align:'center'});B.push(b);if(p.jn>.5){f.joins=marks(SPEC.mercury).map(L=>r1(X0(L.nm)));f.labels.push('all five lines match')}});
+      /* lamp: the pair's label, the bracket on the strip, the inset (587 to 592 nm) and its two lines 0.6 nm apart */
+      if(p.lp>.01)fade(g,late(p.lp),()=>{const Na=marks(SPEC.sodium)[0],xm=X0(Na.nm),iw=Math.min(380,sw-20),ix0=clamp(xm-iw/2,sx0,R.x1-iw),iy=y+SH+44,IH=50,IX=nm=>ix0+(nm-INSET[0])/(INSET[1]-INSET[0])*iw;
+        const bx0=X0(INSET[0]),bx1=X0(INSET[1]);c.save();c.strokeStyle=ink;c.lineWidth=2;c.strokeRect(bx0-3,y-4,bx1-bx0+6,SH+8);c.strokeStyle=mu;c.beginPath();c.moveTo(bx0-3,y+SH+4);c.lineTo(ix0,iy);c.moveTo(bx1+3,y+SH+4);c.lineTo(ix0+iw,iy);c.stroke();c.restore();
+        const SI=nmStrip(g,ix0,iy,iw,IH,INSET[0],INSET[1],{lines:SPEC.sodium.map(nm=>({nm}))});
+        const e0=lab(g,INSET[0]+' nm',ix0,iy+IH+8+18,{align:'left'}),e1=lab(g,INSET[1]+' nm',ix0+iw,iy+IH+8+18,{align:'right'}),PL=ix0-16-R.x0>=lineW(g,'589.0 and 589.6 nm',36)?['589.0 and 589.6 nm']:['589.0 and','589.6 nm'],pl=uniN(PL.map((t,j)=>say(g,t,ix0-16,iy+IH/2+(j-(PL.length-1)/2)*44,36,{align:'right'})));
+        B.push(e0,e1,pl,{x0:ix0,y0:iy,x1:ix0+iw,y1:iy+IH});X.unit(uniN([SI,e0,e1,pl]),'the inset');
+        if(p.lp>.5){f.inset={x0:r1(ix0),w:r1(iw),lo:INSET[0],hi:INSET[1],lines:SI.lines,bracket:[r1(bx0-3),r1(bx1+3)],pairLabel:'589.0 and 589.6 nm',labelBox:bx(pl)};f.labels.push('589.0 and 589.6 nm')}})}
+    f.ticks={y:r1(y0s),values:tk.ticks,X:tk.ticks.map(v=>r1(X0(v)))};
+    f.fits=fitsR(R,B,f);return f}}));
+})();
+</script>

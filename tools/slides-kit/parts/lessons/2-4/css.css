@@ -1,0 +1,36 @@
+/* ===== Lesson 2.4 deck only (inserted into the shared head at build time); rules copied from parts/lessons/2-3/css.css (css-23) and
+   adapted; only what the slides and the bench need ===== */
+/* lesson tokens (plan section 3): the hydrogen tube's glow (2.1's --h-glow, pink-purple); counts violet, purple in the dark theme
+   (2.1's and 2.3's legend) */
+:root{--h-glow:#f3c6ec}
+:root[data-theme="dark"]{--h-glow:#8a4a86}
+:root[data-theme="dark"]{--e:#cc99ff}
+/* wide concept slides (css-23): a band under the picture (.ptrow) with the frame's caption lines; d1 two 44 px lines */
+.t-concept.wide .ptrow.d1{height:124px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+/* the side column (css-23): a check, its answer or a card beside the picture */
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* an equation line (8.6's eqline()): each "=" part keeps together */
+.nw{white-space:nowrap}
+/* a cognate stays on one line (a whole cognate may move to the next line) */
+.es{white-space:nowrap}
+/* slide 2 (t-hook): the band's lines at 44 px, the band tighter (css-23) */
+.t-hook .band{padding:6px 30px;min-height:117px;align-content:center}
+.t-hook .band .line{font-size:44px;line-height:1.15}
+/* slide 3 (t-launch): the field above its caption band (css-23) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:10px 30px;align-items:center;min-height:134px}
+.t-launch .band .line{font-size:48px}
+/* slides 8, 10 and 17 (t-example): the picture 55%, the column 45% (css-23's slide 9) */
+.t-example.w55>.body{grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 12 (t-summary): the spectrum with its trend rows left, the thread card right (css-23's s12) */
+.t-summary.s12>.body{grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:minmax(0,1fr);align-content:stretch}
+.s12 .thread{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 36px}
+.s12 .thread>p:not(.tag){font-size:48px;line-height:1.15;margin:0}
