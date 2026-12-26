@@ -24,12 +24,12 @@ Built by `python3 build.py 9 2` from `parts/shared/` and `parts/lessons/9-2/` (m
 | 3 | launch: two bottles on a stockroom shelf, HNO₃ and HNO₂; their names; one O fewer; the driving question (60 s) | `shelf` |
 | 4 | Predict now: three questions (ag1, ag3, ag5), answered on slide 24 | |
 | 5 | targets (period 1, period 2), the five word cards with Spanish (three, then two), the legend's six entries | |
-| 6 | binary acids: the rule card; chlor + ide to hydrochloric acid; the page's table with each anion; check u92-r1; the HI row after | `swap` (`chloride`) |
+| 6 | binary acids: the rule card; chlor + ide to hydrochloric acid; the page's table with an "Anion in water" column (HCl, then HF and H₂S); check u92-r1; the HI row after | `swap` (`chloride`) |
 | 7 | gas or solution: the cylinder, the beaker, the two names; check u92-r10 | `jar` (`hcl`) |
 | 8 | oxyacids, -ate to -ic: the rule card; nitr + ate to nitric acid; check u92-r2 | `swap` (`nitrate`) |
 | 9 | -ite to -ous: the rule card; nitrate, nitrite, sulfate and sulfite in 3D; check u92-r3 | `oxy` (`ions`) |
-| 10 | sulfur and phosphorus: check u92-r4 first; the rule card; the roots; the page's oxyacid table | `swap` (`roots`) |
-| 11 | first ask, binary or oxyacid: the rule card; the sort; the Watch (we1, HBr); check u92-r12 | |
+| 10 | sulfur and phosphorus: check u92-r4 first; the rule card; the roots; the page's oxyacid table (every anion with its ending kind; acid and formula slots fill two rows a press) | `swap` (`roots`) |
+| 11 | first ask, binary or oxyacid: the rule card; the sort as two labelled rows; the Watch (we1, HBr); check u92-r12 | |
 | 12 | from name to formula: the rule card; sulfate and two H⁺ tiles; check u92-r5; the card "one acidic H for each negative charge" | `tiles` (`so4`) |
 | 13 | period 1's one picture (the shelf's difference) over the page's Review table; write 90 s; the thread line | `shelf` (`diff`) |
 | 14 | warm-up (90 s) | |
@@ -140,7 +140,7 @@ against `facts.js` (an independent recomputation from the page's `LIVE`, `ANIONS
 page's tables, forbidden canvas words, 14-word sentences, the anion labels clear of their − marks, contrast in both themes,
 reduced-motion snapshots, and under the paused clock every move at rest at 150 ms, moving by half its time, at rest by its time plus
 0.3 s, the acetic pass's least gap and speed, the overlap check at four moments of each move, and a press during a move. The sheets
-are in `workshop/artifacts/01/bench/`.
+(light and dark, made from the final parts) and the bench suite's summaries are in `workshop/artifacts/01/bench/`.
 
 ## Known limitations
 
