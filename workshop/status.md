@@ -1,6 +1,6 @@
 turn: implementer
-step: 03a (the teacher's second 3.2 fix: option C's feedback labels, brief 03a) running; then step 03 (final, brief 03); main merged into the branch as 12ceb4f (deck 2.3), 34 decks byte-identical
-waiting_for: the implementer's report `workshop/reports/03a-fix32-3-3.md`
+step: 03 (final, brief 03) running; step 03a committed as 1efac26 and accepted (3.2 md5 3261d87c9b5ed29af976cc8ff689c1e9, suite 23 of 23 both themes with the matrix); main merged into the branch as 12ceb4f (deck 2.3), 34 decks byte-identical
+waiting_for: the implementer's report `workshop/reports/03-final-3-3.md`
 resume: read workshop/ASSIGNMENT.md, then this file (the teacher's reply below), workshop/plan/3-3.md (revision 2, call 24), reviews 02 and 02a and briefs 03a and 03. The teacher allows the merge into main after step 03 without a further gate, if both final suites pass and the orchestrator's review accepts the step (merge main first, rebuild every deck, --no-ff; repeat if main moved).
 
 ## The teacher's reply to the gate (2026-12-25, 23:27 UTC, via the managing session)
