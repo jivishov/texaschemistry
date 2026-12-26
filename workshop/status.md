@@ -1,6 +1,51 @@
-turn: implementer
-step: 01a (9.2): review 01 accepted the deck with six fixes; brief 01a written; the implementer fixes them
-waiting_for: workshop/reports/01a-fix-9-2.md
+turn: teacher
+step: gate (9.2): deck accepted by own review (01 and 01a); GATE MESSAGE below
+waiting_for: the teacher's reply (nothing is merged or pushed to main until it says so)
+
+## GATE MESSAGE
+
+Deck 9.2, Naming acids and bases (Unit 9, Lesson 9.2, TEKS C.12(A)).
+
+- **Branch:** `claude/workshop-unit9-9-2`. **Deck commit:** 2a18f70 (fix round 01a); this message is in the commit after it. Main f919d9a
+  (decks 10.1, 3.3, 1.2) is merged into the branch (5872ba0).
+- **Deck:** `unit9/slides-9-2.html`, **md5 e152c9434d4b2a4bbfcbed21643897fe**, 330,270 bytes. 26 slides, 175 frames, two periods
+  (slides 1 to 13, 45.25 min; 14 to 26, 46.5 min), 11 checks (slides 6 to 12 and 15 to 18), Predict now on slide 4 with its answers on
+  slide 24, five animations with 44 stages.
+- **Sheets:** light contact `workshop/artifacts/01a/deck-contact-light-1.jpg`, `deck-contact-light-2.jpg`; dark contact
+  `workshop/artifacts/01a/deck-contact-dark-1.jpg`, `deck-contact-dark-2.jpg`; zoom sheets `workshop/artifacts/01a/deck-zoomsheet-light-1.jpg`,
+  `deck-zoomsheet-light-2.jpg`; crop probe `workshop/artifacts/01a/cropprobe-light-montage.jpg`, `cropprobe-dark-montage.jpg`; the fixes
+  before and after `workshop/artifacts/01a/compare/`; run sheet `workshop/artifacts/01/runsheet-9-2.pdf`.
+- **Checks run:** light suite 17 of 17 with `--strict-gaps --small-screens-warn`; dark walk, contact and chem pass; cross-check (unit9
+  form) 121 of 121, and 9.1's still 127 of 127; my text scan: no one-word last line, no superscript touching a line; deck 10.1's crop
+  probe in both themes: no zoom part cuts a drawing; every stroke 3 : 1 or more in both themes. The full zoom matrix and the final
+  suite in both themes run in the final step; no phone-size or tablet-size cell has run yet, so nothing is waived.
+- **Other decks:** all 36 decks on main rebuild byte-identical (`workshop/artifacts/00/md5-main-f919d9a.txt`). No shared part, audit,
+  test, blueprint, lesson page or other lesson's parts changed.
+
+**Judgment calls**
+1. The blueprint's `l92` section matches the lesson page; not edited. No plain error on the lesson page, so no page commit.
+2. The checks are eleven of the page's twelve reading items, cut to three options each (the dropped option and its feedback in the
+   notes); the twelfth, "What is the name of KOH?", is the you-do's second item.
+3. The hook is a spelling rule (make → making; smiling → smile), the same move as nitrate → nitric acid.
+4. Period 1 holds the acid names and the first formula slide; period 2 holds acetic acid and the bases.
+5. The close-ups draw whole molecules in element colors. At 9.1's atom scale they hold fewer particles than planned (gas: 2 HCl;
+   solution: 1 H₃O⁺ and 1 Cl⁻; ammonia: 3 NH₃).
+6. Unit 4's charge tiles, recolored for Unit 9: H⁺ tiles `--e`, OH⁻ tiles `--an`, metal ions and acid anions `--metal`; the word piece a
+   rule adds has an `--accent` edge; "acid" is `--cat` and "hydroxide" `--an`. The legend gains two entries (six in all).
+7. No ellipsis on screen: the Review table writes "hydro- + root + -ic acid".
+8. The Honors chlorine family (per-, hypo-) stays in the notes only.
+9. Slide 18 asks its check before the rule card (changed from the plan at review 01, so the card does not give the answer away).
+10. Every stroke meets 3 : 1 in both themes. For that, 9.2's dark-theme carbon and nitrogen are lighter (#717a85, #4a7bdd) than 9.1's
+    (#5b6470, #3d6fd6).
+11. On slide 7.3 the two names under the bench are in neither zoom part (a box holding one would cut the neighbouring drawing); they
+    show in the whole picture's zoom and in the caption.
+
+**Open items**
+1. Missions f-5 and f-6 use the chlorine family (per-, hypo-), which the deck keeps off screen: the lesson notes' open question, unchanged.
+2. Dark carbon and nitrogen: leave 9.1 as it is, or align 9.1 (and 9.3 to 9.5) with 9.2's lighter shades later?
+3. For the kit's owner (in `tools/slides-kit/docs/handoff-9-2.md`, nothing changed): the zoom audit never splits a table inside a card
+   into rows; the readability audit counts "AlOH₃" and "ions" as two syllables; the runtime's line painter leaves round line caps on.
+4. After your reply: the final step (full zoom matrix, final suite in both themes, FINAL.md), with main merged again before it.
 
 ## Workshop 9.2 (Naming acids and bases)
 
@@ -20,4 +65,7 @@ waiting_for: workshop/reports/01a-fix-9-2.md
   - Report 01 (commit 4d6c020; deck 026a31b6, 26 slides, 175 frames; light suite 17 of 17 with strict gaps; xcheck 121 of 121, 9.1 still 127 of 127). The limit stopped this session a third time at about 14:47 UTC, in the middle of merge 2; resumed 18:42 UTC on the parent session's word.
   - Review 01 (`reviews/01-deck-9-2.md`): every frame read by eye, own text scan and dark walk, deck 10.1's crop probe in both themes. Accepted with six fixes: floating charge badges (slides 7, 9, 15), slide 18's rule card before its check, the strike line in dark, slide 12's last card, slide 7.3's zoom parts cutting a close-up, every stroke's contrast measured.
 - **01a, 2026-12-26:** brief `briefs/01a-fix-9-2.md` (effort high, six items only); the same implementer resumed.
+  - The limit stopped the implementer at about 19:53 UTC with the fixes built; resumed 23:42 UTC on the parent session's word; its files on disk checkpointed (6c9001d). Report 01a (2a18f70; deck e152c943): light suite 17 of 17, dark walk, contact and chem, bench 539 of 539, crop probe 12 edge states (all ground lines or joining objects), 31 strokes at 3 : 1 or more.
+  - Review 01a (`reviews/01a-fix-9-2.md`): accepted. My own checks: build --all (9.2 reproduces; 36 decks byte-identical to main), text scan 0/0/0, slides 7, 9, 12, 15 and 18 by eye in both themes.
+- **Gate, 2026-12-27:** GATE MESSAGE above; main still f919d9a.
 - **Merge 2, 2026-12-26 (18:50 UTC):** main f919d9a (deck 10.1, the Unit 10 blueprint) merged at 5872ba0. Conflicts: registry.json (main's 36 entries and 9.2's, each once, 9.2 last), README.md (the gen_scratch row names 9.2 and 10.1), log.md (every line of both sides kept), ASSIGNMENT.md and status.md (this branch's). `build.py --all`: the 36 decks on main byte-identical to main's committed files; 9.2 unchanged. Reference md5s: `workshop/artifacts/00/md5-main-f919d9a.txt` (10.1 3632f210 new).
