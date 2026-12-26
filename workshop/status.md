@@ -1,6 +1,6 @@
-turn: orchestrator
-step: 01 (9.2): plan revision 2 accepted; brief 01 next
-waiting_for: nothing
+turn: implementer
+step: 01 (9.2): brief 01 written; the implementer (in-session agent) builds the bench and the deck
+waiting_for: workshop/reports/01-deck-9-2.md
 
 ## Workshop 9.2 (Naming acids and bases)
 
@@ -13,3 +13,4 @@ waiting_for: nothing
 
 ### Steps
 - **00, 2026-12-26:** setup (this section, ASSIGNMENT.md); lesson sheet `lessons/9-2.md`; plan revision 1, own fidelity review (`reviews/00-plan-9-2.md`, 8 findings), revision 2.
+- **01, 2026-12-26:** brief `briefs/01-deck-9-2.md`; the implementer (in-session, effort xhigh) builds.
