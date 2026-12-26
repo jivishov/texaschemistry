@@ -1,10 +1,14 @@
-# Unit 10 deck 10.1: handoff (brief 01: parts A and B; fix round 01a; step 02: the blueprint lines, the dark theme, the final suites)
+# Unit 10 deck 10.1: handoff (brief 01: parts A and B; fix round 01a; step 02: the blueprint lines, the dark theme, the final suites; fix round 02a: the zoom crops and slide 19's gridlines)
 
-**State.** `unit10/slides-10-1.html`, md5 **0e04cb755f7a4dedd30301146018ff95** (320,852 bytes, 2,748 lines), built by `python3 build.py 10 1`.
+**State.** `unit10/slides-10-1.html`, md5 **3632f2100a58847d9ae9b90a77b58319** (327,382 bytes, 2,800 lines), built by `python3 build.py 10 1`.
 The teacher accepted the deck at the gate (2026-12-26) as md5 b058b7a4248400f51cbd54be1e16a9c3 (320,759 bytes). Step 02 changed one
 number in `parts/lessons/10-1/sims.html`: the end opacity of the engine's "friction and waste" arrow on slide 16 (below, "Layout
-lessons", item 6), a contrast fault found by eye in the dark-theme check. No word, frame, timer or minute changed. The final suite
-(`suite.py 10 1 --theme both --matrix --strict-gaps --small-screens-warn`) passes on this md5 ("Final suites", below).
+lessons", item 6), a contrast fault found by eye in the dark-theme check (md5 0e04cb755f7a4dedd30301146018ff95). Fix round 02a changed
+only `sims.html` again, under the teacher's rule for laptop and projector findings: the zoom boxes of the drawings' parts, so that no
+clip cuts a drawn object ("Zoom: the clip rule", below), and the stroke of slide 19's gridlines (3 : 1 or more in both themes). Every
+frame at rest is pixel-identical to 0e04cb75 except slide 19's gridlines; no word, frame, timer, minute, unit count, unit order or unit
+name changed. The final suite (`suite.py 10 1 --theme both --matrix --strict-gaps --small-screens-warn`) passes on this md5 ("Final
+suites", below).
 
 ## Deck facts
 
@@ -71,7 +75,7 @@ rest. Four stages play longer and open at rest on their own frame, playing on th
 | wrapper (3) | label: a granola bar's label, "Calories 190"; kJ: the ladder "1 Cal = 1,000 cal", "1 cal = 4.184 J" and the `--chem` chip "190 Cal ≈ 795 kJ"; drink: a sports drink, "Calories 80", the bar beside it | 9 |
 | account (6) | car/still: a car and its `--chem` fuel bar "500 kJ"; car/split: "to the wheels 100 kJ" (the `--ink` motion arrow) and three `--heat` bands to engine, exhaust and air, "thermal energy 400 kJ", thicknesses in proportion; car/sum: "100 kJ + 400 kJ = 500 kJ"; hw/still: an iron hand warmer, "released 6.0 kJ"; hw/hands: "hands 3.8 kJ"; hw/rest: "pocket and air 2.2 kJ" | 11, 12 |
 | engine (3) | still: "burning fuel (hot)" (a flame outline in `--ink`, light fill), the engine block, the cooler air box; run: a wide `--heat` arrow in ("heat"), the `--ink` arrow "work: moves the car", the `--heat` arrows "heat to the cooler air: must leave" (46 px) and "friction and waste" (20 px), the chip "engine's own losses: about 68 to 72%", "not to scale"; better (900 ms): "friction and waste" thins to 3 px at 75% opacity, "less waste, never zero" under the engine | 16 |
-| ladder (4) | top: a vertical log scale in kelvins (the `--ink` axis, one `--line` gridline per factor of ten), Surface of the Sun 5,772 K, Water boils 373.15 K, Texas record high 322 K, Ice melts 273.15 K, Texas record low 243 K; cold: Dry ice 194.65 K, Liquid nitrogen about 77 K; record: Atoms cooled in 2021, 38 pK; never: the `--ink` arrow down, "0 K: infinitely far down", "approached, never reached" | 19 |
+| ladder (4) | top: a vertical log scale in kelvins (the `--ink` axis, one 2 px gridline per factor of ten in `--line` mixed 45% toward `--ink`), Surface of the Sun 5,772 K, Water boils 373.15 K, Texas record high 322 K, Ice melts 273.15 K, Texas record low 243 K; cold: Dry ice 194.65 K, Liquid nitrogen about 77 K; record: Atoms cooled in 2021, 38 pK; never: the `--ink` arrow down, "0 K: infinitely far down", "approached, never reached" | 19 |
 
 ## The Unit 10 color code (set by 10.1; plan section 3)
 
@@ -109,10 +113,11 @@ endothermic one entering it; a ΔH arrow on an energy diagram is `--heat`; subst
 specific heat and mass carry no color (labels and chips in `--ink`). Copy `css-101`'s four token lines and the dark `--e`, and the legend's
 five swatches, as they are.
 
-**Contrast, both themes, measured on the final deck** (md5 0e04cb755f7a4dedd30301146018ff95; colors read from its computed style in each
-theme; WCAG ratio; text 4.5 : 1, shapes and strokes 3 : 1 or an `--ink` outline that does; `workshop/artifacts/02/contrast.txt`). Step 01
-measured the light theme with its suite; step 02 ran the dark suite and checked the dark contact and zoom sheets by eye. The tokens
-are the same in the final deck as in step 01 (the one change is an opacity, not a color).
+**Contrast, both themes, measured on step 02's deck** (md5 0e04cb755f7a4dedd30301146018ff95; colors read from its computed style in each
+theme; WCAG ratio; text 4.5 : 1, shapes and strokes 3 : 1 or an `--ink` outline that does). Step 01 measured the light theme with its
+suite; step 02 ran the dark suite and checked the dark contact and zoom sheets by eye. The tokens are the same in the final deck as in
+step 01 (step 02 changed an opacity, fix round 02a the gridlines' mix, no token). The measurement outputs are in the workshop branch's
+history; `workshop/FINAL.md` names the commit.
 
 | Token | Light: `--slide` / `--card` / `--card2` / panel | Dark: `--slide` / `--card` / `--card2` / panel |
 |---|---|---|
@@ -132,7 +137,7 @@ are the same in the final deck as in step 01 (the one change is an opacity, not 
   on answer frames (the shared rule) read 2.27 / 2.47: a shared style, the same in every deck. The picked-option style (slide 6, a wrong option clicked, then the right one): wrong
   option text 11.55 / 13.12 on its tint, its border 6.11 / 7.17 on the card, its badge letter 5.99 / 8.14, its 36 px feedback line
   6.11 / 7.17; right option text 11.60 / 12.19 on its tint, its border and its feedback line 6.17 / 8.60.
-- Shapes and strokes (3 : 1), from the painter's record on the bench (rebuilt from the final `sims-101`, `scratch-check.js` 303 of 303)
+- Shapes and strokes (3 : 1), from the painter's record on the bench (rebuilt from the final `sims-101`, `scratch-check.js` 349 of 349)
   and the final deck's shots: `--ink` outlines on the panel 13.80 / 14.38 and on `--card2` 12.65 / 14.25; `--heat` arrows on the panel
   5.42 / 7.23, on the outdoors 5.01 / 5.93, across the blocks' metal mix 3.17 / 3.40; the engine's thinned "friction and waste" arrow
   on slide 16 (75% opacity) 3.55 / 4.63 computed (the token composited over the panel, the figures in the `sims-101` comment) and
@@ -140,10 +145,16 @@ are the same in the final deck as in step 01 (the one change is an opacity, not 
   computed at 35%); the `--elec` arrow on the outdoors 5.71 / 7.72; `--e`
   bars and dots on the panel 6.95 / 7.60, dots on the close-ups' `--card` 7.01 / 7.11; `--chem` bars 5.06 / 9.30; the `--temp`
   thermometer on the panel 5.31 / 9.41 and against the metal mix it touches 3.11 / 4.43; `--muted` leaders 7.02 / 8.23.
+- Slide 19's gridlines (fix round 02a; the caption "Each gridline is one tenth of the one above" asks students to read them): 2 px,
+  `D.mix(--line, --ink, .45)` (`LD_GRID` in `sims-101`), `#798985` light and `#889590` dark: **3.63 : 1 light and 5.36 : 1 dark**
+  computed on the panel; sampled on the walk's shots at the line's core pixel, 3.63 / 5.36 on frames 0 to 2 and at least 3.22 / 4.70 on
+  frames 3 and 7, where the 17 gridlines fall on fractional pixel rows (frames 4 to 6 cover the picture). Still lighter than the `--ink`
+  axis and rungs (13.80 / 14.38) and the `--muted` leaders (7.02 / 8.23). They were `--line`, 1.54 / 1.78 (8.2's and 8.4's faint
+  convention, whose captions do not ask students to read the gridlines). The bench asserts 3 : 1 in both themes from the tokens and that
+  the ladder strokes every gridline in that color.
 - Reported, not 3 : 1 on purpose: the fills `--card2` on the panel 1.09 / 1.01, the metal mix 1.71 / 2.12, the cup's water on `--card2`
-  1.19 / 1.31 (each carried by its `--ink` outline); the ladder's gridlines (`--line`, 2 px; light on purpose, as 8.2's and 8.4's
-  charts) 1.54 / 1.78, the axis, rung marks and leaders carrying the scale; the five dissolving salt grains above the heap (`--ink`
-  outline at 40% opacity, 8 to 16 px, faint because they are dissolving; the heap's 29 grains have full `--ink` outlines) 2.2 / 3.1.
+  1.19 / 1.31 (each carried by its `--ink` outline); the five dissolving salt grains above the heap (`--ink` outline at 40% opacity, 8 to
+  16 px, faint because they are dissolving; the heap's 29 grains have full `--ink` outlines) 2.2 / 3.1.
 
 ## The data and where it comes from
 
@@ -168,8 +179,9 @@ are the same in the final deck as in step 01 (the one change is an opacity, not 
 `parts/lessons/10-1/gen_scratch.py` → `scratch.html`; `python3 build.py 10 1 --scratch --out <scratchpad>/scratch101.html` (never in a
 repo deck). 50 scratch slides: one per stage (49) in the room the deck gives it (the hook and the launch with their two-line bands; a
 wide concept slide over its caption band b10 or b20; slide 13's summary column; slide 18's example column, 58 : 42), and `house` on in
-its second room (slide 17's band). `DECK=<bench> OUT=<folder> node parts/lessons/10-1/scratch-check.js`: 303 assertions, all PASS on the
-final `sims-101` (step 02; bench md5 13255be49f638398ef6b74ba2b34c3e3). With reduced motion, in both themes: labels 36 px, shapes 60 px,
+its second room (slide 17's band). `DECK=<bench> OUT=<folder> node parts/lessons/10-1/scratch-check.js`: 349 assertions, all PASS on the
+final `sims-101` (fix round 02a; bench md5 2eba539ff913e71f8bf7b1da1afa38f6; 303 in step 02, plus 44 zoom-clip assertions and 2 gridline
+assertions, below under "Zoom"). With reduced motion, in both themes: labels 36 px, shapes 60 px,
 a zoom sub-unit per stage, no text cut, the 12 px panel margin, the layout in its room; the recorded items' geometry (no label meets a
 label, chip, arrow, line or object edge; chips beside the drawings); the color code from the painter's record (each fill and stroke the
 color of its role; no object filled in `--heat` or `--temp`); every `meta()` fact of `STAGES`; `ARITH`; the page's `U2.U10` data run in
@@ -189,11 +201,81 @@ registry, Back and reduced motion. `zoomchecks.js` names the units: every animat
 sub-units, the word cards and the legend, each check, each rule card, slide 13's review rows, the warm-up rows, the you-do, the routine
 prompts and the exit ticket's starters.
 
+## Zoom: the clip rule (fix round 02a)
+
+A zoomed part of a drawing is clipped to the unit's box plus its pad (`02-runtime.html`, the line that sets `clipPath`: 12 px of the
+element unless the unit sets `pad`, with 16 px round corners). **The clip's edge never passes through a drawn object**: each object (the
+house, the outdoor unit, the mug, the tub, the cup, the blocks, the thermometer, the car, the hand warmer, the hands, the fuel box and its
+flame, the engine, the cooler-air box, every chip, tag, arrow, bar, rung mark and gridline) is whole inside the clip or wholly outside
+it. Only two kinds may run through an edge: **ground lines** (the bench, table, floor and road lines, the house scene's ground and fence
+post line) and **joining objects** (an arrow, band or leader line that runs from one part into the next), and those only where no box
+can hold them whole without cutting another object or taking in the whole neighbouring part; a joining object crosses only the edge it
+travels through, an arrowhead it shows is whole, and its label is whole in the part that holds its head (or its label end). When an
+object belongs to what the part names, the box grows to hold it; when it does not, the box keeps it wholly outside.
+
+`fitCrops` holds labels but not shapes, so 02a draws the boxes that must hold shapes as **fixed clips**: a part planned as
+`[box, label, 0, FIX]` is its clip exactly (pad 0; `mkUnits` passes it through without `enclose` and `fitCrops`), drawn from the plan's
+geometry, normally 10 px clear of what it holds. Each animation's `bounds()` keeps its planned boxes (`parts`), so the animation's own
+zoom unit and the walk's emptiness are as before; the zoom parts come from `zparts`. Every frame keeps its units, their order and
+their names (171 frames, 582 units, the same list as 0e04cb75).
+
+**The boxes changed in 02a** (host px on the deck; slide.frame uN is the N-th unit the Blank key zooms):
+- **engine** (slide 16): the burning fuel (u2) holds its label, the fuel box and the flame whole, and, running, the heat arrow and its
+  "heat" (the label is wider than the box, so no edge between the box and the arrow can hold it): 24, 32 to 334, 528 at still; to 453,
+  528 running (was 32, 20 to 326, 233, cutting the box and the flame). The engine (u3) 452, 172 to 780, 528 running (the arrows' ends)
+  and 444, 164 to 788, 528 at still. The cooler air (u4) 1222, 32 to 1454, 528 running (the arrow tips), 1214 at still (was 1222, 28 to
+  1450, 520, the outline 2.5 px from three edges). The work (u5) 570, 26 to 1003, 173.5 now holds its arrow (it held only the label).
+  The heat into the engine (u7) 258, 224 to 454, 420 (was 258, 202 to 454, 402, cutting the arrowhead's lower tip).
+- **cup** (slide 8, system, surr, heat): the cup's part (u2) 79.7, 14 to 1383.5, 499 (from the rim, 92, at system) holds the boundary,
+  its leader line and "system: the dissolving salt" whole, with every chip and label right of the cup (was 88.7, 22 to 818, 500); the
+  labels' part (u3) 820.3, 14 to 1383.5, 467 (at system 852.5, 382.5 to 1383.5, 467: the chip alone).
+- **blocks** (slides 10.4 to 10.6 and 10.10): the thermometer's part (u3) 1002.5, 21.5 to 1240.2, 158 on B and 237.3, 21.5 to 467.5,
+  158 on A: the thermometer and its reading whole; the bulb stands 0.5 px into the block's 4 px top edge, so no straight edge keeps the
+  block out, and the clip ends at the edge's lower side: the whole edge shows as the surface the bulb stands on (a ground line).
+- **account** (slides 11, 12): the car (u2) 14, 110 to 438, 498 and the hand warmer (u2) 14, 150 to 378, 574 hold the band that leaves
+  them up to the bar's edge (were 28, 268 to 412, 494 and 28, 182 to 352, 570, where the band crossed two edges); split, the fuel bar
+  (u3) 424, 28 to 762, 296 ends at the bar's end; with the hands, the released bar (u3) 364, 67 to 695.5, 409 reaches past "6.0 kJ" and
+  down to where "the rest" band crosses its right edge (was 365, 65 to 893, 365, holding "hands" without its arrow).
+- **ladder** (slide 19.7): "0 K" (u6) 754, 482.5 to 1140.2, 538.5 holds "0 K: infinitely far down" (it cut the darker gridlines: they
+  reach under the caption and the label's left end). The scale's part is unchanged: it holds the axis, every gridline and rung mark.
+- **house** (slides 3, 15, 17, 18) and **tubmug** (slide 6): unchanged; what crosses their edges is joining arrows, the ground line and
+  the floor line.
+
+**The joining crossings left** (each crosses only the edge it travels through, its head and label whole where they show):
+- house, 3.2 to 3.5, 15.4, 17.0, 17.4, 17.5, 18.0 to 18.10: the heat arrows between the house (u2) and the outdoors (u3), "heat in"
+  (open, off: heads in the house) and "heat removed" (on and the accounts: head and label in the outdoors). No box holds them: the
+  house's part would take in the outdoor unit's pad (x 732) and the caption, the outdoors' part would cut the wall and the window. The
+  "heat in" label "heat" is drawn by the arrows' tails, so it is whole in the outdoors' part, not with the heads.
+- cup, 8.4 to 8.6: the leader line enters the labels' part (u3) at its left edge; holding it would take in the boundary and cut the cup.
+- account, 11.1 to 11.4 and 12.0 to 12.3: the bands from the tank and from the warmer (out of u2's right edge, into the bar part's left
+  edge), the bands to the engine, exhaust and air and the motion arrow (out of the bar part's right edge, 2 px, where they start at the
+  bar's end; into the outputs part u4 at its left edge), the hands arrow and "the rest" band (out of the released bar's right edge; into
+  u4 and u5 at their left edges). The bands meet the bar at its 3 px edge, so no box holds a band whole without cutting the bar.
+- ladder, 19.0 to 19.3 and 19.7: the scale's leader lines leave u2 through its sides to their labels; holding them would take in the
+  label columns (u3, u4, u5).
+
+**Two 2 px gaps** (objects whole; the crop probe's 5 px band sees them): on 16.2 and 16.4 u2 the heat arrow's tip is 1 px inside the
+right edge and the engine's outline 1 px outside (the arrows end 4 px from the engine's body); on 19.7 u2 the axis ends 2 px inside the
+bottom edge, which touches the tail of the arrow down to 0 K.
+
+**The bench** (`scratch-check.js`, `ZSPEC`; 44 assertions): for each changed part on each scratch slide where it shows, and for the
+ladder's scale, the clip as the runtime computes it holds whole the objects it names (the painter's recorded boxes, an arrow's polygon,
+a rounded object's corner arcs, inside the 16 px round corners), keeps the named neighbours wholly outside, and lets each joining object
+cross only its one edge (a band's two curves sampled, a leader's polyline); under the thermometer the block shows only its top edge. A
+failure names the object and by how many px. The records carry `pts` for bands and leaders and `r` for rounded objects (records only).
+
+**The crop probe** (deck 1.2's, copied as `parts/lessons/10-1/cropprobe.js` and `cropprobe.py`; `build.py` does not read them). From
+`tools/slides-kit`: `DECK=<repo>/unit10/slides-10-1.html OUT=<scratch>/zcL node parts/lessons/10-1/cropprobe.js light 520`, then
+`python3 parts/lessons/10-1/cropprobe.py <scratch>/zcL` (and the same with `dark`): it zooms every unit of every frame, screenshots each
+clipped state at 1920 × 1080, and lists the states with ink in a 3 px band just inside a clip edge, with marked thumbnails and montages.
+About 6.5 minutes per theme. On 3632f210: 582 zoomed states, 157 clipped, 82 with ink at an edge in each theme (was 91), every one a
+joining object, a ground line (the floor on slide 6, the block's top edge on slide 10) or one of the two 2 px gaps.
+
 ## Blueprint lines (step 02) and what each later lesson adds
 
 `unit10/blueprint.html`, form `unit6` (registry `{"section": "l101", "next": "l102", "form": "unit6", "teks_rows": {"C.13(A)":
 ["10.1.1", "10.1.2", "10.1.3", "10.1.4"]}}`), read by the unchanged `audits/xcheck.js`. Step 02 changed 32 lines, additive only (LF kept;
-`workshop/artifacts/02/blueprint-edits.diff`):
+the diff is in the workshop branch's history, and `workshop/FINAL.md` names the commit):
 - the header pill "Class periods: 2 in Lesson 10.1, the others not stated";
 - the Teach line "A teacher deck of 26 slides in Lesson 10.1; the other lessons' decks come later. The lesson pages hold no slide items
   yet.";
@@ -266,7 +348,7 @@ the same at every size), found by eye on the dark sheets and fixed: s16f4's "fri
 A dark-only run (`--theme dark`) fails xcheck with ENOENT because the cross-check reads `walk-light.json`, which only a light walk writes
 (the harness, as in 8.3's, 8.5's and 9.1's step 02); with the light walk in its folder it passes 113 of 113.
 
-## For the kit's owner: two cross-check faults
+## For the kit's owner: two cross-check faults and a zoom gap
 
 The teacher's reply to the gate: note only; no audit or test file changes. Both faults are in `audits/xcheck.js` (forms `unit5` and
 `unit6`), as merged from main 233f5eac.
@@ -288,5 +370,6 @@ The teacher's reply to the gate: note only; no audit or test file changes. Both 
    step 02 and 11.1 before its step 02 hit it. A guard at line 136 (`if(!(ob in matrix)){ok(\`${L} rate slide: ${ob} has no Slides cell
    in the objectives table\`,false);continue}`) would report the objective's missing Slides cell as one failing line and let the audit
    print every line it has.
+3. **A crop that cuts a drawing (fix round 02a):** neither the zoom audit nor the zoom sheet (one state per unit type per slide) finds one; the crop probe (`parts/lessons/10-1/cropprobe.js`, deck 1.2's) does, and `fitCrops` holds labels but not shapes.
 
 No audit or test file was changed: this note is all.

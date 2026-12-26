@@ -108,12 +108,12 @@ function bar(g,r,x,y,w,h,o){o=o||{};const c=col(g,r),ctx=g.ctx;
 /* an object: a rounded rectangle or a closed path in --card2 (or a --metal mix) with a 4 px --ink outline */
 const OBJ=(g,t)=>t==='metal'?D.mix(g.c('card2'),g.c('metal'),.35):t==='dark'?D.mix(g.c('card2'),g.c('ink'),.5):t==='card'?g.c('card'):t==='water'?D.mix(g.c('card2'),g.c('metal'),.14):g.c('card2');
 function obj(g,x,y,w,h,r,t,o){o=o||{};role('object',()=>g.rrect(x,y,w,h,r,OBJ(g,t),g.c('ink'),o.lw||4));if(o.st)o.st.add(Math.min(w,h));
-  return item('object',o.role||'object',{x0:x-2,y0:y-2,x1:x+w+2,y1:y+h+2},{name:o.name||'',fill:t||'card2'})}
+  return item('object',o.role||'object',{x0:x-2,y0:y-2,x1:x+w+2,y1:y+h+2},{name:o.name||'',fill:t||'card2',r})}
 function objPath(g,P,t,o){o=o||{};const ctx=g.ctx;role('object',()=>{ctx.beginPath();P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
   if(t!=='none'){ctx.fillStyle=OBJ(g,t);ctx.fill()}ctx.lineWidth=o.lw||4;ctx.lineJoin='round';ctx.strokeStyle=g.c('ink');ctx.stroke()});
   const b=bbox(P);if(o.st)o.st.add(Math.min(b.x1-b.x0,b.y1-b.y0));return item('object','object',{x0:b.x0-2,y0:b.y0-2,x1:b.x1+2,y1:b.y1+2},{name:o.name||'',fill:t||'card2',poly:P})}
-/* a line in a role's color (not a shape: no size rule) */
-function line(g,r,x0,y0,x1,y1,lw,dash,name){role(r,()=>g.line(x0,y0,x1,y1,col(g,r),lw||3,dash));return item('line',r,{x0:Math.min(x0,x1)-(lw||3)/2,y0:Math.min(y0,y1)-(lw||3)/2,x1:Math.max(x0,x1)+(lw||3)/2,y1:Math.max(y0,y1)+(lw||3)/2},{name:name||''})}
+/* a line in a role's color (not a shape: no size rule), or in the color c if given */
+function line(g,r,x0,y0,x1,y1,lw,dash,name,c){role(r,()=>g.line(x0,y0,x1,y1,c||col(g,r),lw||3,dash));return item('line',r,{x0:Math.min(x0,x1)-(lw||3)/2,y0:Math.min(y0,y1)-(lw||3)/2,x1:Math.max(x0,x1)+(lw||3)/2,y1:Math.max(y0,y1)+(lw||3)/2},{name:name||''})}
 /* the ✕ that crosses out an outcome never seen: two 6 px --ink strokes, 60 px */
 function cross(g,x,y,s){s=s||60;role('ink',()=>{g.line(x-s/2,y-s/2,x+s/2,y+s/2,g.c('ink'),6);g.line(x-s/2,y+s/2,x+s/2,y-s/2,g.c('ink'),6)});return item('cross','ink',{x0:x-s/2-3,y0:y-s/2-3,x1:x+s/2+3,y1:y+s/2+3},{size:s})}
 /* a particle dot (--e, 3 px --ink edge) and its motion trail (--e, fading) */
@@ -212,8 +212,14 @@ function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidt
     const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
     const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
   return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
-/* the parts of a sim: units from planned boxes (cropped by 6.6's rule), bounds the union of the parts with a 12 px pad */
-function mkUnits(host,draw,p,I,parts){const U=parts.map(([b,l,pad])=>ub(b,l,pad==null?8:pad)),B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)}
+/* the parts of a sim: units from planned boxes (cropped by 6.6's rule), bounds the union of the parts with a 12 px pad.
+   A part planned with {fix:1} (fix round 02a) is its clip exactly: the box as planned, pad 0, no enclose and no fitCrops, because
+   fitCrops holds labels but not shapes. Each fixed box is drawn from the plan so that every object it names is whole inside it and
+   every other object is wholly outside it, or crosses as a joining object (an arrow, band or leader line from one part into the next,
+   crossing only the edge it travels through); where two objects stand 2 px apart, the edge touches the neighbour, never cuts it. */
+const FIX={fix:1};
+function mkUnits(host,draw,p,I,parts){const B=drawn(draw,p,I),U=parts.map(([b,l,pad,o])=>o&&o.fix?{x:b.x0,y:b.y0,w:b.x1-b.x0,h:b.y1-b.y0,label:l,pad:0,fix:1}:ub(b,l,pad==null?8:pad));
+  const F=fitCrops(apart(enclose(U.filter(u=>!u.fix),B)),B,host);let i=0;return U.map(u=>u.fix?{x:u.x,y:u.y,w:u.w,h:u.h,label:u.label,pad:0}:F[i++])}
 function mkBounds(parts){const u=uni(...parts.map(x=>x[0])),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}}
 /* the last on-screen paint of a sim, for meta().cur: the stage, the room, every text, the smallest shape, the record */
 function keep(host,g,I,R,st,extra){if(g.ctx.canvas.parentNode!==host||I.dry)return null;const rec=REC||{items:[],ops:[]};
@@ -487,9 +493,15 @@ D.sim('blocks',function(host){
     const P=[[box4(R.x0+26,R.y0+2,R.x1-26,L.ironY+32),'the blocks on their bench, with their chips',4]];
     if(BL_P[s].thv)P.push([box4(BL_P[s].ts>0?bx+L.bw-70:ax-150,L.top-126,BL_P[s].ts>0?bx+L.bw+150:ax+70,L.top+4),'the thermometer and its reading',4]);
     if(s==='sum')P.push([box4(L.cx-12-cw,L.accY-32,L.cx+12+cw,L.accY+32),'the energy account',4]);return P}
+  /* the zoom parts (fix round 02a; bounds() keeps the planned boxes above): the thermometer's part is a fixed clip (FIX) 10 px clear of
+     the thermometer and its chip. The bulb stands on the block (its foot 0.5 px into the block's 4 px top edge), so no straight edge
+     keeps the block out: the clip ends at the edge's lower side, and the whole edge shows as the surface the bulb stands on. */
+  function zparts(R,s){const P=parts(R,s),Q=BL_P[s];if(!Q.thv)return P;const L=plan(R),off=(1-Q.bx)*L.gap/2,ax=L.cx-L.bw-off,bx=L.cx+off,
+      cw=chipW(g0(),degC(Q.th)),thx=Q.ts>0?bx+L.bw-32:ax+32,y0=L.top-123-1.5-10,y1=L.top+2;
+    P[1]=[Q.ts>0?box4(thx-41.5,y0,thx+48+cw+11.5,y1):box4(thx-48-cw-11.5,y0,thx+41.5,y1),'the thermometer and its reading',0,FIX];return P}
   return D.canvasSim(host,{stages:BL_ST,params,draw,dur:{flow:3000,probe:2000,sum:3000},
     bounds:(p,I)=>mkBounds(parts(room(host,I),I.stage)),
-    units:(p,I)=>mkUnits(host,draw,p,I,parts(room(host,I),I.stage)),
+    units:(p,I)=>mkUnits(host,draw,p,I,zparts(room(host,I),I.stage)),
     meta:(p,s)=>{const P=BL_P[s];return {stage:s,live:false,caption:BL_CAP[s]||null,TA:P.TA,TB:P.TB,chips:[degC(P.TA),degC(P.TB)],arrow:P.af===1,both:!!P.both,
       probe:P.thv?degC(P.th):null,probeAt:P.thv?(P.ts>0?'B':'A'):null,acc:P.acc?[BL_L.lost,BL_L.gained]:null,q:BLOCKS.q,qB:BLOCKS.qB,tf:BLOCKS.tf,mass:BLOCK_G,c:IRON_C,
       bars:0,dur:s==='flow'||s==='sum'?3000:s==='probe'?2000:700,cur:last.stage===s?last:null}}})});
@@ -545,9 +557,17 @@ D.sim('cup',function(host){
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,boundary:p.sys>=.5,surr:p.sur>=.5,heat:p.heat>=.5});if(K)last=K;finish()}
   function parts(R){const L=plan(R),g=g0();return [[box4(L.xAt(L.ws+90,-1)-24-chipW(g,CP_L.cold),R.y0+10,L.cx+L.tw2+8,L.bot+4),'the cup, the salt and the water',4],
     [box4(L.xAt(L.top+110,1)+30,R.y0+8,Math.max(L.xAt(L.top+110,1)+40+chipW(g,CP_L.sur),L.xr+chipW(g,CP_L.sys))+8,L.bnd.y1),'the labels of the system and the surroundings',4]]}
+  /* the zoom parts once the boundary shows (fix round 02a; bounds() keeps the planned boxes above): fixed clips (FIX), 10 px clear of
+     what each holds. The cup's part holds the boundary's leader line and "system: the dissolving salt" whole, and with them every chip
+     and label right of the cup, which nothing cuts (at "system" it starts at the cup's rim: nothing shows above it yet); the labels'
+     part holds the chips and "cup" (at "system" the one chip), and the leader line enters it from the left (a joining leader line:
+     holding it whole would take in the boundary and cut the cup). */
+  function zparts(R,s){const L=plan(R),g=g0(),x0=L.xAt(L.ws+90,-1)-24-chipW(g,CP_L.cold)-1.5-10,lx=L.xAt(L.top+110,1)+40-1.5-10,x1=L.xr+chipW(g,CP_L.sys)+1.5+10,yc=(L.bnd.y0+L.bnd.y1)/2;
+    return [[box4(x0,s==='system'?L.top-12:R.y0-2,x1,L.bot+7),'the cup, the salt and the water',0,FIX],
+      [box4(s==='system'?L.xr-11.5:lx,s==='system'?yc-CHIPH/2-11.5:R.y0-2,x1,yc+CHIPH/2+11.5),'the labels of the system and the surroundings',0,FIX]]}
   return D.canvasSim(host,{stages:CP_ST,params,draw,dur:700,
     bounds:(p,I)=>mkBounds(parts(room(host,I))),
-    units:(p,I)=>{const P=parts(room(host,I));return mkUnits(host,draw,p,I,I.stage==='still'?P.slice(0,1):P)},
+    units:(p,I)=>mkUnits(host,draw,p,I,I.stage==='still'?parts(room(host,I)).slice(0,1):zparts(room(host,I),I.stage)),
     meta:(p,s)=>({stage:s,live:false,caption:CP_CAP[s]||null,chip:CP_L.cold,boundary:s!=='still',system:s!=='still'?CP_L.sys:null,surroundings:s==='surr'||s==='heat'?[CP_L.water,CP_L.cup,CP_L.air]:null,
       heatArrows:s==='heat'?2:0,cur:last.stage===s?last:null})})});
 
@@ -622,7 +642,7 @@ D.sim('account',function(host){
     return {k,T,th,tr,y0,bx0,bx1,tip,rtip,stillTip:R.x1-24,ry:R.y0+430,labY:R.y0+94,pocket:{x:R.x0+24,y:R.y0+190,w:300,h:300},warmer:{x:R.x0+104,y:R.y0+170,w:140,h:200},
       hand:{x:R.x0+1144},fits:R.x0+984+16+tw(g,AC_L.rest,36)+12+chipW(g,kJ(HWACC.rest,1))<=R.x1&&R.y1>R.y0+560}}
   function band(g,r,x0,a0,a1,x1,b0,b1,name){const ctx=g.ctx,c=col(g,r);role(r,()=>{ctx.beginPath();ctx.moveTo(x0,a0);ctx.bezierCurveTo((x0+x1)/2,a0,(x0+x1)/2,b0,x1,b0);ctx.lineTo(x1,b1);
-    ctx.bezierCurveTo((x0+x1)/2,b1,(x0+x1)/2,a1,x0,a1);ctx.closePath();ctx.fillStyle=c;ctx.fill()});return item('band',r,box4(x0,Math.min(a0,b0),x1,Math.max(a1,b1)),{name:name||''})}
+    ctx.bezierCurveTo((x0+x1)/2,b1,(x0+x1)/2,a1,x0,a1);ctx.closePath();ctx.fillStyle=c;ctx.fill()});return item('band',r,box4(x0,Math.min(a0,b0),x1,Math.max(a1,b1)),{name:name||'',pts:[x0,a0,a1,x1,b0,b1]})}
   function drawCar(g,p,R,s){const L=planCar(R),C=L.car,ink=g.c('ink');
     /* the fuel's chemical energy: from the tank into the input bar (the band drawn first: it leaves from behind the car's body) */
     const be=L.bxL+(L.bx1-L.bxL)*clamp(2*p.split,0,1);
@@ -667,9 +687,22 @@ D.sim('account',function(host){
     const L=planHw(R),P0=L.pocket;const P=[[box4(P0.x-8,L.warmer.y,P0.x+P0.w+8,P0.y+P0.h+60),'the hand warmer in its pocket',4],[box4(L.bx0,L.labY-30,(AC_P[s].hands?L.bx1+190:L.stillTip+4),L.y0+L.T+10),'the released bar',4]];
     if(AC_P[s].hands)P.push([box4(L.bx1+50,L.labY-30,L.hand.x+160,L.y0+L.th+40),'the hands and their share',4]);
     if(AC_P[s].rest)P.push([box4(L.bx1+110,L.ry-50,L.rtip+16+tw(g,AC_L.rest,36)+12+chipW(g,kJ(HWACC.rest,1)),L.ry+50),'the pocket and air',4]);return P}
+  /* the zoom parts (fix round 02a; bounds() keeps the planned boxes above): fixed clips (FIX), 10 px clear of what each holds. The car's
+     and the warmer's parts hold the band that leaves them, up to the bar's edge, so the band crosses only the edge it travels through
+     (a joining band). Split, the bar's part ends at the bar's end, where the bands, the motion arrow and the hands arrow leave it (joining
+     objects, crossing only that edge); the warmer's bar part reaches past "6.0 kJ" and down to where "the rest" band crosses its right
+     edge. bandLow: the lowest point of a band's lower edge left of xc (the band's curve, sampled). */
+  const bandLow=(x0,a1,x1,b1,xc)=>{const xm=(x0+x1)/2;let m=-1e9;for(let i=0;i<=400;i++){const t=i/400,u=1-t,x=u*u*u*x1+3*u*u*t*xm+3*u*t*t*xm+t*t*t*x0;
+    if(x<=xc)m=Math.max(m,u*u*u*b1+3*u*u*t*b1+3*u*t*t*a1+t*t*t*a1)}return m};
+  function zparts(R,s){const P=parts(R,s);
+    if(s.startsWith('car')){const L=planCar(R),C=L.car;P[0]=[box4(R.x0-2,L.y0-10,L.bx0-2,C.y+152),'the car and its fuel tank',0,FIX];
+      if(AC_P[s].split)P[1]=[box4(L.bx0-16,L.labY-42,L.bx1+2,L.y0+L.T+16),'the fuel bar',0,FIX];return P}
+    const L=planHw(R),Po=L.pocket;P[0]=[box4(R.x0-2,L.y0-10,L.bx0-2,Po.y+Po.h+68),'the hand warmer in its pocket',0,FIX];
+    if(AC_P[s].hands){const x1=L.bx0+tw(g,AC_L.rel,36)+16+chipW(g,kJ(HWACC.released,1))+11.5;
+      P[1]=[box4(L.bx0-16,L.labY-CHIPH/2-11.5,x1,bandLow(L.bx1,L.y0+L.th+L.tr,L.bx1+120,L.ry+L.tr/2,x1)+10),'the released bar',0,FIX]}return P}
   return D.canvasSim(host,{stages:AC_ST,params,draw,dur:700,
     bounds:(p,I)=>mkBounds(parts(room(host,I),I.stage)),
-    units:(p,I)=>mkUnits(host,draw,p,I,parts(room(host,I),I.stage)),
+    units:(p,I)=>mkUnits(host,draw,p,I,zparts(room(host,I),I.stage)),
     meta:(p,s)=>{const car=s.startsWith('car');return car?{stage:s,live:false,caption:null,fuel:CARACC.fuel,wheels:s==='car/still'?null:CARACC.wheels,heat:s==='car/still'?null:CARACC.heat,
       pct:WE4.wheelsPct,sumLine:s==='car/sum'?AC_L.sum:null,sum:CARACC.wheels+CARACC.heat,cur:last.stage===s?last:null}:
       {stage:s,live:false,caption:null,released:HWACC.released,hands:s==='hw/still'?null:HWACC.hands,rest:s==='hw/rest'?HWACC.rest:null,sum:Math.round((HWACC.hands+HWACC.rest)*10)/10,cur:last.stage===s?last:null}}})});
@@ -739,14 +772,27 @@ D.sim('engine',function(host){
     if(EN_P[s].run)P.push([box4(L.wx-26,R.y0+18,L.ex+36+tw(g,EN_L.work,36)-50,E.y-2),'the work',4],[box4(L.ex,L.yl-34,L.tip,L.yx+74),'the heat that leaves',4],
       [box4(F.x+F.w,F.y+F.h/2+40-140,E.x,F.y+F.h/2+40+52),'the heat into the engine',4],[box4(L.lossX,L.lossY-EN_LOSSH/2,L.lossX+L.lossW,L.lossY+EN_LOSSH/2),"the engine's own losses",4]);
     return P}
+  /* the zoom parts (fix round 02a; bounds() keeps the planned boxes above): fixed clips (FIX). The fuel part holds its label, the box
+     and the flame, and, running, the heat arrow and its "heat" whole (the label is wider than the box, so no edge between the box and the
+     arrow can hold it). Running, the arrows end 4 px from the engine's body, 2 px from its outline, and the heat arrow's tail 2 px from
+     the fuel box's outline: each edge there touches the arrow's end or the outline beyond it, and cuts neither. */
+  function zparts(R,s){const L=plan(R),g=g0(),F=L.fuel,E=L.eng,A=L.air,run=EN_P[s].run,hy=F.y+F.h/2+40,P=[
+      [box4(F.x-12,L.labTop-24,run?E.x-3:F.x+Math.max(F.w,tw(g,EN_L.fuel,36))+12,F.y+F.h+12),'the burning fuel',0,FIX],
+      [run?box4(E.x-4,E.y-4,E.x+E.w+4,E.y+E.h+12):box4(E.x-12,E.y-12,E.x+E.w+12,E.y+E.h+12),'the engine',0,FIX],
+      [box4(run?L.tip:A.x-12,L.labTop-24,A.x+A.w+8,A.y+A.h+12),'the cooler air',0,FIX]];
+    if(run)P.push([box4(L.wx-46,R.y0+10,L.wx+44+tw(g,EN_L.work,36)+12,E.y-2.5),'the work',0,FIX],[box4(L.ex,L.yl-34,L.tip,L.yx+74),'the heat that leaves',4],
+      [box4(F.x+F.w+2,hy-50-44-18-10,E.x-2,hy+64+10),'the heat into the engine',0,FIX],[box4(L.lossX,L.lossY-EN_LOSSH/2,L.lossX+L.lossW,L.lossY+EN_LOSSH/2),"the engine's own losses",4]);
+    return P}
   return D.canvasSim(host,{stages:EN_ST,params,draw,dur:{still:700,run:700,better:900},
     bounds:(p,I)=>mkBounds(parts(room(host,I),I.stage)),
-    units:(p,I)=>mkUnits(host,draw,p,I,parts(room(host,I),I.stage)),
+    units:(p,I)=>mkUnits(host,draw,p,I,zparts(room(host,I),I.stage)),
     meta:(p,s)=>({stage:s,live:false,caption:EN_CAP[s]?EN_CAP[s].join(' | '):null,arrows:s==='still'?[]:['heat into the engine','work','must leave','friction and waste'],
       waste:s==='better'?'hairline':s==='run'?'full':null,chip:s==='still'?null:EN_L.loss,loss:DOE_LOSS,percentages:s==='still'?0:1,dur:s==='better'?900:700,cur:last.stage===s?last:null})})});
 
 /* ---------- ladder: no one reaches absolute zero (slide 19) ----------
-   A vertical log scale in kelvins: the axis (--ink), a gridline per factor of ten (--line), each rung a 60 px --ink mark across the
+   A vertical log scale in kelvins: the axis (--ink), a gridline per factor of ten (2 px, --line mixed 45% toward --ink: 3.63 : 1 on the
+   panel light, 5.36 : 1 dark, still lighter than the --ink axis and rungs; fix round 02a, was --line at 1.54 and 1.78, because the
+   caption asks students to read them), each rung a 60 px --ink mark across the
    axis with a --muted leader line to its label, the name in --ink and the value in a --temp chip; the labels spread in two columns so
    no two touch (the five rungs between 194 and 373 K right of the axis; the Sun, liquid nitrogen and the 2021 atoms left of it). top:
    the Sun 5,772 K, water boils 373.15 K, the Texas record high 322 K, ice melts 273.15 K, the Texas record low 243 K (the scale 1 K
@@ -757,15 +803,15 @@ const LD_ST=['top','cold','record','never'];
 const LD_P={top:{lo:0,cold:0,rec:0,never:0},cold:{lo:0,cold:1,rec:0,never:0},record:{lo:-12,cold:1,rec:1,never:0},never:{lo:-12,cold:1,rec:1,never:1}};
 const LD_RIGHT=['boil','txhi','ice','txlo','dry'],LD_LEFT=['sun','n2','rec'];
 const LD_CAP={never:'approached, never reached'},LD_ZERO='0'+NB+'K: infinitely far down';
-const LD_HI=4;
+const LD_HI=4,LD_GRID=g=>D.mix(g.c('line'),g.c('ink'),.45);
 D.sim('ladder',function(host){
   const st=stats(),params={};LD_ST.forEach(s=>params[s]=Object.assign({},LD_P[s]));let last={};
   function plan(R){const ax=R.x0+704,top=R.y0+34,bot=R.y0+454;return {ax,top,bot,rx:ax+140,lx:ax-140,capY:R.y0+404,zeroY:(bot+R.y1)/2+2,fits:R.H>=520}}
   const shown=(r,p)=>r.stage==='top'?1:r.stage==='cold'?p.cold:p.rec;
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink');
     const Y=v=>L.top+(LD_HI-v)/(LD_HI-p.lo)*(L.bot-L.top),by=k=>RUNGS.find(r=>r.k===k);
-    /* the axis and the gridlines, one per factor of ten */
-    for(let d=Math.ceil(p.lo-1e-9);d<=LD_HI;d++)line(g,'line',L.ax-70,Y(d),L.ax+70,Y(d),2,null,'gridline');
+    /* the axis and the gridlines, one per factor of ten (the gridlines in LD_GRID, fix round 02a) */
+    const gc=LD_GRID(g);for(let d=Math.ceil(p.lo-1e-9);d<=LD_HI;d++)line(g,'line',L.ax-70,Y(d),L.ax+70,Y(d),2,null,'gridline',gc);
     line(g,'ink',L.ax,L.top-6,L.ax,L.bot+4,4,null,'axis');
     /* the label rows: right of the axis five rows centred on their rungs, 64 px apart; left the Sun, nitrogen and the atoms */
     const rY=LD_RIGHT.map(k=>Y(by(k).log)),mean=rY.reduce((a,b)=>a+b,0)/rY.length;let r0=Math.max(R.y0+32,mean-2*64);if(r0+4*64>R.y1-32)r0=R.y1-32-4*64;
@@ -775,7 +821,7 @@ D.sim('ladder',function(host){
     RUNGS.forEach(r=>{const a=shown(r,p);if(a<=.01)return;fade(g,a,()=>{const y=Y(r.log),right=LD_RIGHT.includes(r.k),ly=rows[r.k],sg=right?1:-1;
       role('ink',()=>g.rrect(L.ax-30,y-2.5,60,5,2,ink,null));st.add(60);item('rung','ink',box4(L.ax-30,y-2.5,L.ax+30,y+2.5),{name:r.k});
       role('muted',()=>{const c=g.ctx;c.beginPath();c.moveTo(L.ax+sg*32,y);c.lineTo(L.ax+sg*70,y);c.lineTo(L.ax+sg*118,ly);c.lineTo(L.ax+sg*132,ly);c.lineWidth=2;c.strokeStyle=g.c('muted');c.stroke()});
-      item('leader','muted',box4(Math.min(L.ax+sg*32,L.ax+sg*132),Math.min(y,ly)-1,Math.max(L.ax+sg*32,L.ax+sg*132),Math.max(y,ly)+1),{name:r.k});
+      item('leader','muted',box4(Math.min(L.ax+sg*32,L.ax+sg*132),Math.min(y,ly)-1,Math.max(L.ax+sg*32,L.ax+sg*132),Math.max(y,ly)+1),{name:r.k,pts:[[L.ax+sg*32,y],[L.ax+sg*70,y],[L.ax+sg*118,ly],[L.ax+sg*132,ly]]});
       if(right){const nb=lab(g,r.name,L.rx,ly,{align:'left'});chip(g,r.txt,nb.x1+12,ly,'temp',{align:'left'})}
       else{const cb=chip(g,r.txt,L.lx,ly,'temp',{align:'right'});lab(g,r.name,cb.x0-12,ly,{align:'right'})}
       labels.push({k:r.k,K:r.K,txt:r.txt,y:Math.round(y*100)/100,row:Math.round(ly*100)/100})})});
@@ -784,9 +830,15 @@ D.sim('ladder',function(host){
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,lo:p.lo,rungs:labels});if(K)last=K;finish()}
   function parts(R,s){const L=plan(R),g=g0();const P=[[box4(L.ax-80,L.top-10,L.ax+80,L.bot+10),'the scale',4],[box4(L.rx-8,R.y0+2,R.x1-4,R.y0+380),'the rungs between 194 K and 373 K',4],[box4(R.x0+4,R.y0+2,L.lx+8,R.y0+180),'the Sun and liquid nitrogen',4]];
     if(LD_P[s].rec)P.push([box4(R.x0+4,R.y0+390,L.lx+8,R.y1-2),'the 2021 record',4]);if(LD_P[s].never)P.push([box4(L.ax+30,R.y0+380,R.x1-4,R.y1-2),'0 K',4]);return P}
+  /* the zoom parts (fix round 02a; bounds() keeps the planned boxes above). The scale's part holds the axis, every gridline and rung
+     mark whole; the leader lines leave it through its sides to their labels (joining leader lines: holding them whole would take in
+     the label columns). Never, "0 K" is a fixed clip (FIX) 10 px around "0 K: infinitely far down": the gridlines reach under the
+     caption and the label's left end, so a part that held the caption too would cut them. */
+  function zparts(R,s){const P=parts(R,s);if(!LD_P[s].never)return P;const L=plan(R),x=L.ax+44;
+    P[4]=[box4(x-10,L.zeroY-28,x+tw(g0(),LD_ZERO,36)+10,L.zeroY+28),'0 K',0,FIX];return P}
   return D.canvasSim(host,{stages:LD_ST,params,draw,dur:700,
     bounds:(p,I)=>mkBounds(parts(room(host,I),I.stage)),
-    units:(p,I)=>mkUnits(host,draw,p,I,parts(room(host,I),I.stage)),
+    units:(p,I)=>mkUnits(host,draw,p,I,zparts(room(host,I),I.stage)),
     meta:(p,s)=>{const P=LD_P[s],rs=RUNGS.filter(r=>r.stage==='top'||r.stage==='cold'&&P.cold||r.stage==='record'&&P.rec);
       return {stage:s,live:false,caption:LD_CAP[s]||null,rungs:rs.map(r=>({k:r.k,name:r.name,K:r.K,txt:r.txt,log:r.log})),scale:[P.lo,LD_HI],zeroRung:false,arrow:!!P.never,cur:last.stage===s?last:null}}})});
 

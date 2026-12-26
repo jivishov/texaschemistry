@@ -7,7 +7,9 @@
 // chips, --e, --elec and --chem for theirs; no object filled in --heat or --temp); the meta() facts of plan section 4 (facts.js STAGES,
 // with the captions of section 4); every value the lesson sheet prints recomputed (facts.js ARITH); the page's own data (U2.U10's
 // SPEC.iron, AC, CAR, RECORDS, LADDER and U2.u10Blocks.PAIRS) run in unit10/lesson-10-1.html and compared; every canvas text 14 words or
-// fewer; each stage's reduced-motion picture fixed; the contrast of the canvas colors in both themes.
+// fewer; each stage's reduced-motion picture fixed; the contrast of the canvas colors in both themes, slide 19's gridlines 3:1 or more
+// (fix round 02a). Fix round 02a's zoom clips (ZSPEC): every part whose box 02a changed, and the ladder's scale, holds whole what it
+// names, keeps its named neighbours wholly outside, and lets each joining object cross only the edge it travels through.
 // With motion on, under the test's clock (clock.install, then pauseAt: only runFor moves time; 60 frames a second): each stage that
 // plays longer than a tween (flow, probe, sum, off) entered from its rest stage: 3 px or less moved at 150 ms, moving at 1,100 ms, its end
 // state at the end; blocks flow and sum: the arrow's width falls with the difference on every paint, the chips end at 50 and 50 °C, no
@@ -43,6 +45,82 @@ function colors(c,T){const bad=[],want={heat:T.heat,temp:T.temp,e:T.e,elec:T.ele
     if(o.role==='object'&&o.op.startsWith('fill')&&(s===T.heat||s===T.temp))bad.push('an object filled in '+s)}
   const items=(c.items||[]).filter(x=>want[x.role]);return {bad:[...new Set(bad)],roles:[...new Set(items.map(x=>x.k+' '+x.role))]}}
 const words=F.words;
+/* ===== the zoom parts' clips (fix round 02a) =====
+   For each part whose box 02a changed (and the ladder's scale), on every scratch slide where it shows: its clip (the unit's box plus
+   the pad, as 02-runtime.html computes it; a fixed part has pad 0) holds whole the objects it names (their recorded boxes; an arrow's
+   polygon), inside the clip's 16 px round corners; the neighbours it names lie wholly outside it; each joining object (a band, an arrow
+   or a leader line from one part into the next) crosses only the edge it travels through; under the thermometer, the block shows only
+   its 4 px top edge. A failure names the object and by how many px. Rows: [animation, stages, part, hold, outside, joining, ground]. */
+const ZSPEC=[
+  ['engine',['still','run','better'],'the burning fuel',[['object','fuel box'],['object','flame'],['object','inner flame'],['label','burning fuel (hot)']],[['object','engine']]],
+  ['engine',['run','better'],'the burning fuel',[['arrow','heat into the engine'],['label','heat']],[]],
+  ['engine',['still','run','better'],'the engine',[['object','engine'],['object','cylinder'],['label','engine']],
+    [['object','fuel box'],['object','cooler air'],['arrow','heat into the engine'],['arrow','work'],['arrow','must leave'],['arrow','friction and waste'],['label','heat'],['label','work: moves the car']]],
+  ['engine',['still','run','better'],'the cooler air',[['object','cooler air'],['label','cooler air']],
+    [['arrow','must leave'],['arrow','friction and waste'],['caption','not to scale'],['label','heat to the cooler air:'],['label','friction and waste']]],
+  ['engine',['run','better'],'the work',[['arrow','work'],['label','work: moves the car']],[['object','engine'],['arrow','must leave'],['label','heat']]],
+  ['engine',['run','better'],'the heat into the engine',[['arrow','heat into the engine'],['label','heat']],[['object','fuel box'],['object','flame'],['object','engine']]],
+  ['cup',['system','surr','heat'],'the cup, the salt and the water',[['object','foam cup'],['object','water'],['heap',null],['boundary',null],['line','system leader'],
+    ['chip','system: the dissolving salt'],['chip','slightly colder']],[['caption',null]]],
+  ['cup',['surr','heat'],'the cup, the salt and the water',[['chip','surroundings'],['label','cup'],['label','water'],['label','air']],[]],
+  ['cup',['heat'],'the cup, the salt and the water',[['arrow','heat into the salt'],['label','heat']],[]],
+  ['cup',['system','surr','heat'],'the labels of the system and the surroundings',[['chip','system: the dissolving salt']],[['object','foam cup'],['boundary',null],['caption',null]],
+    [['line','system leader','left']]],
+  ['cup',['surr','heat'],'the labels of the system and the surroundings',[['chip','surroundings'],['label','cup']],[['label','water'],['label','air']]],
+  ['blocks',['probe/still','probe','probeA'],'the thermometer and its reading',[['thermo',null],['reading',null]],[['label','A'],['label','B'],['others',null]],[],true],
+  ['account',['car/still','car/split','car/sum'],'the car and its fuel tank',[['object','cabin'],['object','window'],['object','car'],['object','fuel tank'],['object','wheel'],['line','road']],
+    [['bar','fuel'],['label','fuel']],[['band','from the tank','right']]],
+  ['account',['car/split','car/sum'],'the fuel bar',[['bar','fuel'],['label','fuel'],['chip','500 kJ']],
+    [['label','to the wheels'],['chip','100 kJ'],['label','motion'],['arrow','engine'],['arrow','exhaust'],['arrow','air'],['object','car']],
+    [['band','from the tank','left'],['band','to the engine','right'],['band','to the exhaust','right'],['band','to the air','right'],['arrow','motion','right']]],
+  ['account',['hw/still','hw/hands','hw/rest'],'the hand warmer in its pocket',[['object','hand warmer'],['object','pocket'],['object','pocket flap'],['label','iron hand warmer']],
+    [['bar','released'],['label','released']],[['band','from the warmer','right']]],
+  ['account',['hw/hands','hw/rest'],'the released bar',[['bar','released'],['label','released'],['chip','6.0 kJ']],[['label','hands'],['chip','3.8 kJ'],['object','hand'],['object','thumb'],['object','pocket']],
+    [['band','from the warmer','left'],['arrow','hands','right'],['band','the rest','right']]],
+  ['ladder',['top','cold','record','never'],'the scale',[['line','gridline'],['rung',null],['line','axis']],[['chip',null],['label',null],['caption',null],['arrow','down to 0 K']],
+    [['leader','sun','left'],['leader','n2','left'],['leader','rec','left'],['leader','boil','right'],['leader','txhi','right'],['leader','ice','right'],['leader','txlo','right'],['leader','dry','right']]],
+  ['ladder',['never'],'0 K',[['label','0 K: infinitely far down']],[['line','gridline'],['line','axis'],['arrow','down to 0 K'],['caption',null]]]];
+const N0=s=>String(s==null?'':s).replace(/\u00a0/g,' ');
+/* an item's outline: an arrow's polygon, a band's two curves (sampled), a leader's polyline, a line's centre line, else its box */
+function outline(t){const b=t.box;if(t.poly)return {P:t.poly,closed:true};
+  if(t.k==='band'&&t.pts){const [x0,a0,a1,x1,b0,b1]=t.pts,xm=(x0+x1)/2,P=[];const bz=(p0,p1,p2,p3)=>{for(let i=0;i<=48;i++){const s=i/48,u=1-s;
+      P.push([u*u*u*p0[0]+3*u*u*s*p1[0]+3*u*s*s*p2[0]+s*s*s*p3[0],u*u*u*p0[1]+3*u*u*s*p1[1]+3*u*s*s*p2[1]+s*s*s*p3[1]])}};
+    bz([x0,a0],[xm,a0],[xm,b0],[x1,b0]);bz([x1,b1],[xm,b1],[xm,a1],[x0,a1]);return {P,closed:true}}
+  if(t.k==='leader'&&t.pts)return {P:t.pts,closed:false};
+  if(t.k==='line')return {P:b[2]-b[0]>=b[3]-b[1]?[[b[0],(b[1]+b[3])/2],[b[2],(b[1]+b[3])/2]]:[[(b[0]+b[2])/2,b[1]],[(b[0]+b[2])/2,b[3]]],closed:false};
+  return {P:[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]],closed:true}}
+const EDGES=['top','right','bottom','left'];
+/* how far a held item reaches past the clip c (px; 0 or less: whole), with the 16 px round corners */
+function past(t,c){const b=t.box,q=t.r?Math.min(t.r+2,(b[2]-b[0])/2,(b[3]-b[1])/2):0,R=16;let m=-Infinity,edge='';
+  /* an arrow's polygon; a rounded object's outline (its corner arcs, radius + half its outline); else the box's corners */
+  const P=t.k==='arrow'&&t.poly?t.poly:q?[[b[0]+q,b[1]+q,180],[b[2]-q,b[1]+q,270],[b[2]-q,b[3]-q,0],[b[0]+q,b[3]-q,90]].flatMap(([x,y,a0])=>[...Array(10).keys()].map(i=>{const a=(a0+i*10)*Math.PI/180;return [x+q*Math.cos(a),y+q*Math.sin(a)]})):
+    [[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]];
+  for(const [x,y] of P){const d=[c[1]-y,x-c[2],y-c[3],c[0]-x];d.forEach((v,i)=>{if(v>m){m=v;edge=EDGES[i]}});
+    const cx=x<c[0]+R?c[0]+R:x>c[2]-R?c[2]-R:null,cy=y<c[1]+R?c[1]+R:y>c[3]-R?c[3]-R:null;if(cx!=null&&cy!=null){const v=Math.hypot(x-cx,y-cy)-R;if(v>m){m=v;edge='round corner'}}}
+  return {m,edge}}
+/* how deep an item that should be outside reaches into the clip (px; 0 or less: outside) */
+function into(t,c){if(t.k==='arrow'&&t.poly){const P=t.poly,rp=[[c[0],c[1]],[c[2],c[1]],[c[2],c[3]],[c[0],c[3]]],axes=[[1,0],[0,1]];
+    for(let k=0;k<P.length;k++){const a=P[k],q=P[(k+1)%P.length],l=Math.hypot(q[0]-a[0],q[1]-a[1])||1;axes.push([-(q[1]-a[1])/l,(q[0]-a[0])/l])}
+    return Math.min(...axes.map(([ax,ay])=>{const pr=A=>{const v=A.map(p=>p[0]*ax+p[1]*ay);return [Math.min(...v),Math.max(...v)]};const u=pr(P),w=pr(rp);return Math.min(u[1],w[1])-Math.max(u[0],w[0])}))}
+  const b=t.box;return Math.min(Math.min(b[2],c[2])-Math.max(b[0],c[0]),Math.min(b[3],c[3])-Math.max(b[1],c[1]))}
+/* the clip edges an outline crosses, and whether any of it lies inside */
+function crossings(t,c){const {P,closed}=outline(t),seg=(p,q,r,s)=>{const d=(a,b,e)=>(b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0]);const d1=d(r,s,p),d2=d(r,s,q),d3=d(p,q,r),d4=d(p,q,s);
+    return ((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0))};
+  const E={top:[[c[0],c[1]],[c[2],c[1]]],right:[[c[2],c[1]],[c[2],c[3]]],bottom:[[c[0],c[3]],[c[2],c[3]]],left:[[c[0],c[1]],[c[0],c[3]]]},out=new Set();
+  const n=closed?P.length:P.length-1;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%P.length];for(const e of EDGES)if(seg(p,q,E[e][0],E[e][1]))out.add(e)}
+  return {edges:[...out],inside:P.some(([x,y])=>x>c[0]&&x<c[2]&&y>c[1]&&y<c[3])}}
+function zcheck(row,items,u){const [sim,stages,part,hold,outs,joins,ground]=row,c=u.c,bad=[],nm=t=>`${t.k} "${N0(t.name||t.text||'')}"`;
+  const th=items.find(t=>t.k==='thermo'),ti=items.indexOf(th),temps=items.filter(t=>t.k==='chip'&&t.role==='temp'),reading=th?items.slice(ti+1).find(t=>t.k==='chip'&&t.role==='temp'):null;
+  const pick=([k,n])=>k==='reading'?(reading?[reading]:[]):k==='others'?temps.filter(t=>t!==reading):items.filter(t=>t.k===k&&(n==null||N0(t.name)===n||N0(t.text)===n));
+  for(const h of hold){const T=pick(h);if(!T.length){bad.push(`${h[0]} "${h[1]||''}" not drawn`);continue}
+    for(const t of T){const p=past(t,c);if(p.m>0)bad.push(`${nm(t)} ${p.m.toFixed(1)} px past the ${p.edge} edge`)}}
+  for(const o of outs)for(const t of pick(o)){const d=into(t,c);if(d>0)bad.push(`${nm(t)} ${d.toFixed(1)} px inside`)}
+  for(const [k,n,e] of joins||[]){const T=pick([k,n]);if(!T.length){if(k!=='leader')bad.push(`${k} "${n}" not drawn`);continue}
+    for(const t of T){const x=crossings(t,c);if(!x.inside||x.edges.length!==1||x.edges[0]!==e)bad.push(`${nm(t)} crosses ${x.edges.join(' and ')||'no edge'}${x.inside?'':', nothing inside'} (only the ${e} edge allowed)`)}}
+  if(ground){const bl=th&&items.find(t=>t.k==='object'&&/^block /.test(t.name)&&t.box[0]<(th.box[0]+th.box[2])/2&&t.box[2]>(th.box[0]+th.box[2])/2);
+    if(!bl)bad.push('no block under the thermometer');else{const v=c[3]-(bl.box[1]+4);if(v>.01)bad.push(`${bl.name} shows ${v.toFixed(1)} px below its top edge`);
+      if(into(bl,c)<=0)bad.push(`${bl.name}'s top edge not shown`)}}
+  return bad}
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i).slice(0,3000)});
   /* ===== no random numbers and no clock in the animations ===== */
@@ -69,6 +147,15 @@ const words=F.words;
       const C=colors(c,v.T);roles[r.sim]=[...new Set((roles[r.sim]||[]).concat(C.roles))];
       ok(`${key}: the color code in the painter's record (${(c.ops||[]).length} fills and strokes; ${C.roles.join(', ')||'neutral only'})`,!C.bad.length&&(c.ops||[]).length>0,C.bad)}}
   await page.evaluate(()=>Deck.theme('light'));
+  /* the zoom parts' clips (fix round 02a; ZSPEC above): the clip in host px as the runtime computes it (pad ÷ zoom, 12 px if none) */
+  const zparts=x=>page.evaluate(([i,id])=>{Deck.go(i,0);const S=Deck.slides[i],m=Deck.sims[id],SW=S.el.offsetWidth,SH=S.el.offsetHeight;
+    return {units:(m.units()||[]).map(u=>{const pz=u.pad||0,z=Math.max(1,Math.min(4,(SW-48-2*pz)/u.w,(SH-48-2*pz)/u.h)),p=u.pad!=null?u.pad/z:12;
+      return {label:u.label,pad:u.pad,c:[u.x-p,u.y-p,u.x+u.w+p,u.y+u.h+p]}}),items:m.meta().cur.items}},[x.i,x.host]);
+  const zlog=[];
+  for(const row of ZSPEC)for(const r of list.filter(r=>r.sim===row[0]&&row[1].includes(r.stage))){const z=await zparts(r),u=z.units.find(u=>u.label===row[2]);
+    const bad=u?zcheck(row,z.items,u):[`no part "${row[2]}"`];zlog.push({slide:r.title,part:row[2],clip:u&&u.c.map(v=>Math.round(v*10)/10),pad:u&&u.pad,bad});
+    ok(`zoom clip, ${r.title}, "${row[2]}" (clip ${u?u.c.map(v=>Math.round(v)).join(','):'none'}${u&&u.pad===0?', fixed':''}): holds whole ${row[3].map(h=>h[1]||h[0]).join(', ')}${row[4].length?'; outside it '+row[4].map(h=>h[1]||h[0]+'s').join(', '):''}${(row[5]||[]).length?'; joining, each through its one edge: '+[...new Set(row[5].map(j=>(j[1]||j[0])+' '+j[2]))].join(', '):''}${row[6]?'; the block under the bulb shows only its top edge':''}`,
+      !bad.length,bad)}
   /* the per-stage facts of plan section 4 */
   const metas={};
   for(const [sim,st,fn] of F.STAGES){const x=first(sim,st);if(!x){ok(`${sim} ${st}: a scratch slide`,false);continue}const m=(await visit(x)).meta;metas[sim+':'+st]=m;const [n,p,i]=fn(m);ok(n,p,i)}
@@ -95,7 +182,12 @@ const words=F.words;
   for(const th of ['light','dark']){const c=await page.evaluate(th=>{if(document.documentElement.dataset.theme!==th)Deck.theme(th);const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue('--'+n).trim();
       const hex=s=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=s;return x.fillStyle};const card=hex(v('card')),slide=hex(v('slide'));
       const o={panel:hex(Deck.mix(card,slide,.5)),card,slide};['card2','ink','muted','heat','temp','e','elec','chem','metal','line'].forEach(k=>o[k]=hex(v(k)));
-      o.metalMix=hex(Deck.mix(o.card2,o.metal,.35));o.water=hex(Deck.mix(o.card2,o.metal,.14));o.ground=hex(Deck.mix(card,o.metal,.07));return o},th);
+      o.metalMix=hex(Deck.mix(o.card2,o.metal,.35));o.water=hex(Deck.mix(o.card2,o.metal,.14));o.ground=hex(Deck.mix(card,o.metal,.07));o.grid=hex(Deck.mix(o.line,o.ink,.45));return o},th);
+    /* slide 19's gridlines (fix round 02a): --line mixed 45% toward --ink, 3:1 or more on the panel, lighter than the --ink axis and
+       rungs; the ladder's painter record strokes every gridline in that color */
+    {const lv=await visit(first('ladder','top')),gs=[...new Set(((lv.meta.cur||{}).ops||[]).filter(o=>o.role==='line').map(o=>o.style))],gr=contrast(c.grid,c.panel),ir=contrast(c.ink,c.panel);
+      ok(`${th} theme: slide 19's gridlines ${c.grid} (--line mixed 45% toward --ink) ${gr.toFixed(2)}:1 on the panel (3:1 or more), lighter than the --ink axis and rungs (${ir.toFixed(2)}:1); the ladder strokes its gridlines in it (${gs.join(', ')})`,
+        gr>=3&&gr<ir&&gs.length===1&&gs[0]===c.grid,{grid:c.grid,ratio:gr,ink:ir,strokes:gs,short:gr<3?`${(3-gr).toFixed(2)} below 3:1`:''});CT[th+' gridlines']={'slide 19 gridlines on the panel':gr}}
     const T=CT[th]={};['ink','muted','heat','temp','e','elec','chem'].forEach(k=>{T[k+' on the panel']=contrast(c[k],c.panel)});
     ['temp','e','elec','chem','ink','muted'].forEach(k=>{T[k+' chip text on --card2']=contrast(c[k],c.card2)});
     T['ink labels on the metal mix ("A", "B", "engine")']=contrast(c.ink,c.metalMix);T['ink labels on the outdoors']=contrast(c.ink,c.ground);T['chem text on --card (food labels)']=contrast(c.chem,c.card);
@@ -160,7 +252,7 @@ const words=F.words;
     Object.entries(F.ORDER).every(([s,v])=>v.every(t=>seen[s+':'+t])),{slides:list.length,stages:stages.length});
   ok(`no live stage (${Object.entries(metas).filter(([k,m])=>m.live).map(([k])=>k).join(', ')||'none'})`,Object.values(metas).every(m=>m.live===false));
   ok('no console errors',!errors.length,errors);
-  L.save('scratch-check-101.json',{res,floors,plays,glides,contrast:CT,captions,arithmetic:AR,page:PD,texts:uniq,roles});
+  L.save('scratch-check-101.json',{res,floors,plays,glides,contrast:CT,captions,arithmetic:AR,page:PD,texts:uniq,roles,zoomClips:zlog});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   plays.forEach(p=>console.log(`  play ${p.sim} ${p.from} → ${p.to}: ${p.d150.toFixed(2)} px at 150 ms; ${p.d1100.toFixed(1)} px at 1,100 ms; ${p.paints} paints; end ${p.end}`));
   Object.entries(CT).forEach(([k,v])=>console.log(`  contrast ${k}: `+Object.entries(v).map(([a,b])=>a+' '+b.toFixed(2)).join('; ')));
