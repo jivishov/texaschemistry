@@ -1624,13 +1624,16 @@ D.sim('share',function(host){
     const [za,zb]=zs,dif=(enH(zb)-enH(za))/100,toward=dif>=0?1:-1,off=iS>=1?SHK*dif:0,px=G.xm+off,X=[G.x1,G.x2];
     /* the molecule: clouds, the line, the tick, the nuclei and their chips, the symbols, the halfway label */
     P('mol'+zb,()=>{cloud(g,G.x1,G.cy,G.Rc);cloud(g,G.x2,G.cy,G.Rc);g.line(G.x1+16,G.cy,G.x2-16,G.cy,g.c('muted'),2);
-      g.line(G.xm,G.cy-24,G.xm,G.cy+24,g.c('ink'),3);dashOn(g,[8,7]);g.line(G.xm,G.top+22,G.xm,G.cy-62,g.c('muted'),2);dashOff(g);
+      g.line(G.xm,G.cy-24,G.xm,G.cy+24,g.c('ink'),3);dashOn(g,[8,7]);g.line(G.xm,G.top+22,G.xm,G.cy-62,g.c('muted'),2,[8,7]);dashOff(g);
       zs.forEach((z,i)=>{const x=X[i];g.circle(x,G.cy,14,g.c('e'),D.mix(g.c('e'),'#000000',.3),2);qchip(g,'+'+z,x,G.cy+52,'e');say(g,SYM[z-1],x,G.top,48,{align:'center'})});
       lab(g,SHT.half,G.xm,G.top,{align:'center',color:g.c('ink')});st.add(2*G.Rc+G.d)});
     units.push(unit(G.x1-G.Rc-6,G.top-30,G.d+2*G.Rc+12,G.cy+G.Rc-G.top+36,'the molecule'));
+    /* the two dashed lines (step 03): the halfway guide on every stage, the "shared pair" leader on pair and pull; the bench asserts the dash as stroked */
+    facts.dashes={guide:{from:[r2(G.xm),r2(G.top+22)],to:[r2(G.xm),r2(G.cy-62)],dash:[8,7]}};
     /* the pair, at halfway or at its place */
     P('pair'+(iS>=1?'o'+zb:'h'),()=>{elec(g,px-19,G.cy);elec(g,px+19,G.cy)});
-    if(iS<=1){const cb=chipBox(g,SHT.pair,G.xm,G.rowA);P('sp'+iS,()=>{dashOn(g,[8,7]);g.line(px,G.cy+22,G.xm,cb.y0-4,g.c('ink'),2);dashOff(g);schip(g,SHT.pair,G.xm,G.rowA)});units.push(ub(cb,'shared pair'));facts.chip=SHT.pair}
+    if(iS<=1){const cb=chipBox(g,SHT.pair,G.xm,G.rowA);P('sp'+iS,()=>{dashOn(g,[8,7]);g.line(px,G.cy+22,G.xm,cb.y0-4,g.c('ink'),2,[8,7]);dashOff(g);schip(g,SHT.pair,G.xm,G.rowA)});units.push(ub(cb,'shared pair'));facts.chip=SHT.pair;
+      facts.dashes.leader={from:[r2(px),r2(G.cy+22)],to:[r2(G.xm),r2(cb.y0-4)],dash:[8,7]}}
     /* the pull arrows: from the pair toward each nucleus, above the line; the higher value's thicker */
     if(iS>=1){const y=G.cy-46,la=toward>0?4:8,lb=toward>0?8:4;const AL=Math.min(74,X[1]-px-14,px-X[0]-14);P('pull'+zb,()=>{arrow(g,px-8,y,px-8-AL,y,g.c('eng'),la,18);arrow(g,px+8,y,px+8+AL,y,g.c('eng'),lb,18)});facts.arrows={len:r2(AL),thick:toward>0?'right':'left',ends:[r2(px-8-AL),r2(px+8+AL)]};
       facts.arrows={toward:SYM[(toward>0?zb:za)-1],width:{[SYM[za-1]]:la,[SYM[zb-1]]:lb},y:r2(y)}}

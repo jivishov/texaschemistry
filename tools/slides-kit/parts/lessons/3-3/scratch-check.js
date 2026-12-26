@@ -80,6 +80,29 @@ const toHex=s=>{const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(s);return m?'#'+[m
       Object.entries(v.pulls).forEach(([k,p])=>{const g_=segSeg(a,b,p.from,p.to)-p.lw/2;lgap=Math.min(lgap,g_);if(g_<2)bad.push(`${l.atom} leader within ${g_.toFixed(1)} px of ${k}'s pull arrow`)});
       sp.leaders.forEach((o,j)=>{if(j>i&&segSeg(a,b,o.from,o.to)<4)bad.push('the two leaders meet')})});
     ok(`atom ${st}: the "shared pair" chip [${sp.box.map(Math.round).join(', ')}] and its leaders (${sp.leaders.map(l=>l.atom+' ('+l.from.map(Math.round)+') to ('+l.to.map(Math.round)+')').join(', ')}) overlap no other mark: ${v.labels.length} labels, ${v.shapes.length} shapes${Object.keys(v.pulls).length?', '+Object.keys(v.pulls).length+' pull arrows':''}; the chip's closest mark ${gap.toFixed(1)} px, a leader's ${lgap.toFixed(1)} px`,!bad.length,bad)}
+  /* share's two dashed lines (brief 03 item 1): the halfway guide on every stage and the "shared pair" leader on pair and pull are
+     stroked with the dash [8,7]. Every stroke on the stage's own canvas is recorded with its path (moveTo, lineTo) and
+     ctx.getLineDash() at the moment of the stroke; the line from facts.dashes' "from" to "to" (within 1 px) must be among them, with
+     that dash. The leader must be absent on values, diff and hcl. The bond line, solid, is the control: it must stroke with no dash. */
+  await page.evaluate(()=>{const P=CanvasRenderingContext2D.prototype;if(P.__rec33)return;P.__rec33=1;const mt=P.moveTo,lt=P.lineTo,bp=P.beginPath,sk=P.stroke;
+    P.beginPath=function(){this.__path=[];return bp.apply(this,arguments)};
+    P.moveTo=function(x,y){(this.__path=this.__path||[]).push([x,y,'M']);return mt.apply(this,arguments)};
+    P.lineTo=function(x,y){(this.__path=this.__path||[]).push([x,y,'L']);return lt.apply(this,arguments)};
+    P.stroke=function(){const c=this.canvas;if(c&&c.__strokes)c.__strokes.push({path:(this.__path||[]).slice(),dash:this.getLineDash()});return sk.apply(this,arguments)}});
+  for(const st of ['pair','pull','values','diff','hcl']){const x=list.find(r=>r.sim==='share'&&r.stage===st);
+    if(!x){ok(`share ${st}: the halfway guide and the "shared pair" leader dashed (no bench slide)`,false);continue}
+    await page.evaluate(([i,id])=>{Deck.go(i?0:1,0);const c=document.querySelector('#'+id+' canvas');c.__strokes=[];Deck.go(i,0)},[x.i,x.host]);await page.waitForTimeout(400);
+    const v=await page.evaluate(id=>{const c=document.querySelector('#'+id+' canvas'),m=Deck.sims[id].meta(),S=c.__strokes||[];delete c.__strokes;return {d:m.facts&&m.facts.dashes,S,nuclei:m.facts&&m.facts.nuclei,y:m.facts&&m.facts.y}},x.host);
+    const near1=(p,q)=>Math.abs(p[0]-q[0])<=1&&Math.abs(p[1]-q[1])<=1,eqD=(a,b)=>a.length===b.length&&a.every((u,j)=>Math.abs(u-b[j])<1e-9);
+    const find=L=>v.S.filter(s=>s.path.length===2&&near1(s.path[0],L.from)&&near1(s.path[1],L.to));
+    const lines=[['guide',true],['leader',st==='pair'||st==='pull']],bad=[],seen=[];
+    if(!v.d||!v.d.guide)bad.push('no facts.dashes');
+    else lines.forEach(([k,want])=>{const L=v.d[k];if(!want){if(L)bad.push(k+' on '+st);return}
+      if(!L){bad.push('no '+k+' in facts.dashes');return}const hit=find(L);seen.push(`${k} (${L.from.map(Math.round)}) to (${L.to.map(Math.round)}) stroked ${hit.length}× with [${hit.map(h=>h.dash.join(',')).join('; ')}]`);
+      if(!hit.length||!hit.every(h=>eqD(h.dash,[8,7])))bad.push(k+' not stroked with [8,7]: '+JSON.stringify(hit.map(h=>h.dash)))});
+    const bond=v.nuclei?v.S.filter(s=>s.path.length===2&&Math.abs(s.path[0][1]-v.y)<=1&&Math.abs(s.path[1][1]-v.y)<=1&&near1(s.path[0],[v.nuclei[0]+16,v.y])):[];
+    if(!bond.length||!bond.every(b=>b.dash.length===0))bad.push('the control (the bond line) '+JSON.stringify(bond.map(b=>b.dash)));
+    ok(`share ${st}: ${seen.join('; ')}; ${v.S.length} strokes recorded, the bond line solid (${bond.length}×, the control)${st==='pair'||st==='pull'?'':'; no leader on this stage'}`,!bad.length,bad)}
   /* the arithmetic of the lesson sheet's printed values, recomputed in facts.js; the readings' own pos() and levels() */
   ok(`every computed value of plan section 10 item 3 equals facts.js (${F.ARITH.length}: ${F.ARITH.map(a=>a[2]).join('; ')})`,F.ARITH.every(a=>String(a[1])===String(a[2])),F.ARITH.filter(a=>String(a[1])!==String(a[2])));
   ok(`the RSC layout worked in facts.js equals the 3.3 reading's pos() for all ${F.CELLS.length} elements; the shells worked from period and group equal the 3.2 reading's levels() for every main-group element of Z 1 to 56 (${F.RDIFF.length} and ${F.LDIFF.length} disagreements); 95 electronegativities, the nulls ${F.NULL_EN.length}`,F.CELLS.length===118&&!F.RDIFF.length&&!F.LDIFF.length&&F.NULL_EN.length===23,{r:F.RDIFF,l:F.LDIFF});
