@@ -12,6 +12,8 @@
 // after the press that enters it the same picture, the stage's own); a press during a play ending it at its end state; reduced motion
 // showing every play's end state at once; the contrast of the canvas texts, chips, readouts, symbols and marks in both themes; the
 // fixed colours (the atoms' COL) identical in both themes; no console errors. No live stage and no 3D in 1.2.
+// Brief 02a: every zoom part of separate and plan (30 on their 15 stages) holds whole, inside its clip, the objects its crop fact names
+// and keeps the others wholly outside.
 // Pattern copied from parts/lessons/1-1/scratch-check.js and adapted.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/1-2/scratch-check.js
 const L=require('../../../audits/lib'),{instrument,overlap}=require('../../../audits/layout'),F=require('./facts');
@@ -34,6 +36,21 @@ const {contrast,eq}=F;
     ok(`${key}: the layout fits its room (${m.room}${m.R?' '+m.R.join(' × '):''})`,m.fits===true,m.room);
     (m.texts||[]).forEach(t=>allTexts.push({at:key,sim:r.sim,t}));
     floors.push({stage:key,minFont:v.minFont,minShape:m.minShape,units:v.units,panel:v.panel.min,room:m.room||null,R:m.R||null})}
+  /* brief 02a: the zoom parts of separate and plan (the drawings' parts). Each part's clip, its box plus the pad the runtime gives it
+     (02-runtime.html: pad / zoom, 12 px when the unit sets none), holds whole every object its crop fact (meta().facts.crop) names to
+     hold, and keeps wholly outside every object it names to keep out (host px, strokes included); a failure names the object and the px */
+  const CROPN={'separate:mix':1,'separate:magnet':1,'separate:pour':2,'separate:filter':2,'separate:evap':1,'separate:evapDone':2,'separate:distill':2,'separate:distilled':2,
+    'plan:ido':1,'plan:ido1':2,'plan:ido2':3,'plan:wedo':1,'plan:wedo1':4,'plan:youdo':3,'plan:youdo1':3},cropN={};
+  for(const r of list.filter(r=>r.sim==='separate'||r.sim==='plan')){
+    const Z=await page.evaluate(([i,id])=>{Deck.go(i,0);const S=Deck.slides[i],x=Deck.sims[id],h=document.getElementById(id),SW=S.el.offsetWidth,SH=S.el.offsetHeight,C=(x.meta().facts||{}).crop||{};
+      return (x.units()||[]).filter(u=>!u.el&&C[u.label]).map(u=>{const z=Math.max(1,Math.min(4,(SW-48-2*(u.pad||0))/u.w,(SH-48-2*(u.pad||0))/u.h)),p=u.pad!=null?u.pad/z:12;
+        return {label:u.label,p,clip:{x0:Math.max(0,u.x-p),y0:Math.max(0,u.y-p),x1:Math.min(h.offsetWidth,u.x+u.w+p),y1:Math.min(h.offsetHeight,u.y+u.h+p)},hold:C[u.label].hold,out:C[u.label].out}})},[r.i,r.host]);
+    cropN[r.sim+':'+r.stage]=Z.length;
+    for(const u of Z){const c=u.clip,bad=[];
+      Object.entries(u.hold).forEach(([k,o])=>{const d=Math.max(c.x0-o.x0,c.y0-o.y0,o.x1-c.x1,o.y1-c.y1);if(d>.05)bad.push(`${k}: cut by ${d.toFixed(1)} px`)});
+      Object.entries(u.out).forEach(([k,o])=>{const d=Math.min(o.x1-c.x0,c.x1-o.x0,o.y1-c.y0,c.y1-o.y0);if(d>.05)bad.push(`${k}: ${d.toFixed(1)} px inside the clip`)});
+      ok(`${r.sim} ${r.stage}: the zoom part "${u.label}" (clip ${[c.x0,c.y0,c.x1,c.y1].map(v=>Math.round(v)).join(', ')}, pad ${u.p.toFixed(1)} px) holds whole ${Object.keys(u.hold).join(', ')}${Object.keys(u.out).length?'; keeps wholly outside '+Object.keys(u.out).join(', '):''}`,!bad.length,bad)}}
+  ok(`every zoom part of separate and plan has its crop fact (${Object.values(cropN).reduce((a,b)=>a+b,0)} parts on ${Object.keys(cropN).length} stages; 30 on 15)`,eq(cropN,CROPN),cropN);
   /* the per-stage facts of section 4 (facts.js STAGES; chem.js asserts the same on the deck) */
   const metas={};
   for(const [sim,stage,fn] of F.STAGES){const m=(await at(sim,stage)).meta;metas[sim+':'+stage]=m;const [n,p,i]=fn(m,metas);ok(n,p,i)}

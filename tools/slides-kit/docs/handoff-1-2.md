@@ -176,7 +176,7 @@ byte). Roles get colors; values never do: a reading, a count or a mass is always
 - The picked option (Predict now, `css-11`'s rule): filled solid `--accent` with `--slide` text, its letter badge inverted, the other
   options at 0.4, no ✓ or ✗; graded checks keep the shared style.
 
-Contrast, measured on the final deck in both themes (`workshop/artifacts/02/contrast.txt`; WCAG; text 4.5 : 1, large bold text 3 : 1,
+Contrast, measured on the final deck in both themes (step 02's contrast table, in the workshop branch's history; WCAG; text 4.5 : 1, large bold text 3 : 1,
 shapes 3 : 1 or an outline that does). Light / dark; every pair passes.
 - Role text on `--card`, `--card2`, `--slide`: `--accent` 8.20, 7.45, 8.04 / 7.85, 8.31, 8.91; `--e` 7.01, 6.37, 6.88 / 7.11, 7.53,
   8.08; `--warm` 6.23, 5.66, 6.11 / 8.82, 9.34, 10.01; `--iv` 5.58, 5.07, 5.47 / 8.76, 9.27, 9.94; `--dv` 6.79, 6.17, 6.66 / 7.48, 7.92,
@@ -227,6 +227,37 @@ theme (projector 1920 × 1080, laptop 1366 × 768 and 1536 × 864, tablet 1024 �
 states and 1,452 re-flowed per theme, 0 fails and 0 warnings in light and in dark; bare text 0 out of 1,887 re-flowed states per theme.
 `zoomchecks.js` adds the teacher's explicit checks. The zoomed-state probe (below) finds 2 states in each theme, the cover's controls.
 
+**The drawings' zoom parts** (step 02a, review 02's finding C). The runtime clips a drawing's part at the unit's box plus a pad, with
+rounded corners (`02-runtime.html`, lines 243 to 258: the unit's `pad` over the zoom, or 12 px when the unit sets none); `fitCrops` gives
+each part a pad of 12 px or less, reaching at most to the nearest object outside it. The rule (the teacher's: "check by eye for zoom crops
+that cut a drawing short"): the clip's edge never passes through a drawn object. Each object (vessels, stands and clamps, rods, tripods
+and gauzes, burners, flasks, the condenser, the tilted pouring beaker, the magnet, the jars, the plan's arrows, tags, labels and their
+leader lines) is whole inside the clip or wholly outside it. Only the bench line and its fill, the plan's ground line and a tube that joins
+one part to the next (the distillation side arm) may cross the edge. Step 02a changed only these unit boxes in `sims.html`, each now the
+old box joined with the box of the objects it holds, 2 px out (`xg`); no drawing, word, unit count, order or name changed, and the 193
+frames at rest are pixel-identical to step 02's:
+- slide 15, frames 0 to 3, unit 2 "the beaker": the three leader lines and their labels (on the magnet frames, 2 and 3, the two the frames
+  show, the magnet and the tag "magnet: iron is magnetic", which the wider box reaches);
+- slide 15, frames 5 to 9, unit 2 "the funnel and flask": the tilted pouring beaker and, as the box then reaches them, the two tags;
+- slide 16, frames 2 to 4, unit 4 "the tags": the dish, and as the dish stands on the gauze, the gauze, the tripod and the burner;
+- slide 16, frames 5 to 7, units 2 "the flask on its burner" and 3 "the condenser and second flask": each holds the whole apparatus. The
+  label "water out" starts 4.6 px left of the gauze's right end (x 304.4 against 309, host px), above it, so no clip edge parts the first
+  flask's rig from the condenser's part; a part that held the tripod whole would cut the label, and the chain of objects runs on to the
+  label "second flask";
+- slide 19, every column of the plan (units "the mixture's beaker", "step 1" to "step 3"): the box reaches up to its drawing's top; the
+  magnet's column (frame 6, unit 4) also holds the arrows in and out whole, as its label "iron filings" is wider than the column.
+Each stage of `separate` and `plan` lists in `meta().facts.crop` the objects each part holds whole or keeps out (host px, strokes
+included). `scratch-check.js` asserts them against the part's clip on the bench (30 parts on 15 stages; a failure names the object and
+its px).
+
+**The crop probe** `parts/lessons/1-2/cropprobe.js` with `cropprobe.py` (review 02's probe; `build.py` does not read them, they are no
+marker parts). Run from `tools/slides-kit`: `DECK=<repo>/unit1/slides-1-2.html OUT=<folder> node parts/lessons/1-2/cropprobe.js light
+520` (or `dark`), then `python3 parts/lessons/1-2/cropprobe.py <folder>`. It zooms every unit of every frame, screenshots each clipped
+state with its clip, and counts ink in a 3 px band inside each clip edge (the corners skipped); it lists the states with ink at an edge
+and writes marked thumbnails and montages of them (red: the ink; blue: the clip) to read by eye. About 9 minutes per theme (534 s light,
+532 s dark). Deck 1.2: 813 zoomed states, 278 clipped; with ink at an edge 43 light and 42 dark at step 02, 35 light and 34 dark after
+step 02a, every one the bench line (slides 15 and 16) or the plan's ground line (slide 19), a 3 to 4 px run at that line's height.
+
 **Known limitations** (reviews 01, 01a and 01b and the teacher's word at the deck gate; the 1.1, 6.6, 6.5 and 4.1/4.2 limitations also
 apply):
 - 26 slides, the 1.1 and 6.1 to 6.6 shape, not the blueprint's old 19 (its numbers changed at step 02, below).
@@ -235,8 +266,9 @@ apply):
 - The dark theme (step 02): no lesson change was needed. The dark suite (matrix off) passed 16 of 17 audits; xcheck stopped because it
   reads the light walk's JSON, which a dark-only run does not write (as 1.1). The dark contact and zoom sheets, 12 dark frames enlarged and
   slide 6's wrong-then-right click were read by eye; the final suite and the contrast table cover both themes.
-- Zoomed, a drawing's part shows its leader lines cut at the crop's edge, and the labels come as the next zoom unit (slide 15, frame 0:
-  unit 2 the beaker, unit 3 "salt water", "iron filings", "sand"). The whole drawing with its labels is unit 1. No audit flags it.
+- Zoomed, a drawing's part may show the bench line and its fill (slides 15 and 16) or the plan's ground line (slide 19) running through
+  the clip's edge; the crop probe finds nothing else at an edge. The distillation side arm crosses no edge now: both distillation parts
+  (slide 16, frames 5 to 7) hold the whole apparatus, so pressing Blank on them shows nearly the same view twice (above, under Zoom).
 
 **For the kit's owner** (the teacher's word: no kit change in this workshop; nothing here was changed in the kit, `parts/shared` or
 deck 1.1).
@@ -247,7 +279,7 @@ deck 1.1).
 - **The Think/Talk/Write rail.** Zoomed on slides 20 to 23, "Self-check" breaks at its hyphen into "Self- / check", and the other cells
   stretch to its height. The rail is 1.1's `rail()` markup, copied into 1.2; deck 1.1 looks the same.
 - **Deck 1.1's 56 zoom findings.** In 1139 zoomed states: the same two cover lines, four banks with a lone chip, three rows of slide 25,
-  and 47 other one-word last lines (`workshop/artifacts/02/zoomprobe/zorph-1-1-light.txt`; rerun the probe for the list).
+  and 47 other one-word last lines (rerun the zoom probe on deck 1.1 for the list).
 - **The lone-card rule.** `.acc>.lone>p:not(.tag):not(.big):not(.bank){font-size:48px}` in `parts/shared/01-head.html`, line 145, with
   its runtime note in `02-runtime.html`, line 16 ("a lone card gets .lone (48 px)"). It sets a check that stands alone in a side column
   to 48 px and drops it only after an overflow on entering the frame, never after a click. 1.2 sets its lone side-check stem back to 40 px
@@ -258,7 +290,7 @@ deck 1.1).
   In every zoomed state (Blank key `.`, every unit of every frame) it checks the re-flowed clone in `.zflow` for a word bank whose last
   chip row holds one chip alone and for a wrapped text block whose last line is one word. The zoom audit checks neither. Step 02: deck
   1.2 813 zoomed states and 2 findings (the cover's key row) in light and in dark, about 8 minutes each (479 s); deck 1.1 light 1139
-  states and 56 findings in about 11 minutes (643 s). The outputs are in `workshop/artifacts/02/zoomprobe/`.
+  states and 56 findings in about 11 minutes (643 s).
 
 **For the next work** (Lesson 1.3 and the rest of Unit 1).
 - Slide 26's line: "Next: Lesson 1.3 measures matter in SI units. It converts between them."; the three mission cards Classify matter (5
@@ -277,7 +309,7 @@ deck 1.1).
   identifies the substance"; and "a model leaves things out" wherever a drawing stands for particles.
 
 **Blueprint form** (`unit1/blueprint.html`, registry `blueprint.form` `"unit6"`, as 1.1: the deck line reads "Checkpoint" singular).
-Only numbers change, ten edits on ten lines (step 02 item 2; `git diff --numstat` 10 10; the diff is `workshop/artifacts/02/blueprint-diff.txt`):
+Only numbers change, ten edits on ten lines (step 02 item 2; `git diff --numstat` 10 10):
 in section `package`, "Teacher deck of 19 to 21 slides (26 in Lessons 1.1 and 1.2)."; in section `l12`, the four Slides cells of the
 objectives table (1.2.1 "6 to 8", 1.2.2 "9 to 12", 1.2.3 "15, 16", 1.2.4 "17, 18"; the wording stays) and the deck line "Deck: 26 slides.
 Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25."; in section `matrix`, the three cells' 1.2 parts
