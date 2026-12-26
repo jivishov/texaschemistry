@@ -1,0 +1,63 @@
+/* ===== Lesson 11.2 deck only (inserted into the shared head at build time). Copied from parts/lessons/11-1/css.css (css-111) where
+   marked (11.1's rules are themselves css-74's and css-71's where 11.1 marks them); the rest new for 11.2 ===== */
+/* the Unit 11 color code (workshop/plan/11-2.md section 3), copied from css-111 with its source lines: the lesson page's own tokens
+   (unit11/lesson-11-2.html lines 636 and 637: --pos, --neu, --neg, --gold, light and dark; lines 17 and 24: --ok; lines 3026 to 3028:
+   --u11fis), under the code's names. --prot protons and the push between them; --neut neutrons; --beta the electron of beta decay and
+   beta decay; --alpha alpha decay and the alpha particle; --pull the strong nuclear force's pull; --fis fission (11.4; not drawn in 11.2).
+   New in 11.2: --gam, gamma rays, the page's --accent (unit11/lesson-11-2.html line 16, light #0b5951; line 23, dark #5cc4b0), the
+   colour the page's models give gamma (RCOL gamma: '--accent', line 3068). Always drawn as a wave, never a disc. */
+:root{--prot:#c0391b;--neut:#6b7176;--beta:#2b55b8;--alpha:#9c7400;--pull:#1f6e4f;--fis:#7a4ea3;--gam:#0b5951}
+:root[data-theme="dark"]{--prot:#ff9a6c;--neut:#9ba49f;--beta:#8eb1ff;--alpha:#e6c65c;--pull:#6fcf9c;--fis:#c6a4ee;--gam:#5cc4b0}
+/* wide concept slides (css-111, itself css-74): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model
+   caption (34 px) under them. b<C><M>: C caption-row lines and M model-caption lines */
+.t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}.t-concept.wide .ptrow.b11{height:106px}
+.t-concept.wide .ptrow.b12{height:150px}.t-concept.wide .ptrow.b21{height:168px}.t-concept.wide .ptrow.b22{height:210px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack,.ptrow>.capgrp>.stack{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow .caprow.c40{font-size:40px}
+.ptrow sup{top:-.35em}
+.ptrow>.simcap.blk:not(.on),.capgrp>.simcap.blk:not(.on){display:none}.ptrow>.capgrp{display:flex;flex-direction:column;gap:2px}
+/* new: a b21 band whose frame has one caption row keeps both rows' room (the picture's room never changes on a slide) */
+.t-concept.wide .ptrow.b21>.stack{min-height:104px;justify-content:center}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* the model caption outside the canvas, 34 px (css-111) */
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+.sidecol .simcap{text-align:left}
+/* a big card over a wide slide's picture area (css-111) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+/* slide 3 (t-launch): the room above its caption band (css-111) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband,.t-hook .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* the model caption keeps its line while it is empty (slide 2's and slide 3's first stages have none), so the picture's room never
+   changes (css-111's launch rule; new: the hook's band holds its model caption too) */
+.fband>.simcap{min-height:41px}
+/* slide 18 (t-example): the chart 58%, the column 42%; the data line runs under both columns (css-111's slide 19, as a class) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w58.yd>.body{grid-template-columns:minmax(0,1fr)}
+.t-example.w58>.body.exg{grid-template-rows:minmax(0,1fr) auto;row-gap:6px}.t-example.w58>.body.exg>.simcap{grid-column:1/-1}
+.t-example.w58.yd>.body.exg{grid-template-rows:minmax(0,1fr)}.t-example.w58.yd>.body.exg>.simcap{display:none}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 12 (t-summary tfill): the shields sketch with its caption in the left column, the review table in a 600 px column right
+   (css-111's s12g) */
+.t-summary.tfill>.body.s12g{display:grid;grid-template-columns:minmax(0,1fr) 600px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}
+.pcol>.simcap{text-align:center}
+/* the lesson's drawing colors in icons and swatches (css-111; new: the alpha ring and track, the gamma wave): protons, neutrons, the
+   electron, the pull, the push; the marks on a proton and on the electron in the ink the canvas chooses for each theme (white on the light
+   theme's fills, #10201c on the dark theme's) */
+.f-prot{fill:var(--prot)}.k-prot{stroke:var(--prot)}.f-neut{fill:var(--neut)}.f-beta{fill:var(--beta)}.k-beta{stroke:var(--beta)}.f-pull{fill:var(--pull)}.k-pull{stroke:var(--pull)}
+.k-alpha{stroke:var(--alpha)}.k-gam{stroke:var(--gam)}.f-gam{fill:var(--gam)}
+.k-onprot,.k-onbeta{stroke:#ffffff}:root[data-theme="dark"] .k-onprot,:root[data-theme="dark"] .k-onbeta{stroke:#10201c}
+/* a nuclide symbol in text, the page's own markup (U2.nuc.isoHTML): mass number over atomic number, left of the symbol, the numbers
+   36 px, the symbol 1.3 em (css-111) */
+.isn{display:inline-flex;align-items:center;vertical-align:middle;line-height:1;white-space:nowrap}
+.isn-az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:36px;line-height:1;margin-right:.06em}
+.isn-s{font-size:1.3em;line-height:1}
+.nw{white-space:nowrap}
