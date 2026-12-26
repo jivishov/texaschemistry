@@ -1,0 +1,166 @@
+/* ===== Lesson 3.3 deck only (inserted into the shared head at build time); css-32's tokens and layout rules copied byte for byte from
+   parts/lessons/3-2/css.css, 3.3's tokens added after them; rules copied from css-31 or css-32 where noted, ids adapted ===== */
+/* The Unit 3 color code (plan section 3), css-31's tokens byte for byte: the table colors are the Unit 3 readings' palette (--c-*, the
+   same values in reading-3-1.html to reading-3-4.html, the same in both themes); a cell or chip fill is the color mixed with --card by
+   --tmix; a cell's edge is 3 px in the color, darkened by --tedge in the light theme. 3.2 colors no block or region and uses no hatch. */
+:root{--c-s:#4c78c8;--c-p:#3fae6e;--c-d:#e0a030;--c-f:#a070dc;--c-metal:#4c78c8;--c-metalloid:#b49b2c;--c-nonmetal:#e8743b;--c-unknown:#9a96a6;
+  --c-alkali:#e05d5d;--c-alkaline:#e0a030;--c-transition:#4c78c8;--c-halogen:#3fae6e;--c-noble:#a070dc;--c-other:#b6ae9c;--c-hydrogen:#b6ae9c;
+  --tmix:0.7;--tedge:0.4}
+:root[data-theme="dark"]{--tmix:0.7;--tedge:0}
+/* the quantity colors are the site's tokens: atomic number and protons --e (css-31's dark --e) */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* 3.2's additions (plan section 3; every later Unit 3 deck that shows these quantities uses them unchanged): atomic radius --rad (a cyan)
+   and first ionization energy --ien (a magenta), each 4.5 : 1 as text on the panel, --card, --card2, --slide and its own .86 chip tint,
+   3 : 1 as a mark on the panel, and 15 degrees or more in hue from every Unit 3 hue, in both themes (measured by the bench); the hook's
+   two neutral yarn tints --pom1 and --pom2, 3 : 1 on the panel */
+:root{--rad:#0a6680;--ien:#a3306f;--pom1:#8c7b66;--pom2:#687c8a}
+:root[data-theme="dark"]{--rad:#7fd3ec;--ien:#f291c4;--pom1:#b8a891;--pom2:#95a9b8}
+/* 3.3's additions (plan section 3; every later Unit 3 deck that shows electronegativity uses them unchanged): electronegativity --eng
+   (an olive, hue about 75 degrees: 4.5 : 1 as text on --card, --card2, the panel and its own .86 chip tint, 3 : 1 as a mark on the
+   panel, and 15 degrees or more in hue from every Unit 3 hue, in both themes, measured by the bench); the illustration tints, fills
+   only, never text: --h2o water (pale, 3 : 1 or more from --an in both themes, so water never reads as electrons), --lilac the
+   potassium flame, --clw chlorine water, --brw bromine water, --iw iodine solution, --glass the beaker and tube walls and the bubbles'
+   and paper bits' edges (3 : 1 on the panel: --line is too faint for a 3 px wall), --comb the comb, --paper the paper bits; the metal
+   pieces use the shared --metal */
+:root{--eng:#56700a;--h2o:#d9e6ef;--lilac:#c9a3ec;--clw:#e4eeb6;--brw:#f0b13c;--iw:#8a4b1c;--glass:#6b7d87;--comb:#3d4650;--paper:#ffffff}
+:root[data-theme="dark"]{--eng:#c5e06a;--h2o:#2d4352;--lilac:#c4a2ea;--clw:#c9d58f;--brw:#d99d34;--iw:#a8632e;--glass:#90a4ae;--comb:#8d99a6;--paper:#e6ecee}
+/* css-31: the wide concept slides: the periodic table (18 columns of 78 px) needs about 1490 px by 610 px; on this deck's wide slides
+   the slide's padding is 6 px 40 px 4 px with a 10 px gap (a lesson rule; no shared rule changes) */
+.slide.t-concept.wide{padding:6px 40px 4px;gap:10px}
+/* css-31: the band under a wide slide's picture: the frame's caption, two 40 px lines (d1) */
+.t-concept.wide .ptrow.d1{height:100px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:40px;line-height:1.12;text-align:center;padding-bottom:.08em}
+.ptrow sup{top:-.35em}
+/* slide 12 (t-summary tfill with the table): the wide slide's padding and its band (3.2) */
+.slide.t-summary.tsum{padding:6px 40px 4px;gap:10px}
+.t-summary.tsum>.body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);position:relative}
+.t-summary.tsum .ptrow.d1{height:100px}
+/* the 52/48 concept slides (6, 9, 14): a card or a check over the whole body when the picture hides (3.2) */
+.t-concept.cw>.body{position:relative}
+/* slide 17: the table as the slide's wide picture over the whole body, in place of the model (3.3) */
+.pwide{position:absolute;inset:0;display:flex;flex-direction:column;z-index:1;min-height:0}.pwide>.sim{flex:1 1 auto;min-height:0}.pwide.blk:not(.on){display:none}
+/* while a unit is zoomed, the wide picture must not form its own stacking context: its z-index 1 would keep the zoomed canvas (z-index 50)
+   under the slide's zoom backdrop (z-index 40), and slide 17 frame 6 zoomed to a blank screen */
+.slide.zooming .pwide{z-index:auto}
+/* css-31: a big card over a wide slide's picture area; a check that stands alone fills the picture area */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+/* css-31: slide 3 (t-launch): the picture above its caption band */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* css-31: slide 18 (t-example): the picture 58%, the column 42% */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* css-31: the predicted and measured chips: an estimate in a 3 px dashed --ink chip, a data value in a solid one; 3.2's quantity chips */
+.chip.pred{border:3px dashed var(--ink);background:var(--card)}.chip.meas{border:3px solid var(--ink);background:var(--card)}
+.chip.z{color:var(--e)}.chip .z,.chip b.z{color:var(--e);font-weight:800}
+.chip.rad{color:var(--rad);border:3px solid var(--rad);background:color-mix(in srgb,var(--rad) 14%,var(--card))}
+.chip.ien{color:var(--ien);border:3px solid var(--ien);background:color-mix(in srgb,var(--ien) 14%,var(--card))}
+.chip.rad.est,.chip.ien.est{border-style:dashed}
+.q-rad{color:var(--rad)}.q-ien{color:var(--ien)}.q-e{color:var(--e)}.q-an{color:var(--an)}
+/* ---------- the deck: rules copied from css-31 where noted, ids moved to 3.2's slides ---------- */
+/* the sprite's tints (3.2's icons): radius --rad, its tint, the nucleus tint, the shield band, the electron's minus in --card */
+.f-rad{fill:var(--rad)}.k-rad{stroke:var(--rad)}.f-rads{fill:color-mix(in srgb,var(--rad) 22%,var(--card))}.f-ien{fill:var(--ien)}.k-ien{stroke:var(--ien)}
+.f-ens{fill:color-mix(in srgb,var(--e) 14%,var(--card))}.f-shield{fill:color-mix(in srgb,var(--muted) 14%,var(--card))}.k-card{stroke:var(--card)}
+/* css-31: a label line then chips (the legend) */
+.legrow{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}.legrow .lbl{font-size:40px;font-weight:700;margin:0;min-width:5.6em}.legrow .chips{margin:0;gap:12px}.legrow .chip{font-size:38px}
+.u3leg{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:20px 32px}
+/* the legend's swatches (3.2): the nucleus disc, an electron, the shield band; the radius ramp bar and the plain cell */
+.chip.sw2{display:inline-flex;align-items:center;gap:12px}.chip.sw2 svg.sw{width:40px;height:40px;flex:none}
+.rampbar{display:inline-block;width:150px;height:34px;border-radius:6px;border:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--rad) 8%,var(--card)),color-mix(in srgb,var(--rad) 80%,var(--card)));flex:none}
+.plaincell{display:inline-block;width:48px;height:38px;border-radius:6px;border:1px solid var(--line);background:var(--card2);flex:none}
+/* the 52/48 slides: the captions card in the right column, one line at a time */
+.t-concept.cw .col.acc{display:flex;flex-direction:column;justify-content:center;gap:20px;min-height:0}
+.t-concept.cw .capcard{padding:24px 32px}.capcard>.stack{height:auto}.capcard .cap{font-size:48px;line-height:1.2;margin:0}
+.t-concept.cw .card.lines>p:not(.tag){font-size:48px;line-height:1.2;margin:0 0 10px}
+.chip.z{color:var(--e)}
+/* slide 12: the write card over the picture */
+.pcover .card.wcard2{display:flex;flex-direction:column;justify-content:center;gap:24px;padding:28px 40px}.wcard2>.line{font-size:52px;margin:0}
+.wcard2 .qrow{gap:20px}.wcard2 .frames li{font-size:44px;line-height:1.2}.wcard2 .gap{width:3.6em}.wcard2 .bank span{font-size:36px;padding:0 14px}.wcard2 .timer{font-size:64px;padding:6px 18px 10px}
+/* css-31: the launch's driving question and timer */
+.anl{display:flex;align-items:baseline;gap:18px;margin:0}.anl .tag{margin:0;flex:none}.anl .anlt{font-size:40px;line-height:1.15;margin:0}
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}#s03-dq.on{display:flex}#s03 .timer{font-size:64px;padding:6px 18px 10px}#s03-dq>p{font-size:56px;line-height:1.15}
+/* css-31: Predict now, the picked-option style, the option-badge spacing */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+.check .opts:not(.col1){margin-top:28px}
+/* css-31: the word cards */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr))}.t-words .words.w2{grid-template-columns:minmax(0,1fr)}
+.t-words .wcard{grid-template-columns:150px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:150px;height:112px}
+.t-words .wcard .t{font-size:44px}.t-words .wcard .es{font-size:36px}.t-words .wcard .m{font-size:40px}
+/* css-31: the warm-up (3.1's slide 14 is 3.2's slide 13) */
+.tbl.wu td{font-size:36px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:44%}
+.zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
+#s13>.body>.qrow.blk:not(.on){display:none}#s13>.body>.qrow{grid-row:1}#s13>.body>.tbl{grid-row:2}
+#s13 .qrow .card{padding:10px 22px}#s13 .qrow .card>p:first-child{font-size:38px;margin:0}#s13 .qrow .frames{margin:2px 0}
+#s13 .qrow .frames li{font-size:38px;line-height:1.2}#s13 .qrow .gap{width:3.4em}#s13 .qrow .bank span{font-size:34px;padding:0 12px}#s13 .qrow .bank{gap:8px;margin-top:6px}
+/* css-31: slide 18's column and the you-do rows (3.1's slide 19) */
+.t-example.w58 .stepscard .steps li{display:block;font-size:36px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+.ido .isteps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}.ido .isteps>.blk:not(.on){display:none}.ido .isteps li{font-size:36px;line-height:1.15}
+.tbl.compact td{padding:4px 18px}.tbl.yd td{font-size:34px;line-height:1.1;padding:2px 14px}
+.tbl.ydstack td{display:block;width:auto!important;border-radius:18px!important;border:2px solid var(--line)!important;padding:6px 16px;line-height:1.05}
+.tbl.ydstack td>span{display:block;max-width:none}.tbl.ydstack .yq{font-weight:700}.tbl.ydstack .ya{color:var(--ok);font-weight:700;margin-top:2px}.tbl.ydstack{border-spacing:0 6px}
+.tbl.ydstack .yf{margin-top:4px}.zflow .tbl.ydstack td{max-width:1400px;line-height:1.2}
+#s18 .qrow{gap:16px}#s18 .qrow .card{padding:10px 20px}#s18 .qrow .card p{font-size:36px}#s18 .qrow .bank span{font-size:34px;padding:0 12px}#s18 .qrow .bank{gap:6px;margin-top:4px}
+#s18 .tbl.ydstack{border-spacing:0 2px}#s18 .tbl.ydstack td{padding:1px 12px;line-height:1.15}#s18 .tbl.ydstack .ya{margin-top:6px}
+#s18-yd{align-self:start}#s18 .leftcol .tbl.ydstack td{font-size:34px}#s18 .yf .gap{width:2.4em}
+#s18 .leftcol>.stack>#s18-yd{align-self:stretch;height:100%}
+#s18 .stepscard.adone .steps{gap:2px}#s18 .stepscard.adone .steps li{font-size:34px;line-height:1.1;padding:0 6px;border-color:transparent;background:none}
+#s18 .timer{font-size:56px}
+#s18 .acc>#s18-yq.act{flex:0 0 auto}
+/* css-31: the routine, the checkpoints, the exit ticket, the missions (3.1's slides 20 to 26 are 3.2's 19 to 25) */
+#s19 .steprows{gap:8px}
+#s20 .frames li,#s21 .frames li,#s22 .frames li{font-size:40px}#s20 .gap,#s21 .gap,#s22 .gap{width:3.6em}#s20 .bank span,#s21 .bank span,#s22 .bank span{font-size:34px;padding:0 14px}
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:162px}
+/* css-31: a blank keeps its punctuation; a sub or sup in a wrapping block gets line-height 1.15 */
+.gapk{white-space:nowrap}
+.card p:has(sub),.card p:has(sup),.isteps li:has(sub),.tbl td:has(sub),.frames li:has(sub),.check .q:has(sub),.opt:has(sub),.opt:has(sup),.caprow:has(sub),.cap:has(sup){line-height:1.15}
+.zflow .check .opts:not(.col1) .opt{white-space:normal}
+/* an answer's working breaks only after its "=" (8.6's eqline) */
+.check .ans .nw{display:inline}
+/* slide 24: the targets of one period at a time, each row as tall as the list allows (css-31's slide 25) */
+#s24>.body{grid-template-rows:auto minmax(0,1fr)}#s24>.body>.stack{min-height:0}#s24 .stack>div{display:flex;flex-direction:column;gap:6px;min-height:0}
+#s24 .stack .rate{flex:1 1 auto;grid-auto-rows:1fr}
+/* slide 1: the line under the driving question (plan call 34), set in the size of the cover's secondary text (the R800 keys' 34 px) so
+   the question stays the main line; the body gap and the keys' padding and icons a little tighter so the strip still ends inside the body */
+#s01 .dq p.dqsub{font-size:34px;font-weight:500;line-height:1.2;margin-top:6px}
+#s01>.body{gap:20px}#s01 .key{padding:8px 12px 10px}#s01 .key svg{width:120px;height:94px}
+/* ---------- css-33: what 3.3 adds ---------- */
+/* the sprite's tints (3.3's icons): electronegativity --eng, water, the beaker and tube walls, the halogen solutions, the second bar */
+.f-eng{fill:var(--eng)}.k-eng{stroke:var(--eng)}.f-h2o{fill:var(--h2o)}.k-glass{stroke:var(--glass)}
+.f-clw{fill:var(--clw)}.f-brw{fill:var(--brw)}.f-iw{fill:var(--iw)}.f-ien2{fill:color-mix(in srgb,var(--ien) 55%,var(--card))}
+/* the electronegativity chip (3.1's chip form: --eng text on --eng mixed .86 with --card, a 3 px --eng outline); its ramp bar; the
+   second ionization energy chip: --ien text with a swatch of the second bar (--ien mixed .55 with --card, a 3 px --ien outline) */
+.chip.eng{color:var(--eng);border:3px solid var(--eng);background:color-mix(in srgb,var(--eng) 14%,var(--card))}
+.rampbar.eng{background:linear-gradient(90deg,color-mix(in srgb,var(--eng) 8%,var(--card)),color-mix(in srgb,var(--eng) 80%,var(--card)))}
+.chip.ien2{color:var(--ien);border:3px solid var(--ien);background:color-mix(in srgb,var(--ien) 14%,var(--card));align-items:center}
+.chip.ien2::before{content:"";flex:none;width:30px;height:26px;border-radius:4px;border:3px solid var(--ien);background:color-mix(in srgb,var(--ien) 55%,var(--card))}
+.q-eng{color:var(--eng)}
+/* a working on its own line inside a captions card */
+.wk{display:block}
+/* slide 11: the group 1 table in its cover card */
+.g1card{display:flex;flex-direction:column;justify-content:center;gap:10px}.g1card .tbl{border-spacing:0 6px}.g1card .tbl td{padding:4px 22px;font-size:40px}
+.g1card .tbl th{font-size:34px}.g1card>p.big{margin:6px 0 0}
+/* slide 13: the third question is long; a wider question column keeps every row to two lines above the footer */
+#s13 .tbl.wu td:first-child{width:55%}.zflow #s13 .tbl.wu td:first-child{width:auto}
+/* slide 13: five bank words (3.2 had four) stay on one line beside the 90 s timer, at the 34 px floor, with narrower chip padding and gaps */
+#s13 .qrow .bank span{font-size:34px;padding:0 8px}#s13 .qrow .bank{gap:6px}
