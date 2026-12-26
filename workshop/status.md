@@ -1,6 +1,6 @@
 turn: implementer
-step: 01 (11.2): part A, the bench (resumed after the 5-hour pause)
-waiting_for: the implementer's interim report (bench), then the orchestrator's bench review
+step: 01 (11.2): part B, the deck (bench accepted with P1 and P2)
+waiting_for: the implementer's report 01 (deck)
 workshop: unit 11, lesson 11.2 (Alpha, beta and gamma decay), in-session, lean; branch `claude/workshop-unit11-11-2` from main 233f5ea; main c8ce4fc merged
 
 ## Workshop 11.2 (Alpha, beta and gamma decay)
