@@ -151,8 +151,7 @@ the water. The bench asserts it on every stage at rest that draws a badge (`badg
 hcl/names "+" on an H of H₃O⁺ 4 px in, 30 px from the Cl⁻, 148 px inside the circle, "−" on Cl⁻ 4 px in, 23 px inside the circle;
 nitrate "−" on an O, nitrite "−" on the N, sulfate "2−" on an O, sulfite "2−" on the S (4 px into its sulfur, 3.9 px short of the O
 beside it); acetic/pass "+" on the hydronium's top H 4 px in, 83 px from the ring, "−" on the acetate's former O–H oxygen 4 px in
-(0.1 px into the carbon beside it), away from the water. The deck's rooms give the same numbers except slide 9's first frames, where
-nitrate's badge sits on its top O.
+(0.1 px into the carbon beside it), away from the water. The deck's frames that show these stages give the same numbers.
 
 ## Zoom: the fixed clips of slide 7.3 (fix round 01a)
 
