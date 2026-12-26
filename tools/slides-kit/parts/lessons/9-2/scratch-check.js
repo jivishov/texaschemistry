@@ -14,8 +14,6 @@
 const L=require('../../../audits/lib'),{instrument,overlap}=require('../../../audits/layout'),F=require('./facts');
 const {contrast,eq}=F;
 const words=s=>s.split(/\s+/).filter(x=>/[A-Za-z]/.test(x)).length,sents=t=>String(t).replace(/\s+/g,' ').trim().split(/(?<=[.?!])\s+(?=[A-Z0-9(−+])/).filter(Boolean);
-/* an upper bound of how far anything travels in a drawing's move (px), to turn a drawn key into a displacement where nothing is recorded */
-const TRAVEL={shelf:60,jar:120,oxy:120,swap:240,tiles:200};
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i).slice(0,3000)});
   /* ===== reduced motion ===== */
@@ -35,6 +33,7 @@ const TRAVEL={shelf:60,jar:120,oxy:120,swap:240,tiles:200};
     ok(`${key}: zoom sub-units (${v.units})`,v.units>=1);
     ok(`${key}: no canvas text cut at an edge`,v.out===0,v.out);
     ok(`${key}: every label and shape 12 px or more inside the panel's border, so every canvas formula is 8 px or more inside it (closest ${v.panel.min} px${v.panel.worst?', '+v.panel.worst:''})`,v.panel.min!=null&&v.panel.min>=12,v.panel);
+    if(r.sim==='tiles')ok(`${key}: every anion tile's label 2 px or more clear of its − marks (${c.markClear} px)`,c.markClear>=2,c.markClear);
     ok(`${key}: the layout fits its room (${c.room}${c.R?' '+c.R.join(' × '):''})`,c.fits===true,c.room);
     const want=m.caption?[m.caption]:[];
     ok(`${key}: the band holds the caption line ${want.length?'"'+want[0]+'"':'(none: the word tiles carry no caption)'}`,eq(v.caps,want),v.caps);
@@ -90,26 +89,31 @@ const TRAVEL={shelf:60,jar:120,oxy:120,swap:240,tiles:200};
   const disp=(a,b)=>{if(a.atoms&&b.atoms){let mx=0;b.atoms.forEach(q=>{const p=a.atoms.find(p=>p.id===q.id&&p.g===q.g)||a.atoms.find(p=>p.id===q.id);if(p)mx=Math.max(mx,Math.hypot(q.x-p.x,q.y-p.y))});return mx}
     if(a.tiles&&b.tiles){let mx=0;b.tiles.forEach(q=>{const p=a.tiles.find(p=>p.id===q.id);if(p)mx=Math.max(mx,Math.hypot(q.x-p.x,q.y-p.y))});return mx}return null};
   const step=ms=>cp.clock.runFor(ms);
+  const grab=id=>cp.evaluate(id=>{const c=document.getElementById(id).querySelector('canvas');window.__pix0=c.getContext('2d').getImageData(0,0,c.width,c.height).data},id);
+  const changed=id=>cp.evaluate(id=>{const c=document.getElementById(id).querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,a=window.__pix0;let n=0;
+    if(!a||a.length!==d.length)return -1;for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-a[i])>64||Math.abs(d[i+1]-a[i+1])>64||Math.abs(d[i+2]-a[i+2])>64)n++;return n},id);
   const motions=[];
   for(const [sim,prev,st,ms] of F.MOVERS){const x=first(sim,st);
-    await cp.evaluate(([i,id,prev])=>{Deck.go(i,0);Deck.sims[id].set(prev,true)},[x.i,x.host,prev]);await step(400);const rest=await snap(x.host);
+    await cp.evaluate(([i,id,prev])=>{Deck.go(i,0);Deck.sims[id].set(prev,true)},[x.i,x.host,prev]);await step(400);const rest=await snap(x.host);await grab(x.host);
     await cp.evaluate(([id,st])=>Deck.sims[id].set(st),[x.host,st]);
     const paints=[];let t=0;const sample=async upto=>{while(t<upto){await step(1000/60);t+=1000/60;const s=await snap(x.host);paints.push(Object.assign({t},s))}};
-    await sample(150);const a150=paints[paints.length-1];
+    await sample(150);const a150=paints[paints.length-1],pix150=await changed(x.host);
     const looks=[];for(const q of [.2,.4,.6,.8]){await sample(q*ms);const o=await overlap(cp),v=await cp.evaluate(id=>({panel:window.__panel92(id),font:Deck.sims[id].minFont,out:Deck.sims[id].outText}),x.host);looks.push({at:Math.round(t),hits:o.hits.map(h=>h.a+' ∩ '+h.b),panel:v.panel.min,font:v.font,out:v.out})}
     const tm=Math.min(1100,ms/2);await sample(Math.max(t,tm));const aMid=paints.filter(p=>p.t<=tm+1).pop()||paints[paints.length-1];await sample(1100);
     await sample(ms+300);const aEnd=paints[paints.length-1];const picA=await cp.evaluate(id=>document.getElementById(id).querySelector('canvas').toDataURL(),x.host);
     await sample(ms+600);const aEnd2=paints[paints.length-1];const picB=await cp.evaluate(id=>document.getElementById(id).querySelector('canvas').toDataURL(),x.host);
-    const d=(a,b)=>{const v=disp(a,b);if(v!=null&&v>0.0001)return v;return Math.abs((b.kf||0)-(a.kf||0))*TRAVEL[sim]};
+    /* displacement: the recorded tiles or spheres (a sub-pixel shift of a long edge changes many pixels, so these are judged by it); a
+       drawing or scene that records none (jar, the 3D ions: fades only) is judged by its pixels at 150 ms (a channel changed by more than 64 of 255) */
+    const d=(a,b)=>{const v=disp(a,b);return v==null?0:v};
     const d150=d(rest,a150),dMid=d(rest,aMid),kfMid=Math.abs((aMid.kf||0)-(rest.kf||0)),k1=aEnd.kf;
     let least=null,peak=0;
     if(sim==='oxy'&&st==='acetic/pass'){const R0=rest.atoms,R1=aEnd.atoms,gap=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)-(p.d+q.d)/2,at=(A,p)=>A&&A.find(a=>a.id===p.id);
       const PA=paints.filter(p=>p.atoms);PA.forEach((P,j)=>{const A=P.atoms;for(let a=0;a<A.length;a++)for(let b=a+1;b<A.length;b++){const p=A[a],q=A[b];if(p.g===q.g&&p.id!=='h'&&q.id!=='h')continue;
         const g0=at(R0,p)&&at(R0,q)?gap(at(R0,p),at(R0,q)):99,g1=at(R1,p)&&at(R1,q)?gap(at(R1,p),at(R1,q)):99;if(g0<8||g1<8)continue;const v=gap(p,q);if(least==null||v<least)least=v}
         if(j){const Q=PA[j-1],dt=P.clock-Q.clock;if(dt>1e-4)peak=Math.max(peak,disp(Q,P)/dt)}})}
-    const M={sim,prev,st,ms,d150:Math.round(d150*100)/100,dMid:Math.round(dMid*10)/10,at:tm,kfMid:Math.round(kfMid*1000)/1000,atEnd:k1,still:picA===picB,least:least==null?null:Math.round(least*10)/10,peak:Math.round(peak*10)/10,looks};
+    const M={sim,prev,st,ms,d150:Math.round(d150*100)/100,pix150,dMid:Math.round(dMid*10)/10,at:tm,kfMid:Math.round(kfMid*1000)/1000,atEnd:k1,still:picA===picB,least:least==null?null:Math.round(least*10)/10,peak:Math.round(peak*10)/10,looks};
     motions.push(M);
-    ok(`${sim} ${prev} → ${st} (${ms} ms) opens at rest: ${M.d150} px from the drawn state before at 150 ms (3 or less)`,M.d150<=3);
+    ok(`${sim} ${prev} → ${st} (${ms} ms) opens at rest: ${M.d150} px from the drawn state before at 150 ms (3 or less)${rest.tiles||rest.atoms?"":", "+pix150+" pixels visibly changed (600 or fewer)"}`,rest.tiles||rest.atoms?M.d150<=3:pix150<=600);
     ok(`${sim} ${prev} → ${st}: moving by ${tm} ms (${M.dMid} px; the drawn key ${M.kfMid} of a key)`,M.dMid>=5||M.kfMid>=.3);
     ok(`${sim} ${prev} → ${st}: at rest by ${ms+300} ms (the end key ${k1}; the picture unchanged 0.3 s later)`,M.still&&Math.abs(k1-Math.round(k1))<1e-6);
     if(M.least!=null)ok(`${sim} ${st}: on every paint spheres of different particles stay apart (least gap ${M.least} px, bonded pairs excepted); the fastest sphere ${M.peak} px/s (400 or less)`,M.least>=0&&M.peak<=400);

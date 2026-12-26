@@ -336,7 +336,7 @@ const fontKey=g=>Math.round(tw(g,'H₂O(aq) + F⁻ ',100)*10);
 /* a word tile: kept pieces --ink on --card2 with a 3 px --ink edge; an added piece a 4 px --accent edge; the removed ending dashed --muted;
    the word "acid" --cat (kept style edge) */
 function wtile(g,x,y,w,h,t,style,px,dash){const col=style==='add'?g.c('accent'):style==='gone'||style==='out'?g.c('muted'):g.c('ink'),lw=style==='add'?4:3;
-  const c=g.ctx;if(dash){c.save();c.setLineDash([12,9])}g.rrect(x,y,w,h,16,style==='add'?g.c('accent-soft'):g.c('card2'),col,lw);if(dash)c.restore();if(g.mark)g.mark(x-lw/2,y-lw/2,x+w+lw/2,y+h+lw/2,t);
+  const c=g.ctx;if(dash){c.save();c.setLineDash([12,9]);c.lineCap='round'}g.rrect(x,y,w,h,16,style==='add'?g.c('accent-soft'):g.c('card2'),col,lw);if(dash)c.restore();if(g.mark)g.mark(x-lw/2,y-lw/2,x+w+lw/2,y+h+lw/2,t);
   g.text(t,x+w/2,y+h/2+2,px,{color:style==='acid'?g.c('cat'):style==='base'?g.c('an'):style==='gone'||style==='out'?g.c('muted'):g.c('ink')});said(t)}
 /* the drawn state of a swap scene at a fractional key: every tile's place, style and alpha (positions in host px) */
 function swapState(L,kf){const S=L.S,a=clamp(Math.floor(kf+1e-9),0,L.nk-1),u=clamp(kf-a,0,1),b=Math.min(L.nk-1,a+(u>0?1:0)),out=[];
@@ -356,10 +356,10 @@ D.sim('swap',function(host){
       const c=swapKey(I.stage),L=swapLay(g,c.sc,R),S=L.S,kf=M.key(I.stage,I.k,I.clock,!on),ST=swapState(L,kf),{a,b,u}=ST;
       const lines=[];
       /* the word (hook) or the formula line (acids) above the row; the rows' labels at the right (roots); a change cross-fades at the middle */
-      const xfade=(arr,draw1)=>{if(!arr)return;const A0=arr[a],A1=arr[b];if(JSON.stringify(A0)===JSON.stringify(A1)){if(A0)draw1(A0,1)}else{if(A0)fade(g,1-clamp(u*2,0,1),()=>draw1(A0,1-u));if(A1)fade(g,clamp(u*2-1,0,1),()=>draw1(A1,u))}};
+      const xfade=(arr,draw1,o,i)=>{if(!arr)return;const A0=arr[a],A1=arr[b];o=o||.5;i=i==null?.5:i;if(JSON.stringify(A0)===JSON.stringify(A1)){if(A0)draw1(A0,1)}else{const ao=1-clamp(u/o,0,1),ai=clamp((u-i)/(1-i),0,1);if(A0&&ao>.01)fade(g,ao,()=>draw1(A0,ao));if(A1&&ai>.01)fade(g,ai,()=>draw1(A1,ai))}};
       if(!S.three)xfade(S.top,(s,al)=>{const bx=line(g,s,R.x0+R.W/2,L.topY,L.topPx);if(al>.5)lines.push({t:segText(s),box:bx})});
-      else{S.labels.forEach((Lr,ri)=>xfade(Lr,(s,al)=>{const bx=line(g,s,L.lblX,L.rowsY[ri],44,'left');if(al>.5)lines.push({row:ri,t:segText(s),box:bx})}));
-        xfade(S.note,(s,al)=>{const bx=line(g,s,R.x0+R.W/2,L.rowsY[2]+L.TH/2+58,40);if(al>.5)lines.push({t:segText(s),box:bx})})}
+      else{S.labels.forEach((Lr,ri)=>xfade(Lr,(s,al)=>{const bx=line(g,s,L.lblX,L.rowsY[ri],44,'left');if(al>.5)lines.push({row:ri,t:segText(s),box:bx})},.4,.85));
+        xfade(S.note,(s,al)=>{const bx=line(g,s,R.x0+R.W/2,L.rowsY[2]+L.TH/2+58,40);if(al>.5)lines.push({t:segText(s),box:bx})},.4,.85)}
       ST.tiles.forEach(t=>fade(g,t.al,()=>{wtile(g,t.x,t.y,t.w,L.TH,t.t,t.style,L.px,t.dash);if(t.al>.5)st.add(Math.min(t.w,L.TH))}));
       if(on)last={stage:I.stage,kf,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],Rfull:R,fits:fitsOf(L,R),texts:said_.slice(),minShape:st.min,shapes:st.n,lines,
         rec:{kf:Math.round(kf*1000)/1000,tiles:ST.tiles.map(t=>({id:t.ri+':'+t.t,x:Math.round(t.x*10)/10,y:Math.round(t.y*10)/10,al:Math.round(t.al*100)/100,style:t.style}))}};
@@ -411,20 +411,20 @@ D.sim('shelf',function(host){
       const kf=M.key(I.stage,I.k,I.clock,!on),pn=ph(kf,1),pd=ph(kf,2);
       /* the boards: the upper one above the caps, the lower one under the bottles */
       g.rrect(R.x0+20,G.top,R.W-40,G.lip,6,WOOD,ink,4);g.rrect(R.x0+20,G.bot,R.W-40,G.lip,6,WOOD,ink,4);st.add(R.W-40);
-      const geo=[],lbls=[],outl=[];
+      const geo=[],lbls=[],outl=[],pos=[];
       SHELF_B.forEach((B,i)=>{const x=G.cx[i],bo=bottle(g,x,G,st),Lb=G.lab[i];geo.push(bo);
         g.rrect(Lb.x0,Lb.y0,Lb.x1-Lb.x0,Lb.y1-Lb.y0,10,g.c('card'),ink,2);
         const fb=line(g,[F(B.f)],x,G.fY,56);lbls.push({t:uniF(B.f),box:fb});
-        if(pn>0)fade(g,pn,()=>{const w0=tw(g,B.stem,40),w1=tw(g,B.end,40),w2=tw(g,' acid',40),W=w0+w1+w2+20,xs=x-W/2;
-          lab(g,B.stem,xs,G.nY,{px:40,color:ink,align:'left'});lab(g,B.end,xs+w0+10,G.nY,{px:40,color:ink,align:'left'});lab(g,' acid',xs+w0+w1+20,G.nY,{px:40,color:g.c('cat'),align:'left'});
+        if(pn>0)fade(g,pn,()=>{const w0=tw(g,B.stem,40),w1=tw(g,B.end,40),w2=tw(g,' acid',40),gp=10*pd,W=w0+w1+w2+2*gp,xs=x-W/2;   // the gaps round the ending open with diff, for its outline
+          lab(g,B.stem,xs,G.nY,{px:40,color:ink,align:'left'});lab(g,B.end,xs+w0+gp,G.nY,{px:40,color:ink,align:'left'});lab(g,' acid',xs+w0+w1+2*gp,G.nY,{px:40,color:g.c('cat'),align:'left'});pos.push({id:i+':stem',x:xs,y:G.nY},{id:i+':end',x:xs+w0+gp,y:G.nY},{id:i+':acid',x:xs+w0+w1+2*gp,y:G.nY});
           if(pn>.5)lbls.push({t:B.name,box:{x0:xs,x1:xs+W,y0:G.nY-20,y1:G.nY+20}});
           /* diff: the ending outlined with the --accent edge (a path, so the words beside it are not read as cut) */
-          if(pd>0)fade(g,pd,()=>{c.save();c.beginPath();c.roundRect(xs+w0+3,G.nY-27,w1+14,54,10);c.lineWidth=4;c.strokeStyle=g.c('accent');c.stroke();c.restore();if(pd>.5)outl.push(B.end)})})});
+          if(pd>0)fade(g,pd,()=>{c.save();c.beginPath();c.roundRect(xs+w0+gp-7,G.nY-27,w1+14,54,10);c.lineWidth=4;c.strokeStyle=g.c('accent');c.stroke();c.restore();if(pd>.5)outl.push(B.end)})})});
       /* diff: the bracket between the formulas and "one O fewer" over it */
       let br=null;if(pd>0)fade(g,pd,()=>{const xa=geo[0].body.x1+16,xb=geo[1].body.x0-16,y=G.fY;g.line(xa,y,xb,y,ink,4);g.line(xa,y-16,xa,y+16,ink,4);g.line(xb,y-16,xb,y+16,ink,4);
         const tb=lab(g,'one O fewer',(xa+xb)/2,y-44,{px:44,color:ink});br={x0:xa,x1:xb,y,text:tb}});
       const phys={onBoard:geo.every(b=>Math.abs(b.body.y1-G.bot)<.5),capsOnTop:geo.every(b=>b.cap.y1<=b.body.y0+.5&&b.cap.y0>=G.top+G.lip),labelsOnBody:G.lab.every((L,i)=>L.x0>=geo[i].body.x0&&L.x1<=geo[i].body.x1&&L.y0>=G.bodyTop&&L.y1<=geo[i].body.y1)};
-      if(on)last={stage:I.stage,kf,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],fits:G.fits,texts:said_.slice(),minShape:st.min,shapes:st.n,phys,labels:lbls.map(l=>l.t),outlined:outl,bracket:!!br,rec:{kf:Math.round(kf*1000)/1000}};SAID=null}
+      if(on)last={stage:I.stage,kf,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],fits:G.fits,texts:said_.slice(),minShape:st.min,shapes:st.n,phys,labels:lbls.map(l=>l.t),outlined:outl,bracket:!!br,rec:{kf:Math.round(kf*1000)/1000,tiles:pos}};SAID=null}
     const parts=I=>{const g=g0(),R=room(host,I),G=shelfGeo(g,R),P={};G.cx.forEach((x,i)=>{P['b'+i]={x0:x-G.bw/2-4,x1:x+G.bw/2+4,y0:G.top+G.lip+10,y1:G.bot+4}});
       if(SHELF.indexOf(I.stage)===2){const xa=G.cx[0]+G.bw/2+16,xb=G.cx[1]-G.bw/2-16;P.br={x0:xa,x1:xb,y0:G.fY-72,y1:G.fY+18}}return {P,R,G}};
     return {draw,
@@ -484,7 +484,7 @@ const JAR_SC={hcl:{keys:['gas','water','names']},nh3:{keys:['bottle','inside','l
 const JAR=['hcl/gas','hcl/water','hcl/names','nh3/bottle','nh3/inside','nh3/label'],jarKey=sceneKey(JAR_SC);
 const JAR_MS={water:900,names:700,inside:900,label:900};
 const JC={};
-function jarGeo(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h)+'|'+fontKey(g);if(JC[kk])return JC[kk];const G={sc,R,bench:R.y1-58,nameY:R.y1-22};
+function jarGeo(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h)+'|'+fontKey(g);if(JC[kk])return JC[kk];const G={sc,R,bench:R.y1-64,nameY:R.y1-28};
   const cTop=R.y0+2,cBot=G.bench-12,ri=r=>r-2-8;
   if(sc==='hcl'){const HW=R.W/2,cw=150,bw=190,Dg=Math.min(440,cBot-cTop),Dw=Math.min(470,cBot-cTop),nmG=tw(g,'hydrogen chloride',40),nmW=tw(g,'hydrochloric acid',40);
     const xL0=Math.max(R.x0+(HW-(cw+24+Dg))/2,R.x0+nmG/2+6-cw/2),xR0=R.x0+HW+(HW-(bw+24+Dw))/2;
@@ -498,7 +498,7 @@ function jarGeo(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h)+'|'+
     let pw=placeIn(['H3O','Cl'],G.cw.cx,G.cw.cy,ri(G.cw.r),'w');G.ring=!!pw;if(!pw){NORING=1;pw=placeIn(['H3O','Cl'],G.cw.cx,G.cw.cy,ri(G.cw.r),'w');NORING=0}
     G.pg={list:pg||[],badges:[]};G.pw={list:pw||[],badges:[]};
     if(pw)G.pw.badges=pw.map((P,i)=>{const mark=i===0?'+':'−',all=[].concat(...pw.map(o=>o.atoms));if(P.ringR){const b=badgeFor(P,pw.filter(o=>o!==P),G.cw.cx,G.cw.cy,ri(G.cw.r));return b?{x:b.x,y:b.y,mark}:null}
-      const b=snugBadge(P.atoms,all,[],null,(x,y)=>Math.hypot(x-G.cw.cx,y-G.cw.cy)+BR+3<=ri(G.cw.r));return b&&b.gap<=16?{x:b.x,y:b.y,mark,gap:b.gap}:null});
+      const oc=centerOf([].concat(...pw.filter(o=>o!==P).map(o=>o.atoms))),mc=centerOf(P.atoms),b=snugBadge(P.atoms,all,[],null,(x,y)=>Math.hypot(x-G.cw.cx,y-G.cw.cy)+BR+3<=ri(G.cw.r),oc[0]>mc[0]?-135:-45);   /* each badge on the side away from the other ion */return b&&b.gap<=16?{x:b.x,y:b.y,mark,gap:b.gap}:null});
     G.fits=!!pg&&!!pw&&G.pw.badges.every(Boolean)&&cyl.top>=R.y0&&G.nameG.x-nmG/2>=R.x0&&G.nameW.x+nmW/2<=R.x1&&bk.yT-34-22>=R.y0&&G.cw.cx+G.cw.r<=R.x1&&G.cg.cx+G.cg.r<xR0}
   else{const Dn=Math.min(460,cBot-cTop),bw=380,tot=bw+30+Dn,x0=R.x0+(R.W-tot)/2;
     const bt={cx:x0+bw/2,w:bw,yF:G.bench-2,capH:44,neckH:36,shH:34};bt.yB=R.y0+4+bt.capH+bt.neckH+bt.shH;
@@ -602,8 +602,8 @@ const TURN9={SO4:[160,150,285],SO3:[160,150,285],AcOH:[15,-20,5],AcO:[15,-20,5],
 const place3=(sp,ax,ay,gid,off)=>SPC[sp].atoms.map((a,i)=>{const q=projP(rotE(a.p.map((v,j)=>v+(off?off[j]:0)),TURN9[sp]));return {id:a.id||gid+i,e:a.e,r:radOf(a)*K3,x:ax+q.x,y:ay+q.y,z:q.z,a:1,g:gid}});
 /* a badge snug against its particle: the nearest place, upper right first, that clears every sphere by 8 px, the boxes to avoid and the
    bounds (9.1's badge placer, adapted) */
-function snugBadge(own,all,avoid,B,inside){const c=centerOf(own);let best=null;
-  for(let s=0;s<24;s++){const a=(-45-s*15)*RAD,ux=Math.cos(a),uy=Math.sin(a);
+function snugBadge(own,all,avoid,B,inside,pref){const c=centerOf(own);let best=null;pref=pref==null?-45:pref;
+  for(let s=0;s<24;s++){const a=(pref-s*15)*RAD,ux=Math.cos(a),uy=Math.sin(a);
     for(let d=0;d<420;d+=2){const x=c[0]+ux*d,y=c[1]+uy*d;if(!all.every(p=>Math.hypot(x-p.x,y-p.y)>=p.r+BR+8))continue;
       if((inside?!inside(x,y):x-BR<B.x0||x+BR>B.x1||y-BR<B.y0||y+BR>B.y1)||avoid.some(b=>x+BR>b.x0&&x-BR<b.x1&&y+BR>b.y0&&y-BR<b.y1))break;
       const sc=d+(s===0?0:6*Math.min(s,24-s));if(!best||sc<best.sc)best={x,y,sc,gap:Math.min(...own.map(p=>Math.hypot(x-p.x,y-p.y)-p.r-BR))};break}}
@@ -680,11 +680,11 @@ D.sim('oxy',function(host){
         const show=(key,al)=>{if(al<=.01)return;const L=OXY_IONS[key];fade(g,al,()=>{L.forEach((x,i)=>{spheres(g,G.at[x.sp],R,st);const bd=G.badge[x.sp];badge(g,bd.x,bd.y,markOf(qOf(ION[x.k].f)),st);
           ionLines(x.k,key!=='so').forEach((s,j)=>{const bx=line(g,s,G.xs[i],G.yT[j],40);if(al>.5)lines.push(segText(s))})});
           if(L.length===2){lab(g,'one O fewer',G.mid.x,G.mid.y,{px:44,color:ink});if(al>.5)lines.push('one O fewer')}
-          else{const S=G.slot,cc=g.ctx;cc.save();cc.setLineDash([14,10]);g.rrect(S.x0,S.y0,S.x1-S.x0,S.y1-S.y0,24,null,g.c('muted'),3);cc.restore();lab(g,'?',(S.x0+S.x1)/2,(S.y0+S.y1)/2,{px:72,color:g.c('muted')});st.add(S.x1-S.x0)}})};
+          else{const S=G.slot,cc=g.ctx;cc.save();cc.setLineDash([14,10]);cc.lineCap='round';g.rrect(S.x0,S.y0,S.x1-S.x0,S.y1-S.y0,24,null,g.c('muted'),3);cc.restore();lab(g,'?',(S.x0+S.x1)/2,(S.y0+S.y1)/2,{px:72,color:g.c('muted')});st.add(S.x1-S.x0)}})};
         if(a===b)show(K[a],1);
         else if(K[a]==='no3'){/* nitrate stays; the slot leaves by 40%, nitrite and its lines arrive from 45% */
           fade(g,1,()=>{const x=OXY_IONS.no3[0];spheres(g,G.at.NO3,R,st);const bd=G.badge.NO3;badge(g,bd.x,bd.y,'−',st);ionLines('NO3',true).forEach((s,j)=>line(g,s,G.xs[0],G.yT[j],40))});
-          const S=G.slot,v=clamp(u/.4,0,1);if(v<1)fade(g,1-v,()=>{const cc=g.ctx;cc.save();cc.setLineDash([14,10]);g.rrect(S.x0,S.y0,S.x1-S.x0,S.y1-S.y0,24,null,g.c('muted'),3);cc.restore();lab(g,'?',(S.x0+S.x1)/2,(S.y0+S.y1)/2,{px:72,color:g.c('muted')})});
+          const S=G.slot,v=clamp(u/.4,0,1);if(v<1)fade(g,1-v,()=>{const cc=g.ctx;cc.save();cc.setLineDash([14,10]);cc.lineCap='round';g.rrect(S.x0,S.y0,S.x1-S.x0,S.y1-S.y0,24,null,g.c('muted'),3);cc.restore();lab(g,'?',(S.x0+S.x1)/2,(S.y0+S.y1)/2,{px:72,color:g.c('muted')})});
           const w=clamp((u-.45)/.4,0,1);if(w>0)fade(g,w,()=>{spheres(g,G.at.NO2,R,st);const bd=G.badge.NO2;badge(g,bd.x,bd.y,'−',st);ionLines('NO2',true).forEach((s,j)=>line(g,s,G.xs[1],G.yT[j],40));lab(g,'one O fewer',G.mid.x,G.mid.y,{px:44,color:ink})})}
         else{show(K[a],1-clamp(u/.4,0,1));show(K[b],clamp((u-.45)/.4,0,1))}
         const key=K[Math.round(kf)];sym=symbolClear([].concat(...OXY_IONS[key].map(x=>G.at[x.sp])))}
@@ -772,22 +772,24 @@ function ionTile(g,x,y,w,h,q,isCat,col,label,poly,studA){const ctx=g.ctx,C=g.c(c
   else{ctx.moveTo(x+10,y);ctx.lineTo(x+w-10,y);ctx.quadraticCurveTo(x+w,y,x+w,y+10);ctx.lineTo(x+w,y+h);
     for(let i=q-1;i>=0;i--){const cx=x+u*(i+.5);ctx.lineTo(cx+sw/2,y+h);ctx.lineTo(cx+sw/2,y+h-sh);ctx.lineTo(cx-sw/2,y+h-sh);ctx.lineTo(cx-sw/2,y+h)}
     ctx.lineTo(x,y+h);ctx.lineTo(x,y+10);ctx.quadraticCurveTo(x,y,x+10,y);ctx.closePath()}
-  ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=C;if(poly){ctx.lineWidth=2;ctx.stroke();ctx.save();ctx.setLineDash([14,8]);ctx.lineWidth=6;ctx.stroke();ctx.restore()}else{ctx.lineWidth=4;ctx.stroke()}
+  ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=C;if(poly){ctx.lineWidth=2;ctx.stroke();ctx.save();ctx.setLineDash([14,8]);ctx.lineCap='round';ctx.lineWidth=6;ctx.stroke();ctx.restore()}else{ctx.lineWidth=4;ctx.stroke()}
   if(g.mark)g.mark(x-3,y-(isCat?sh:0)-3,x+w+3,y+h+3,label);
   for(let i=0;i<q;i++){const cx=x+u*(i+.5);
     if(isCat){if(studA>.01)fade(g,studA,()=>{g.rrect(cx-sw/2,y-sh,sw,sh+4,6,C,null);g.line(cx-7,y-sh/2,cx+7,y-sh/2,g.c('on-ion'),4);g.line(cx,y-sh/2-7,cx,y-sh/2+7,g.c('on-ion'),4)})}
-    else g.line(cx-12,y+h-sh-12,cx+12,y+h-sh-12,C,6)}
-  line(g,[F(label)],x+w/2,isCat?y+h/2:y+(h-sh-22)/2+9,48);return {x0:x,x1:x+w,y0:y-(isCat?sh:0),y1:y+h,sh,sw}}
+    else g.line(cx-12,y+h-sh-8,cx+12,y+h-sh-8,C,6)}
+  const lb=line(g,[F(label)],x+w/2,isCat?y+h/2:y+(h-sh-22)/2+5,48);if(!isCat&&g.ctx.globalAlpha>.5)for(let i=0;i<q;i++){const cx=x+u*(i+.5);if(cx+12>lb.x0&&cx-12<lb.x1)TCLR=Math.min(TCLR,y+h-sh-8-3-lb.y1)}   // the label clear of the − marks under it
+  return {x0:x,x1:x+w,y0:y-(isCat?sh:0),y1:y+h,sh,sw}}
+let TCLR=1e9;
 /* a formula with its parentheses and the subscript after them picked out (paren) */
 function formulaRuns(m,px,hi){const R=fRuns(m,px);if(!hi)return R;const out=[];R.forEach(r=>{if(r.k==='f'&&/[()]/.test(r.t))r.t.split(/([()])/).filter(x=>x).forEach(t=>out.push(Object.assign({},r,{t,col:/[()]/.test(t)?'accent':r.col})));else out.push(r)});
   for(let i=1;i<out.length;i++)if(out[i].k==='s'&&out[i-1].t===')')out[i].col='accent';return out}
 const TC={};
 function tileGeo(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h)+'|'+fontKey(g);if(TC[kk])return TC[kk];const S=TILE_SC[sc],wide=R.W>=1100,G={sc,R,wide};
   const maxU=Math.max(...S.keys.map((k,i)=>{const t=tileAt(sc,i);return Math.max(t.nAn*t.qAn,t.nCat*t.qCat)}));
-  const leftW=wide?R.W*.54:R.W*.52;G.u=Math.min(wide?210:150,(leftW-60)/maxU);G.th=wide?112:96;G.gap=wide?70:56;
-  G.hasLabel=!!S.label;G.labelY=R.y0+30;G.labelPx=S.label?[44,40,36].find(px=>segW(g,S.label,px)<=R.W-8)||36:44;G.hasName=sc==='fe'||sc==='cu';G.nameY=R.y1-46;G.nameTH=80;
-  const top=G.hasLabel?G.labelY+46:R.y0+20,bot=G.hasName?G.nameY-G.nameTH/2-26:R.y1-10,grpH=2*G.th+G.gap+24;
-  G.yA=top+(bot-top-grpH)/2+24;G.yC=G.yA+G.th+G.gap;G.x0=R.x0+30+(leftW-30-maxU*G.u)/2;
+  const leftW=wide?R.W*.54:R.W*.52;G.u=Math.min(wide?210:150,(leftW-60)/maxU);G.th=112;G.gap=wide?70:56;
+  G.hasLabel=!!S.label;G.labelY=R.y0+36;G.labelPx=S.label?[44,40,36].find(px=>segW(g,S.label,px)<=R.W-8)||36:44;G.hasName=sc==='fe'||sc==='cu';G.nameY=R.y1-46;G.nameTH=80;
+  const top=G.hasLabel?G.labelY+46:R.y0+20,bot=G.hasName?G.nameY-G.nameTH/2-26:R.y1-10,snapOnly=S.keys.every((k,i)=>tileAt(sc,i).snapped),grpH=snapOnly?2*G.th+24:2*G.th+G.gap+24;   /* a scene that starts snapped (fe, cu) has no gap row */
+  G.yA=top+(bot-top-grpH)/2+24;G.yC=G.yA+G.th+(snapOnly?0:G.gap);G.x0=R.x0+30+(leftW-30-maxU*G.u)/2;
   G.fx=R.x0+leftW+(R.W-leftW)/2;
   /* the formula column's height over the scene's keys: the formula (52 px above its centre), then 62 px a line (sum, name, tag), and the
      side card (paren); it stands centred in the room left between the label line and the bottom */
@@ -806,7 +808,7 @@ D.sim('tiles',function(host){
   const st=stats();let last={};captions(host,[CAP.tile]);
   return keyedSim(host,TILES,tileKey,(sc,k)=>TILE_MS[TILE_SC[sc].keys[k+1]],(u)=>softE(u),M=>{
     function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const on=g.ctx.canvas.parentNode===host&&!I.dry,ink=g.c('ink');
-      const c=tileKey(I.stage),S=TILE_SC[c.sc],G=tileGeo(g,c.sc,R),kf=M.key(I.stage,I.k,I.clock,!on),a=clamp(Math.floor(kf+1e-9),0,S.keys.length-1),u=kf-a,b=Math.min(S.keys.length-1,a+(u>0?1:0));
+      TCLR=1e9;const c=tileKey(I.stage),S=TILE_SC[c.sc],G=tileGeo(g,c.sc,R),kf=M.key(I.stage,I.k,I.clock,!on),a=clamp(Math.floor(kf+1e-9),0,S.keys.length-1),u=kf-a,b=Math.min(S.keys.length-1,a+(u>0?1:0));
       const t0=tileAt(c.sc,a),t1=tileAt(c.sc,b),texts=[],rec={kf:Math.round(kf*1000)/1000,tiles:[]};
       /* the label line (so4, po4, ca) */
       if(G.hasLabel){line(g,S.label,R.x0+R.W/2,G.labelY,G.labelPx);texts.push(segText(S.label))}
@@ -825,8 +827,9 @@ D.sim('tiles',function(host){
           cc.beginPath();cc.moveTo(L+14,yy);cc.quadraticCurveTo(L-14,yy+hh/2,L+14,yy+hh);cc.stroke();cc.beginPath();cc.moveTo(Rx-14,yy);cc.quadraticCurveTo(Rx+14,yy+hh/2,Rx-14,yy+hh);cc.stroke();cc.restore();
           lab(g,String(R1.an.length),Rx+22,yy+hh-10,{px:56,color:acc,align:'left'})});paren={x0:L-14,x1:Rx+14,encloses:L<r0.x&&Rx>r1.x+r1.w,n:R1.an.length}}
       /* the formula column: 4.2's dashed "formula ?" slot, then the formula, the sum or the name line, the tag; the side card (paren) */
-      const fA=t0.formula&&t1.formula?1:t1.formula?clamp((u-.3)/.7,0,1):t0.formula?clamp(1-u/.4,0,1):0;
-      if(fA<1&&!t0.formula){fade(g,1-fA,()=>{const cc=g.ctx;cc.save();cc.setLineDash([12,9]);g.rrect(G.fx-170,G.fy-52,340,104,18,null,g.c('muted'),3);cc.restore();lab(g,'formula ?',G.fx,G.fy+2,{px:40,color:g.c('muted')})})}
+      /* the slot leaves by 40%, the formula arrives from 45%: never two texts on top of each other */
+      const fA=t0.formula&&t1.formula?1:t1.formula?clamp((u-.45)/.4,0,1):t0.formula?clamp(1-u/.4,0,1):0,slA=t0.formula?0:t1.formula?1-clamp(u/.4,0,1):1;
+      if(slA>.01){fade(g,slA,()=>{const cc=g.ctx;cc.save();cc.setLineDash([12,9]);cc.lineCap='round';g.rrect(G.fx-170,G.fy-52,340,104,18,null,g.c('muted'),3);cc.restore();lab(g,'formula ?',G.fx,G.fy+2,{px:40,color:g.c('muted')})})}
       const fT=t1.formula&&!t0.formula?t1:u>=.5?t1:t0;
       if(fT.formula&&fA>.01){const swapF=t0.formula&&t1.formula&&t0.formula!==t1.formula,show=(tx,al,f)=>{if(al<=.01||!tx.formula)return;fade(g,al,()=>{
           const Rr=formulaRuns(tx.formula,64,tx.paren&&pa>.5),w=runsW(g,Rr),v=runsV(Rr);drawRuns(g,Rr,G.fx-w/2,G.fy+(v.up-v.dn)/2);said(uniF(tx.formula));if(al>.5)texts.push(uniF(tx.formula));
@@ -837,7 +840,7 @@ D.sim('tiles',function(host){
           line(g,[F('Ca(OH)2'),T(': 2 O, 2 H')],G.fx,y0+38,40);line(g,[F('CaOH2'),T(': 1 O, 2 H')],G.fx,y0+94,40)});card={y0,y1:y0+132,lines:['Ca(OH)₂: 2 O, 2 H','CaOH₂: 1 O, 2 H']}}
       /* the name tiles (fe, cu) */
       let nameT=null;if(G.hasName){const n0=t0.name,n1=t1.name;if(JSON.stringify(n0)===JSON.stringify(n1))nameT=nameTiles(g,G,n1,1,st);else{nameTiles(g,G,n0,1-clamp(u*2,0,1),st);nameT=nameTiles(g,G,n1,clamp(u*2-1,0,1),st)}}
-      if(on)last={stage:I.stage,kf,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],Rfull:R,fits:G.fits&&tileFits(g,G,c.sc),texts:said_.slice(),minShape:st.min,shapes:st.n,lines:texts,paren,card,nameT,rec};SAID=null}
+      if(on)last={stage:I.stage,kf,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],Rfull:R,fits:G.fits&&tileFits(g,G,c.sc),texts:said_.slice(),minShape:st.min,shapes:st.n,lines:texts,paren,card,nameT,markClear:Math.round(TCLR*10)/10,rec};SAID=null}
     const parts=I=>{const g=g0(),R=room(host,I),c=tileKey(I.stage),S=TILE_SC[c.sc],G=tileGeo(g,c.sc,R),t=tileAt(c.sc,c.key),Rw=tileRows(G,t,t.snapped?1:0),P={};
       const all=Rw.an.concat(Rw.cat);P.tiles={x0:Math.min(...all.map(r=>r.x))-4,x1:Math.max(...all.map(r=>r.x+r.w))+4,y0:G.yA-4,y1:Math.max(...all.map(r=>r.y+G.th))+4};
       if(t.paren)P.tiles=uni(P.tiles,{x0:P.tiles.x0-40,x1:P.tiles.x1+76,y0:G.yA-14,y1:G.yA+G.th+14});
