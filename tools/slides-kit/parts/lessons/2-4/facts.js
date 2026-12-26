@@ -172,6 +172,35 @@ function printsGeo(m,st){const out=[];
   if(st==='sun'){const S=m.strips[0],want=SPEC.hydrogen.concat(marksOf(SPEC.sodium)),r=stripLines(S,want);
     out.push([`the Sun's strip a full band with dark lines at hydrogen's four and sodium's pair (one mark at its mean; off by ${r.off} px at most) and no dark line at helium's 587.6 nm`,r.ok&&S.band&&S.lines.every(L=>L.dark)&&!S.lines.some(L=>Math.abs(L.nm-587.6)<.05)])}
   return out}
+/* the zoom parts of brief 01a, from meta() and the host's sub-units U ({label, x, y, w, h, pad}, canvas px) on a slide SW × SH canvas px.
+   A part shows its rect and its clip pad (the runtime's: pad ÷ the zoom scale, the scale capped at 4 with 24 px margins). At 1920 × 1080
+   a canvas px is 1.2 px. Sources (slides 6, 8 and 12): one part each, no two rects intersecting, no part with its pad taking in another
+   source's icon or label box; on two rows, 12 px or more at 1920 × 1080 from each first-row label to the second-row icon box under it.
+   Drops (slide 17): no drop's part with its pad holds a level label of another level whose centre is within 30 px (at 1920 × 1080) of
+   the drop's start line; each part holds its own energy label and its arrow */
+const ZK=1920/1600;
+const zRect=u=>({x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h}),zCrop=(u,SW,SH)=>{const p=u.pad||0,z=Math.max(1,Math.min(4,(SW-48-2*p)/u.w,(SH-48-2*p)/u.h)),P=p/z;return {x0:u.x-P,y0:u.y-P,x1:u.x+u.w+P,y1:u.y+u.h+P}};
+const zMeet=(a,b,e)=>a.x0<b.x1-e&&b.x0<a.x1-e&&a.y0<b.y1-e&&b.y0<a.y1-e,zBox=a=>({x0:a[0],y0:a[1],x1:a[2],y1:a[3]}),zIn=(b,r)=>b.x0>=r.x0-.5&&b.x1<=r.x1+.5&&b.y0>=r.y0-.5&&b.y1<=r.y1+.5;
+function srcPartsGeo(m,U,SW,SH){const S=m.sources||[];if(!S.length)return [];
+  const P=S.map(s=>({s,u:U.find(u=>u.label==='the '+s.name)})),miss=P.filter(p=>!p.u).map(p=>p.s.name),R=P.filter(p=>p.u).map(p=>({n:p.s.name,r:zRect(p.u),c:zCrop(p.u,SW,SH),own:p.s}));
+  const meet=[],take=[],lose=[];
+  R.forEach((a,i)=>{R.forEach((b,j)=>{if(j>i&&zMeet(a.r,b.r,0))meet.push(a.n+' ∩ '+b.n)});
+    S.forEach(s=>{if(s.name===a.n)return;if(zMeet(a.c,zBox(s.icon),.5))take.push(a.n+' takes in '+s.name+'\'s icon');if(zMeet(a.c,zBox(s.label),.5))take.push(a.n+' takes in '+s.name+'\'s label')});
+    if(!zIn(zBox(a.own.icon),a.r)||!zIn(zBox(a.own.label),a.r))lose.push(a.n)});
+  const two=!!m.layout&&m.layout.sources===2,gaps=[];
+  S.forEach(a=>S.forEach(b=>{if(a===b)return;const I=zBox(a.icon),L=zBox(b.label);if(L.y1<=I.y0+.5&&L.x0<I.x1&&I.x0<L.x1)gaps.push({icon:a.name,label:b.name,px:r1((I.y0-L.y1)*ZK)})}));
+  return [[`the sources' zoom parts: one each (${R.length} of ${S.length}), each holding its icon and its label, no two intersecting (${R.map(a=>a.n+' '+[a.r.x0,a.r.y0,a.r.x1,a.r.y1].map(Math.round).join(' ')).join('; ')}), none with its clip pad taking in another source's icon or label box`,
+      !miss.length&&!lose.length&&!meet.length&&!take.length,{miss,lose,meet,take}],
+    [two?`the second row of sources: from each first-row label to the second-row icon box under it ${gaps.map(g=>g.px).join(', ')} px at 1920 × 1080 (12 or more)`:'the sources on one row: no icon under a label',two?gaps.length>0&&gaps.every(g=>g.px>=12):!gaps.length,gaps]]}
+function dropPartsGeo(m,U,SW,SH){const D=U.filter(u=>/^the drop from n = \d$/.test(u.label));if(!D.length)return [];
+  const L=m.levelLabels||[],bad=[],seen=[];
+  D.forEach(u=>{const n=+u.label.slice(-1),lv=(m.levels||[]).find(l=>l.n===n),c=zCrop(u,SW,SH),d=(m.dropLabels||[]).find(q=>q.n===n),a=(m.arrows||[]).find(q=>q.from===n);
+    if(!lv||!d||!a){bad.push('the drop from n = '+n+': no level, label or arrow in meta()');return}
+    const held=L.filter(l=>zMeet(c,zBox(l.box),0)).map(l=>({n:l.n,dy:r1(((l.box[1]+l.box[3])/2-lv.y)*ZK)}));
+    held.filter(l=>l.n!==n&&Math.abs(l.dy)<30).forEach(l=>bad.push(`the drop from n = ${n} holds "n = ${l.n}" ${Math.abs(l.dy)} px from its start line`));
+    if(!zIn(zBox(d.label),zRect(u))||a.x-13<u.x||a.x+13>u.x+u.w)bad.push(`the drop from n = ${n}: its energy label or its arrow outside its part`);
+    seen.push(`${n}: ${held.length?held.map(l=>'"n = '+l.n+'" '+l.dy+' px').join(', '):'no level label'}`)});
+  return [[`each drop's zoom part holds its energy label and its arrow, and no other level's label within 30 px (at 1920 × 1080) of its start line (${seen.join('; ')})`,!bad.length,bad]]}
 
 /* ---------- per-stage facts (plan section 4 and brief A2) ---------- */
 const STAGES=[];
@@ -328,5 +357,5 @@ const CHECKS=[['s06','s-r1','B'],['s06s','s-s1','C'],['s07','s-r3','A'],['s08','
 const PN=[['s04-q1',1,'B'],['s04-q2',0,'C'],['s04-q3',3,'A']];
 module.exports={tableWork,dropWork,C,H,SPEC,SPECR,SALTS,saltOf,E1,En,wl,TABLE,DROPT,FIRE,SKY,UVC,FALSE,BURNER,CORE,STRIP,STRIP_INK,STRIP_KEY,fOf,EofNm,dE,sci3,sup,runs,E_RED,E_BG,E_VIO,E_UV,RED,BG,VIO,UV,NA,tab,
   BADGE,ILL,NOSCALE,WAVECAP,SIMPL,SUNCAP,REGIONS,SOURCES,PK_RED,r1,r2,eq,has,hasRe,hits,lumH,contrast,PANEL24,inPoly,sepA,marksOf,stripLines,
-  stoveGeo,fireGeo,emGeo,markerGeo,wavesGeo,lampsGeo,flameGeo,scopeGeo,ladderGeo,printsGeo,STAGES,NO_ANSWER,WORDS,LAYOUT,
+  stoveGeo,fireGeo,emGeo,markerGeo,wavesGeo,lampsGeo,flameGeo,scopeGeo,ladderGeo,printsGeo,srcPartsGeo,dropPartsGeo,STAGES,NO_ANSWER,WORDS,LAYOUT,
   GLOSS,OBJ,ITEMS,AG,item,WE,WEQ,fig3,deckNums,CHECKS,PN};

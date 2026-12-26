@@ -468,8 +468,9 @@ function emFit(g,Wb,o){const n=REG.length,GAP=16,TK=8,m=REG.map((r,i)=>i===3?160
   return {cs,b,nameL,srcL,nw,sw,nRow,sRow,nb:REG.map((r,i)=>NB(cs,i)),sb:REG.map((r,i)=>r.src?SB(cs,i):null),o}}
 const EM_CFG=[{nr:1,n2:0,sr:1,s2:0},{nr:1,n2:1,sr:1,s2:0},{nr:1,n2:1,sr:1,s2:1},{nr:2,n2:0,sr:1,s2:0},{nr:2,n2:0,sr:1,s2:1},{nr:2,n2:1,sr:1,s2:1},{nr:2,n2:0,sr:2,s2:0},{nr:2,n2:1,sr:2,s2:0}];
 /* the rows from the top: the arrows, the wave, the names, the bar, the marker, the sources, the trends; two spacings, the second
-   tighter, tried in turn with every configuration */
-const EM_SP=[{arr:12,wave:44,wg:12,ng:8,bg:10,mk:[14,24,12],sg:14,sr:12,tg:16,tr:70},{arr:6,wave:40,wg:8,ng:6,bg:8,mk:[10,22,8],sg:10,sr:8,tg:12,tr:66}];
+   tighter, tried in turn with every configuration. Two rows of sources stand 38 or 34 px apart (sr): from a first-row label to the
+   second-row icon under it 32 px or more (12 px at 1920 × 1080 is the floor), room for each source's own zoom part (brief 01a) */
+const EM_SP=[{arr:12,wave:44,wg:12,ng:8,bg:10,mk:[14,24,12],sg:14,sr:38,tg:16,tr:70},{arr:6,wave:40,wg:8,ng:6,bg:8,mk:[10,22,8],sg:10,sr:34,tg:12,tr:66}];
 function emLayout(g,R,s){const marker=EM_MK[s]||null,trends=s==='trends',Wb=R.W;
   for(const sp of EM_SP)for(const o of EM_CFG){const F=emFit(g,Wb,o);if(!F)continue;
     const nh=row=>{let L=0;REG.forEach((r,i)=>{if(F.nRow(i)===row)L=Math.max(L,F.nameL(i).length)});return L?L*42-6:0};
@@ -516,9 +517,16 @@ D.sim('emSpectrum',(host)=>mkSim(host,{stages:EM_ST,dur:DUR(EM_ST,{},700),
       /* the arrows over the wave */
       const AL=Wb>1000?48:34,aL=lab(g,'longer wavelength',x0+AL+12,yArr,{align:'left'}),aR=lab(g,'shorter wavelength',x0+Wb-AL-12,yArr,{align:'right'});arrow(g,x0+AL,yArr,x0+2,yArr,ink,4);arrow(g,x0+Wb-AL,yArr,x0+Wb-2,yArr,ink,4);
       B.push(aL,aR);f.labels.push({t:'longer wavelength',box:bx(aL)},{t:'shorter wavelength',box:bx(aR)});f.arrows={left:[r1(x0+AL),r1(x0+2)],right:[r1(x0+Wb-AL),r1(x0+Wb-2)],gap:r1(aR.x0-aL.x1)};
-      /* the sources under their regions */
+      /* the sources under their regions. On two rows each source's zoom part holds its icon and its label only (brief 01a): 6 px beside
+         them (16 px between neighbours on a row); the first row's from 4 px under what stands over it (the marker's row, or the bar)
+         down to 13 px over the second row's icon boxes (a clip pad is 12 px at most, and the icons' strokes are not in the crop's boxes),
+         the second row's from 4 px under that, 130 px down or to 8 px under its labels, above the caption's or the trends' row and the
+         panel's foot. Pushed as they are (no 130 px floor): 126 px or more tall fills 60% at the zoom's 4 × */
+      const two=Lo.o.sr===2,above=Lo.marker?top+Y.mkLab+18:yBar+BH+1.5,foot=Lo.trends?yTr-4:Lo.capRow?top+Y.cap-18-4:I.h-3;
+      const P0=Math.max(ySrc-1.5-8,above+4),P1=Math.min(P0+130,yS1-1.5-13),Q0=P1+4,Q1=Math.min(Math.max(Q0+130,yS1+Lo.sh(1)+8),foot);
       REG.forEach((r,i)=>{if(!r.src)return;const row=Lo.sRow(i),y=row?yS1:ySrc,ic=icon(g,r.ic,cx(i),y+30),L=Lo.srcL(i),sb=Lo.sb[i],sx=x0+(sb[0]+sb[1])/2;st.add(60);
-        const bs=L.map((t,j)=>lab(g,t,sx,y+60+8+18+j*42,{align:'center'})),bb=uniN(bs),u=uni2(ic,bb);B.push(u);X.unit(u,'the '+r.src);
+        const bs=L.map((t,j)=>lab(g,t,sx,y+60+8+18+j*42,{align:'center'})),bb=uniN(bs),u=uni2(ic,bb);B.push(u);
+        if(two){const y0=row?Q0:P0,y1=row?Q1:P1;X.U.push({x:u.x0-6,y:y0,w:u.x1-u.x0+12,h:y1-y0,label:'the '+r.src})}else X.unit(u,'the '+r.src);
         f.sources.push({name:r.src,cx:r1(cx(i)),region:i,icon:bx(ic),label:bx(bb)})})});
     /* the visible band itself, then the bar's outline over it */
     c.save();for(let x=vb.x0;x<vb.x1;x+=1.5){const nm=VIS[1]-(x+.75-vb.x0)/(vb.x1-vb.x0)*(VIS[1]-VIS[0]);c.fillStyle=wl2rgb(nm);c.fillRect(x,vb.y0,2,vb.y1-vb.y0)}c.restore();
@@ -886,8 +894,12 @@ D.sim('levels',(host)=>mkSim(host,{stages:LV_ST,play:LV_PLAY,dur:DUR(LV_ST,{drop
       f.fits=fitsR(R,B,f);return f}
     /* slide 17's stills and all: the top row of energies, the ladder, the strip under it (all) */
     const LBL2=n=>[sci(dE(n,2)).replace(/ 10\^.*$/,''),'10^'+sci(dE(n,2)).split('^')[1]+' J'],LH=54+36,yTop=R.y0,y6=yTop+LH+12+36+30,ST_H=60+8+36,y1=R.y1-ST_H-16-48,brk=56,y2=y1-brk;
-    const LX0=R.x0+130,LX1=R.x1-100,slot=i=>LX0+66+i*Math.min(148,(LX1-LX0-80)/3);
+    /* the drops' places: the first 44 px inside the levels' left end, the last with its energy label 14 px clear of the right column's
+       labels, 148 px apart at most. Each drop's zoom part is its energy label 6 px wide on each side, from the top row down past n = 2:
+       the n = 6 drop's part holds no "n = 5" or "n = 3" (brief 01a) */
+    const LX0=R.x0+130,LX1=R.x1-100,EW=n=>Math.max(...LBL2(n).map(t=>lineW(g,t,36))),SL0=LX0+44,SL3=Math.min(SL0+3*148,LX1+14-14-EW(6)/2),slot=i=>SL0+i*(SL3-SL0)/3;
     const Lr=ladder(g,R,{y2,y6,brk,LX0,LX1,n1below:true});B.push(...Lr.labels,Lr.axisLabel);st.add(LX1-LX0);f.levels=Lr.levels;f.S=Lr.S;const yN=Lr.yN;
+    f.levelLabels=Lr.labels.map((b,i)=>({n:i+1,box:bx(b)}));
     const A=[p.s0,p.s1,p.s2,p.all];
     DROPS.forEach((n,i)=>{const a=i<3?Math.max(A[i],p.all):p.all;if(a<=.01)return;const x=slot(i),col=wl2rgb(HNM[n]);
       fade(g,a,()=>{if(p.all<.99)fade(g,1-p.all,()=>kArrow(g,x,yN(n),yN(2),ink));if(p.all>.01)fade(g,p.all,()=>kArrow(g,x,yN(n),yN(2),col));
@@ -895,7 +907,8 @@ D.sim('levels',(host)=>mkSim(host,{stages:LV_ST,play:LV_PLAY,dur:DUR(LV_ST,{drop
         const eOn=i===0&&A[0]>.01&&p.all<.99;c.save();c.setLineDash([6,6]);c.strokeStyle=g.c('line');c.lineWidth=2;c.beginPath();c.moveTo(x,bb.y1+6);c.lineTo(x,yN(n)-(eOn?36:8));c.stroke();c.restore();
         if(eOn)fade(g,A[i]*(1-p.all),()=>electron(g,x,yN(n),30));
         if(a>.5){arrowRec(n,2,x,yN(n),yN(2),p.all>.5?col:'ink');f.labels.push(uni(sci(dE(n,2)))+' J');if(eOn&&A[i]>.5)f.electron={x:r1(x),y:r1(yN(n)),r:30,level:n}}
-        X.unit({x0:x-70,y0:yTop-4,x1:x+70,y1:yN(2)+8},'the drop from n = '+n)})});
+        if(a>.5)(f.dropLabels=f.dropLabels||[]).push({n,x:r1(x),label:bx(bb)});
+        X.unit({x0:bb.x0-6,y0:yTop-12,x1:bb.x1+6,y1:yN(2)+16},'the drop from n = '+n,0)})});
     if(p.all>.01)fade(g,p.all,()=>{const sy=R.y1-ST_H,S=nmStrip(g,R.x0,sy,R.W,60,SC_LO,SC_HI,{lines:DROPS.map(n=>({nm:HNM[n]}))});st.add(60);
       const P=rowLabels(g,DROPS.map(n=>({x:S.X(HNM[n]),t:HNM[n]===RED_NM?nmT(HNM[n]):HNM[n].toFixed(1),nm:HNM[n]})),R.x0,R.x1,1),LB=[];
       P.forEach(q=>{const y=sy+60+8+18+q.r*44;LB.push(lab(g,q.t,q.x0,y,{align:'left',color:ink}));c.save();c.strokeStyle=mu;c.lineWidth=2;c.beginPath();c.moveTo(q.x,sy+62);c.lineTo(q.x,y-18-3);c.stroke();c.restore()});

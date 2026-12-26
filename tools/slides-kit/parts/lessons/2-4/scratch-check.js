@@ -11,7 +11,8 @@
 // cone inside, the loop in the flame above the cone, the grip outside, the air hole below); the spectroscope (one axis, the slit toward
 // the source, the cell between); the ladder (to scale, the gaps shrinking, arrows level to level and as long as their gaps, the
 // electron on its level); the fingerprints (every line at its wavelength, pairs as one mark, the mystery on mercury, the inset's 0.6 nm,
-// no 587.6 nm in the Sun). Per stage: the painter's smallest label (36 px) and shape (60 px); a zoom sub-unit; the 12 px panel margin; no
+// no 587.6 nm in the Sun); the zoom parts (brief 01a: the sources' parts apart, none taking in another source, 12 px from a first-row
+// label to the second-row icon under it; no drop's part with another level's label within 30 px of its start). Per stage: the painter's smallest label (36 px) and shape (60 px); a zoom sub-unit; the 12 px panel margin; no
 // canvas text cut at an edge; the layout fitting its room; no status badge in the DOM; 4 px from every disc to every label; no two
 // discs overlapping; no ellipsis, raw power of ten or ASCII arithmetic; the badge "Simulation only." only on flame; the captions per
 // stage; word chips --ink on --card2; no --ok or --bad; no answer on the stages brief A2 lists. Also: every stage change with motion on
@@ -45,6 +46,7 @@ const GEO={stove:(m,st)=>F.stoveGeo(m,st),fireworks:m=>F.fireGeo(m),
   emSpectrum:(m,st)=>st==='visible'?[]:F.emGeo(m).concat(st==='h656'?F.markerGeo(m,656.3):st==='na589'?F.markerGeo(m,589.0):st==='mw'?F.markerGeo(m,null):[]),
   waves:(m,st)=>F.wavesGeo(m,st),photons:(m,st)=>['lamps','fade','each'].includes(st)?F.lampsGeo(m):[],flame:m=>F.flameGeo(m),scope:(m,st)=>st==='same'?[]:F.scopeGeo(m,st),
   levels:(m,st)=>F.ladderGeo(m,st),prints:(m,st)=>F.printsGeo(m,st)};
+const PARTS={emSpectrum:F.srcPartsGeo,levels:F.dropPartsGeo};
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
   const {browser,page,errors}=await L.open({reduced:true,init:INIT});await page.evaluate(F.PANEL24);
@@ -57,7 +59,8 @@ const GEO={stove:(m,st)=>F.stoveGeo(m,st),fireworks:m=>F.fireGeo(m),
   const seen={},floors=[],metas={},geo=[];
   const visit=(x,f)=>page.evaluate(([i,id,f])=>{Deck.go(i,f||0);const m=Deck.sims[id],S=Deck.slides[i].el,B=document.getElementById(id).__boxes||{labels:[],shapes:[],ev:[]};
       const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity!=='0'};
-      const U=(m.units&&m.units()||[]),M=m.meta();return {meta:M,minFont:m.minFont,out:m.outText,units:U.length,panel:window.__panel24(id,M.cut),dom:[...S.querySelectorAll('.sbadge')].filter(vis).map(e=>e.textContent.trim()),
+      const U=(m.units&&m.units()||[]),M=m.meta();return {meta:M,minFont:m.minFont,out:m.outText,units:U.length,panel:window.__panel24(id,M.cut),
+        U:U.map(u=>({label:u.label,x:u.x,y:u.y,w:u.w,h:u.h,pad:u.pad||0})),SW:S.offsetWidth,SH:S.offsetHeight,dom:[...S.querySelectorAll('.sbadge')].filter(vis).map(e=>e.textContent.trim()),
         discs:B.shapes.slice(1).filter(s=>s.disc).map(s=>s.disc),rects:B.shapes.slice(1).filter(s=>!s.disc).map(s=>({x0:s.x0,y0:s.y0,x1:s.x1,y1:s.y1,kind:s.kind})),labels:B.labels.map(l=>({t:l.text,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1})),ev:B.ev||[]}},[x.i,x.host,f]);
   /* every stage in every room the bench gives it */
   for(const r of list)for(let f=0;f<r.nf;f++){const v=await visit(r,f),m=v.meta,k=r.sim+':'+m.stage,key=r.sim+' '+m.stage+(f?' (frame '+f+', room '+m.room+')':' (room '+m.room+')'),C=K.light;seen[k]=1;if(!metas[k])metas[k]=m;
@@ -94,6 +97,8 @@ const GEO={stove:(m,st)=>F.stoveGeo(m,st),fireworks:m=>F.fireGeo(m),
     /* the geometry of plan section 4, from this frame's meta() */
     let rows;try{rows=GEO[r.sim](m,m.stage)}catch(e){rows=[['the geometry ('+e.message+')',false]]}
     rows.forEach(([n,p,i])=>{ok(`${key}: ${n}`,p,i);geo.push({stage:key,n,pass:!!p})});
+    /* the zoom parts of brief 01a: the sources apart, each drop free of another level's label beside its start */
+    if(PARTS[r.sim]){let pr;try{pr=PARTS[r.sim](m,v.U,v.SW,v.SH)}catch(e){pr=[['the zoom parts ('+e.message+')',false]]}pr.forEach(([n,p,i])=>{ok(`${key}: ${n}`,p,i);geo.push({stage:key,n,pass:!!p})})}
     floors.push({stage:key,minFont:v.minFont,minShape:m.minShape,discMin:v.discs.length?r1(2*Math.min(...v.discs.map(d=>d.r))):null,discLabel:isFinite(lg)?r1(lg):null,units:v.units,panel:v.panel.min,room:m.room||null,R:m.R||null})}
   /* the per-stage facts of section 4 (facts.js STAGES) */
   for(const [sim,stage,fn] of F.STAGES){const m=metas[sim+':'+stage]||{missing:true};let out;try{out=fn(m)}catch(e){out=[`${sim} ${stage}: the facts (${e.message})`,false]}ok(out[0],out[1],out[2])}
