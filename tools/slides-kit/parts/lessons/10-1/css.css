@@ -1,0 +1,140 @@
+/* ===== Lesson 10.1 deck only (inserted into the shared head at build time; marker css-101). Rules copied from
+   parts/lessons/7-4/css.css (css-74, itself from css-71) where marked; the rest new for 10.1 ===== */
+/* the Unit 10 color code (workshop/plan/10-1.md section 3): five lesson names for site tokens, so every drawing reads its meaning.
+   heat (q, energy on the move) --heat = --cat; temperature (T) --temp = --dminus; thermal energy (particle motion) --e (the site's,
+   dark overridden below); electrical energy --elec = --warm; chemical energy (fuel, food) --chem = --nonmetal */
+:root{--heat:var(--cat);--temp:var(--dminus);--elec:var(--warm);--chem:var(--nonmetal)}
+/* css-71 (6.1's rule): the dark theme's particle and thermal-energy color violet, not the site's yellow */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* the hook's and the launch's band: room for two 56 px lines, one fixed height on every frame, so the picture's room never jumps */
+.t-hook .band.hb,.t-launch .band.hb{height:166px;min-height:0;padding:10px 30px}
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* new (review 01, small item): a one-line caption sits in the middle of the two-line band, not at its top */
+.band.hb.stack,.band.hb>.stack{align-items:center}
+/* wide concept slides (css-74): a band under the picture (.ptrow) with the frame's caption rows (44 px). b<C>0: C caption-row lines */
+.t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+/* a side column beside a wide slide's picture (css-74), stopping above the band b10 */
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+.t-concept.wide .sidecol.up10{bottom:62px}
+/* a big card over a wide slide's picture area (css-74) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+/* slide 13 (t-summary tfill): the blocks left, the review table in a column right (css-74's s14g, the column wider) */
+.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 600px;grid-template-rows:minmax(0,1fr);gap:28px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}
+/* slide 18 (t-example): the picture 58%, the column 42% (css-74) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 13: the blocks left (844 px, the bench's summary room), the review table in the 600 px column right (css-74's #s14>.body) */
+#s13>.body{display:grid;grid-template-columns:minmax(0,1fr) 600px;grid-template-rows:minmax(0,1fr);gap:28px;align-items:stretch}
+/* the summary column's thread line takes the picture's place (css-74's s14l) */
+.s13l{display:flex;flex-direction:column;min-width:0;min-height:0;gap:18px}.s13l>.pcol{flex:1 1 auto}.s13l>.blk:not(.on){display:none}
+#s13-th.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:20px 32px}
+#s13-th>p{font-size:60px;line-height:1.15;margin:0;font-weight:700}
+.s13r{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tbl.rvt{border-spacing:0 6px;height:100%}.tbl.rvt td{font-size:36px;line-height:1.15;padding:4px 14px;font-weight:400;vertical-align:middle}
+.tbl.rvt .rv,.tbl.rvt .ro,.tbl.rvt .rx{display:block}.tbl.rvt .ro{font-weight:700}
+.zflow .tbl.rvt tr{display:flex;align-items:stretch}.zflow .tbl.rvt td{flex:1 1 auto;min-width:0}
+/* new: slide 13's title (61 characters) on one line at 55 px (as css-74's #s14>h2 at 58 px), so the summary room stays the bench's */
+#s13>h2{font-size:55px}
+/* ===== the deck's other slides: rules copied from parts/lessons/7-4/css.css (css-74, most of them css-71's) where marked, ids adapted
+   (7.4's slide 14 is 10.1's 13, 15 is 14, 18 is 18, 19 to 22 are 20 to 23, 23 is 24, 25 is 26); the rest new ===== */
+/* the lesson's drawing colors for the icons and the legend: the five Unit 10 tokens */
+.f-heat{fill:var(--heat)}.k-heat{stroke:var(--heat)}.f-temp{fill:var(--temp)}.k-temp{stroke:var(--temp)}.f-elec{fill:var(--elec)}.k-elec{stroke:var(--elec)}
+.f-chem{fill:var(--chem)}.k-chem{stroke:var(--chem)}
+/* a check that stands alone on a wide slide fills the picture area (css-74) */
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-74) */
+.check .opts:not(.col1){margin-top:28px}
+/* Predict now (slide 4, pick mode): the picked option filled solid --accent with --slide text, its letter badge inverted; the others
+   drop to 0.4; no ✓ or ✗; the layout does not move (css-74, from css-71) */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+/* slide 4: each question card fills the row below the prompt (css-74) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep); a working breaks only after its "=" (eqline) (css-74) */
+.gapk{white-space:nowrap}
+.nw{white-space:nowrap}
+.check .ans .nw{display:inline}
+/* slide 2 (t-hook): the puzzle card under the lines, at 40 px (css-74) */
+.anl{display:flex;align-items:baseline;gap:18px;margin:0}.anl .tag{margin:0;flex:none}.anl .anlt{font-size:40px;line-height:1.15;margin:0}
+/* slide 3 (t-launch): once the driving question is up it fills the room, at 56 px; the write row's timer at 64 px (css-74); new: the
+   hold card at the timer's end */
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
+#s03-dq.on{display:flex}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}
+#s03-dq>p{font-size:56px;line-height:1.15;margin:0}
+#s03-hold{flex:none}#s03-hold .big{font-size:48px;margin:0}
+/* the cover: the driving question in three sentences at 52 px (css-74) */
+.t-cover .dq p:not(.tag){font-size:52px;margin:0}
+/* slide 5: eight word cards in two frames of four, two by two (css-74's word cards; new: the frame of four); the four laws' card; the
+   legend's swatches (css-74) */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.t-words .words.w4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.t-words .wcard{grid-template-columns:150px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:150px;height:112px;grid-row:1/4}
+.t-words .wcard>p{margin:0}.t-words .wcard .es{color:var(--muted)}
+.t-words .wcard .t{font-size:44px}.t-words .wcard .es{font-size:36px}.t-words .wcard .m{font-size:38px;line-height:1.15}
+.laws{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:18px 36px}
+.lawl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+.lawl li{display:grid;gap:2px;padding:14px 24px;border-radius:16px;background:var(--card2)}.lawl .ln{font-size:48px;font-weight:700;line-height:1.1}.lawl .es{font-size:40px;color:var(--muted);line-height:1.15}
+.legend .sw{height:46px;width:auto;flex:none}
+/* a Watch card over the picture: its question line first (bold), then one line per press, at 52 px (css-74) */
+.steps4 .wq{font-weight:700;margin:0 0 8px}.steps4 .wsteps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps4 .wsteps>.blk:not(.on){display:none}
+.pcover .steps4 .wq{font-size:52px;line-height:1.15}.pcover .steps4 .wsteps li{font-size:52px;line-height:1.2}
+/* slide 14: the warm-up table at 38 px; the three write frames in the card, one line each (css-74's slide 15) */
+.tbl.wu td{font-size:38px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:52%}#s14 .tbl.wu{border-spacing:0 8px}
+.zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
+#s14 .qrow .card{padding:8px 22px}#s14 .qrow .card>p:first-child{font-size:38px;margin:0}#s14 .qrow .frames{margin:2px 0}
+#s14 .qrow .frames li{font-size:38px;line-height:1.2}#s14 .qrow .gap{width:3.4em}#s14 .qrow .bank span{font-size:34px;padding:0 12px}#s14 .qrow .bank{gap:12px;margin-top:6px}
+#s14>.body>.qrow.blk:not(.on){display:none}#s14>.body>.qrow{grid-row:1}#s14>.body>.tbl{grid-row:2}
+/* slide 18 (t-example): each step one paragraph, its number first; the I do, we do and you do lines (css-74's slide 18); new: the
+   you-do frames with the timer, and the answer card, in the column */
+.t-example.w58 .stepscard .steps li{display:block;font-size:38px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+.ido .isteps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}.ido .isteps>.blk:not(.on){display:none}.ido .isteps li{font-size:38px;line-height:1.15}
+#s18 .timer{font-size:52px;padding:2px 14px 6px}
+/* new (review 01 finding 6): the you do, one block of the column (#s18-yd), so the column has no earlier card to compact and the
+   question card stays in full: the question card, then the frames over the 4-minute timer (frame 9) or the answer (frame 10); alone
+   (frame 8) the question card fills the column, as the active card did */
+#s18-yd{display:flex;flex-direction:column;gap:14px;min-height:0}#s18-yd>.blk:not(.on){display:none}
+#s18-yd>#s18-y{flex:none}#s18-yd:not(:has(>.blk.on~.blk.on))>#s18-y{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}#s18-yd>#s18-ya.on{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+#s18 #s18-yq{flex:1 0 auto;grid-template-columns:minmax(0,1fr);justify-items:stretch;align-content:center;gap:16px}#s18 #s18-yq .timer{justify-self:center}
+#s18 #s18-yq .card{padding:8px 20px}#s18 #s18-yq .frames li{font-size:38px;line-height:1.2}#s18 #s18-yq .gap{width:2.6em}
+#s18-ya p:not(.tag){font-size:40px;line-height:1.2;margin:0}
+/* slide 20: five rows (css-74's slide 19) */
+#s20 .steprows{gap:8px}
+/* the checkpoints (slides 21 to 23): a frame's blanks and its words on one line; the bank's chips at 34 px (css-74) */
+#s21 .frames li,#s22 .frames li,#s23 .frames li{font-size:40px}#s21 .gap,#s22 .gap,#s23 .gap{width:3.6em}#s21 .bank span,#s22 .bank span,#s23 .bank span{font-size:34px;padding:0 14px}
+/* slide 24: the driving question stays on screen while students write; the exit ticket tighter (css-74) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:12px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 20px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15;margin:0}
+/* new (review 01 finding 7): every word bank keeps slide 3's 12 px between its pills and after "Word bank:", and no pill stands alone on
+   a line: a bank too long for one line is two lines (gen_slides.py bank(split)), the second under the first, about 14 px apart. Slide 24's
+   ten pills fit two lines in a write card 70 px wider: its timer at 76 px (still twice the body text) and 20 px from the card */
+.bank+.bank2{margin-top:0}
+.t-exit .rt-main{gap:20px}.t-exit .timer{font-size:76px}
+/* slide 26: three mission cards (css-74) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
+/* new: no one-word last line in this deck's wrapped text (cards, rule cards, checks, captions, steps, table cells): balanced lines (the
+   browser's "pretty" wrapping left some, e.g. slide 7's caption); the number of lines and the boxes do not change */
+.slide :is(p,li,td,.caprow,.opt>span,.anlt){text-wrap:balance}
+/* new (review 01 finding 8): the footer's reference never wraps; the cue stays centred on the slide, and moves right only as far as a
+   long reference needs (each side column at least as wide as its content, max-content, then the two shared equally) */
+#foot{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}#sec{white-space:nowrap}

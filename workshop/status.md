@@ -1,37 +1,94 @@
-turn: teacher
-step: done (1.2): merged into main as 0fa8047a (--no-ff of branch 81a3e21d on main 2f70c32d); deck 1.2 md5 e69b9be6da326c4ef9872b6dcf2404a2; final suite 23 of 23 in both themes with the matrix and the strict flags (step 02a); 35 decks rebuilt byte-identical on the merged tree; changed after the gate: the CSS comment (02), the zoom part boxes of slides 15, 16, 19 (02a, no word or pixel at rest), the blueprint numbers, the Slides links and unit.json, the README lines, the handoff, FINAL.md
-waiting_for: nothing; the workshop is finished (see workshop/FINAL.md)
+turn: orchestrator
+step: merge (the teacher accepted deck 10.1 at the gate; step 02 and fix round 02a done and accepted by reviews 02 and 02a; deck 3632f2100a58847d9ae9b90a77b58319; final suite 23 of 23 in both themes with the full matrix and the strict flags; main c8ce4fc7 merged into the branch (ee5a2d3f), 36 decks rebuilt, 35 byte-identical to main; workshop/artifacts removed; the merge into main next, no further gate)
+waiting_for: orchestrator (the --no-ff merge into main and its record)
+
+**The teacher's reply to the gate (2026-12-26, relayed by the managing session):** accept, no changes to the deck (b058b7a4248400f51cbd54be1e16a9c3); the nine judgment calls, the blueprint sentence and the four lesson-page fixes stand. 1: Slides links on and "10.1": "slides-10-1.html" in `mockups/ui2/units/10/unit.json`. 2: merge into main after the final step without another gate, if the final suite passes and the orchestrator's review accepts the step. 3: note only: both cross-check faults in `handoff-10-1.md` under a heading for the kit's owner. Main 233f5eac (decks 2.3, 3.2) merged into the branch (b0beab92; 34 decks, the 33 others byte-identical to main).
+
+## GATE MESSAGE
+
+**Deck 10.1 is built and accepted by my own review; waiting for the teacher's reply. Nothing is merged or pushed to main.**
+
+- **Branch:** `claude/workshop-unit10-10-1` (pushed). Deck as accepted: commit 0232043a; main 1914f852 (decks 9.1 and 11.1) merged
+  in at 8c83f4c0; this message is the commit after it.
+- **Deck:** `unit10/slides-10-1.html`, md5 **b058b7a4248400f51cbd54be1e16a9c3** (320,759 bytes), 26 slides, 171 frames, two periods
+  (slides 1 to 13, 42.0 min; slides 14 to 26, 42.25 min), 11 checks (B C A C A B C A B A C), Predict now B, C, A.
+- **Suite** (`--strict-gaps --small-screens-warn`, light, matrix off; my own run): 16 of 17 pass. Walk 171 of 171 frames at rest,
+  0 at the 6 s ceiling; zoom 582 states, 0 bare text out; layout 0 overlaps, 0 clipped; chem 218 checks. The one fail is xcheck: it
+  crashes (`xcheck.js:32`, `range`) because today's blueprint has no 10.1 matrix cells. The final step writes the three additive
+  lines; on a scratch copy with them, xcheck passes 113 of 113. No small-screen finding, so nothing waived under the teacher's rule.
+- **Other decks:** after the merge, `build.py --all` builds 32 decks; the 31 others are byte-identical to main (table below); tree
+  clean.
+- **Contact sheets** (light): `workshop/artifacts/01a/deck/contact-light-1-a.jpg`, `-1-b`, `-2-a`, `-2-b`; zoom sheets
+  `workshop/artifacts/01a/deck/zoomsheet-light-1-a.jpg`, `-1-b`, `-2`; before/after frames of the fix round
+  `workshop/artifacts/01a/before-*.png`, `after-*.png`; bench sheets `workshop/artifacts/01/bench/bench-sheet-1.jpg` to `-5`;
+  step 01 sheets `workshop/artifacts/01/deck/`.
+
+**Fixes outside the deck (teacher notes 1 and 2)**
+- Blueprint `l101` checked against `unit10/lesson-10-1.html` (objectives, 18 words with Spanish and meaning, statements, checks,
+  missions, matrix, models, data notes): one sentence corrected (29f65f4): the air conditioner's account "answers the driving
+  question" (the blueprint said it "closes the lesson"; the third law follows it).
+- Lesson pages, own commit d590986 (the four "Wrong numbers" of `workshop/blueprint-10-notes.md`; nothing under "Open questions"):
+  1. `lesson-10-4.html` Honors heating curve, 18.02 g/mol: melt 6,005 → 6,003 J; boil 40,636 → 40,625 J; total 54,883 → 54,870 J.
+  2. `lesson-10-2.html` case hu-4: 350 × 0.897 × 155 = 48,661 → 48,662 J, with the stored J-for-kJ wrong answer 48661 → 48662.
+  3. `lesson-10-2.html` worked example we3: 502 × 0.449 × 225.0 = 50,714 → 50,715 J, stored wrong answer likewise.
+  4. `lesson-10-3.html` we1 check: "418.4 × 3.97 = 1,662 J" → "418.4 × 3.972 = 1,662 J".
+  Isotope names: no Unit 10 page names an isotope and the notes show no step written two ways, so nothing changed.
+- **Unit 10 color code** (this deck sets it; `tools/slides-kit/docs/handoff-10-1.md`): heat (q) red-orange arrows only; temperature
+  teal thermometer and chips; thermal energy purple bars and particle dots; electrical energy brown; chemical energy green; motion
+  and work dark ink arrows; the system boundary dashed ink; objects never tinted hot or cold. The legend's five entries, the
+  contrast table (every token 4.5:1 or better in both themes), and guidance for 10.2 to 10.5. The handoff also holds the
+  teacher's screen rule word for word.
+
+**Judgment calls (say if any is wrong)**
+1. Cross-check form "unit6", unchanged, with no audit file changed. A new form file would need a hook in xcheck.js or suite.py.
+2. Two periods, split after the first law (slide 13); the second law, engines, the air conditioner and the third law fill period 2.
+3. Checks from the reading's item bank cut to three options (eight), three of the deck's own; seven stems cut to 35 words on the
+   check frame (feedback as printed); three rule cards eased to reading grade 8 (slides 6, 8, 10).
+4. The 3 : 1 air conditioner is the page's model, captioned "A model unit, not a rating". The blocks' 1,347 J are the page's
+   model, with no q = mcΔT on screen. Entropy stays in the notes. The ladder leaves out the page's "A room" rung.
+5. Slides 17 and 18: the energy amounts stand in one column beside the bars, written like a sum, not at each bar's tip.
+6. Slide 16: the losses badge (about 68 to 72%) stands with the loss arrows, and "less waste, never zero" under the engine.
+7. Slide 24: the timer is 76 px (96 px elsewhere), so the ten-word bank fits two lines.
+8. Footers keep the reading reference on one line (lesson CSS only); on four frames the "Next" cue sits up to 69 px right of
+   centre.
+9. Main was merged twice before the gate (745ebed2 early, because the audits changed; 1914f852 now). Main had removed the 2.1
+   workshop's files under `workshop/`; they stay removed. Every other workshop's files and every log line are kept.
+
+**Open items**
+1. xcheck's rate-slide pattern expects one-digit unit numbers (`(?= \d\.\d|\s*$)`), so for Unit 10 it checks only the last review
+   line. The lesson's chem.js checks all four. A one-character fix (`\d+\.\d`) is for the kit's owner, on your word; I changed no
+   audit. xcheck also crashes, rather than failing lines, on a blueprint without the deck's matrix cells; 11.1 saw the same.
+2. The final step after your reply: the blueprint's three additive lines (Slides cells, the deck line "Deck: 26 slides. Checkpoint
+   20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.", the matrix Slides column), the rest of the handoff,
+   README lines, the dark theme, the final suite in both themes with the zoom matrix, the Slides links (unit page tile and lesson
+   top bar), one more merge of main, and a rebuild of every deck.
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-25, step 00 setup:** workshop unit 1, lesson 1.2 Matter and its properties (in-session, lean; base `main` 7c0505a; branch `claude/workshop-unit1-1-2`). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word). At every gate the message goes below under "GATE MESSAGE", then commit, push, end the turn (no send_message, no send_later). ASSIGNMENT.md written (notes 1 to 7, calls 1 to 5); nothing under `workshop/` deleted; the 27 registered decks rebuild byte-identical with `build.py --out`. The rejected `unit1/slides-1-2.html` (md5 d1bdce1f…, never opened) moved to `unit1/old-slides/`.
+**Current, 2026-12-24, step 00 done:** workshop unit 10, lesson 10.1 (in-session, lean; base `blueprint/unit10` d5a6639; branch `claude/workshop-unit10-10-1`; no pull request). main (0861055: decks 7.2 to 7.4) merged at setup (08b066a, no conflict). The twenty registered decks rebuild byte-identical (table below). Blueprint `l101` checked against `unit10/lesson-10-1.html` and one sentence corrected (29f65f4). The four "Wrong numbers" of `workshop/blueprint-10-notes.md` fixed in the lesson pages in their own commit (d590986); no isotope names exist in Unit 10. `ASSIGNMENT.md` (calls 1 to 6), `lessons/10-1.md`, `plan/10-1.md` revision 2 (the fidelity review's sixteen changes in its section 13), `artifacts/00/` (the cross-check dry run on the blueprint and on a scratch copy with the three additive lines: every item found with form "unit6", no audit change), brief 01. No `unit10/slides-10-1.html` exists, so nothing moves to `unit10/old-slides/`.
 
-**Update, step 01 started:** plan revision 2 (`workshop/plan/1-2.md`, after review `workshop/reviews/00-plan-1-2.md`) and brief `workshop/briefs/01-deck-1-2.md` are on the branch. The implementer works in three phases and pushes a checkpoint after each (`workshop/artifacts/01/progress.md`). If this session stops, a new orchestrator reads the branch, `progress.md` and the brief, and starts a new implementer on the brief from its last checkpoint.
+**2026-12-25:** the implementer stopped twice on the 5-hour usage limit; its work is committed as found (985f046, 90fd863: bench done, part B in progress). Main 745ebed2 (decks 2.2, 7.5, 7.6, 8.1 to 8.6, the kit's audit gaps) merged early (4a3a3599); every suite now runs with `--strict-gaps --small-screens-warn` (brief 01, resume note 2).
 
-**Update, step 01a started:** step 01 built the deck (afdac12c; `unit1/slides-1-2.html` md5 dcbf2aecbc295d3d78de5816846acfac; suite 22 of 23, xcheck only on the old blueprint lines). Review `workshop/reviews/01-deck-1-2.md` found seven items: a box spill on 13.8, a repeated check on slides 11 and 12, no water in dish B's boxes, slide 2's footer, slide 4's Q3 lengths, a one-word line on slide 26 and slide 14's bank. Plan revision 3 fixes the plan's own two (slide 12's check, slide 4's Q3) and slide 2's footer. Fix brief `workshop/briefs/01a-fix-1-2.md`; progress in `workshop/artifacts/01a/progress.md`. After 01a: review 01a, then the GATE MESSAGE below.
+**2026-12-25, later:** report 01 (deck dedd3c06, 26 slides, 171 frames, strict light suite 16 of 17 with xcheck awaiting step 02) committed a47568bb; review 01 (`reviews/01-deck-10-1.md`) accepts it with eight fixes; brief `01a-fix-10-1.md` issued.
 
-**Update, step 01b started:** step 01a fixed the seven items (d0537381; deck md5 e9ac2d9967868865b2498aede20dc71f; suite 22 of 23, xcheck only on the old blueprint lines). Review `workshop/reviews/01a-fix-1-2.md` accepted all seven and found, in the zoomed states, a chip alone on the last row of four word banks (13.9, 14.1 to 14.4, 21.3 to 21.5, 23.3 to 23.5) and slide 25's zoomed row 1.2.3 broken one word per line; the cover's zoomed controls (every deck) are left for the teacher. Fix brief `workshop/briefs/01b-fix-1-2.md` (the slide at rest unchanged); progress in `workshop/artifacts/01b/progress.md`. After 01b: review 01b, then the GATE MESSAGE below.
+**Gate, 2026-12-25:** review 01a accepted the fixes (deck b058b7a4); main 1914f852 merged (8c83f4c0); GATE MESSAGE above.
 
-**Update, gate:** step 01b fixed the zoomed banks and rows (6a59b26f; deck md5 246e4ac5673ff6e13181698c3f071418; suite 22 of 23, xcheck only on the old blueprint lines; every frame at rest pixel-identical to 01a). Review `workshop/reviews/01b-fix-1-2.md` accepted it. The GATE MESSAGE is below; the turn is the teacher's. On the reply: write brief 02 (the final step, as the gate message's open item 1 lists it), and merge only when the reply says so.
+**2026-12-26:** the teacher accepted the deck; step 02 (blueprint lines, dark theme, matrix, README, handoff; the s16 waste arrow fixed, 0e04cb75) and fix round 02a (zoom part crops, slide 19 gridlines; 3632f210) done and accepted (reviews 02, 02a); final suite 23 of 23 in both themes with the matrix and the strict flags. Merge prep: Slides links and unit.json (e999bf47), FINAL.md, main c8ce4fc7 merged (ee5a2d3f), workshop/artifacts removed (kept in history at ee5a2d3f).
 
-**Update, step 02 started:** the managing session replied at 23:26 UTC: "go. Run the final step. No changes to the deck beyond the stale CSS comment of open item 1." Judgment calls 1 to 9 stand. The handoff says the rust box is not a formula. Open items 2 and 3 go into handoff-1-2.md for the kit's owner, with no change to the kit, `parts/shared` or deck 1.1. The final suite runs with `--theme both --matrix --strict-gaps --small-screens-warn`. The merge into main needs no further gate if the final suite passes and review 02 accepts it: fetch main, merge it into the branch, rebuild every deck, then `--no-ff`. Main 233f5eac was merged into the branch first (35fef010: registry 34 entries, each once; every log line kept; 34 decks byte-identical). Brief `workshop/briefs/02-final-1-2.md`; references in `workshop/artifacts/02/ref/`; progress in `workshop/artifacts/02/progress.md`. If this session stops, a new orchestrator starts an implementer on brief 02 from that progress file.
+Next: the --no-ff merge into main, then its record here, in FINAL.md and the log, and one line to the managing session.
 
-**Update, step 02a:** step 02 ended at 19e0734b (deck 7a25f0d10558a0a11cfa0a82c3cc5f5e, the CSS comment only; blueprint 1418df55; links and unit.json; final suite 23 of 23 in both themes with the matrix, 0 fails and 0 warnings in every cell; handoff and README). Review 02 (`workshop/reviews/02-final-1-2.md`) checked every number itself and accepts items 0 to 9. It also swept every clipped zoom state with a new probe: 19 states on slides 15, 16 and 19 cut a drawn object at the clip's edge (leader lines, the tilted beaker, the dish, the tripod, the second flask, the plan's arrows), at every screen size. That is the teacher's rule 5, and under the teacher's item 1 a laptop or projector finding is fixed and recorded in FINAL.md, so fix round 02a runs before the merge: zoom boxes only, the 193 frames at rest unchanged, bench assertions, the final suite again. Brief `workshop/briefs/02a-fix-1-2.md`; references in `workshop/artifacts/02a/ref/`; progress in `workshop/artifacts/02a/progress.md`. If this session stops, a new orchestrator starts an implementer on brief 02a from that progress file.
-
-**Update, merge:** step 02a ended at 3251b28d (deck e69b9be6da326c4ef9872b6dcf2404a2; zoom unit boxes only; final suite 23 of 23 in both themes with the matrix). Review 02a (`workshop/reviews/02a-fix-1-2.md`) accepts it. Main moved to 2f70c32d (deck 3.3 and deck 8.1's title fix; the kit's audits unchanged). Next: `workshop/FINAL.md`, the merge-prep commit that removes `workshop/artifacts`, merge main into the branch, rebuild every deck, merge `--no-ff` into main, push, then record the merge commit here and in FINAL.md. If this session stops before the merge, a new orchestrator repeats from the fetch of main.
-
-**Update, merged:** merge prep 44fd2f75 (FINAL.md; `workshop/artifacts` removed, kept in history at da3e482c). Main 2f70c32d merged into the branch as 81a3e21d (registry 35 entries once each; kit README and log.md keep both sides' lines; the branch's ASSIGNMENT, status and FINAL). All 35 registered decks rebuild byte-identical. Main had not moved: `git merge --no-ff` into main gave 0fa8047a, pushed. The workshop is finished.
-
-To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 1.2 lines at the end), then `lessons/1-2.md` and `plan/1-2.md` if they exist, and continue at the step named above.
-
-### Reference md5s (must stay)
+### Reference md5s (must stay; 36 decks after the merge of main c8ce4fc7 at ee5a2d3f; 10.1 is this workshop's deck)
 
 | deck | md5 |
 |---|---|
 | 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
+| 1.2 | e69b9be6da326c4ef9872b6dcf2404a2 |
 | 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
 | 2.2 | aecc460e5d5383ed31a5e8ee85fe8108 |
+| 2.3 | a79b1c777fd90221c2c0d9db35c74053 |
 | 3.1 | fc71d7c28273a4482df585531946a64c |
+| 3.2 | 3261d87c9b5ed29af976cc8ff689c1e9 |
+| 3.3 | 64841afce448bf52a89e70287960ae89 |
 | 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
 | 4.2 | c3fa219a806963f9a66c3baf643153f4 |
 | 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
@@ -51,60 +108,12 @@ To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 1.2 lines at th
 | 7.4 | 9acd0f50167c1a662c060628022ab23a |
 | 7.5 | e9fea0b8700cb8a59d2344d22d318b84 |
 | 7.6 | c0ae62169b880bb80a89c7ba9aa79f77 |
-| 8.1 | 7ccd1888dba3ba83c9701b7324a06627 |
+| 8.1 | 06d7b945778650364e29e8cb122d8c14 |
 | 8.2 | 7e523e22767aa6b6101fd5a4452e458a |
 | 8.3 | 27d7f5a58bda9ee656e469aee07c72a5 |
 | 8.4 | 87f9c922c64fdba694476e9df2d37bc7 |
-
-## GATE MESSAGE
-
-**Gate, lesson 1.2, 2026-12-25.** I built deck 1.2 and my review accepts it. Your turn: reply with go, or with changes. The final step and the merge wait for your reply.
-
-**Branch and deck**
-- Branch `claude/workshop-unit1-1-2`, from `main` 7c0505a. The deck's last commit is 6a59b26f (parts and deck in 3dde454b). This message is in the branch head.
-- `unit1/slides-1-2.html`: md5 **246e4ac5673ff6e13181698c3f071418**, 336406 bytes.
-- 26 slides, 193 frames, 11 graded checks, 3 Predict-now questions. Two periods: 46.5 and 46 min.
-- Suite (`suite.py 1 2 --strict-gaps --small-screens-warn`, both themes): 22 of 23 pass.
-  - The one fail is xcheck, on the blueprint's old 19-slide lines for 1.2 (18 lines). Against the plan's lines on a scratch blueprint, xcheck passes 100 of 100. The final step replaces the blueprint lines.
-  - No small-screen warning came up, so no waiver was used.
-- The 27 reference decks rebuild byte-identical (table above).
-- Rounds: step 01 built the deck; 01a made seven fixes; 01b fixed the zoomed word banks and the zoomed rows. I checked each round myself: reshot and diffed all 193 frames, rebuilt all 28 decks, and opened every sheet.
-
-**What to look at**
-- The deck at rest: `workshop/artifacts/01a/deck/contact-light-1.jpg`, `contact-light-2.jpg`, `contact-dark-1.jpg` and `contact-dark-2.jpg`. 01b left every frame at rest pixel-identical, so these show the final deck.
-- Zoomed: `workshop/artifacts/01b/deck/zoomsheet-light-1.jpg`, `-2`, `zoomsheet-dark-1.jpg` and `-2`, plus 11 full-size shots in `workshop/artifacts/01b/zoom/`.
-- Drawings: `workshop/artifacts/01/bench-contact-light.jpg` (every animation and apparatus, from step 01) and `workshop/artifacts/01a/bench/bench-dishB-light.jpg` (dish B redrawn with water in 01a).
-- Run sheet: `workshop/artifacts/01/runsheet.pdf`, from step 01. Slide 12's check changed after it; the minutes did not.
-- Plan revision 3: `workshop/plan/1-2.md` (section 6 lists all 21 judgment calls). Lesson sheet: `workshop/lessons/1-2.md`.
-- Reviews: `workshop/reviews/00-plan-1-2.md`, `01-deck-1-2.md`, `01a-fix-1-2.md` and `01b-fix-1-2.md`.
-
-**Judgment calls to confirm or change**
-1. 26 slides in 1.1's shape. The blueprint's 19 come from the old deck; the final step changes those numbers.
-2. The 3D particle boxes are drawn in one fixed view with one layer of atoms, and they do not turn. Counts are cut from the plan's so that hydrogen, the smallest atom, is still drawn at the 60 px floor:
-   - copper 6 atoms (plan 12);
-   - water 5 particles (plan 7);
-   - table salt 6 atoms;
-   - salt water 4 water particles, 1 sodium and 1 chlorine, so slide 18 says "only 6 particles";
-   - dish B: 2 iron atoms, 2 oxygen pairs and 1 water particle.
-3. **Rust is drawn 2 iron to 4 oxygen.** Real rust is near 2 to 3 and holds water. 1.2 teaches no formula (that is Unit 6). A 2-to-3 box would need 4 iron atoms and 3 pairs, which do not fit at a readable size. The water particle in dish B joins nothing.
-4. Atom colors are the reading's, the same in both themes. Sodium and chlorine are called "particles", never ions.
-5. The legend keeps 1.1's four entries and adds mass and atom, six in all. The word slide has twelve cards (1.1 had eight).
-6. Eleven checks, one per concept slide: five from the slide bank, five from the reading, and one written for slide 12, so no check repeats. Answer letters: A 4, B 3, C 4, never the same letter twice in a row.
-7. Three checkpoints, none on 1.2.3. Slide 19's you-do is 1.2.3's written step.
-8. Bank items are cut to 35 words a frame and 14 words a sentence, meaning unchanged; the full lines are in the notes. On answer frames the stem steps back, as in 1.1.
-9. The blueprint's `package` and `assess` lines gain words ("Lessons 1.1 and 1.2", "decks 1.1 and 1.2"), as 1.1's edit of the same lines did.
-
-**Open items**
-1. **The final step, after your reply:**
-   - The blueprint's 1.2 lines, so xcheck passes 23 of 23.
-   - The README, `docs/handoff-1-2.md`, and `"1.2": "slides-1-2.html"` in `mockups/ui2/units/1/unit.json`.
-   - The Slides links on `unit1/index.html` and `unit1/lesson-1-2.html`.
-   - A stale comment in the lesson CSS. Fixing it changes the deck's md5 but no pixel.
-   - The full suite, matrix included.
-   - Then the merge as your note 7 says, only on your word.
-2. **Zoomed views not fixed, because they are shared with other decks or copied from 1.1:**
-   - The cover's controls in every deck: "one step / back", "full / screen".
-   - The Think/Talk/Write rail on slides 20 to 23 breaks "Self- / check". Deck 1.1 does the same.
-   - My zoom probe finds 56 such flaws in the merged deck 1.1: lone chips and one-word lines.
-   - Say if you want a kit fix or a 1.1 fix.
-3. **A kit question** (report 01, question 7): a check standing alone in a side column is set to 48 px by the shared lone-card rule, and 1.2 sets it back to 40 px itself. A kit change would remove that override from every lesson.
+| 8.5 | 9c9c536eaa1347d2f108b9e314f86b27 |
+| 8.6 | dd1ab0b77da20ba9c7857fd53d55bc41 |
+| 9.1 | 80317d1e0548f3727112bd9c0925118a |
+| 10.1 | 3632f2100a58847d9ae9b90a77b58319 |
+| 11.1 | 1b309975632f690c2756662783817784 |
