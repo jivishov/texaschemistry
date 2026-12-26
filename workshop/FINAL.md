@@ -3,7 +3,7 @@
 ## The workshop
 - **Branch:** `claude/workshop-unit1-1-2`, made from main `7c0505a`.
   - After the gate it merged main at `233f5ea` (`35fef010`), with decks 8.5, 8.6, 9.1, 11.1, 3.2 and 2.3 and the kit's xcheck change.
-  - Before the merge into main it merged main again at `2f70c32` (deck 3.3, deck 3.2's slide 17 lines, deck 8.1's title fix). See "Merge" below.
+  - Before the merge into main it merged main again at `2f70c32d` (`81a3e21d`), with deck 3.3, deck 3.2's slide 17 lines and deck 8.1's title fix.
 - **How it ran:** per `workshop/ORCHESTRATOR.md`, in-session and in lean mode.
   - The orchestrator wrote:
     - the lesson sheet;
@@ -26,7 +26,13 @@
   - Review 01b read the zoom sheets but missed part crops that cut drawings, because the sheets show one state per unit type. Review 02 swept every clipped state, and fix round 02a fixed them.
   - Once, a rebuild check wrote its scratch output into the kit folder because it used a relative path. The output was moved out before any commit.
 
-**Status:** merge prep done; the merge into main follows (recorded below and at the top of `workshop/status.md`).
+**Status:** merged into `main` on 2026-12-26 as merge commit **`0fa8047a`**. It was a `--no-ff` merge of branch commit `81a3e21d` on top of main `2f70c32d`, which had not moved since the branch merged it.
+- Deck 1.2 md5 `e69b9be6da326c4ef9872b6dcf2404a2`.
+- Final suite: 23 of 23 (step 02a), in both themes with the full zoom matrix and the strict flags.
+- All 35 registered decks rebuild byte-identical on the merged tree, and the registry has 35 entries, each once.
+- After the gate:
+  - the deck changed by the CSS comment (step 02) and the zoom part boxes of slides 15, 16 and 19 (step 02a), with no word and no pixel at rest changed;
+  - also changed: the blueprint numbers, the Slides links and `unit.json`, the README lines, the handoff and this file (below).
 
 The teacher's reply to the gate, 2026-12-25 23:26 UTC:
 
@@ -177,3 +183,14 @@ Before merging, fetch main and merge it into the branch:
 - keep every workshop's files under `workshop/` and every `unit.json` entry.
 
 Then rebuild every registered deck and confirm each md5. Merge with `--no-ff`, push, and record the merge commit at the top of `workshop/status.md` and here. If main moved meanwhile, repeat from the fetch.
+
+**Done, 2026-12-26:**
+1. **Merge prep** `44fd2f75`: this file, and `workshop/artifacts` removed (kept in history at `da3e482c`).
+2. **Main merged into the branch** at `2f70c32d` (`81a3e21d`). Conflicts and how they were resolved:
+   - the registry: 3.3 and 1.2 were each appended, so both are kept, 35 entries, each once;
+   - the kit README's `gen_scratch` line: main's line with 1.2 added after 1.1;
+   - `workshop/log.md`: both sides' lines;
+   - `ASSIGNMENT.md`, `status.md` and this file: the branch's.
+   - Every line of both sides' README and log is in the result, and every `unit.json` entry is kept.
+3. **Rebuild:** all 35 registered decks rebuild byte-identical (`build.py <U> <L> --out` against each repository file), and the tree stays clean.
+4. **Merge into main:** main had not moved. `git merge --no-ff` gave **`0fa8047a`**, pushed. Its tree equals the branch's.

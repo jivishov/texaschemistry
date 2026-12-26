@@ -1,6 +1,6 @@
-turn: orchestrator
-step: merge (1.2): step 02a done (3251b28d, deck e69b9be6, final suite 23 of 23 both themes with the matrix); review 02a accepted; next FINAL.md, merge prep, merge main 2f70c32d into the branch, rebuild every deck, merge --no-ff into main (the teacher's reply allows it without a further gate)
-waiting_for: the orchestrator (merge)
+turn: teacher
+step: done (1.2): merged into main as 0fa8047a (--no-ff of branch 81a3e21d on main 2f70c32d); deck 1.2 md5 e69b9be6da326c4ef9872b6dcf2404a2; final suite 23 of 23 in both themes with the matrix and the strict flags (step 02a); 35 decks rebuilt byte-identical on the merged tree; changed after the gate: the CSS comment (02), the zoom part boxes of slides 15, 16, 19 (02a, no word or pixel at rest), the blueprint numbers, the Slides links and unit.json, the README lines, the handoff, FINAL.md
+waiting_for: nothing; the workshop is finished (see workshop/FINAL.md)
 
 ## Handoff to a new orchestrator session
 
@@ -19,6 +19,8 @@ waiting_for: the orchestrator (merge)
 **Update, step 02a:** step 02 ended at 19e0734b (deck 7a25f0d10558a0a11cfa0a82c3cc5f5e, the CSS comment only; blueprint 1418df55; links and unit.json; final suite 23 of 23 in both themes with the matrix, 0 fails and 0 warnings in every cell; handoff and README). Review 02 (`workshop/reviews/02-final-1-2.md`) checked every number itself and accepts items 0 to 9. It also swept every clipped zoom state with a new probe: 19 states on slides 15, 16 and 19 cut a drawn object at the clip's edge (leader lines, the tilted beaker, the dish, the tripod, the second flask, the plan's arrows), at every screen size. That is the teacher's rule 5, and under the teacher's item 1 a laptop or projector finding is fixed and recorded in FINAL.md, so fix round 02a runs before the merge: zoom boxes only, the 193 frames at rest unchanged, bench assertions, the final suite again. Brief `workshop/briefs/02a-fix-1-2.md`; references in `workshop/artifacts/02a/ref/`; progress in `workshop/artifacts/02a/progress.md`. If this session stops, a new orchestrator starts an implementer on brief 02a from that progress file.
 
 **Update, merge:** step 02a ended at 3251b28d (deck e69b9be6da326c4ef9872b6dcf2404a2; zoom unit boxes only; final suite 23 of 23 in both themes with the matrix). Review 02a (`workshop/reviews/02a-fix-1-2.md`) accepts it. Main moved to 2f70c32d (deck 3.3 and deck 8.1's title fix; the kit's audits unchanged). Next: `workshop/FINAL.md`, the merge-prep commit that removes `workshop/artifacts`, merge main into the branch, rebuild every deck, merge `--no-ff` into main, push, then record the merge commit here and in FINAL.md. If this session stops before the merge, a new orchestrator repeats from the fetch of main.
+
+**Update, merged:** merge prep 44fd2f75 (FINAL.md; `workshop/artifacts` removed, kept in history at da3e482c). Main 2f70c32d merged into the branch as 81a3e21d (registry 35 entries once each; kit README and log.md keep both sides' lines; the branch's ASSIGNMENT, status and FINAL). All 35 registered decks rebuild byte-identical. Main had not moved: `git merge --no-ff` into main gave 0fa8047a, pushed. The workshop is finished.
 
 To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 1.2 lines at the end), then `lessons/1-2.md` and `plan/1-2.md` if they exist, and continue at the step named above.
 
