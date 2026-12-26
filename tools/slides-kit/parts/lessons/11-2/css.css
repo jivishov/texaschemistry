@@ -62,3 +62,121 @@
 .isn-az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:36px;line-height:1;margin-right:.06em}
 .isn-s{font-size:1.3em;line-height:1}
 .nw{white-space:nowrap}
+/* ===== css-111's deck rules, ids moved to 11.2's slides (11.1's slide 19 is 11.2's 18, 20 to 23 are 19 to 22, 24 is 23, 26 is 25;
+   slides 3, 12 and 13 keep their numbers); comments as css-111 wrote them, its slide numbers there are 11.1's ===== */
+   11.1's 12, 15 is 13, 18 is 19, 19 to 22 are 20 to 23, 23 is 24, 25 is 26); the rest new ===== */
+/* the lesson's drawing colors in icons and swatches (new): protons, neutrons, the electron, the pull, the push; the marks on a proton
+   and on the electron in the ink the canvas chooses for each theme (white on the light theme's fills, #10201c on the dark theme's) */
+.f-prot{fill:var(--prot)}.k-prot{stroke:var(--prot)}.f-neut{fill:var(--neut)}.f-beta{fill:var(--beta)}.f-pull{fill:var(--pull)}.k-pull{stroke:var(--pull)}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+/* a check that stands alone on a wide slide fills the picture area (css-74) */
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-74) */
+.check .opts:not(.col1){margin-top:28px}
+/* Predict now (slide 4, pick mode): the picked option filled solid --accent with --slide text, its letter badge inverted; the others
+   drop to 0.4; no ✓ or ✗; the layout does not move (css-74, itself css-71's) */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+/* slide 4: each question card fills the row below the prompt (css-74) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+.pn .check .q{font-size:60px}.pn .check .opt{font-size:52px}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep); a working breaks only after its "=" (eqline) (css-74) */
+.gapk{white-space:nowrap}
+/* a wrapping block that holds a subscript or a superscript keeps its lines apart (css-74) */
+.card p:has(sub),.card p:has(sup),.isteps li:has(sup),.tbl td:has(sup),.frames li:has(sup),.check .q:has(sup),.opt:has(sup),.ans:has(sup),.caprow:has(sup),.ican li:has(sup),.wsteps li:has(sup),.yq:has(sup),.ya:has(sup){line-height:1.15}
+/* new: a nuclide symbol in text, the page's own markup (U2.nuc.isoHTML): mass number over atomic number, left of the symbol, the numbers
+   36 px, the symbol 1.3 em */
+/* slide 2 (t-hook): the card under the lines, its tag above two lines at 40 px, so the band keeps the bench's height (new, after css-74's
+   .anl) */
+.anl2{margin:0;text-align:center}.anl2 .tag{margin:0}.anl2>p:not(.tag){font-size:40px;line-height:1.15;margin:0;font-weight:700}
+/* slide 3 (t-launch): once the driving question is up it fills the room, at 56 px; the write row's timer at 64 px (css-74) */
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
+#s03-dq.on{display:flex}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}
+#s03-dq>p{font-size:56px;line-height:1.15}
+/* slide 5: nine word cards in three frames of three, one column (css-74's word cards); the legend frame with the cognate strip (new) */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.t-words .words.w3{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+.t-words .wcard{grid-template-columns:150px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:150px;height:112px;grid-row:1/4}
+.t-words .wcard>p{margin:0}.t-words .wcard .es{color:var(--muted)}
+.t-words .wcard .t{font-size:44px}.t-words .wcard .es{font-size:36px}.t-words .wcard .m{font-size:40px}
+.legend .sw{height:46px;width:auto;flex:none}
+.legcol{display:flex;flex-direction:column;gap:20px;height:100%}.legcol.blk:not(.on){display:none}
+.legcol>.legend.card{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:40px 30px;font-size:46px;padding:22px 36px}
+.legcol .legend .sw{height:64px}
+/* the legend zoomed (re-flow, review 01 F4): its two columns take their width from their entries, so the zoom stops where the widest
+   row fits, and the right margin is carried by the right column's entries, so the fit keeps it */
+.zflow .legcol>.legend.card{grid-template-columns:repeat(2,max-content);padding-right:0}.zflow .legcol>.legend.card>span:nth-child(2n){padding-right:36px}
+.legcol>.cog.card{flex:none;display:block;padding:16px 36px}.cog .tag{margin:0 0 6px}
+.cogs{list-style:none;display:flex;flex-wrap:wrap;gap:10px 40px;margin:0;padding:0;font-size:40px;line-height:1.2}.cogs i{color:var(--muted);font-style:normal}
+/* a Watch, Finish-it or On-your-own card, its question line first (bold), then one line per press; over the picture at 52 px, in the
+   side column at 38 px (css-74) */
+.steps4 .wq{font-weight:700;margin:0 0 8px}.steps4 .wsteps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps4 .wsteps>.blk:not(.on){display:none}
+.pcover .steps4 .wsteps li,.pcover .steps4 .wq{font-size:52px;line-height:1.2}
+.sidecol .steps4{flex:1 1 auto;padding:16px 22px}.sidecol .steps4 .wq{font-size:40px;line-height:1.15}.sidecol .steps4 .wsteps li{font-size:40px;line-height:1.15}
+.sidecol>.card{flex:none}.sidecol>.card.steps4.on,.sidecol>.card.rule.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+.sidecol .card.rule .big{font-size:40px;line-height:1.15;margin:0 0 10px}
+/* new: slide 8's energy strip and its Watch and Finish-it cards in one column (no picture): each row a label line, then its value right-
+   aligned in one column so the lengths compare (plan call 12) */
+.ecol{display:flex;flex-direction:column;gap:16px;height:100%}.ecol>.blk:not(.on){display:none}.ecol>.card{flex:none}.ecol>.estrip.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+.estrip .erow{margin:6px 0 0}.estrip .el{font-size:44px;line-height:1.15;margin:0;font-weight:600;color:var(--ink)}.estrip .ev{text-align:right;margin:0;color:var(--ink)}
+.estrip .ev .chip{font-family:var(--mono);font-size:54px;color:var(--ink);border-color:var(--ink)}
+.ecol .steps4 .wsteps li,.ecol .steps4 .wq{font-size:48px;line-height:1.2}
+/* slide 12 (t-summary tfill): the sketch with its caption left, the review table in the 600 px column right; the thread, the write row and
+   the sample take the sketch's place (css-74's slide 14, the column wider) */
+#s12>h2{font-size:58px}
+#s12>.body{display:grid;grid-template-columns:minmax(0,1fr) 600px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.s12l{display:flex;flex-direction:column;min-width:0;min-height:0;gap:18px}.s12l>.pcol{flex:1 1 auto}.s12l>.blk:not(.on){display:none}
+#s12-th.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:20px 32px}
+#s12-th>p{font-size:60px;line-height:1.15;margin:0;font-weight:700}
+#s12-wr .card{padding:12px 24px}#s12-wr .frames li{font-size:44px;line-height:1.2}#s12-wr .bank span{font-size:36px;padding:0 12px}#s12-wr .gap{width:4em}
+#s12-sa.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}#s12-sa>p:not(.tag){font-size:48px;line-height:1.2;margin:0}
+.s12r{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tbl.rvt{border-spacing:0 8px;height:100%}.tbl.rvt td{font-size:36px;line-height:1.15;padding:6px 14px;font-weight:400;vertical-align:middle}
+.tbl.rvt .rv,.tbl.rvt .ro,.tbl.rvt .rx{display:block}.tbl.rvt .ro{font-weight:700}
+.zflow .tbl.rvt tr{display:flex;align-items:stretch}.zflow .tbl.rvt td:first-child{display:flex;align-items:center;flex:1 1 auto;min-width:0}
+/* slide 13: the warm-up table at 38 px; the three write frames in the card, one line each (css-74's slide 15) */
+.tbl.wu td{font-size:36px;line-height:1.15;padding:5px 18px}.tbl.wu td:first-child{width:52%}#s13 .tbl.wu{border-spacing:0 8px}
+.zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
+#s13 .qrow .card{padding:8px 22px}#s13 .qrow .card>p:first-child{font-size:38px;margin:0}#s13 .qrow .frames{margin:2px 0}
+#s13 .qrow .frames li{font-size:36px;line-height:1.15}#s13 .qrow .gap{width:3.4em}#s13 .qrow .bank span{font-size:34px;padding:0 12px}#s13 .qrow .bank{gap:8px;margin-top:6px}
+#s13>.body>.qrow.blk:not(.on){display:none}#s13>.body>.qrow{grid-row:1}#s13>.body>.tbl{grid-row:2}
+/* answers with a working on their own lines (eqline) (css-74) */
+.check .ans .nw{display:inline}
+/* slide 19 (t-example): each step one paragraph, its number first; the I do and we do lines; the you-do rows stacked, the question over
+   its frame and its answer (css-74's slide 18); on the you do the picture steps back and the table takes the slide */
+.t-example.w58 .stepscard .steps li{display:block;font-size:40px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+.ido .isteps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}.ido .isteps>.blk:not(.on){display:none}.ido .isteps li{font-size:38px;line-height:1.15}
+.tbl.compact td{padding:4px 18px}.tbl.yd td{font-size:34px;line-height:1.1;padding:2px 14px}
+.tbl.ydstack td{display:block;width:auto!important;border-radius:18px!important;border:2px solid var(--line)!important;padding:6px 16px;line-height:1.05}
+.tbl.ydstack td>span{display:block;max-width:none}.tbl.ydstack .yq{font-weight:700}.tbl.ydstack .ya{color:var(--ok);font-weight:700;margin-top:2px}.tbl.ydstack{border-spacing:0 6px}
+.tbl.ydstack .yf{margin-top:4px}
+.zflow .tbl.ydstack td{max-width:1400px;line-height:1.2}
+#s18 .tbl.ydstack{border-spacing:0 8px}#s18 .tbl.ydstack td{padding:6px 16px;line-height:1.15;font-size:40px}#s18 .tbl.ydstack .ya{margin-top:6px}#s18 .yf .gap{width:3em}
+.ydw{display:flex;flex-direction:column;gap:10px;min-height:0}.ydw.blk:not(.on){display:none}
+#s18 .qrow{gap:16px;align-items:center}#s18 .qrow .card{padding:8px 20px}#s18 .qrow .card p{font-size:40px;margin:0}
+#s18 .yfa{display:grid}#s18 .yfa>span{grid-area:1/1;display:block}
+#s18 .timer{font-size:52px;padding:2px 14px 6px}
+/* slide 20: five rows (css-74's slide 19) */
+#s19 .steprows{gap:8px}
+/* the checkpoints (slides 21 to 23): a frame's blanks and its words on one line; the bank's chips at 34 px (css-74) */
+#s20 .frames li,#s21 .frames li,#s22 .frames li{font-size:40px}#s20 .gap,#s21 .gap,#s22 .gap{width:3.6em}#s20 .bank span,#s21 .bank span,#s22 .bank span{font-size:34px;padding:0 14px}
+/* slide 24: the driving question stays on screen while students write; the exit ticket tighter (css-74) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+.t-exit .check .reason{font-size:44px;line-height:1.2;margin:10px 0 0}
+/* slide 26: three mission cards (css-74) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
+/* the cover: the driving question's two sentences at 52 px (css-74) */
+.t-cover .dq p:not(.tag){font-size:52px}
+/* new: the cover's line under the title, the page's opener caption (44 px) */
+.t-cover .sub{font-size:44px;line-height:1.2;margin:0;color:var(--muted);font-weight:600}
