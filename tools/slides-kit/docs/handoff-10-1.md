@@ -128,14 +128,16 @@ are the same in the final deck as in step 01 (the one change is an opacity, not 
 - Text (4.5 : 1): every token passes on every ground in both themes; the lowest are the light chips on `--card2`, `--chem` 4.64 and
   `--temp` 4.87; in the dark theme the lowest token pair is `--heat` on `--card` 6.77. `--ink` labels on the blocks' metal mix 8.07 /
   6.77, on the outdoors 12.75 / 11.79. The DOM sweep of all 171 frames of the final deck finds no text under 4.5 : 1 at full opacity:
-  lowest SWEEP_LIGHT light, SWEEP_DARK dark. The options dimmed to 0.4 on answer frames (the shared rule) read DIM_LIGHT / DIM_DARK:
-  a shared style, the same in every deck. The picked-option style (slide 6, a wrong option clicked, then the right one): wrong
+  1,706 text items per theme, lowest 6.03 light and 6.96 dark (slide 25's 34 px "Review: …" lines in both). The options dimmed to 0.4
+  on answer frames (the shared rule) read 2.27 / 2.47: a shared style, the same in every deck. The picked-option style (slide 6, a wrong option clicked, then the right one): wrong
   option text 11.55 / 13.12 on its tint, its border 6.11 / 7.17 on the card, its badge letter 5.99 / 8.14, its 36 px feedback line
   6.11 / 7.17; right option text 11.60 / 12.19 on its tint, its border and its feedback line 6.17 / 8.60.
 - Shapes and strokes (3 : 1), from the painter's record on the bench (rebuilt from the final `sims-101`, `scratch-check.js` 303 of 303)
   and the final deck's shots: `--ink` outlines on the panel 13.80 / 14.38 and on `--card2` 12.65 / 14.25; `--heat` arrows on the panel
   5.42 / 7.23, on the outdoors 5.01 / 5.93, across the blocks' metal mix 3.17 / 3.40; the engine's thinned "friction and waste" arrow
-  on slide 16 (75% opacity) 3.52 / 4.57 (step 02; it was 1.74 / 1.98 at 35%); the `--elec` arrow on the outdoors 5.71 / 7.72; `--e`
+  on slide 16 (75% opacity) 3.55 / 4.63 computed (the token composited over the panel, the figures in the `sims-101` comment) and
+  3.52 / 4.57 sampled on the final deck's shots (the antialiased 3 px line reads a little lighter) (step 02; it was 1.74 / 1.98
+  computed at 35%); the `--elec` arrow on the outdoors 5.71 / 7.72; `--e`
   bars and dots on the panel 6.95 / 7.60, dots on the close-ups' `--card` 7.01 / 7.11; `--chem` bars 5.06 / 9.30; the `--temp`
   thermometer on the panel 5.31 / 9.41 and against the metal mix it touches 3.11 / 4.43; `--muted` leaders 7.02 / 8.23.
 - Reported, not 3 : 1 on purpose: the fills `--card2` on the panel 1.09 / 1.01, the metal mix 1.71 / 2.12, the cup's water on `--card2`
@@ -233,7 +235,7 @@ No audit caught these; each was found at full size and fixed in the lesson's par
    those four frames. No change to `parts/shared`.
 6. **A faded arrow must still read** (step 02, s16f4, engine `better`): the "friction and waste" arrow faded to 35% opacity read 1.74 : 1
    light and 1.98 : 1 dark on the panel, so on a projector the "never zero" of "less waste, never zero" vanished. It now thins to 3 px at
-   75% (3.52 / 4.57, measured on the shots); the notes' "fades to a hairline" still holds, and no word changed. Also from review 01: the
+   75% (3.55 / 4.63 computed, 3.52 / 4.57 sampled on the shots); the notes' "fades to a hairline" still holds, and no word changed. Also from review 01: the
    flame drawn as a flame (`--ink` outline, light fill, never a hot tint), the losses chip with the loss arrows it names, one-line captions
    centred in two-line bands, and no colon after a ladder name.
 
@@ -245,7 +247,24 @@ Decks 10.2 to 10.5 inherit this rule (brief 01 of the 10.1 workshop, section "Te
 
 ## Final suites (step 02)
 
-FINAL_SUITE
+`python3 suite.py 10 1 --theme both --matrix --strict-gaps --small-screens-warn` passes **23 of 23** (2,432.6 s) on the deck md5
+0e04cb755f7a4dedd30301146018ff95 and the final blueprint (`workshop/artifacts/02/final-suite.txt`):
+- **walk:** 171 of 171 frames at rest in each theme, 0 at the 6 s ceiling, max empty 30% (s12f1);
+- **back:** 171 forward, 171 back, in each theme; fonts, keys (48 checks), readability, print (21 PDF pages), render3d, extras PASS;
+- **chem:** 218 checks (the suite's run, light); run alone in the dark theme (`node parts/lessons/10-1/chem.js dark`) also 218 of 218;
+- **timing:** period 1 42 min, period 2 42.25 min; supgap PASS (no symbol and charge pairs);
+- **zoom:** 582 states in each theme, min fill 63%, 19 Back tests, bare text 0 out of 1,888 re-flowed states;
+- **zoom matrix:** 12 cells × 246 states = 2,952 states in each theme, 0 fails and 0 gap warnings in every cell: projector (1920 × 1080
+  at ×1, ×1.25, ×1.5) 738 states, laptop (1366 × 768 and 1536 × 864, each at three zooms) 1,476, tablet (1024 × 768 at three zooms) 738;
+- **click:** 11 graded checks, 3 Predict-now questions, 55 assertions;
+- **layout:** 171 frames in each theme, 28 option lists (21 stacked, 7 in a row), 0 overlaps on 3,446 boxes, 0 clipped, no baseline;
+- **xcheck:** 113 of 113.
+
+No small-screen finding, so nothing is waived under the teacher's rule. One laptop and projector finding (it is a contrast fault,
+the same at every size), found by eye on the dark sheets and fixed: s16f4's "friction and waste" arrow ("Layout lessons", item 6).
+
+A dark-only run (`--theme dark`) fails xcheck with ENOENT because the cross-check reads `walk-light.json`, which only a light walk writes
+(the harness, as in 8.3's, 8.5's and 9.1's step 02); with the light walk in its folder it passes 113 of 113.
 
 ## For the kit's owner: two cross-check faults
 
