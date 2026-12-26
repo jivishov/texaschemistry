@@ -1,7 +1,7 @@
 turn: implementer
 step: 01a (11.2): fix round (F1 to F4, layout), brief 01a-fix-11-2.md
 waiting_for: the implementer's report 01a
-workshop: unit 11, lesson 11.2 (Alpha, beta and gamma decay), in-session, lean; branch `claude/workshop-unit11-11-2` from main 233f5ea; main c8ce4fc merged
+workshop: unit 11, lesson 11.2 (Alpha, beta and gamma decay), in-session, lean; branch `claude/workshop-unit11-11-2` from main 233f5ea; main c8ce4fc and f919d9a merged
 
 ## Workshop 11.2 (Alpha, beta and gamma decay)
 
@@ -9,7 +9,7 @@ workshop: unit 11, lesson 11.2 (Alpha, beta and gamma decay), in-session, lean; 
 - Rejected deck: none (`unit11/slides-11-2.html` does not exist on main).
 - Kit: `build.py --all` reproduces all 35 registered decks byte-identical on the merged tree (git clean); main changed no audit, shared part, `suite.py`, `build.py`, 11.1 part or Unit 11 file.
 - Periods: 2 (teacher note 3).
-- Reference md5s: `workshop/artifacts/00/md5-merged-c8ce4fc.txt` (35 decks; the setup list `md5-base.txt` had 33).
+- Reference md5s: `workshop/artifacts/00/md5-merged-f919d9a.txt` (36 decks, after main f919d9a, deck 10.1, was merged; before it `md5-merged-c8ce4fc.txt`, 35; at setup `md5-base.txt`, 33).
 - Teacher note 1: blueprint `l112` agrees with `lesson-11-2.html`; no change (`workshop/artifacts/00/l112-check-notes.md`).
 - Teacher note 2: one plain error, thorium-234's half-life 24.2 → 24.1 days, fixed in its own commit fb6906f.
 
