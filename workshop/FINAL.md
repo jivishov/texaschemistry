@@ -34,7 +34,10 @@
   - Reviews 01 and 01a read the zoom sheets but missed zoom part crops that cut drawings, because the sheets show one state per unit type. The gate deck had them. Review 02 swept every clipped state with deck 1.2's crop probe, and fix round 02a fixed them.
   - `build.py --all` takes no `--out`. The rebuild checks built in place and compared each deck with git's copy.
 
-**Status:** ready to merge. Deck 10.1 md5 **`3632f2100a58847d9ae9b90a77b58319`**. Final suite: 23 of 23 (step 02a), in both themes with the full zoom matrix and the strict flags.
+**Status:** merged into `main` on 2026-12-26 as merge commit **`86cbc056`**. It was a `--no-ff` merge of branch commit `12dbff10` on top of main `c8ce4fc7`, which had not moved since the branch merged it.
+- Deck 10.1 md5 `3632f2100a58847d9ae9b90a77b58319`.
+- Final suite: 23 of 23 (step 02a), in both themes with the full zoom matrix and the strict flags.
+- All 36 registered decks rebuild byte-identical on the merged tree, and the registry has 36 entries, each once.
 - After the gate:
   - the deck changed by the engine's waste arrow (step 02);
   - it changed by the zoom part boxes of slides 8, 10, 11, 12, 16 and 19, and slide 19's gridlines (step 02a);
@@ -209,3 +212,4 @@ Then rebuild every registered deck and confirm each md5. Merge with `--no-ff`, p
    - `ASSIGNMENT.md`, `status.md` and this file: the branch's.
    - Every line of both sides' README and log is in the result, every workshop's files are kept, and every `unit.json` entry is kept. Main changed no audit, `suite.py`, `build.py`, shared part or Unit 10 file since the final suite's base.
 3. **Rebuild:** `build.py --all` builds all 36 registered decks. The 35 others are byte-identical to main (deck 8.1 at main's new md5 with its slide 12 title fix), 10.1 is `3632f210`, and the tree stays clean.
+4. **Merge into main:** main had not moved from `c8ce4fc7`. `git merge --no-ff` gave **`86cbc056`**, pushed. Its tree equals the branch's (`12dbff10`).
