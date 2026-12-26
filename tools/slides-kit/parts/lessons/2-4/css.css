@@ -12,7 +12,7 @@
 .ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
 .ptrow.rows>.stack{height:auto;justify-items:center}
 .ptrow .stack>.blk:not(.on){display:none}
-.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}.ptrow .caprow:has(sup){padding-top:.3em}
 /* the side column (css-23): a check, its answer or a card beside the picture */
 .sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
 .sidecol.acc{display:flex;gap:12px}
@@ -69,12 +69,12 @@
 /* slide 6: the first check, alone on its frame, steps down into the d3 band on its answer frame (pband): the answer line at 44 px on
    the left, the three region chips stacked on the right, under the whole spectrum */
 .pcover.pband{top:auto;height:172px}
-.pcover.pband>.card.check{flex-direction:row;align-items:center;justify-content:center;gap:36px;padding:8px 28px}
+.pcover.pband>.card.check{flex-direction:row;align-items:center;justify-content:center;gap:36px;padding:6px 28px}
 .pcover.pband .check>.tag{display:none}
 .pcover.pband .check .af{margin:0;justify-items:start;flex:1 1 auto}
 .pcover.pband .check .af>p.ans{font-size:40px;line-height:1.15;margin:0}
 .pcover.pband .check .chips.ch3{align-items:stretch;gap:6px}
-.pcover.pband .check .chips.ch3 .chip{font-size:36px}
+.pcover.pband .check .chips.ch3 .chip{font-size:36px;line-height:1.12}
 /* the ✓ / ✗ badge of a row option sits 24 px above the option (css-23) */
 .check .opts:not(.col1){margin-top:28px}
 .check>.blk:not(.on){display:none}
@@ -84,16 +84,19 @@
 .sidecol .check .af>p{font-size:36px}
 /* a check in an accumulating column (css-23): the you dos of slides 8, 10 and 17, their options in one row at 38 px, their timers */
 .acc>.card.check{padding-left:22px;padding-right:22px}.acc .check .q{font-size:38px}
-.acc .check .opts:not(.col1){gap:12px}.acc .check .opts:not(.col1) .opt{font-size:38px}
+.acc .check .opts:not(.col1){gap:10px}.acc .check .opts:not(.col1) .opt{font-size:36px}
 .acc .check .af>p{font-size:36px}
-/* 2.4: the you do's options stacked on the left, its timer beside them on the right (the column is 648 px; a timer under the options
-   ran out of it) */
-#s08-check.on,#s10-check.on,#s17-check.on{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-content:center}
-#s08-check>*,#s10-check>*,#s17-check>*{grid-column:1/-1}
-#s08-check>.opts,#s10-check>.opts,#s17-check>.opts{grid-column:1;grid-row:3}
-#s08-check>.timer,#s10-check>.timer,#s17-check>.timer{grid-column:2;grid-row:3;align-self:center;justify-self:center}
+/* the you dos (brief B2: one row, numbers only): the row at 36 px with tight padding; the timer under it (css-23). A row that does not
+   fit the 648 px column is stacked by the runtime (02-runtime: data-lay "row" falls back to col1); then the timer stands beside the
+   stacked options, so the column keeps its height */
+#s08-check.on,#s10-check.on,#s17-check.on{display:flex;flex-direction:column}
+#s08-check .timer,#s10-check .timer,#s17-check .timer{align-self:center;font-size:64px;padding:6px 18px 10px;margin-top:6px}
+.acc .check .opts:not(.col1) .opt{padding:2px 12px 2px 6px;gap:8px}.acc .check .opts:not(.col1) .opt>b{width:42px;height:42px}
+#s08-check.on:has(>.opts.col1),#s10-check.on:has(>.opts.col1),#s17-check.on:has(>.opts.col1){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-content:center}
+#s08-check:has(>.opts.col1)>*,#s10-check:has(>.opts.col1)>*,#s17-check:has(>.opts.col1)>*{grid-column:1/-1}
+#s08-check:has(>.opts.col1)>.opts,#s10-check:has(>.opts.col1)>.opts,#s17-check:has(>.opts.col1)>.opts{grid-column:1;grid-row:3}
+#s08-check:has(>.opts.col1)>.timer,#s10-check:has(>.opts.col1)>.timer,#s17-check:has(>.opts.col1)>.timer{grid-column:2;grid-row:3;align-self:center;justify-self:center;margin-top:0}
 .acc .check .opts.col1 .opt{font-size:38px;line-height:1.15}
-#s08-check .timer,#s10-check .timer,#s17-check .timer{font-size:64px;padding:6px 18px 10px}
 #s08-check .timer:not(.run),#s10-check .timer:not(.run),#s17-check .timer:not(.run){display:none}
 #s08-check.lone>p.q,#s10-check.lone>p.q,#s17-check.lone>p.q{font-size:38px}
 /* an answer line takes no room until its frame (the question and the options keep theirs) */
@@ -154,9 +157,9 @@
 /* slides 11 and 14: the reading's tables over the picture area, 44 px, numbers --ink with their units; the table's two lines under it */
 .pcover.ptab>.card.tcard{padding:14px 28px;gap:14px;justify-content:center}
 .pcover>.card.tcard>p.tl{font-size:44px;line-height:1.2;margin:0;text-align:center}
-.tbl.ltab,.tbl.stab{border-spacing:0 8px}
+.tbl.ltab,.tbl.stab{border-spacing:0 8px}.tbl.ltab{border-spacing:0 6px}
 .tbl.ltab th,.tbl.stab th{font-size:36px;padding:0 22px}
-.tbl.ltab td,.tbl.stab td{font-size:44px;line-height:1.15;padding:8px 22px;vertical-align:middle}
+.tbl.ltab td,.tbl.stab td{font-size:44px;line-height:1.15;padding:8px 22px;vertical-align:middle}.tbl.ltab td{padding:6px 22px}
 /* slide 14: four columns at 40 px (two salts a row); a hyphenated color keeps together */
 .tbl.stab td{font-size:40px;padding:6px 18px}
 .tbl.ltab td.num{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -173,7 +176,7 @@
 .s13s{min-height:0}.s13s>*{min-height:0}
 #s13-A{display:flex;flex-direction:column;gap:16px;min-height:0}
 #s13-A>.qrow.blk:not(.on){display:none}#s13-A>.tbl{flex:1 1 auto}
-.tbl.wu td{font-size:40px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:50%}
+.tbl.wu td{font-size:40px;line-height:1.15;padding:6px 18px}#s13-tbl{border-spacing:0 6px}#s13 .tbl.wu td{padding:4px 18px}.tbl.wu td:first-child{width:50%}
 .zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
 #s13 .qrow .card{padding:10px 22px}#s13 .qrow .chips{margin:0 0 4px}#s13 .qrow .chip{font-size:34px}#s13 .qrow .frames{margin:2px 0}
 #s13 .qrow .frames li{font-size:38px;line-height:1.2}#s13 .qrow .gap{width:3.4em}#s13 .qrow .bank span{font-size:34px;padding:0 12px}#s13 .qrow .bank{gap:8px;margin-top:6px}
@@ -199,3 +202,5 @@
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
 /* in a zoomed (re-flowed) card a row of options keeps the card's inner margin on the right (css-23) */
 .zflow .opts:not(.col1){width:max-content;max-width:none;padding-right:32px}
+/* the checkpoint routine (slide 19): the self-check row takes two lines, so the rows close up */
+#s19 .steprows{gap:8px}#s19 .steprows li{padding:8px 24px}

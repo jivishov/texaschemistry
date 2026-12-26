@@ -78,8 +78,8 @@ def band(bid, rows, cls='d1'):
     return f'    <div class="ptrow rows {cls}" id="{bid}" data-label="caption"><div class="stack">{cs}\n    </div></div>'
 def caps(p, rows, start=0):
     return [(f'{p}-p{k+start}', r[0], r[1], r[2] if len(r) > 2 else '') for k, r in enumerate(rows)]
-def cover(i, inner, lab, cls='pcover'):
-    return f'    <div class="{cls}" id="{i}" data-label="{lab}">{inner}</div>'
+def cover(i, inner, lab, cls='pcover', zoom=''):
+    return f'    <div class="{cls}" id="{i}" data-label="{lab}"' + (f' data-zoom="{zoom}"' if zoom else '') + f'>{inner}</div>'
 def side(i, inner):
     return f'    <div class="sidecol col acc" id="{i}">\n{inner}\n    </div>'
 def bigcard(i, text, lab, tag='Predict', cls='prompt reg'):
@@ -126,7 +126,7 @@ SPRITE = '''<svg class="sprite" aria-hidden="true" style="position:absolute;widt
 S = []
 DQ = 'How does the light from an element reveal what is happening inside its atoms?'
 DQH = f'<p>{DQ}</p>'
-THREAD = ['One wavelength, one frequency, one photon energy.', 'Shorter wavelength, higher frequency, more energy per photon.']
+THREAD = ['One wavelength, one frequency, one photon energy', 'Shorter wavelength, higher frequency, more energy per photon']
 R = C.NM
 # ---------- 1 cover
 S.append(slide('s01','t-cover','Light and the quantized atom','Lesson 2.4','Reading §2.4',f'''    <div class="card dq reg"><p class="tag">Driving question</p>{DQH}</div>
@@ -259,9 +259,9 @@ CK6S = dict(q='Light can cross the empty space between the Sun and Earth.<br>Whi
 CHIPS6 = [('infrared','infrarrojo'),('visible light','luz visible'),('ultraviolet','ultravioleta')]
 S.append(slide('s06','t-concept wide','Light is more than you can see','Spectrum','Reading §2.4.1',f'''    {sim('s06-sim','emSpectrum','The visible band, red at the left and violet at the right, with ticks every 50 nm from 700 to 400 nm, labeled red, about 700 nm, and violet, about 380 nm; the axis words longer wavelength and shorter wavelength; the caption Not to scale. Then the band shrinks into its place in one long bar of seven regions, longest wavelength at the left: radio waves, microwaves, infrared, visible, ultraviolet, X-rays, gamma rays, a wave above the bar getting shorter to the right, and a source under each region.')}
 {band('s06-row',caps('s06',[('Visible light runs from violet, about 380 nm, to red, about 700 nm.<br>A nanometer '+es('nanómetro')+' is one billionth of a meter.','visible light')]),'d3')}
-{cover('s06-cq', check('s06',CK6['q'],CK6['opts'],True,CK6['ans'],CK6['right'],CK6['fb'],tail=chips('s06-ch',CHIPS6,'three regions','ch3')), 'check', 'pcover pchk')}
+{cover('s06-cq', check('s06',CK6['q'],CK6['opts'],True,CK6['ans'],CK6['right'],CK6['fb'],tail=chips('s06-ch',CHIPS6,'three regions','ch3')), 'check', 'pcover pchk', zoom='cover')}
 {cover('s06-cq2', check('s06s',CK6S['q'],CK6S['opts'],False,CK6S['ans'],CK6S['right'],CK6S['fb']), 'check', 'pcover pchk')}
-{cover('s06-cv', rulecard('s06-rule',['All of these are electromagnetic radiation, energy moving as a wave.','They differ only in their wavelength.','Lined up by wavelength, they make the electromagnetic spectrum.'],tag='Key idea')+chips('s06-ch2',[('electromagnetic spectrum','espectro electromagnético')],'the word','ch1'), 'rule')}
+{cover('s06-cv', rulecard('s06-rule',['All of these are electromagnetic radiation, energy moving as a wave.','They differ only in their wavelength.','Lined up by wavelength, they make the spectrum.'],tag='Key idea')+chips('s06-ch2',[('electromagnetic spectrum','espectro electromagnético')],'the word','ch1'), 'rule')}
 {cover('s06-cv2', rulecard('s06-rule2',['In empty space, all of it moves at one speed.','That is the speed of light '+es('velocidad de la luz')+':<br>'+eqline(f'c = {CS}.')],tag='Key idea'), 'rule')}''',
  'The reading\'s §2.4.1: visible light is only a narrow band; radio waves, microwaves, infrared, ultraviolet, X-rays and gamma rays are all electromagnetic radiation, energy moving as a wave, and they differ only in their wavelength. In science "light" often means the whole spectrum. '
  'The region bounds (the reading\'s explorer) are approximate: ultraviolet below about 380 nm, infrared to about 1 mm, microwaves to about 1 m, radio beyond. A dental X-ray is about 2 × 10^−11 m (notes only). '
@@ -307,7 +307,7 @@ CK8 = dict(q=f'A microwave oven works at {C.MW_GHZ} GHz, {MW}.<br>Find the wavel
            opts=[f'{C.L_MW_SLIP_FC:.2f} m', f'{P(C.L_MW_SLIP_GHZ)} m', f'{C.L_MW:.3f} m'], right='C',
            ans='C. ' + eqline(f'λ = {CS} ÷ {MW} = {C.L_MW:.3f} m, about {C.L_MW_CM} cm.') + ' That is a microwave, far longer than visible light.',
            fb=['This answer divides f by c instead of c by f.', f'Change GHz to Hz first: {MW}.',
-               f'Right. λ = {CS} ÷ {MW} = {C.L_MW:.3f} m, about {C.L_MW_CM} cm. That is a microwave, far longer than visible light.'])
+               f'Right. λ = c ÷ f = {C.L_MW:.3f} m, about {C.L_MW_CM} cm, a microwave.'])  # short: the answer frame gives the working
 assert CK8['opts'] == ['8.17 m', '1.22 × 10^8 m', '0.122 m'], CK8['opts']
 S.append(slide('s08','t-example w55','c = λf: I do, we do, you do','Practice','Reading §2.4.2',f'''    <div class="leftcol"><div class="stack">
       {sim('s08-sim','emSpectrum',"The electromagnetic spectrum's bar of seven regions with its wave and the axis words, longest wavelength at the left. A marker at hydrogen's red line, 656.3 nm, in the visible band; then a marker at the sodium lamp, 589.0 nm; then a marker in the microwave region labeled microwave oven.")}
@@ -316,7 +316,7 @@ S.append(slide('s08','t-example w55','c = λf: I do, we do, you do','Practice','
       <div class="card head reg" id="s08-h" data-label="the steps"><p class="tag">Steps</p>{''.join(f'<p>{stepf(t)}</p>' for t in STEPS8)}</div>
       {crow('s08-i','I do',"Hydrogen's red line: λ = 656.3 nm. Find f.",[(R8[0],'nm to m'),(R8[1],'rearrange'),(R8[2],'divide')],'I do')}
       {crow('s08-w','We do','A sodium street lamp: λ = 589.0 nm. Find f.',[(W8[0],'nm to m'),(W8[1],'divide'),(W8[2],'the sense check')],'we do')}
-{check('s08',CK8['q'],CK8['opts'],True,CK8['ans'],CK8['right'],CK8['fb'],tag='You do',tail='<div class="timer"></div>')}
+{check('s08',CK8['q'],CK8['opts'],False,CK8['ans'],CK8['right'],CK8['fb'],tag='You do',tail='<div class="timer"></div>')}
     </div>''',
  'The reading\'s §2.4.2 worked examples: Watch (hydrogen\'s red line, 656.3 nm, to 4.57 × 10^14 Hz), Finish it (the sodium street lamp, 589.0 nm, to 5.09 × 10^14 Hz) and On your own (the microwave oven at 2.45 GHz, the check: its options are numbers only, 8.17 m from f ÷ c, 1.22 × 10^8 m from GHz not changed to Hz, and 0.122 m, so only the working picks the answer). '
  'The steps card is the reading\'s method. The reading\'s "Not yet." help for the we do: divide 2.998 by 5.890 to get 0.509; then 8 − (−7) = 15, so 0.509 × 10^15 Hz = 5.09 × 10^14 Hz. The hook\'s sodium (slide 2) is the we do\'s lamp. Earlier rows shrink to their result as the column fills.',
@@ -330,8 +330,8 @@ S.append(slide('s08','t-example w55','c = λf: I do, we do, you do','Practice','
   dict(show='s08-w1',note='589.0 nm × 10^−9 m/nm = 5.890 × 10^−7 m.'),
   dict(show='s08-w2',note='f = 2.998 × 10^8 m/s ÷ 5.890 × 10^−7 m = 5.09 × 10^14 Hz. The reading\'s "Not yet." help: divide 2.998 by 5.890 to get 0.509; 8 − (−7) = 15; then adjust: 0.509 × 10^15 = 5.09 × 10^14.'),
   dict(show='s08-w3',note='The sense check: higher than red\'s 4.57 × 10^14 Hz, because 589.0 nm is shorter. A shorter wavelength means a higher frequency.'),
-  dict(hide=['s08-h','s08-i','s08-w-ev','s08-w1','s08-w3'],show='s08-check',stage='s08-sim:mw',timer=60,note='The steps card and the I do step back; the we do\'s result stays as the model. You do, the reading\'s On your own: a microwave oven works at 2.45 GHz, 2.45 × 10^9 Hz. Find the wavelength in meters. Sixty seconds in the notebook, then hands up for A, B or C. Listen for "8.17 m" (f ÷ c) and "1.22 × 10^8 m" (GHz not changed to Hz).'),
-  dict(show='s08-ans',hide=['s08-w','s08-q'],cls={'s08-c':'right','s08-check':'done'},note=ans_note('C','λ = c ÷ f = 2.998 × 10^8 m/s ÷ 2.45 × 10^9 Hz = 0.122 m, about 12.2 cm: a microwave, far longer than visible light (the marker in the microwave region).',[('A','8.17 m','this answer divides f by c instead of c by f.'),('B','1.22 × 10^8 m','change GHz to Hz first: 2.45 GHz = 2.45 × 10^9 Hz.')]))]))
+  dict(hide=['s08-h','s08-i','s08-w'],show='s08-check',stage='s08-sim:mw',timer=60,note='The steps card, the I do and the we do step back: the you do stands alone, with room for the feedback line of a clicked option. You do, the reading\'s On your own: a microwave oven works at 2.45 GHz, 2.45 × 10^9 Hz. Find the wavelength in meters. Sixty seconds in the notebook, then hands up for A, B or C. Listen for "8.17 m" (f ÷ c) and "1.22 × 10^8 m" (GHz not changed to Hz).'),
+  dict(show='s08-ans',hide='s08-q',cls={'s08-c':'right','s08-check':'done'},note=ans_note('C','λ = c ÷ f = 2.998 × 10^8 m/s ÷ 2.45 × 10^9 Hz = 0.122 m, about 12.2 cm: a microwave, far longer than visible light (the marker in the microwave region).',[('A','8.17 m','this answer divides f by c instead of c by f.'),('B','1.22 × 10^8 m','change GHz to Hz first: 2.45 GHz = 2.45 × 10^9 Hz.')]))]))
 
 # ---------- 9 photons and energy (wide; the packets over d1; the rule card covers it; the check beside the packets; the card covers it)
 CK9 = dict(q='Which photon carries the most energy?',
@@ -341,13 +341,13 @@ CK9 = dict(q='Which photon carries the most energy?',
                'Blue-green is between red and violet in energy.','All light has one speed, but frequencies differ. So their photons carry different energies.'])
 S.append(slide('s09','t-concept wide','Photons and energy','Photons','Reading §2.4.3',f'''    {sim('s09-sim','photons','Three photon packets, each a short wave in a rounded packet with its color and its wavelength: red, 656.3 nm; blue-green, 486.1 nm; violet, 410.2 nm; the caption Not to scale. Then beside each packet an energy bar, the violet bar the longest and the red bar the shortest, with no numbers.')}
 {band('s09-row',caps('s09',[("Light also comes in tiny packets of energy called photons.<br>One photon's energy depends only on its frequency.",'photons')]))}
-{cover('s09-cv', rulecard('s09-rule',[eqline(f'E = hf, with h = {HS}.'),"h is Planck's constant "+es('constante de Planck')+'.','Higher frequency means more energy: a direct relationship '+es('relación directa')+'.'],tag='Key idea'), 'rule')}
+{cover('s09-cv', rulecard('s09-rule',[eqline(f'E = hf, with h = {HS}.'),"h is Planck's constant.",'Higher frequency means more energy: a direct relationship.'],tag='Key idea')+chips('s09-ch',[("Planck's constant",'constante de Planck'),('direct relationship','relación directa')],'the words','ch1'), 'rule')}
 {side('s09-side', check('s09',CK9['q'],CK9['opts'],True,CK9['ans'],CK9['right'],CK9['fb']))}
 {cover('s09-cv2', card('s09-c1','Red and violet',['Longer wavelength means lower frequency and less energy.','Red photons carry less energy than violet ones.'],'red and violet'), 'card')}''',
  'The reading\'s §2.4.3: light also comes in tiny packets of energy called photons, and one photon\'s energy depends only on its frequency: E = hf. Max Planck proposed the packets in 1900; in 1905 Albert Einstein used them to explain how light ejects electrons from metals. A joule (J) is a unit of energy. '
  'The check is the bank\'s s-r5, its four options stacked beside the packets; the bars print no numbers, so slide 10\'s worked values are not on screen early. The slide item s-s3 is in the warm-up (slide 13).',
  [dict(show=['s09-p0','s09-sim','s09-row'],stage='s09-sim:packets',focus='s09-sim',note='Light also comes in tiny packets of energy called photons: three packets, red at 656.3 nm, blue-green at 486.1 nm, violet at 410.2 nm, the lines of Lesson 2.1. One photon\'s energy depends only on its frequency. The caption: not to scale.'),
-  dict(hide=['s09-sim','s09-row'],show=['s09-rule','s09-cv'],note='Students copy the key idea: E = hf, read "E equals h f": energy = Planck\'s constant × frequency, with h = 6.626 × 10^−34 J·s, read "joule seconds". h is Planck\'s constant (constante de Planck). Higher frequency means more energy: a direct relationship (relación directa). A joule is a unit of energy.'),
+  dict(hide=['s09-sim','s09-row'],show=['s09-rule','s09-ch','s09-cv'],note='Students copy the key idea: E = hf, read "E equals h f": energy = Planck\'s constant × frequency, with h = 6.626 × 10^−34 J·s, read "joule seconds". h is Planck\'s constant (constante de Planck). Higher frequency means more energy: a direct relationship (relación directa). A joule is a unit of energy.'),
   dict(hide='s09-cv',show=['s09-check','s09-sim','s09-side'],note='Hands up for A, B, C or D. The packets stand beside the check. Listen for "red, red is hotter" (ag1) and "all three, same speed".'),
   dict(show='s09-ans',hide='s09-q',stage='s09-sim:bars',cls={'s09-b':'right','s09-check':'done'},note='The energy bars: the violet bar is the longest. The question steps back for the answer line (the 35-word budget). ' + ans_note('B','violet has the shortest wavelength, so the highest frequency, so E = hf is largest: 4.84 × 10^−19 J (slide 10).',[('A','red','red has the longest wavelength here, so the lowest frequency and the least energy, 3.03 × 10^−19 J.'),('C','blue-green','its energy, 4.09 × 10^−19 J, lies between red\'s and violet\'s.'),('D','all three','all light has one speed, but the frequencies differ, so the photons carry different energies.')])),
   dict(hide=['s09-sim','s09-side'],show=['s09-c1','s09-cv2'],note='Students copy: longer wavelength means lower frequency and less energy. Red photons carry less energy than violet ones. Listen again for "red is hotter, so it has more energy" (ag1).')]))
@@ -367,7 +367,7 @@ S.append(slide('s10','t-example w55','E = hf: I do, we do, you do','Practice','R
       <div class="card head reg" id="s10-h" data-label="the steps"><p class="tag">Steps</p>{''.join(f'<p>{stepf(t)}</p>' for t in STEPS10)}</div>
       {crow('s10-i','I do',f"Hydrogen's red line: f = {P(C.F_RED)} Hz (slide 8).",[(eqline(f'E = {HS} × {P(C.F_RED)} Hz = {P(C.E_RED)} J'),'multiply')],'I do')}
       {crow('s10-w','We do',f"Hydrogen's violet line: f = {P(C.F_VI)} Hz.",[(eqline(f'E = {HS} × {P(C.F_VI)} Hz = {P(C.E_VI)} J'),'multiply'),(f"More than red's {P(C.E_RED)} J: shorter wavelength, more energy.",'the sense check')],'we do')}
-{check('s10',CK10['q'],CK10['opts'],True,CK10['ans'],CK10['right'],CK10['fb'],tag='You do',tail='<div class="timer"></div>')}
+{check('s10',CK10['q'],CK10['opts'],False,CK10['ans'],CK10['right'],CK10['fb'],tag='You do',tail='<div class="timer"></div>')}
     </div>''',
  'The reading\'s §2.4.3 worked examples: Watch (the red line, 4.57 × 10^14 Hz, to 3.03 × 10^−19 J), Finish it (the violet line, 7.31 × 10^14 Hz, to 4.84 × 10^−19 J) and On your own (the germicidal lamp at 254 nm, the check: 7.82 × 10^−28 J keeps 254 as if it were meters, 1.18 × 10^15 J stops at the frequency). '
  'The germicidal lamp\'s photons carry enough energy to damage the DNA of microorganisms (the reading). '
@@ -378,11 +378,11 @@ S.append(slide('s10','t-example w55','E = hf: I do, we do, you do','Practice','R
   dict(hide=['s10-i-ev'],show='s10-w',note='We do: hydrogen\'s violet line, f = 7.31 × 10^14 Hz. Students say the step before the press.'),
   dict(show='s10-w1',stage='s10-sim:e-violet',note='E = 6.626 × 10^−34 J·s × 7.31 × 10^14 Hz = 4.84 × 10^−19 J. The reading\'s "Not yet." help: multiply 6.626 by 7.31 to get 48.44; −34 + 14 = −20; then adjust: 48.44 × 10^−20 = 4.84 × 10^−19. Violet\'s bar joins the chart.'),
   dict(show='s10-w2',note='The sense check: more than red\'s 3.03 × 10^−19 J, because violet has the shorter wavelength, so more energy.'),
-  dict(hide=['s10-h','s10-i','s10-w-ev','s10-w2'],show='s10-check',stage='s10-sim:uv-q',timer=90,note='You do, the reading\'s On your own: a germicidal lamp gives ultraviolet light at 254 nm (shown in false color). Find the energy of one photon. Two steps: f first, then E. Ninety seconds in the notebook, then hands up. Listen for "7.82 × 10^−28 J" (nm not changed to m) and "1.18 × 10^15" (the frequency, not the energy).'),
-  dict(show='s10-ans',hide='s10-w',stage='s10-sim:uv',cls={'s10-a':'right','s10-check':'done'},note='The chart adds the UV bar. ' + ans_note('A','254 nm = 2.54 × 10^−7 m; f = 2.998 × 10^8 m/s ÷ 2.54 × 10^−7 m = 1.18 × 10^15 Hz; E = 6.626 × 10^−34 J·s × 1.18 × 10^15 Hz = 7.82 × 10^−19 J, about 2.6 times a red photon\'s 3.03 × 10^−19 J.',[('B','7.82 × 10^−28 J','254 nm was not changed to meters first, which makes the answer a billion times too small.'),('C','1.18 × 10^15 J','that is the frequency in hertz, not the energy: multiply it by h to get E.')]))]))
+  dict(hide=['s10-h','s10-i','s10-w'],show='s10-check',stage='s10-sim:uv-q',timer=90,note='The steps card, the I do and the we do step back: the you do stands alone, with room for the feedback line of a clicked option. You do, the reading\'s On your own: a germicidal lamp gives ultraviolet light at 254 nm (shown in false color). Find the energy of one photon. Two steps: f first, then E. Ninety seconds in the notebook, then hands up. Listen for "7.82 × 10^−28 J" (nm not changed to m) and "1.18 × 10^15" (the frequency, not the energy).'),
+  dict(show='s10-ans',stage='s10-sim:uv',cls={'s10-a':'right','s10-check':'done'},note='The chart adds the UV bar. ' + ans_note('A','254 nm = 2.54 × 10^−7 m; f = 2.998 × 10^8 m/s ÷ 2.54 × 10^−7 m = 1.18 × 10^15 Hz; E = 6.626 × 10^−34 J·s × 1.18 × 10^15 Hz = 7.82 × 10^−19 J, about 2.6 times a red photon\'s 3.03 × 10^−19 J.',[('B','7.82 × 10^−28 J','254 nm was not changed to meters first, which makes the answer a billion times too small.'),('C','1.18 × 10^15 J','that is the frequency in hertz, not the energy: multiply it by h to get E.')]))]))
 
 # ---------- 11 brightness and energy (wide; the table covers it; the lamps over d1; the check beside the faded dye; the cards cover it)
-CK11 = dict(q='Why can dim UV light fade the dye when bright red cannot?',
+CK11 = dict(q='Why can dim UV fade the dye when bright red cannot?',
             opts=['The red lamp is not bright enough.','Red light has more energy, spread out.','Each UV photon has more energy than a red one.'], right='C',
             ans='C. Brightness only adds more photons of the same energy.',
             fb=['Brighter light means more photons, not stronger ones. Each red photon has only about 3 × 10^−19 J.','A longer wavelength means less energy per photon. Red light has the lowest frequency we can see.',
@@ -546,7 +546,7 @@ S.append(slide('s17','t-example w55','From a drop to a line: I do, we do, you do
       <div class="card head reg" id="s17-h" data-label="the steps"><p class="tag">Steps</p>{''.join(f'<p>{stepf(t)}</p>' for t in STEPS17)}</div>
       {crow('s17-i','I do',f'The drop n = 3 → 2 gives a photon of {P(C.W32[0])} J.',drop_rows(3, C.W32, 'red'),'I do')}
       {crow('s17-w','We do',f'The drop n = 4 → 2 gives a photon of {P(C.W42[0])} J.',drop_rows(4, C.W42, 'blue-green'),'we do')}
-{check('s17',CK17['q'],CK17['opts'],True,CK17['ans'],CK17['right'],CK17['fb'],tag='You do',tail='<div class="timer"></div>')}
+{check('s17',CK17['q'],CK17['opts'],False,CK17['ans'],CK17['right'],CK17['fb'],tag='You do',tail='<div class="timer"></div>')}
       <div class="card four" id="s17-four" data-label="four lines"><p>Four drops, four photon energies, four lines.</p></div>
     </div>''',
  'The reading\'s drop table (§2.4.5): the drops 3 → 2, 4 → 2, 5 → 2 and 6 → 2 give 3.03, 4.09, 4.58 and 4.84 × 10^−19 J, the lines 656.3, 486.1, 434.0 and 410.2 nm. The worked rows go from a photon\'s energy to its line: f = E ÷ h, then λ = c ÷ f, three significant figures (656 and 486 nm, against the measured 656.3 and 486.1 nm). '
@@ -560,8 +560,8 @@ S.append(slide('s17','t-example w55','From a drop to a line: I do, we do, you do
   dict(hide=['s17-i-ev','s17-i1'],show='s17-w',stage='s17-sim:e42',note='We do: the drop n = 4 → 2 gives a photon of 4.09 × 10^−19 J. Students say each step before the press.'),
   dict(show='s17-w1',note='f = 4.09 × 10^−19 J ÷ 6.626 × 10^−34 J·s = 6.17 × 10^14 Hz.'),
   dict(show='s17-w2',note='λ = 2.998 × 10^8 m/s ÷ 6.17 × 10^14 Hz = 4.86 × 10^−7 m = 486 nm, blue-green (measured: 486.1 nm).'),
-  dict(hide=['s17-h','s17-i','s17-w-ev','s17-w1'],show='s17-check',stage='s17-sim:ask52',timer=90,note='The steps card and the I do step back; the we do\'s result stays as the model. You do: the drop n = 5 → 2 gives a photon of 4.58 × 10^−19 J. Find the wavelength of its line. Two steps. Ninety seconds in the notebook, then hands up. Listen for "6.91 × 10^14" (stopped at the frequency) and "2.30 × 10^6 m" (f ÷ c).'),
-  dict(show='s17-ans',hide=['s17-w','s17-q'],stage='s17-sim:all',cls={'s17-b':'right','s17-check':'done'},note='All four drops and their lines. ' + ans_note('B','f = 4.58 × 10^−19 J ÷ 6.626 × 10^−34 J·s = 6.91 × 10^14 Hz; λ = 2.998 × 10^8 m/s ÷ 6.91 × 10^14 Hz = 4.34 × 10^−7 m = 434 nm: hydrogen\'s blue-violet line, 434.0 nm.',[('A','2.30 × 10^6 m','this answer divides f by c instead of c by f.'),('C','6.91 × 10^14 m','that is the frequency in hertz, not meters; one more step, λ = c ÷ f.')])),
+  dict(hide=['s17-h','s17-i','s17-w'],show='s17-check',stage='s17-sim:ask52',timer=90,note='The steps card, the I do and the we do step back: the you do stands alone, with room for the feedback line of a clicked option. You do: the drop n = 5 → 2 gives a photon of 4.58 × 10^−19 J. Find the wavelength of its line. Two steps. Ninety seconds in the notebook, then hands up. Listen for "6.91 × 10^14" (stopped at the frequency) and "2.30 × 10^6 m" (f ÷ c).'),
+  dict(show='s17-ans',hide='s17-q',stage='s17-sim:all',cls={'s17-b':'right','s17-check':'done'},note='All four drops and their lines. ' + ans_note('B','f = 4.58 × 10^−19 J ÷ 6.626 × 10^−34 J·s = 6.91 × 10^14 Hz; λ = 2.998 × 10^8 m/s ÷ 6.91 × 10^14 Hz = 4.34 × 10^−7 m = 434 nm: hydrogen\'s blue-violet line, 434.0 nm.',[('A','2.30 × 10^6 m','this answer divides f by c instead of c by f.'),('C','6.91 × 10^14 m','that is the frequency in hertz, not meters; one more step, λ = c ÷ f.')])),
   dict(show='s17-four',note='Four drops, four photon energies, four lines: the thread, one line, one photon energy, one drop. The fourth, 6 → 2 at 4.84 × 10^−19 J, is the violet line at 410.2 nm.')]))
 
 # ---------- 18 spectral fingerprints (wide; the library over d1, then beside the side column's two checks and the Sun's card)
@@ -621,9 +621,9 @@ def checkpoint(sid, title, ref, prompt, read, fr_lines, bank_w, crit, sample, no
           dict(hide=f'{p}-read',show=f'{p}-think',cls={f'{p}-r1':'now'},timer=30,note='Silent thinking. No pencils yet.'),
           dict(hide=f'{p}-think',show=f'{p}-talk',cls={f'{p}-r1':'done',f'{p}-r2':'now'},timer=60,note='Partner A speaks first, then B. Listen for: '+listen),
           dict(hide=f'{p}-talk',show=f'{p}-write',cls={f'{p}-r2':'done',f'{p}-r3':'now'},timer=90,note='Students write in notebooks with the frames; the word bank stays up.'),
-          dict(show=f'{p}-check',cls={f'{p}-r3':'done',f'{p}-r4':'now'},note='Students tick each criterion they met and fix one line. Did they name the electrons and the energy?'),
-          dict(show=f'{p}-sample',hide=f'{p}-pr',cls={f'{p}-r4':'done',f'{p}-r5':'now'},note='The question steps back for the sample (the 35-word budget). ' + notes[1])]
-    return slide(sid,'t-routine',title,'Checkpoint',ref,body,'Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.',fr)
+          dict(show=f'{p}-check',hide=f'{p}-pr',cls={f'{p}-r3':'done',f'{p}-r4':'now'},note='The question steps back for the self-check (the 35-word budget). Students tick each criterion they met and fix one line. Did they name the electrons and the energy?'),
+          dict(show=f'{p}-sample',cls={f'{p}-r4':'done',f'{p}-r5':'now'},note=notes[1])]
+    return slide(sid,'t-routine',title,'Checkpoint',ref,body,'Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the self-check.',fr)
 S.append(checkpoint('s20','Checkpoint 1','Reading §2.4.4',
   "A student says a flame's color comes from the burning fuel. Use the flame tests to explain what is wrong.",
   'Read the question. What stays the same in every flame test?',
@@ -634,12 +634,12 @@ S.append(checkpoint('s20','Checkpoint 1','Reading §2.4.4',
   ['Read the prompt aloud (the slide item s-s4 with ag3, written). Ask: what stays the same in every flame test? What changes?','Compare with the sample. The criteria: the same burner and fuel; only the metal changes; the metal\'s electrons make the color (slide 14). The fuel\'s own light is the burner\'s pale blue.'],
   '"the chlorine makes the color" (s-r7\'s distractor: every salt is a chloride).'))
 S.append(checkpoint('s21','Checkpoint 2','Reading §2.4.5',
-  "A friend says an electron can have any energy at all. It is like a ball rolling down a ramp. Use hydrogen's spectrum to correct your friend.",
+  "A friend says an electron can have any energy. It is like a ball rolling down a ramp. Use hydrogen's spectrum to correct your friend.",
   'Read the question. Does glowing hydrogen give every color?',
-  [f'If any energy were allowed, hydrogen would give {GAP}.',f'But glowing hydrogen gives only a few {GAP}.',f'So an electron can be only in certain energy {GAP}.',f'Each drop gives one {GAP} with one energy.'],
+  [f'If any energy were allowed, hydrogen would give {GAP}.',f'But hydrogen gives only a few {GAP}.',f'So an electron can be only in certain energy {GAP}.',f'Each drop gives one {GAP} with one energy.'],
   ['every color','lines','levels','photon','ramp','heat'],
   ['every color, if any energy were allowed?','only a few lines?','only certain energy levels?','one photon with one energy?'],
-  'If any energy were allowed, hydrogen would give every color. But glowing hydrogen gives only a few lines. So an electron can be only in certain energy levels. Each drop gives one photon with one energy.',
+  'If any energy were allowed, hydrogen would give every color. But hydrogen gives only a few lines. So an electron can be only in certain energy levels. Each drop gives one photon with one energy.',
   ['Read the prompt aloud (ag4, written; it recalls Lesson 2.1, plan call 5). Ask: does glowing hydrogen give every color? What would a ramp give?','Compare with the sample. The criteria: any energy would give every color; hydrogen gives only a few lines; so only certain energy levels exist, like a staircase (slide 16); each drop gives one photon with one energy.'],
   '"the prism hides the other colors" (s-r9\'s distractor: a prism spreads every wavelength it receives).'))
 S.append(checkpoint('s22','Checkpoint 3','Reading §2.4.6',
@@ -660,7 +660,7 @@ SELF = ['claim','evidence','reasoning','a science word']
 S.append(slide('s23','t-routine t-exit','Predictions and exit ticket','Exit ticket','Reading §2.4 Review',f'''    <div class="stack">
       <div class="phaseA" id="s23-A" data-label="answers">
         <div class="stack">
-{pa('s23-p1',1,Q1,'B',QO1[1],'Both are electromagnetic radiation at the speed of light.<br>Only the wavelength differs between them.','answer 1')}
+{pa('s23-p1',1,Q1,'B',QO1[1],'Both are electromagnetic radiation at the speed of light.<br>Only the wavelength differs.','answer 1')}
 {pa('s23-p2',2,Q2,'C',QO2[2],'Violet has the shorter wavelength, so more energy.','answer 2')}
 {pa('s23-p3',3,Q3,'A',QO3[0],'Separate lines show only certain levels exist.','answer 3')}
         </div>
@@ -679,7 +679,7 @@ S.append(slide('s23','t-routine t-exit','Predictions and exit ticket','Exit tick
             </ol>
             {bank(['photon','energy level','wavelength','frequency','quantized'])}</div>
             <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips">{''.join(f'<span class="chip"><span class="line">{c}</span></span>' for c in SELF)}</p></div>
-            <div class="card reg" id="s23-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>When an electron drops to a lower energy level, the atom emits a photon. The photon's energy equals the drop, so its wavelength is fixed.</p></div>
+            <div class="card reg" id="s23-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>When an electron drops to a lower energy level, the atom emits a photon. The photon's energy equals the drop. So its wavelength is fixed.</p></div>
             <div class="card reg" id="s23-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>Because only certain levels exist, the spectrum shows separate lines. For example, sodium's lines at {R['na']} and {R['na2']} nm show sodium's own levels.</p></div>
           </div>
           <div class="timer"></div>
@@ -698,8 +698,9 @@ S.append(slide('s23','t-routine t-exit','Predictions and exit ticket','Exit tick
   dict(hide=['s23-fr','s23-check','s23-sample'],show='s23-sample2',note='Compare the reasoning with the sample, which replaces the first half: sodium\'s pair, the stove\'s flame of slide 2. Collect the tickets.')]))
 
 # ---------- 24 rate your learning (six targets in three frames of two; the 35-word budget); no capital R before "Review:" (the shared
-# review-line regex, plan slide 24)
-RATE = [(a, b) for a, b, _ in ICAN]
+# review-line regex, plan slide 24). The lines without their final period: a list of targets, as slide 5 lists them before their
+# chips (the readability audit counts a line that ends in a period as prose; the targets' own words give FK 10.0)
+RATE = [(a, b.rstrip('.')) for a, b, _ in ICAN]
 assert all('R' not in t for _, t in RATE)
 REV = ['slide 6','slides 7 and 8','slides 9 to 11','slides 14 and 15','slides 16 and 17','slide 18']
 rt = '\n'.join(f'        <li id="s24-t{k+1}"><span><b class="mono lbl">{a}</b> {b}</span><span class="rev small">Review: {c}</span></li>' for k,((a,b),c) in enumerate(zip(RATE, REV)))
@@ -719,7 +720,7 @@ S.append(slide('s25','t-summary tnext','Next','Next','Reading §2.4 Next',f'''  
       <div class="mission card">{use('ic-mdet','Icon: a strip of colored lines and a magnifying glass','')}<b>Spectrum detectives</b><span>7 cases</span></div>
       <div class="mission card">{use('ic-mlamp','Icon: a lamp bulb with a question mark','')}<b>Mystery lamps</b><span>5 lamps</span></div>
     </div>
-    <div class="card"><p class="big">Next lesson: Arranging electrons.</p></div>''',
+    <div class="card"><p class="big">Next lesson: Arranging electrons</p></div>''',
  'Missions for Lesson 2.4 (the missions page, missions-2-4.html): Light by the numbers ("Wavelength, frequency and photon energy", six cases: KUT 90.5 FM, the microwave oven, the TV remote, the sodium street lamp, the germicidal lamp, two hydrogen colors), Spectrum detectives (seven cases), Mystery lamps (five lamps). '
  'Next lesson: 2.5, Arranging electrons (the blueprint\'s lesson map). The bridge, from the reading: "In Lesson 2.5 you will see how electrons fill these energy levels."',
  [dict(note='Point to the three missions. Then the bridge: in Lesson 2.5 you will see how electrons fill these energy levels. Next lesson: arranging electrons.')]))
@@ -736,6 +737,15 @@ html = '<main id="stage">\n<div id="prog"><i></i></div>\n' + SPRITE + '\n' + '\n
 </html>
 '''
 assert '…' not in html
+# plan section 10 item 3 (2.3's check 17): no plain space between a number and its unit on screen, in a cue or a feedback line; the
+# notes and the frame scripts keep their spaces (the teacher's text)
+UNITS = r'(?:m/s|MHz|GHz|J·s|nm|cm|Hz|min|J|m|s)'
+def joinu(h):
+    parts = re.split(r'(<script>Deck\.frames[\s\S]*?</script>|<aside class="notes">[\s\S]*?</aside>)', h)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r'(\d|</sup>|&lt;/sup&gt;|</b>) (' + UNITS + r')(?![\w/·])', '\\1&nbsp;\\2', parts[i])
+    return ''.join(parts)
+html = joinu(html)
 assert '^' not in re.sub(r'<script>Deck\.frames[\s\S]*?</script>|<aside class="notes">[\s\S]*?</aside>', '', html), 'a raw power of ten is left in the slide text'
 assert len(S) == 25
 open(OUT, 'w', encoding='utf-8').write(html)

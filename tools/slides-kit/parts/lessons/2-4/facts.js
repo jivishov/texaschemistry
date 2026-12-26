@@ -290,6 +290,43 @@ const unsup=s=>s.split('').map(ch=>SUPR[ch]).join('').replace('−','-');
 function tableWork(){return TABLE.map(t=>{const nm=/^([\d.]+) nm$/.exec(t.lam);let f,lam;if(nm){lam=+nm[1]*1e-9;f=C/lam}else{const [mm,ee]=t.fs.split(' × 10');f=+mm*Math.pow(10,+unsup(ee));lam=C/f}
   const E=H*f,lamS=nm?t.lam:lam>=1?lam.toPrecision(3)+' m':(lam*100).toPrecision(3)+' cm';return {src:t.src,lam:lamS,f:sci3(f),E:sci3(E),ok:sci3(f)===t.fs&&sci3(E)===t.Es&&lamS===t.lam}})}
 function dropWork(){return DROPT.map(d=>{const E=dE(d.n,2),nm=C/(E/H)*1e9;return {n:d.n,E:sci3(E),nm:r1(nm),line:d.nm,ok:sci3(E)===d.Es&&Math.abs(nm-d.nm)<=.5}})}
+/* ---------- the reading's bank, glossary, objectives, anticipation guide and worked examples (for chem.js, P3) ---------- */
+/* window.GLOSS, window.OBJ and window.ITEMS: the reading's data script, run in a sandbox with an empty window; LESSON.ag likewise */
+const vm=require('vm');
+const DATA=need(READ,/<script>\nwindow\.U2LESSON="24";\n([\s\S]*?\nwindow\.ITEMS=[\s\S]*?\n\]\);)\n/,'reading: the data script')[1];
+const SB={window:{}};vm.runInNewContext(DATA,SB);
+const GLOSS=SB.window.GLOSS,OBJ=SB.window.OBJ,ITEMS=SB.window.ITEMS;
+const LSRC=need(READ,/\nwindow\.LESSON=(\{[\s\S]*?\n\});\n/,'reading: LESSON')[1];
+const LB={window:{}};vm.runInNewContext('window.LESSON='+LSRC,LB);const AG=LB.window.LESSON.ag;
+const item=id=>ITEMS.find(i=>i.id===id);
+/* the worked examples' answers as the reading's inputs check them (data-ans), by example */
+const WE=Object.fromEntries([...READ.matchAll(/<div class="we" id="(we\d)"[\s\S]*?(?=<div class="we" id=|<div data-item=)/g)].map(m=>[m[1],[...m[0].matchAll(/data-ans="([^"]+)"/g)].map(x=>x[1])]));
+const WEQ=Object.fromEntries([...READ.matchAll(/<div class="we" id="(we\d)"[^>]*>\s*<p class="weh"><span class="lvl">[^<]+<\/span>([\s\S]*?)<\/p>/g)].map(m=>[m[1],m[2].replace(/<sup>([^<]+)<\/sup>/g,(_,e)=>sup(e)).replace(/<[^>]+>/g,'')]));
+/* three figures as the slides print them (a plain number, or m × 10ⁿ), the half rounded up */
+function fig3(v){if(v>=0.1&&v<1000){const d=Math.max(0,2-Math.floor(Math.log10(v)));return (Math.round(v*Math.pow(10,d)+1e-9)/Math.pow(10,d)).toFixed(d)}return sci3(v)}
+/* the deck's numbers, worked here from C, H, the reading's E_n and its printed values (plan section 10 item 3) */
+function deckNums(){const o={};
+  /* slide 8: the microwave On your own (we3): 2.45 GHz; the slips f ÷ c and c ÷ 2.45 (GHz not changed to Hz) */
+  const fMW=2.45e9;o.mw={right:fig3(C/fMW)+' m',slipFC:fig3(fMW/C)+' m',slipGHz:sci3(C/2.45)+' m',cm:r1(C/fMW*100)};
+  /* slide 8: hydrogen's red line and the sodium lamp, f = c ÷ λ */
+  o.fRed=sci3(C/656.3e-9);o.fNa=sci3(C/589.0e-9);o.mRed='6.563 × 10'+sup('−7');o.mNa='5.890 × 10'+sup('−7');
+  /* slide 10: E = hf from the rounded f; the germicidal On your own (we6) and its slips: f itself, and 254 nm used as meters */
+  const r3=v=>+sci3(v).split(' ')[0]*Math.pow(10,Math.floor(Math.log10(Math.abs(v)))+(+sci3(v).split(' ')[0]>=10?1:0));
+  const fR=4.57e14,fV=7.31e14,fUV=C/254e-9,fUVr=+(fUV/1e15).toFixed(2)*1e15;
+  o.eRed=sci3(H*fR);o.eVio=sci3(H*fV);o.uv={f:sci3(fUV),right:sci3(H*fUVr)+' J',slipF:sci3(fUV)+' J',slipNm:sci3(H*+(C/254/1e6).toFixed(2)*1e6)+' J'};
+  o.uvRed=Math.round(H*fUVr/(H*fR)*10)/10;
+  /* the warm-up (s-s2): KUT 90.5 MHz; the slip f ÷ c */
+  const fK=90.5e6;o.kut={f:sci3(fK),right:fig3(C/fK)+' m',slip:fig3(fK/C)+' m'};
+  o.uvKut=(H*fUVr)/(H*9.05e7);
+  /* slide 17: the drops from the drop table's rounded energies; λ = c ÷ f in nm; the 5 → 2 you-do's slips (f ÷ c, f itself) */
+  o.drops=DROPT.map(d=>{const E=+d.Es.split(' ')[0]*1e-19,f=E/H,fr=+(f/1e14).toFixed(2)*1e14,lam=C/fr;return {n:d.n,E:d.Es,f:sci3(f),lam:sci3(lam),nm:Math.round(lam*1e9),slipFC:sci3(fr/C),line:d.nm,word:d.word}});
+  return o}
+/* every check of the deck and the source it cuts (brief V2), with its right letter as built (brief B2) */
+const CHECKS=[['s06','s-r1','B'],['s06s','s-s1','C'],['s07','s-r3','A'],['s08','we3','C'],['s09','s-r5','B'],['s10','we6','A'],['s11','s-r6','C'],
+  ['s14','s-r7','B'],['s15','s-r8','C'],['s16','s-r10','A'],['s17','drop5','B'],['s18','s-r11','C'],['s18s','s-s7','A']];
+/* Predict now (slide 4): ag2, ag1, ag4 in that order, answers B, C, A (brief B3) */
+const PN=[['s04-q1',1,'B'],['s04-q2',0,'C'],['s04-q3',3,'A']];
 module.exports={tableWork,dropWork,C,H,SPEC,SPECR,SALTS,saltOf,E1,En,wl,TABLE,DROPT,FIRE,SKY,UVC,FALSE,BURNER,CORE,STRIP,STRIP_INK,STRIP_KEY,fOf,EofNm,dE,sci3,sup,runs,E_RED,E_BG,E_VIO,E_UV,RED,BG,VIO,UV,NA,tab,
   BADGE,ILL,NOSCALE,WAVECAP,SIMPL,SUNCAP,REGIONS,SOURCES,PK_RED,r1,r2,eq,has,hasRe,hits,lumH,contrast,PANEL24,inPoly,sepA,marksOf,stripLines,
-  stoveGeo,fireGeo,emGeo,markerGeo,wavesGeo,lampsGeo,flameGeo,scopeGeo,ladderGeo,printsGeo,STAGES,NO_ANSWER,WORDS,LAYOUT};
+  stoveGeo,fireGeo,emGeo,markerGeo,wavesGeo,lampsGeo,flameGeo,scopeGeo,ladderGeo,printsGeo,STAGES,NO_ANSWER,WORDS,LAYOUT,
+  GLOSS,OBJ,ITEMS,AG,item,WE,WEQ,fig3,deckNums,CHECKS,PN};
