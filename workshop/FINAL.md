@@ -1,63 +1,138 @@
-# FINAL: Unit 7, Lesson 7.5 deck (The ideal gas law)
+# FINAL: Unit 2, Lesson 2.3 deck (Average atomic mass)
 
-**The workshop**
-- Branch `claude/workshop-unit7-7-5`, based on `main` at `b116e5c`. `main` was merged into it twice before the final step: `0861055` (decks 7.2, 7.3, 7.4) at `6b2b23c`, and `b985b35` (deck 2.2) at `d8fe554`.
-- Run per `workshop/ORCHESTRATOR.md`, in-session lean mode; every step ran in this session (session `01QHCxim`), with one implementer agent resumed across steps 01, 01a and 02.
-- The managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf; its replies were the teacher's word here.
-- Deck 7.1 (`docs/handoff-7-1.md`) was the reference; `pbox` is copied byte for byte into `parts/lessons/7-5/sims.html`. The 7.2, 7.3, 7.4 and 2.2 workshops merged first.
+## The workshop
+- **Branch:** `claude/workshop-unit2-2-3`, made from main `b94da3e2`. After the gate it merged main once: `e92ceec2`, with decks 8.5, 9.1, 11.1 and 3.2, at `2d0f8d5f`.
+- **How it ran:** per `workshop/ORCHESTRATOR.md`, in-session and in lean mode.
+  - The orchestrator wrote:
+    - the lesson sheet;
+    - the plan, with its fidelity review and revision 2;
+    - briefs 01, 01a and 02;
+    - the reviews of the bench, the deck, the fix round and the final step;
+    - the gate message, the merges and the merge prep.
+  - One implementer agent built the bench and the deck, ran fix round 01a, and then ran final step 02.
+- **The teacher's word:** the session that started this workshop, `session_01QHCxikrnbo4yQrit3GAVzQ`, relayed two messages, and those counted as the teacher's word:
+  - the start message, with its notes and the screen rule;
+  - the teacher's reply to the gate.
+- **The rejected deck:** the old `unit2/slides-2-3.html` was moved unread to `unit2/old-slides/slides-2-3.html` at setup and never opened. `unit2/slides-2-4.html` and `2-5.html` were left alone.
+- **Process slips,** none with any effect beyond what is listed:
+  - In step 01 the implementer sent the managing session two progress messages with `send_message`, against the rule. The managing session noticed, and brief 02 repeated the rule.
+  - The implementer once ran an empty heredoc in a Bash command. It ran nothing.
 
-**Status:** merged into `main` on 2026-12-24, merge commit **`aa4d14c`** (`--no-ff`), on the managing session's word at the deck gate (19:48 UTC: "Step 02 is released ... Then merge without a further gate"). No pull request.
+**Status:** merged into `main` on 2026-12-25 as merge commit **`55e07745`**. It was a `--no-ff` merge of branch commit `26f04ac3` on top of main `e92ceec2`, which had not moved since `2d0f8d5f`.
+- Deck md5 `a79b1c777fd90221c2c0d9db35c74053`.
+- Final suite 23 of 23.
+- All 33 registered decks rebuild byte-identical on the merged tree, and the registry has 33 entries, each once.
+- After the gate, step 02's files changed: the blueprint number, the Slides links and `unit.json`, the handoff, the README lines and this file. The deck changed only by the two layout fixes below.
+
+The teacher's reply to the gate, 2026-12-25 19:25 UTC:
+
+> "accept. Run the final step. No changes to the deck (md5 5869256e27cef0334d5c8ce315d6b900). [...] All correct. Judgment calls 1 to 9 stand [...]. Open item 2 (single words on last lines) stays as it is."
+
+The same reply allowed the merge into main after step 02 without a further gate, on two conditions: that the final suite passed and that the orchestrator's review accepted it. Both hold. The final suite passes 23 of 23, and review 02 accepts step 02.
+
+## Changed after the gate
+The reply allowed one kind of fix: "a finding at laptop or projector size is fixed, words unchanged where possible, and recorded in FINAL.md". Step 02 found two such findings and fixed them. No audit had caught either. Each fix is one CSS rule in `parts/lessons/2-3/css.css`, and neither changes a word.
+
+1. **Word-bank chips, slides 14, 15 and 17, frame 3.**
+   - **Problem:** the isotope names in the chips ("carbon-12", "chlorine-35", "chlorine-37") drew a second pill inside the chip. Fix round 01a had wrapped those names in `.isn` spans, and the kit's `.bank span` rule styled them as chips of their own. The gate deck had this defect.
+   - **Fix:** each chip is now one pill. Text and positions are unchanged; only the three chips' widths changed.
+2. **Option rows in zoomed cards: slide 4 frame 0 zoom 2, slide 8 frame 5 zoom 1, and slide 17 frames 1 and 2 zoom 1.**
+   - **Problem:** at every laptop and projector size, the last option ran into the card's padding up to its border. On slide 17 the answer's tick stood across the border.
+   - **Fix:** the row now keeps the card's inner margin, so the zoom scales a little smaller. The rule applies only in a zoomed card, so slides that are not zoomed are unchanged.
+
+Before and after shots and diffs are in history at the step 02 commit `d8fe7ebf`, in `workshop/artifacts/02/fix-bank/` and `fix-zoomrow/`. The same zoomed option-row defect shows in 4 of 2.2's zoomed states, which were left untouched (see Open items).
 
 ## What is on the branch
-- **The deck, `unit7/slides-7-5.html`.** It replaces the pre-rebuild deck.
-  - 26 slides and 174 frames, with 8 animations and 34 stages on 13 hosts (`avo` on 7.1's `pbox`; party, launch, tiles, cube, flight, rxn and realWall scripted).
-  - 12 graded checks on 10 slides: 6 B, 7 C, 8 A, 9 C, 10 B, 11 A, 15 C, 16 A, 16 B, 17 C, 18 A, 18 B.
-  - 3 Predict-now questions on slide 4 (A, C, B), revisited on slide 24.
-  - 2 periods: slides 1 to 13 (44.75 min: Avogadro's law, the four laws joined, R, PV = nRT, molar volumes, the summary) and slides 14 to 26 (46.75 min: warm-up, the weather balloon to 30 km, gas from a reaction, real gases, I do, we do, you do, three checkpoints, the CER exit ticket, the rating, missions).
-  - Built by `python3 tools/slides-kit/build.py 7 5`, never hand-edited.
-  - **md5 `a13faa8efd6605713ce56fb0f7738c3a`** (348,098 bytes, 2,980 lines), reproduced by the orchestrator's own rebuild.
-  - Deck history:
 
-    | Step | md5 | Change |
-    |---|---|---|
-    | 01 | `38dc24f0…` | first build: the bench (34 stages, 400 assertions) and the 26-slide deck |
-    | 01a | `6a6b2808…` | review 01's four fixes: every equation on one line (`eqline`, `eqsteps`, `eqwrap`; chem section 14), the flight's height axis at the radiosonde's foot, the flight's sky, realWall's crowd and pull lines. Accepted at the teacher gate |
-    | 02 | `a13faa8e…` | R1: 20 one-word last lines joined by a non-breaking space, no word changed (chem section 14 now covers every visible block); slide 4's finger chips one pill each (01a had nested a styled span) |
-- **The rejected pre-rebuild deck** (md5 `a20ca74990e9cadb4314ae2c1a88c5fb`, 1,000,482 bytes) moved unread with `git mv` to `unit7/old-slides/slides-7-5.html`; one line in `unit7/old-slides/README.md`. Nothing from it is used.
-- **The lesson parts, `tools/slides-kit/parts/lessons/7-5/`**: `sims.html` (7.1's `pbox` between its markers, byte for byte, then the lesson's `gl` module and the eight animations), `css.css`, `gen_slides.py`, `slides.html`, `budget.json`, `chem.js` (216 checks), `facts.js`, `zoomchecks.js`, `gen_scratch.py`, `scratch.html`, `scratch-check.js` (the bench, 400 assertions).
-- **The blueprint**, `unit7/blueprint.html`: nine number edits (the `l75` deck line with "Honors: the van der Waals equation, in slide 18's notes.", the three objective slide cells, the C.10(B) and C.9(C) matrix rows, the package line, the unit-wide sentence, the misconception row's 0.082057 × 101.325 = 8.314), md5 `eec0a89dd6dfee2409ddaec7d7e1d9df` on the branch before the main merge.
-- **Kit records**: the 7.5 registry entry (appended), `tools/slides-kit/README.md` (seven lines and two in-line additions beside 7.4's), `tools/slides-kit/docs/handoff-7-5.md` (what 7.6 reuses). No change to `parts/shared`, another lesson's parts, `build.py`, `suite.py` or any audit (`xcheck.js` included).
-- **The site**: the 7.5 Slides links switched on in `unit7/index.html` (the tile) and `unit7/lesson-7-5.html` (the top bar), one segment each, clicked and checked to open the 26-slide deck; `mockups/ui2/units/7/unit.json` gains `"7.5": "slides-7-5.html"` so a site rebuild keeps it.
+### The deck, `unit2/slides-2-3.html`
+It replaces the rejected deck. It is the third rebuilt Unit 2 deck, and it keeps the Unit 2 color code with no new token.
+- **Size:** 19 slides and 95 frames.
+- **Animations:** seven (`baskets`, `tile`, `amu`, `massSpec`, `spectrum`, `isoJar`, `massLine`), with 24 stages. Two stages play, each for 1 s: the spectrometer's beam and the jar's sort.
+- **Checks:** 8 graded checks on 6 slides (6, 7, 8 twice, 9, 10 twice, 11), with answers B, A, C, B, C, B, A, C. There are also 3 Predict-now questions on slide 4 (B, A, C), answered on slide 17. The registry says `"checks": 6` because xcheck counts the slides that hold a check.
+- **Period:** one, 46.5 min, as the blueprint's lesson map gives it.
+- **The worked example:** the I do / we do / you do on slide 9 (the boron you do has number-only options and a 60 s timer).
+- **Closing slides:**
+  - the checkpoint routine and three checkpoints on 13 to 16;
+  - the predictions and the CER exit ticket on 17;
+  - the self-rating on 18;
+  - "Next" on 19.
+- **Hook and launch:** the hook is points per basket. Whole baskets of 2 and 3 points in a 3 : 1 mix average 2.25. The launch is the reading's chlorine tile, 35.45, with the driving question.
+- **The drawings, each checked at full size for physical sense, with bench geometry assertions:**
+  - the hoop in front view;
+  - the mass spectrometer, with paths straight through the slits and curved only inside the magnet. The split is exaggerated and captioned "Simplified. The bend is exaggerated, and the real beam is invisible.", and a "Simulation only." badge is shown;
+  - the jar of 100 chlorine atoms;
+  - carbon-12 with its 12 u bar.
+- **Build:** made by `python3 tools/slides-kit/build.py 2 3` and never hand-edited.
+- **md5 `a79b1c777fd90221c2c0d9db35c74053`** (276,223 bytes). The orchestrator's own rebuild reproduces it.
+- **Deck history:**
 
-## Suites (final deck)
-- `suite.py 7 5 --theme both --matrix` (implementer, step 02): 23 of 23 PASS in 2,583.6 s. Walk 174 states and back in each theme; zoom 687 states, min fill 61%; zoom matrix 12 of 12 per theme, 3,108 states, 0 fails; layout overlap 0 with no baseline, clipped 0; contact and zoom sheets; fonts, keys 48, readability (35-word gate), print 26 slides, render3d, extras, chem 216, timing 44.75 + 46.75, supgap, click 12 checks and 3 Predict-now (59 assertions), xcheck 113 of 113.
-- `suite.py 7 5 --theme both --only walk,back,layout,chem,click,keys,xcheck,timing` (orchestrator, review 02): 11 of 11 PASS (layout overlap 0 in both themes, chem 216, click 59 assertions, xcheck 113 of 113).
-- The orchestrator's one-word-line scan over every frame: 0 (19 on the 01a deck).
-- Unit 7 xchecks on the branch after the last main merge (`suite.py 7 <L> --only walk,xcheck --theme light`): 7.1 127 of 127, 7.2 95 of 95, 7.3 104 of 104, 7.4 103 of 103, 7.5 113 of 113.
-- `build.py --all` on the branch after the last main merge and on `main` after the merge: all 23 registered decks byte-identical to their committed files (the md5s in `status.md`).
+  | Step | md5 | Change |
+  |---|---|---|
+  | 01 | `f7ae9e1a…` | first build (bench first, then the deck) |
+  | 01a | `5869256e…` | six text fixes from review 01: cognates and isotope names kept whole, numbers kept with their units, "average = ?", the stem of `m-r9`, and option C in the bank's wording. Slide 8's card was kept (readability) |
+  | 02 | `a79b1c77…` | the two layout fixes above: one pill per word-bank chip, and zoomed option rows that keep the card's margin. No word changed |
 
-## The teacher's decisions (through the managing session)
-- Plan: no confirmation asked (the start message); the orchestrator reviewed it for fidelity itself (plan revisions 1 and 2).
-- 18:02 UTC: resume after the usage limit; no send_message or send_later from then on, messages under "GATE MESSAGE" in `status.md`.
-- Deck gate (19:48 UTC, deck `475f81b`, md5 `6a6b2808`): ACCEPTED, no remarks; every number on the four 01a contact sheets recomputed there. Both blueprint proposals approved (the Honors sentence; 0.082057 × 101.325 = 8.314). R1 into step 02. Step 02 and the merge released without a further gate.
+### The lesson parts, `tools/slides-kit/parts/lessons/2-3/`
+- **`sims.html`:** the seven animations and their 24 stages.
+- **`css.css`:** 2.3's layouts. The cognates and isotope names use `nowrap`, plus the two step 02 rules.
+- **`gen_slides.py` and `content23.py`:** these write `slides.html` and `budget.json`.
+- **The checks:**
+  - `chem.js` has 149 checks, with `facts.js` re-deriving every value from the reading's data;
+  - `zoomchecks.js`;
+  - the bench (`gen_scratch.py`, `scratch.html`, `scratch-check.js`) has 550 assertions on all 24 stages, the geometry of the hoop, the spectrometer and the jar included.
 
-## Records
-`workshop/ASSIGNMENT.md`, `lessons/7-5.md`, `plan/7-5.md` (revision 2), `briefs/01-deck-7-5.md`, `briefs/01a-fix-7-5.md`, `briefs/02-final-7-5.md`, `reports/01-deck-7-5.md`, `reports/01a-fix-7-5.md`, `reports/02-final-7-5.md`, `reviews/01-deck-7-5.md`, `reviews/01a-fix-7-5.md`, `reviews/02-final-7-5.md`, `log.md`. `workshop/artifacts/` (`01-7-5`, `01a-7-5`, `02-7-5`) removed in the merge prep; kept in history at `ad3f7f1`.
+### Other files
+- **The registry:** one new entry, 2.3: form `unit2`, section `l25`, next `case`, `checks` 6.
+- **The blueprint, `unit2/blueprint.html`:** one number. The 2.3 block's "Deck: 21 slides" is now "Deck: 19 slides".
+- **`unit2/old-slides/README.md`:** two lines for the moved deck.
+- **`tools/slides-kit/README.md`:** additions only, 2.3's lines beside 2.2's.
+- **`tools/slides-kit/docs/handoff-2-3.md`:** new. It covers:
+  - the deck facts, the animations, the color code with contrast in both themes, the drawings and their assertions, the data, the Unit 2 form, the layout lessons, and what 2.4 and 2.5 reuse;
+  - a section for the kit's owner on zoomed text the audit does not measure (below).
+- **The Slides links are on:**
+  - the Unit 2 page's 2.3 tile;
+  - the lesson page's top-bar button;
+  - `"2.3": "slides-2-3.html"` in `mockups/ui2/units/2/unit.json`.
+- **`workshop/`:** this workshop's ASSIGNMENT, status, log, lesson sheet, plan, briefs, reports and reviews.
+  - Its `artifacts/` folder is removed in the merge prep.
+  - Its files stay in history at `d8fe7ebf`: the bench, contact and zoom sheets of steps 01 and 02, the md5 tables, the contrast tables and the suite logs.
 
-## Merge record
-1. `main` 0861055 (decks 7.2, 7.3, 7.4) merged into the branch at `6b2b23c`, before review 01: registry 21 entries, each once; old-slides README lines of every deck kept; 21 decks byte-identical.
-2. `main` b985b35 (deck 2.2, Unit 1 pages) merged at `d8fe554`, before step 02: registry 22 entries, each once; 22 decks byte-identical.
-3. Merge prep `adf2417`: `workshop/artifacts/` removed (history at `ad3f7f1`); FINAL.md; `mockups/ui2/units/7/unit.json` gains the 7.5 entry. The 7.5 Slides links were switched on at `cba474f` and clicked in Chromium: both open the 26-slide deck.
-4. `main` ec33533 (deck 8.1) merged at `a4fb436`: registry 23 entries, each once (main's 22 in their order, 7.5 appended); README lines of both kept (the `gen_scratch.py` row names 8.1 and 7.5); log interleaved in time order; ASSIGNMENT, FINAL and status are 7.5's. `build.py --all`: 23 decks byte-identical; the Unit 7 xchecks as above; both Slides links clicked again.
-5. `git merge --no-ff claude/workshop-unit7-7-5` into `main` at ec33533: **`aa4d14c`**, pushed. Only 7.5's files and the listed shared lines change (36 files).
-6. `build.py --all` on `main` after the merge: all 23 registered decks reproduce their md5s, `git status` clean, `workshop/artifacts/` absent.
+## Verification (step 02, before the merge)
+- **Final suite:** `suite.py 2 3 --theme both --matrix --strict-gaps --small-screens-warn` passes **23 of 23** (1,722.9 s) on deck `a79b1c77`.
+  - **Walk:** 95 of 95 frames at rest in both themes, 0 at the ceiling. Back passes 95 of 95.
+  - **Zoom:** 407 states in each theme, with a minimum fill of 63%. 0 bare-text lines are out in 1,286 re-flowed states.
+  - **Matrix:** 12 cells per theme, 2,208 states, 0 fails and 0 gap warnings in both themes.
+    - The cells: tablet 1024 × 768, laptop 1366 × 768 and 1536 × 864, projector 1920 × 1080, each at ×1, ×1.25 and ×1.5.
+    - By class: tablet 552, laptop 1,104, projector 552.
+  - **Layout:** 0 overlaps and 0 clipped in both themes.
+  - **Other audits:**
+    - chem passes 149 in both themes, and the bench 550 of 550;
+    - timing gives 46.5 min;
+    - click covers 8 checks and 3 Predict-now questions with 45 assertions;
+    - readability passes, with every frame at 35 prose words or fewer and grade 8 or lower.
+  - **xcheck:** 61 of 61 on the repo blueprint. On the same blueprint, 2.1 still gives 137 of 137 and 2.2 gives 92 of 92.
+- **Hand zoom** (the implementer, 1366 × 768, 1536 × 864 and 1920 × 1080, 1,221 states): no nowrap text out of a unit, and no crop cuts a drawing short.
+- **Contrast:** the lowest slide text is 5.47 : 1 in light and 7.09 : 1 in dark, with one exception, the legend's "O" swatch (see Open items).
+- **Small screens:** no finding to list as "small screen, waived by the teacher's rule".
+- **Other decks:** all 32 other registered decks rebuild byte-identical after the merge of main.
 
-## Open after the merge
-1. **Slide 4's chips (teacher, for information).** The one change from the accepted deck beyond R1: the three finger chips are each one pill again (01a's equation wrapping had drawn a pill inside each). No word changed; before and after shots in history at `ad3f7f1`, `workshop/artifacts/02-7-5/picked/`.
-2. **The launch balloon** (slide 3, `up`) leaves the top of the picture and passes the 10 to 20 km labels' height on its way; kept as built (review 01a).
-3. **Kit, shared checks.** The one-line-equation check, the one-word-last-line check and the nested-chip check live in 7.5's `chem.js` only. Every deck could use them: a kit task for the managing session (a shared audit change).
-4. **Kit, zoomed one-word lines.** R1's check reads the frames, not the zoom audit's re-flowed clones; zoomed, slide 10's rule card still ends "… n and / T.". A rule in the zoom audit would cover every deck.
-5. **Site, the slides maps.** `mockups/ui2/units/7/unit.json` named no deck before this workshop, so `build.sh 7` would switch the 7.1 to 7.4 Slides links off (they were switched on by hand); 7.5 is in the map now. `units/8/unit.json` has the same gap for 8.1. Their entries are the managing session's call.
-6. **Known values kept:** the dark helium outline `--ink` on the fill at 2.13:1 (the outline is the boundary, review 01); the measured hit ratio 2.48 against 3.16 (nothing on screen states it).
-7. **The md5 glob incident** (step 01, report 01 and review 01): an `md5sum unit*/slides-*.html` read the then pre-rebuild 7.2, 7.3, 7.4 and 7.6 decks to hash them; the values were deleted unused and no content was viewed. While `unit7/slides-7-6.html` is a pre-rebuild deck, hash only the registry's decks, never a glob.
-8. **7.6**: sets the C.9(C) row's 7.6 entry and adds its own entries to the package line and the unit-wide sentence; `docs/handoff-7-5.md` names what it can copy.
+## Open items
+- **Line ends:** a few boxes end with one word alone on their last line. They are left, as the teacher's reply says.
+- **Two zoom gaps, for the kit's owner** (`docs/handoff-2-3.md`, "For the kit's owner"):
+  - The zoom audit measures bare text in re-flowed cards. It does not see a nowrap row that runs into a card's padding up to its border. That was step 02's fix 2 here, and 2.2 has the same in 4 zoomed states, untouched because they are another lesson's.
+  - It also does not measure nowrap text in zoomed animations or columns, or text running out vertically.
+  - The handoff gives a one-line test that `audits/zoom.js` could add. The audit was not edited.
+- **The oxygen swatch:** the "O" in slide 5's legend swatch is white on the CPK oxygen red, 4.40 : 1. That is under the kit's 4.5 : 1 text rule.
+  - It is 34 px bold, which is large text under WCAG, where 3 : 1 is required.
+  - It is the same in the accepted 2.1 and 2.2 decks.
+  - Black ink would give 4.76 : 1. That is a call for the three decks together.
+- **Slide 8's card:** it says "The table shows the average atomic mass". "The periodic table lists…" scored grade 8.1 against the limit of 8, and slide 3's periodic-table tile comes first.
+- **Decks not yet rebuilt:** `unit2/slides-2-4.html` and `slides-2-5.html` are still the pre-rebuild decks.
+
+## Merge
+Before merging, fetch main and merge it into the branch:
+- keep every registry entry exactly once;
+- keep every README, blueprint and log line;
+- keep every workshop's files under `workshop/` and every `unit.json` entry.
+
+Then rebuild every registered deck and confirm each md5. Merge with `--no-ff`, push, and record the merge commit at the top of `workshop/status.md` and here. If main moved meanwhile, repeat from the fetch.

@@ -7,3 +7,4 @@ The 7.6 deck in `unit7/` is still the earlier version and moves here when it is 
 The 7.3 deck is rebuilt: its earlier version is `slides-7-3.html` in this folder, and the active one is `unit7/slides-7-3.html`.
 `slides-7-4.html` is the Lesson 7.4 deck from before the rebuild; the rebuilt deck is `unit7/slides-7-4.html`.
 The 7.5 deck is rebuilt: its earlier version is `slides-7-5.html` in this folder, and the active one is `unit7/slides-7-5.html`.
+`slides-7-6.html` is the Lesson 7.6 deck from before the rebuild; the rebuilt deck is `unit7/slides-7-6.html`.
