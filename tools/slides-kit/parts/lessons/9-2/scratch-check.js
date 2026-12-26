@@ -1,0 +1,135 @@
+// Lesson 9.2 bench check (brief 01 B2): opens the scratch deck (build.py 9 2 --scratch) and checks the five animations, 44 stages
+// (swap 14, shelf 3, jar 6, oxy 6, tiles 15). With reduced motion: every stage in every room the bench gives it (labels 36 px, shapes
+// 60 px, a zoom sub-unit, no canvas text cut, the 12 px panel margin, the layout fitting its room, the caption line in the band); each
+// stage's meta() against facts.js (an independent recomputation from the lesson page: the names and formulas by the page's rules, the
+// tiles' studs and sockets and the snapped rows, the joined words, the O counts of the 3D ions, the acidic H on the O, the close-ups'
+// particles, the physical-sense flags, the answer-hiding of the so stage); no canvas text with an ellipsis or a forbidden word; every
+// sentence of canvas text 14 words or fewer; every canvas formula 8 px or more inside its panel; the contrast of 9.2's colors in both
+// themes; each moving stage's reduced-motion snapshot (one fixed picture). With motion on, under the test's paused clock (60 frames a
+// second): every moving stage entered from the stage before it at rest: at rest 150 ms after the press (3 px or less), moved by 1.1 s
+// (or by half its duration if shorter), at rest by its duration plus 0.3 s; in acetic/pass the least gap between spheres of different
+// particles on every paint and the fastest sphere (400 px/s or less over every 1/60 s); the layout audit's overlap check at four
+// moments of each move; a press during a move finishes it first. Copied in part from parts/lessons/9-1/scratch-check.js and adapted.
+// Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/9-2/scratch-check.js
+const L=require('../../../audits/lib'),{instrument,overlap}=require('../../../audits/layout'),F=require('./facts');
+const {contrast,eq}=F;
+const words=s=>s.split(/\s+/).filter(x=>/[A-Za-z]/.test(x)).length,sents=t=>String(t).replace(/\s+/g,' ').trim().split(/(?<=[.?!])\s+(?=[A-Z0-9(−+])/).filter(Boolean);
+/* an upper bound of how far anything travels in a drawing's move (px), to turn a drawn key into a displacement where nothing is recorded */
+const TRAVEL={shelf:60,jar:120,oxy:120,swap:240,tiles:200};
+(async()=>{
+  const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i).slice(0,3000)});
+  /* ===== reduced motion ===== */
+  const {browser,page,errors}=await L.open({reduced:true,init:instrument});await page.evaluate(F.PANEL92);
+  const list=await page.evaluate(()=>Deck.slides.map((S,i)=>{const h=S.el.querySelector('.sim[data-sim]');return {i,id:S.id,sim:h.dataset.sim,host:h.id,stage:S.frames[0].stage[0].s,nf:S.frames.length,title:S.el.dataset.title}}));
+  const first=(sim,st)=>list.find(r=>r.sim===sim&&r.stage===st);
+  const visit=(x,f)=>page.evaluate(([i,id,f])=>{Deck.go(i,f||0);const m=Deck.sims[id],S=Deck.slides[i].el,h=document.getElementById(id);
+      const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity!=='0'};
+      const U=(m.units&&m.units()||[]);const B=h.__boxes||{labels:[]},P=B.shapes&&B.shapes[0];
+      const inner=P?{x0:P.x0+2,y0:P.y0+2,x1:P.x1-2,y1:P.y1-2}:null,fm=inner?Math.min(...B.labels.map(l=>Math.min(l.x0-inner.x0,l.y0-inner.y0,inner.x1-l.x1,inner.y1-l.y1))):null;
+      return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:U.length,panel:window.__panel92(id),labelMargin:fm,
+        caps:[...S.querySelectorAll('.simcap[data-cap]')].filter(vis).map(e=>e.textContent.trim()).filter(Boolean)}},[x.i,x.host,f]);
+  const seen={},floors=[],allTexts=[],capTable={};
+  for(const r of list){const v=await visit(r,0),m=v.meta,c=m.cur||{},key=r.title.replace('Bench: ','');seen[r.sim+':'+r.stage]=1;
+    ok(`${key}: labels at 36 px or more (painter minFont ${v.minFont})`,v.minFont>=36);
+    ok(`${key}: shapes at 60 px or more (smallest ${c.minShape})`,c.minShape>=60);
+    ok(`${key}: zoom sub-units (${v.units})`,v.units>=1);
+    ok(`${key}: no canvas text cut at an edge`,v.out===0,v.out);
+    ok(`${key}: every label and shape 12 px or more inside the panel's border, so every canvas formula is 8 px or more inside it (closest ${v.panel.min} px${v.panel.worst?', '+v.panel.worst:''})`,v.panel.min!=null&&v.panel.min>=12,v.panel);
+    ok(`${key}: the layout fits its room (${c.room}${c.R?' '+c.R.join(' × '):''})`,c.fits===true,c.room);
+    const want=m.caption?[m.caption]:[];
+    ok(`${key}: the band holds the caption line ${want.length?'"'+want[0]+'"':'(none: the word tiles carry no caption)'}`,eq(v.caps,want),v.caps);
+    capTable[r.sim+' '+r.stage]=want[0]||null;
+    (c.texts||[]).forEach(t=>allTexts.push({at:key,sim:r.sim,t}));
+    floors.push({stage:key,minFont:v.minFont,minShape:c.minShape,units:v.units,panel:v.panel.min,room:c.room||null,R:c.R||null})}
+  /* the per-stage facts (facts.js, from the lesson page) */
+  const metas={};
+  for(const [sim,st,fn] of F.STAGES){const x=first(sim,st);if(!x){ok(`${sim} ${st}: a scratch slide`,false);continue}const m=(await visit(x,0)).meta;metas[sim+':'+st]=m;const [n,p,i]=fn(m);ok(n,p,i)}
+  const badT=allTexts.filter(x=>F.forbidden(x.t).length),longT=allTexts.filter(x=>sents(x.t).some(s=>words(s)>14));
+  ok(`no canvas text holds an ellipsis or a forbidden word (pH, strong, weak, per-, hypo-, perchlor, %, dihydroxidodioxidosulfur) (${allTexts.length} texts)`,!badT.length&&allTexts.length>150,badT);
+  ok('every sentence of canvas text 14 words or fewer',!longT.length,longT);
+  /* the rules' outputs against the page's tables: every name and formula the deck draws */
+  const rc=await page.evaluate(()=>window.__sims92.RULECHECK);
+  ok(`the rules (acidName, acidFormula, baseName, baseFormula) give the page's names and formulas (${rc.length} cases: ${rc.map(r=>r.formula).join(', ')})`,rc.length>=24&&rc.every(r=>r.ok),rc.filter(r=>!r.ok));
+  const rc2=rc.filter(r=>/ acid$/.test(r.name)&&F.ANIONS[r.k==='C2H3O2'?'CH3COO':r.k]).map(r=>{const k=r.k==='C2H3O2'?'CH3COO':r.k;return {k,name:r.name,page:F.ANIONS[k].acid,f:F.uni(r.formula),pf:F.acidFormula(k)}});
+  ok(`the deck's acid rule agrees with facts.js's recomputation from the page's ANIONS (${rc2.length} anions)`,rc2.length>=12&&rc2.every(x=>x.name===x.page&&x.f===x.pf),rc2.filter(x=>!(x.name===x.page&&x.f===x.pf)));
+  /* each moving stage's reduced-motion snapshot: one fixed picture at 600 ms and 900 ms */
+  const RMS=[];
+  for(const [sim,,st] of F.MOVERS){const x=first(sim,st);await page.evaluate(i=>Deck.go(i,0),x.i);const pics=[];
+    for(const ms of [600,300])(await L.wait(page,ms),pics.push(await page.evaluate(id=>document.getElementById(id).querySelector('canvas').toDataURL(),x.host)));
+    RMS.push(sim+' '+st);ok(`${sim} ${st} with reduced motion: its end picture, fixed (the same at 600 ms and 900 ms)`,pics[0]===pics[1])}
+  /* contrast, both themes: 9.2's colors against what they stand on (the panel; the tiles' tinted fills; the word tiles' --card2 and
+     --accent-soft; the water; the labels' --card; the old paper label) */
+  const CT={};
+  for(const th of ['light','dark']){const c=await page.evaluate(th=>{if(document.documentElement.dataset.theme!==th)Deck.theme(th);const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue('--'+n).trim();
+      const hex=s=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=s;return x.fillStyle};const mixh=(a,b,t)=>hex(Deck.mix(hex(a),hex(b),t));const card=hex(v('card')),slide=hex(v('slide')),panel=mixh(card,slide,.5);
+      return {panel,card,card2:hex(v('card2')),ink:hex(v('ink')),muted:hex(v('muted')),e:hex(v('e')),an:hex(v('an')),cat:hex(v('cat')),water:hex(v('water')),metal:hex(v('metal')),accent:hex(v('accent')),soft:hex(v('accent-soft')),onion:hex(v('on-ion')),
+        tE:mixh(card,v('e'),.22),tAn:mixh(card,v('an'),.22),tMetal:mixh(card,v('metal'),.22)}},th);
+    const T=CT[th]={'labels and formulas --ink on the panel':contrast(c.ink,c.panel),'"acid", "acidic H" --cat on the panel':contrast(c.cat,c.panel),'"hydroxide", "base" --an on the panel':contrast(c.an,c.panel),
+      'state symbols and label lines --muted on the panel':contrast(c.muted,c.panel),'tile word --ink on --card2':contrast(c.ink,c.card2),'added piece --ink on --accent-soft':contrast(c.ink,c.soft),
+      'removed ending --muted on --card2':contrast(c.muted,c.card2),'"acid" tile word --cat on --card2':contrast(c.cat,c.card2),'"hydroxide" tile word --an on --card2':contrast(c.an,c.card2),
+      'H⁺ tile label --ink on its --e tint':contrast(c.ink,c.tE),'OH⁻ tile label --ink on its --an tint':contrast(c.ink,c.tAn),'metal and anion tile label --ink on the --metal tint':contrast(c.ink,c.tMetal),
+      '"acidic H" chip --cat on --card':contrast(c.cat,c.card),'"stay on carbon" chip --muted on --card':contrast(c.muted,c.card),'the "H⁺" tag --e on --water':contrast(c.e,c.water),
+      'bottle and cylinder labels --ink on --card':contrast(c.ink,c.card),'the old label #3b2f1a on #efe3c2':contrast('#3b2f1a','#efe3c2'),'badges --ink on --card2':contrast(c.ink,c.card2),'"?" --muted on the panel':contrast(c.muted,c.panel)};
+    const lo=Object.entries(T).sort((a,b)=>a[1]-b[1])[0];
+    ok(`${th} theme: canvas text 4.5:1 or more against its fill (lowest ${lo[0]} ${lo[1].toFixed(2)}:1)`,lo[1]>=4.5,T);
+    const M=CT[th+' shapes']={'the added piece\'s --accent edge on the panel':contrast(c.accent,c.panel),'the added piece\'s --accent edge on --accent-soft':contrast(c.accent,c.soft),'tile edges --e on the panel':contrast(c.e,c.panel),
+      'tile edges --an on the panel':contrast(c.an,c.panel),'tile edges --metal on the panel':contrast(c.metal,c.panel),'the + on a stud: --on-ion on --e':contrast(c.onion,c.e),'the + on a stud: --on-ion on --metal':contrast(c.onion,c.metal),
+      'the − mark --an on its tint':contrast(c.an,c.tAn),'the − mark --metal on its tint':contrast(c.metal,c.tMetal),'the ring --e on --water':contrast(c.e,c.water),'the parentheses --accent on the panel':contrast(c.accent,c.panel),
+      'outlines --ink on the panel':contrast(c.ink,c.panel),'the water box\'s edge --ink on --water':contrast(c.ink,c.water),'the dashed slot --muted on the panel':contrast(c.muted,c.panel)};
+    const lm=Object.entries(M).sort((a,b)=>a[1]-b[1])[0];
+    ok(`${th} theme: edges, studs, marks, rings and lines 3:1 or more against what they meet (lowest ${lm[0]} ${lm[1].toFixed(2)}:1)`,lm[1]>=3,M);
+    CT[th+' fills (reported)']={'--water on the panel':contrast(c.water,c.panel),'--metal on the panel':contrast(c.metal,c.panel),'H #f2f4f3 on --water':contrast('#f2f4f3',c.water),'S #e8c32e on the panel':contrast('#e8c32e',c.panel),
+      'brown glass #7b4a22 on the panel':contrast('#7b4a22',c.panel)}}
+  await page.evaluate(()=>Deck.theme('light'));await page.context().close();
+  /* ===== motion on, under the test's paused clock ===== */
+  const ctx=await browser.newContext({viewport:{width:1920,height:1080}});await ctx.clock.install({time:1e6});const cp=await ctx.newPage();
+  cp.on('console',m=>{if(m.type()==='error')errors.push(m.text())});cp.on('pageerror',e=>errors.push('pageerror: '+e.message));
+  await cp.addInitScript(instrument);await cp.goto('file://'+L.DECK);await cp.clock.runFor(500);await cp.waitForFunction(()=>window.Deck&&Deck.slides.length>0);
+  await cp.clock.pauseAt(await cp.evaluate(()=>Date.now())+20);await cp.evaluate(F.PANEL92);
+  const snap=id=>cp.evaluate(id=>{const m=Deck.sims[id],me=m.meta(),c=me.cur||{},r=c.rec||{};return {kf:r.kf!=null?r.kf:c.kf,clock:c.clock,atoms:r.atoms||null,tiles:r.tiles||null}},id);
+  const disp=(a,b)=>{if(a.atoms&&b.atoms){let mx=0;b.atoms.forEach(q=>{const p=a.atoms.find(p=>p.id===q.id&&p.g===q.g)||a.atoms.find(p=>p.id===q.id);if(p)mx=Math.max(mx,Math.hypot(q.x-p.x,q.y-p.y))});return mx}
+    if(a.tiles&&b.tiles){let mx=0;b.tiles.forEach(q=>{const p=a.tiles.find(p=>p.id===q.id);if(p)mx=Math.max(mx,Math.hypot(q.x-p.x,q.y-p.y))});return mx}return null};
+  const step=ms=>cp.clock.runFor(ms);
+  const motions=[];
+  for(const [sim,prev,st,ms] of F.MOVERS){const x=first(sim,st);
+    await cp.evaluate(([i,id,prev])=>{Deck.go(i,0);Deck.sims[id].set(prev,true)},[x.i,x.host,prev]);await step(400);const rest=await snap(x.host);
+    await cp.evaluate(([id,st])=>Deck.sims[id].set(st),[x.host,st]);
+    const paints=[];let t=0;const sample=async upto=>{while(t<upto){await step(1000/60);t+=1000/60;const s=await snap(x.host);paints.push(Object.assign({t},s))}};
+    await sample(150);const a150=paints[paints.length-1];
+    const looks=[];for(const q of [.2,.4,.6,.8]){await sample(q*ms);const o=await overlap(cp),v=await cp.evaluate(id=>({panel:window.__panel92(id),font:Deck.sims[id].minFont,out:Deck.sims[id].outText}),x.host);looks.push({at:Math.round(t),hits:o.hits.map(h=>h.a+' ∩ '+h.b),panel:v.panel.min,font:v.font,out:v.out})}
+    const tm=Math.min(1100,ms/2);await sample(Math.max(t,tm));const aMid=paints.filter(p=>p.t<=tm+1).pop()||paints[paints.length-1];await sample(1100);
+    await sample(ms+300);const aEnd=paints[paints.length-1];const picA=await cp.evaluate(id=>document.getElementById(id).querySelector('canvas').toDataURL(),x.host);
+    await sample(ms+600);const aEnd2=paints[paints.length-1];const picB=await cp.evaluate(id=>document.getElementById(id).querySelector('canvas').toDataURL(),x.host);
+    const d=(a,b)=>{const v=disp(a,b);if(v!=null&&v>0.0001)return v;return Math.abs((b.kf||0)-(a.kf||0))*TRAVEL[sim]};
+    const d150=d(rest,a150),dMid=d(rest,aMid),kfMid=Math.abs((aMid.kf||0)-(rest.kf||0)),k1=aEnd.kf;
+    let least=null,peak=0;
+    if(sim==='oxy'&&st==='acetic/pass'){const R0=rest.atoms,R1=aEnd.atoms,gap=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)-(p.d+q.d)/2,at=(A,p)=>A&&A.find(a=>a.id===p.id);
+      const PA=paints.filter(p=>p.atoms);PA.forEach((P,j)=>{const A=P.atoms;for(let a=0;a<A.length;a++)for(let b=a+1;b<A.length;b++){const p=A[a],q=A[b];if(p.g===q.g&&p.id!=='h'&&q.id!=='h')continue;
+        const g0=at(R0,p)&&at(R0,q)?gap(at(R0,p),at(R0,q)):99,g1=at(R1,p)&&at(R1,q)?gap(at(R1,p),at(R1,q)):99;if(g0<8||g1<8)continue;const v=gap(p,q);if(least==null||v<least)least=v}
+        if(j){const Q=PA[j-1],dt=P.clock-Q.clock;if(dt>1e-4)peak=Math.max(peak,disp(Q,P)/dt)}})}
+    const M={sim,prev,st,ms,d150:Math.round(d150*100)/100,dMid:Math.round(dMid*10)/10,at:tm,kfMid:Math.round(kfMid*1000)/1000,atEnd:k1,still:picA===picB,least:least==null?null:Math.round(least*10)/10,peak:Math.round(peak*10)/10,looks};
+    motions.push(M);
+    ok(`${sim} ${prev} → ${st} (${ms} ms) opens at rest: ${M.d150} px from the drawn state before at 150 ms (3 or less)`,M.d150<=3);
+    ok(`${sim} ${prev} → ${st}: moving by ${tm} ms (${M.dMid} px; the drawn key ${M.kfMid} of a key)`,M.dMid>=5||M.kfMid>=.3);
+    ok(`${sim} ${prev} → ${st}: at rest by ${ms+300} ms (the end key ${k1}; the picture unchanged 0.3 s later)`,M.still&&Math.abs(k1-Math.round(k1))<1e-6);
+    if(M.least!=null)ok(`${sim} ${st}: on every paint spheres of different particles stay apart (least gap ${M.least} px, bonded pairs excepted); the fastest sphere ${M.peak} px/s (400 or less)`,M.least>=0&&M.peak<=400);
+    const bad=looks.filter(m=>m.hits.length||m.panel==null||m.panel<12||m.font!=null&&m.font<36||m.out);
+    ok(`${sim} ${st} during the move, at ${looks.map(m=>m.at).join(', ')} ms: overlaps ${looks.map(m=>m.hits.length).join(', ')}, closest to the panel's border ${Math.min(...looks.map(m=>m.panel==null?-1:m.panel))} px, smallest label ${Math.min(...looks.map(m=>m.font==null?99:m.font))} px, text cut ${looks.reduce((s,m)=>s+m.out,0)}`,!bad.length,bad)}
+  /* a press during a move finishes it first: the running segment to its key, a 0.3 s rest, then the next */
+  const MID=[['swap','chloride/word','chloride/cut','chloride/swap',400,800,800],['tiles','so4/ions','so4/snap','so4/formula',450,900,700],['oxy','acetic/start','acetic/ring','acetic/pass',350,700,2000],['jar','hcl/gas','hcl/water','hcl/names',450,900,700],['shelf','bottles','names','diff',350,700,700]];
+  for(const [sim,a,b,c,at,m1,m2] of MID){const x=first(sim,c);
+    await cp.evaluate(([i,id,a])=>{Deck.go(i,0);Deck.sims[id].set(a,true)},[x.i,x.host,a]);await step(400);const k0=(await snap(x.host)).kf;
+    await cp.evaluate(([id,b])=>Deck.sims[id].set(b),[x.host,b]);await step(at);await cp.evaluate(([id,c])=>Deck.sims[id].set(c),[x.host,c]);
+    const K=[];let t=at;const T5=[at+Math.min(150,m1-at-60),m1-60,m1+150,m1+300+m2*.5,m1+300+m2+150];for(const q of T5)(await step(q-t),t=q,K.push(Math.round((await snap(x.host)).kf*1000)/1000));
+    const good=K[0]>k0&&K[0]<k0+1&&K[1]<k0+1&&Math.abs(K[2]-(k0+1))<1e-6&&K[3]>k0+1&&K[3]<k0+2&&Math.abs(K[4]-(k0+2))<1e-6;
+    ok(`${sim}: a press at ${at} ms into ${a} → ${b} finishes it first: drawn keys ${K.join(', ')} at ${T5.join(', ')} ms (moving, still moving, at rest on ${b}, on its way to ${c}, at rest)`,good,K)}
+  await ctx.close();
+  const stages=Object.keys(seen);
+  ok(`every stage of section 4 has a scratch slide (44 stages: swap 14, shelf 3, jar 6, oxy 6, tiles 15; ${list.length} slides)`,stages.length===44&&F.STAGES.length===44,{slides:list.length,stages:stages.length});
+  ok('no console errors',!errors.length,errors);
+  L.save('scratch-check-92.json',{res,floors,motions,contrast:CT,captions:capTable,reducedMotion:RMS});
+  res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  motions.forEach(m=>console.log(`  move ${m.sim} ${m.prev} → ${m.st}: ${m.ms} ms, ${m.d150} px at 150 ms, ${m.dMid} px at ${m.at} ms, end key ${m.atEnd}${m.least!=null?', least gap '+m.least+' px, peak '+m.peak+' px/s':''}`));
+  Object.entries(CT).forEach(([k,v])=>console.log(`  contrast ${k}: `+Object.entries(v).map(([a,b])=>a+' '+b.toFixed(2)).join('; ')));
+  const n=res.filter(r=>!r.pass).length;console.log(`scratch-check 9.2: ${n?'FAIL ('+n+')':'PASS'} ${res.length} assertions`);await browser.close();process.exitCode=n?1:0;
+})();
