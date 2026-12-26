@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 01 (2.4): build running (implementer, brief 01, phases P2 the deck and P3 verification)
-waiting_for: the implementer's P3 report; then the orchestrator's deck review
+step: 01a (2.4): fix round running (implementer, brief 01a: two zoom parts and one notes line)
+waiting_for: the implementer's 01a report; then the orchestrator's check and the teacher gate
 
 ## Workshop 2.4 (Light and the quantized atom)
 
@@ -16,3 +16,4 @@ waiting_for: the implementer's P3 report; then the orchestrator's deck review
 - **00, 2026-12-26:** lesson sheet `lessons/2-4.md`; plan revision 1 (88161ff3), fidelity review `reviews/00-plan-2-4.md` (own pass and an independent reviewer: 4 blockers, 12 should-fix, 9 nits, all taken), plan revision 2 (64a65d49); brief `briefs/01-deck-2-4.md`.
 - **01, 2026-12-26:** implementer started (extra-high) on brief 01; P1 the bench, then a stop for the orchestrator's look.
 - **01, 2026-12-26:** P1 bench checkpoint e2fcaec3 (45 stages; scratch-check 1068 of 1068, bench suite 6 of 6); orchestrator bench review `reviews/01-bench-2-4.md`: accepted, both open questions accepted, two optional nits; implementer resumed for P2 and P3.
+- **01, 2026-12-26:** P2 and P3 checkpoint f4ac046e, deck md5 4767d1eb3d67f8f1bf4d72179d37b56d (25 slides, 139 frames); suite 17 of 17 PASS (light, strict gaps, small screens warn), other 33 decks unchanged. Orchestrator deck review `reviews/01-deck-2-4.md`: numbers, drawings and checks accepted; deviations 15 to 30 accepted; three fixes (slide 17's drop-from-n-6 zoom shows "n = 5" at its start; slide 8's dental X-ray zoom takes in "UV lamp"; slide 18's notes on the 587.6 nm line). Fix round 01a started (`briefs/01a-fix-2-4.md`).
