@@ -115,7 +115,7 @@ const sents=t=>nb(t).split(/(?<=[.?!])\s+(?=[A-Z0-9√(−])/).filter(Boolean);
   const WE=[['we1','s10',['Top (mass numbers): 238 = 234 + 4','Bottom (atomic numbers): 92 = 90 + 2'],w=>JSON.stringify(w.steps).includes('234 + 4 = 238')&&JSON.stringify(w.steps).includes('90 + 2 = 92')],
     ['we2','s10',['226 − 4 = 222: radon-222','88 = 86 + 2'],w=>+w.ans===222],['we3','s10',['84 − 2 = 82: lead'],w=>+w.ans===82],
     ['we4','s11',['222 − 4 = 218','86 − 2 = 84: polonium'],w=>JSON.stringify(w.steps).includes('222 − 4 = 218')&&JSON.stringify(w.steps).includes('86 − 2 = 84')],
-    ['we5','s11',['241 − 4 = 237'],w=>+w.ans===237],['we6','s11',['Neptunium: 95 − 2 = 93'],w=>w.opts.some(o=>o[0]==='ok'&&/neptunium, Z = 93/.test(o[1]))],
+    ['we5','s11',['241 − 4 = 237'],w=>+w.ans===237],['we6','s11',['Neptunium, Np: 95 − 2 = 93'],w=>w.opts.some(o=>o[0]==='ok'&&/neptunium, Z = 93/.test(o[1]))],
     ['we7','s15',['Top: 14 − 0 = 14','so ? = 7: nitrogen'],w=>JSON.stringify(w.steps).includes('14 − 0 = 14')&&/\? = 7/.test(JSON.stringify(w.steps))],
     ['we8','s15',['38 + 1 = 39: yttrium-90'],w=>+w.ans===39],['we9','s15',['27 + 1 = 28: nickel-60'],w=>+w.ans===28],
     ['we10','s18',['(238 − 206) ÷ 4 = 8','92 − 8 × 2 = 76','82 − 76 = 6'],w=>/= 8 alpha/.test(JSON.stringify(w.steps))&&/76/.test(JSON.stringify(w.steps))&&/6 beta/.test(JSON.stringify(w.steps))],

@@ -137,8 +137,12 @@ def ans_note(right, reason, wrong):
     return f'{right} is right: {reason} ' + ' '.join(f'{l} ({o}): {f}' for l, o, f in wrong)
 # the model captions (B6): labels in the band (34 px, --muted, .lbl: outside the prose budget), filled by the animation itself
 # (sims-111 captions(): p.simcap[data-cap][data-k]); a zoom unit of its own
+# (11.2: a model caption of fewer than 30 characters on every stage, "Not to scale." or "A sketch, not to scale.", is read at 34 px and is
+# no zoom unit of its own: zoomed alone it would fill a quarter of the screen)
+SHORTCAP = {'s07-sim', 's09-sim', 's11-sim'}
 def mcaps(host, ks, i):
-    return ''.join(f'<p class="simcap lbl" id="{i}-m{k}" data-cap="{host}" data-k="{k}" data-label="model caption" data-zoom="caption"></p>' for k in ks)
+    z = 'none' if host in SHORTCAP else 'caption'
+    return ''.join(f'<p class="simcap lbl" id="{i}-m{k}" data-cap="{host}" data-k="{k}" data-label="model caption" data-zoom="{z}"></p>' for k in ks)
 def band(bid, cls, caps=(), host=None, ks=(0,)):
     # a band under a wide slide's picture, as the bench built it (gen_scratch.py): the frame's caption row (44 px, or 40 px with c40),
     # then the model caption (34 px)
@@ -316,8 +320,8 @@ WIC = {'ic-decay':'a small nucleus with a wavy arrow leaving it','ic-alpha':'two
        'ic-gamma':'a teal wave with an arrowhead','ic-ion':'an atom with an electron knocked out of it','ic-eq':'the letters A over Z beside X, and an arrow',
        'ic-parent':'a boxed nucleus with an arrow leaving it','ic-daughter':'an arrow into a boxed nucleus','ic-series':'three squares joined by steps down to a dark square'}
 wcs = [f'        <div class="wcard" id="s05-w{k+1}">{use(i,"Icon: "+WIC[i],vb="0 0 160 120")}<p class="t">{t}</p><p class="es">{es}</p><p class="m">{m}</p></div>' for k,(i,t,es,m) in enumerate(W)]
-ICAN = [('11.2.1','describe alpha, beta and gamma radiation, and what stops each.'),('11.2.2','write and balance an equation for alpha decay.'),
-        ('11.2.3','do the same for beta decay and gamma emission.'),('11.2.4','count the alpha and beta decays in a decay series.')]
+ICAN = [('11.2.1','describe alpha, beta and gamma radiation, and what stops each.'),('11.2.2','write and balance an alpha decay equation.'),
+        ('11.2.3','do the same for beta decay and gamma emission.'),('11.2.4','count the alpha and beta decays in a series.')]
 # the legend, eight entries word for word (B5), in two columns of four (row-major: left, right), with plan section 3's swatches
 SW = '<svg class="sw{c}" viewBox="0 0 {w} {h}" aria-hidden="true">{b}</svg>'
 def SWD(w, b, h=46, c=''): return SW.format(w=w, h=h, b=b, c=c)
@@ -381,7 +385,7 @@ ktr = ''.join(f'<tr id="s07-t{k+1}" data-label="row {k+1}"><td class="sym">{a}</
 S.append(slide('s07','t-concept wide','What each one is','Three kinds of radiation','Reading §11.2.1',f'''    {sim('s07-sim','kinds','Three panels: an alpha particle, two protons and two neutrons packed inside a gold ring, labeled alpha particle, 2 protons plus 2 neutrons, charge +2, mass about 4 u; a beta particle, one blue electron disc, labeled a fast electron, charge −1; a gamma ray, a teal wave packet, labeled light: a photon, no charge, no mass.')}
 {band('s07-row','b21',caps2('s07',[('An alpha particle: 2 protons and 2 neutrons. It is a helium-4 nucleus.','alpha'),('A beta particle: a fast electron. It is very light.','beta'),('A gamma ray is light: a photon. It has no mass and no charge.','gamma')]),'s07-sim')}
 {cover('s07-cv0',bigcard('s07-pr',['The legend draws gamma as a wave, not a ball.','What could that mean?'],'predict'),'predict')}
-{cover('s07-cv1',card('s07-tb','Three kinds of radiation','<table class="tbl kt" id="s07-kt"><thead><tr><th>Kind</th><th>What it is</th><th>Charge</th><th>Mass</th></tr></thead><tbody>'+ktr+'</tbody></table>','the table'),'table')}
+{cover('s07-cv1',card('s07-tb','Three kinds of radiation','<table class="tbl kt" id="s07-kt"><thead><tr><th>Kind</th><th>What it is</th><th>Charge</th><th>Mass</th></tr></thead><tbody>'+ktr+'</tbody></table>','the table').replace(' id="s07-tb"',' id="s07-tb" data-zoom="none"'),'table')}
 {cover('s07-cv2',rulecard('s07-rule',[f'Alpha is {HE4} or α.',f'Beta is {EL} or β.','Gamma is γ.'],tag='Symbols in an equation',lab='rule'),'rule')}''',
  'The page\'s §11.2.1: "An alpha particle is 2 protons and 2 neutrons stuck together. It is a helium-4 nucleus. We write it as ⁴₂He or α. Its charge is +2. Its mass is about 4 u." "A beta particle is a fast electron. We write it as ⁰₋₁e or β." "A gamma ray, γ, is not a piece of matter. It is a photon of very high-energy light. It has no mass and no charge." '
  '"u" is the atomic mass unit (Unit 2). Where the beta particle comes from ("the nucleus makes it at the moment of decay") waits for slide 14 (plan call 12). Predict-now Q1 is answered here and revisited on slide 23. ' + mis(1),
@@ -469,7 +473,7 @@ S.append(slide('s11','t-concept wide','Alpha decay at home','Balancing equations
 {cover('s11-cv',rulecard('s11-rule',['Alpha decay: the mass number drops by 4.','The atomic number drops by 2.','The daughter is two places back in the periodic table.']),'rule')}
 {cover('s11-cv1',stepcard('s11-w','Watch',[(f'Radon-222, {isn(222,86,"Rn")}, gives off an alpha particle. Write the equation.','the question'),('222 − 4 = 218. 86 − 2 = 84: polonium.','the numbers'),(eqn([isn(222,86,'Rn')],[isn(218,84,'Po'),HE4]),'the equation')],'watch'),'watch')}
 {cover('s11-cv2',stepcard('s11-f','Finish it',[('241 − 4 = 237.','the answer')],'finish it',head=(f'Americium-241, {isn(241,95,"Am")}, gives off an alpha particle. What is the daughter\'s mass number?','the question')),'finish it')}
-{cover('s11-cv3',stepcard('s11-o','On your own',[('Neptunium: 95 − 2 = 93.','the answer')],'on your own',head=('Which element is the daughter: plutonium (94), neptunium (93) or curium (96)?','the question')),'on your own')}
+{cover('s11-cv3',stepcard('s11-o','On your own',[('Neptunium, Np: 95 − 2 = 93.','the answer')],'on your own',head=('Which is the daughter: Pu (94), Np (93) or Cm (96)?','the question')),'on your own')}
 {cover('s11-cv4',card('s11-c1','The smoke detector',ps(['Its alpha particles cannot get through the case.','No health risk if no one opens it and it is used as directed.']),'the smoke detector'),'card')}''',
  'The page\'s §11.2.2: "In alpha decay, the nucleus loses an alpha particle. That is 2 protons and 2 neutrons. Its mass number drops by 4. Its atomic number drops by 2. So the daughter is a different element. It is two places back in the periodic table." '
  '"Most alpha emitters are heavy nuclei, beyond lead" (11.1\'s band). "Radon-222 comes from uranium in rocks and soil. It decays by alpha emission to polonium-218" (the IAEA; half-life 3.82 days, a fact only); polonium-218 and the nuclides after it are radioactive too. '
@@ -485,8 +489,8 @@ S.append(slide('s11','t-concept wide','Alpha decay at home','Balancing equations
   dict(hide='s11-cv1',show=['s11-sim','s11-row','s11-p0'],stage='s11-sim:alpha',focus='s11-sim',note='A smoke detector\'s americium-241 gives off alpha particles. They cross the small chamber and stop at its wall. A sketch, not to scale.'),
   dict(hide=['s11-sim','s11-row'],show=['s11-cv2','s11-f','s11-f-q'],note='Finish it (the page\'s we5): americium-241 gives off an alpha particle. What is the daughter\'s mass number?'),
   dict(show='s11-f1',note='241 − 4 = 237, and 95 − 2 = 93. The slips: 239, 245, 241.'),
-  dict(hide='s11-cv2',show=['s11-cv3','s11-o','s11-o-q'],note='On your own (the page\'s we6): which element is the daughter? Plutonium is 94, neptunium 93, curium 96.'),
-  dict(show='s11-o1',note='Neptunium: 95 − 2 = 93. Americium-241 gives neptunium-237 and an alpha particle. Americium (95) would mean Z unchanged.'),
+  dict(hide='s11-cv2',show=['s11-cv3','s11-o','s11-o-q'],note='On your own (the page\'s we6): which element is the daughter? Pu is plutonium (94), Np neptunium (93), Cm curium (96).'),
+  dict(show='s11-o1',note='Neptunium, Np: 95 − 2 = 93. Americium-241 gives neptunium-237 and an alpha particle. Americium (95) would mean Z unchanged.'),
   dict(hide='s11-cv3',show=['s11-cv4','s11-c1'],note='The hook\'s answer (the EPA): the alpha particles cannot get through the case. No health risk if no one opens it and it is used as directed. Never open a smoke detector.')]))
 # ---------- 12 one picture (t-summary tfill: the shields' lead stage left, the review table right, one row per press; the thread, the write, the sample)
 RV = [('Alpha particle','2 protons and 2 neutrons. Charge +2, heavy. Paper stops it.'),
@@ -591,7 +595,7 @@ S.append(slide('s16','t-concept wide','Gamma emission','Beta and gamma','Reading
 {cover('s16-cv',rulecard('s16-rule',['A gamma ray is written γ. It adds 0 to both sums.','Neither number changes: same element, same isotope.']),'rule')}
 {cover('s16-cv1',stepcard('s16-e','The equation',[(eqn([TC99M],[TC99,'γ']),'the equation')],'the equation strip'),'equation')}
 {cover('s16-cv2',card('s16-c1','Gamma rays and X-rays',ps(['Both are high-energy light.','Gamma rays come from nuclei. X-rays come from electrons.']),'gamma rays and X-rays'),'card')}
-{cover('s16-cv3',card('s16-tb','What each decay does to the nucleus','<table class="tbl dt" id="s16-dt"><thead><tr><th>Decay</th><th>Emitted</th><th>Mass number A</th><th>Atomic number Z</th></tr></thead><tbody>'+dtr+'</tbody></table>','the table'),'table')}''',
+{cover('s16-cv3',card('s16-tb','What each decay does to the nucleus','<table class="tbl dt" id="s16-dt"><thead><tr><th>Decay</th><th>Emitted</th><th>Mass number A</th><th>Atomic number Z</th></tr></thead><tbody>'+dtr+'</tbody></table>','the table').replace(' id="s16-tb"',' id="s16-tb" data-zoom="none"'),'table')}''',
  'The page\'s §11.2.3: "After an alpha or beta decay, the daughter nucleus often has extra energy. An atom can have extra energy too, when an electron is in a higher level. The nucleus drops to a lower energy by giving off a gamma ray. A gamma ray has no mass number and no charge. In an equation it is written γ. Neither number changes." '
  '"Technetium-99m holds its extra energy for hours. Half of a sample gives it off in 6.01 hours (IAEA). The m stands for metastable." Its gamma rays leave the body and reach a camera, so it is used in more nuclear-medicine scans than any other isotope: Lesson 11.3 shows how. '
  '"Gamma rays and X-rays are both high-energy light. Both are ionizing." An X-ray machine makes no radioactive material. '
@@ -666,12 +670,12 @@ S.append(slide('s18','t-example w58','Counting the steps: I do, we do, you do','
  'On the you do the picture steps back and the table takes the slide. While circulating, check the subtraction first.',
  [dict(show='s18-steps',stage='s18-sim:ends',focus='s18-steps',note='The steps of every count today: alpha decays are the drop in mass number divided by 4; each takes 2 from Z; then count the beta decays up to the final Z.'),
   dict(hide='s18-steps',show=['s18-i','s18-i1'],stage='s18-sim:ends',focus='s18-sim',note='I do (the page\'s we10): uranium-238 ends as lead-206. How many alpha and beta decays? Think aloud: the drop in mass number first.'),
-  dict(show='s18-i2',note='Alpha: (238 − 206) ÷ 4 = 32 ÷ 4 = 8 alpha decays.'),
-  dict(show='s18-i3',note='Z after the alpha decays: 92 − 8 × 2 = 76.'),
-  dict(show='s18-i4',note='Beta: from 76 up to 82 takes 82 − 76 = 6 beta decays. 14 steps in all, as on the chart.'),
-  dict(hide='s18-i',show=['s18-w','s18-w1'],note='We do (the page\'s we11): thorium-232 ends as lead-208. How many alpha decays? Students say each step before the press.'),
-  dict(show='s18-w2',note='(232 − 208) ÷ 4 = 24 ÷ 4 = 6 alpha decays. The slip 24 is the drop itself; 12 divides by 2.'),
-  dict(show='s18-w3',note='Then 90 − 12 = 78, and 4 beta decays bring it to 82. The slip 4 swaps the two counts.'),
+  dict(show='s18-i2',stage='s18-sim:ends',note='Alpha: (238 − 206) ÷ 4 = 32 ÷ 4 = 8 alpha decays.'),
+  dict(show='s18-i3',stage='s18-sim:ends',note='Z after the alpha decays: 92 − 8 × 2 = 76.'),
+  dict(show='s18-i4',stage='s18-sim:ends',note='Beta: from 76 up to 82 takes 82 − 76 = 6 beta decays. 14 steps in all, as on the chart.'),
+  dict(hide='s18-i',show=['s18-w','s18-w1'],stage='s18-sim:ends',note='We do (the page\'s we11): thorium-232 ends as lead-208. How many alpha decays? Students say each step before the press.'),
+  dict(show='s18-w2',stage='s18-sim:ends',note='(232 − 208) ÷ 4 = 24 ÷ 4 = 6 alpha decays. The slip 24 is the drop itself; 12 divides by 2.'),
+  dict(show='s18-w3',stage='s18-sim:ends',note='Then 90 − 12 = 78, and 4 beta decays bring it to 82. The slip 4 swaps the two counts.'),
   dict(hide=['s18-lc','s18-steps','s18-w'],show=['s18-yd','s18-yq','s18-ydt','s18-f1','s18-f2','s18-f3'],cls={'s18':'yd'},timer=240,label='you do, 4 min',note='You do: three counts in the notebook, one per row. Four minutes of silent work. Circulate: the drop in mass number first, then Z.'),
   dict(show='s18-a1',hide='s18-f1',note='Uranium-235: (235 − 207) ÷ 4 = 7 alpha decays; 92 − 14 = 78; from 78 to 82 takes 4 beta decays. The slips: 10 (Z only) and 7 (the alpha count).'),
   dict(show='s18-a2',hide='s18-f2',note='(228 − 208) ÷ 4 = 5 alpha decays. Only alpha decays change the mass number. The slips: 20 (the drop) and 10 (divided by 2).'),
@@ -762,7 +766,7 @@ S.append(slide('s23','t-routine t-exit','Predictions and exit ticket','Exit tick
       </div>
       <div class="phaseB" id="s23-B" data-label="exit ticket">
         <div class="card prompt dq"><p>{DQ}</p></div>
-        <ol class="rail"><li id="s23-r1">Read</li><li id="s23-r2">Write</li><li id="s23-r3">Sample</li></ol>
+        <ol class="rail" data-zoom="none"><li id="s23-r1">Read</li><li id="s23-r2">Write</li><li id="s23-r3">Sample</li></ol>
         <div class="rt-main">
           <div class="acc">
             <div class="card phase" id="s23-fr" data-label="the starters"><p class="tag">Write: claim, evidence, reasoning</p><ol class="frames">

@@ -24,8 +24,9 @@ const COVER=[[6,[1,2],'check','s06-check'],[6,[3],'rule','s06-rule'],[7,[2],'pro
 const CAPROW={6:[[0,'s06-p0'],[4,'s06-p1'],[5,'s06-p2'],[6,'s06-p3'],[7,'s06-p4']],7:[[0,'s07-p0'],[1,'s07-p1'],[3,'s07-p2']],8:[[0,'s08-p0'],[2,'s08-p1'],[6,'s08-p2'],[8,'s08-p3']],
   9:[[0,'s09-p0'],[5,'s09-p1'],[6,'s09-p2']],10:[[0,'s10-p0'],[2,'s10-p1']],11:[[6,'s11-p0']],14:[[0,'s14-p0'],[4,'s14-p1']],16:[[0,'s16-p0'],[4,'s16-p1']],
   17:[[0,'s17-p0'],[2,'s17-p1'],[6,'s17-p2'],[8,'s17-p3'],[9,'s17-p4'],[11,'s17-p5']]};
-const MCAP=[[2,rg(1,4),'s02-band-m0'],[3,rg(0,3),'s03-band-m0'],[6,[0,4,5,6,7],'s06-row-m0'],[7,[0,1,3],'s07-row-m0'],[8,[0,2,6,8],'s08-row-m0'],[9,[0,5,6],'s09-row-m0'],[10,[0,2],'s10-row-m0'],
-  [11,[6],'s11-row-m0'],[12,rg(0,4),'s12-cap-m0'],[14,[0,4],'s14-row-m0'],[16,[0,4],'s16-row-m0'],[17,[0,2,6,8,9,11],'s17-row-m0'],[18,rg(0,7),'s18-cap-m0']];
+/* (the hook's and the launch's model captions zoom with their band card) */
+const MCAP=[[6,[0,4,5,6,7],'s06-row-m0'],[8,[0,2,6,8],'s08-row-m0'],[10,[0,2],'s10-row-m0'],
+  [12,rg(0,4),'s12-cap-m0'],[14,[0,4],'s14-row-m0'],[16,[0,4],'s16-row-m0'],[17,[0,2,6,8,9,11],'s17-row-m0'],[18,rg(0,7),'s18-cap-m0']];
 module.exports=(rec,{has,cnt})=>{
   const kind=(s,f,k,id)=>has(s,f,r=>r.kind===k&&(!id||r.id===id)&&r.fill>=.6),anim=(s,f,id)=>has(s,f,r=>r.kind==='animation'&&r.id===id&&r.fill>=.6);
   const parts=(s,f,id)=>cnt(s,f,r=>r.kind==='part'&&r.id===id&&r.fill>=.6),rows=(s,f,id)=>cnt(s,f,r=>r.kind==='row'&&r.id===id&&r.fill>=.6);
@@ -36,15 +37,14 @@ module.exports=(rec,{has,cnt})=>{
   out.push([`on the covers of the wide slides the cover is the unit: each check, rule card, prediction, Watch, Finish-it and On-your-own card and card zooms whole (${COVER.reduce((a,c)=>a+c[1].length,0)} frames)`,
     COVER.every(([s,fs,k,id])=>fs.every(f=>kind(s,f,k,id)))]);
   out.push(['the caption row under each picture is a unit of its own on its frame',Object.entries(CAPROW).every(([s,L])=>L.every(([f,id])=>kind(+s,f,'caprow',id)))]);
-  out.push(['each model caption is a unit of its own on every frame with its picture',MCAP.every(([s,fs,id])=>fs.every(f=>kind(s,f,'caption',id)))]);
-  out.push(['the hook\'s and the launch\'s lines and their last cards each zoom on their frames',[[2,0,'s02-l0'],[2,1,'s02-l1'],[2,2,'s02-l2'],[2,3,'s02-l3'],[3,0,'s03-l0'],[3,1,'s03-l1'],[3,2,'s03-l2']].every(([s,f,id])=>kind(s,f,'line',id))&&
-    has(2,4,r=>r.id==='s02-an'&&r.fill>=.6)&&has(3,3,r=>r.id==='s03-an'&&r.fill>=.6)&&kind(3,4,'prompt','s03-dq')]);
+  out.push(['each model caption is a unit of its own on every frame with its picture (the short ones of slides 7, 9 and 11, read at 34 px, are not)',MCAP.every(([s,fs,id])=>fs.every(f=>kind(s,f,'caption',id)))]);
+  out.push(['the hook\'s and the launch\'s band (its line or card with the model caption) zooms whole on every frame; then the driving question',rg(0,4).every(f=>kind(2,f,'card','s02-band'))&&rg(0,3).every(f=>kind(3,f,'card','s03-band'))&&kind(3,4,'prompt','s03-dq')]);
   out.push(['slide 4: each Predict-now card zooms whole',[0,1,2].every(f=>kind(4,f,'check','s04-q'+(f+1)))]);
   out.push(['slide 5: the targets, the nine word cards (three a frame), the legend and the cognate strip each zoom',kind(5,0,'card','s05-ican')&&[1,2,3].every(f=>cnt(5,f,r=>r.kind==='wcard'&&r.fill>=.6)===3)&&
     has(5,4,r=>r.id==='s05-leg'&&r.fill>=.6)&&has(5,4,r=>r.id==='s05-cog'&&r.fill>=.6)]);
   out.push(['slide 7\'s table and slide 16\'s table zoom row by row (three rows each)',rows(7,4,'s07-kt')===3&&rows(16,7,'s16-dt')===3]);
   out.push(['slide 12: the review table zooms row by row as its rows appear (1 to 4); the thread, the write row and the sample each zoom',[1,2,3,4].every(f=>rows(12,f,'s12-tbl')===f)&&
-    has(12,5,r=>r.id==='s12-th'&&r.fill>=.6)&&has(12,6,r=>/s12-wr|frames|bank/.test(r.id+r.kind)&&r.fill>=.6)&&kind(12,7,'card','s12-sa')]);
+    has(12,5,r=>r.id==='s12-th'&&r.fill>=.6)&&cnt(12,6,r=>r.kind==='card'&&r.fill>=.6)>=2&&kind(12,7,'card','s12-sa')]);
   out.push(['slide 13: the questions zoom row by row, the write card with its frames and bank',rows(13,0,'s13-tbl')===3&&has(13,1,r=>r.kind==='card'&&r.fill>=.6)]);
   out.push(['slide 15: the Watch, Finish-it and On-your-own cards and the check zoom whole',[0,1,2,3].every(f=>kind(15,f,'card','s15-w'))]);
   out.push(['slide 18: the steps card, the I do and we do cards beside the picture; the you-do rows one by one on the you do',kind(18,0,'card','s18-steps')&&[1,2,3,4].every(f=>kind(18,f,'card','s18-i'))&&
