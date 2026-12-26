@@ -1413,7 +1413,11 @@ function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidt
     const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
     const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
   return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
-const crops=(host,draw,p,I,U)=>{const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)};
+/* (fix round 01a, F5) a part planned as a fixed clip (fx4, 10.1's FIX) is its clip exactly: pad 0, no enclose and no fitCrops, which hold
+   labels but not shapes; the others are cropped as before */
+const crops=(host,draw,p,I,U)=>{const B=drawn(draw,p,I),F=fitCrops(apart(enclose(U.filter(u=>!u.fix),B)),B,host);let i=0;
+  return U.map(u=>u.fix?{x:u.x,y:u.y,w:u.w,h:u.h,label:u.label,pad:0}:F[i++])};
+const fx4=(x0,y0,x1,y1)=>({x0,y0,x1,y1,fix:1}),mkU=(b,label)=>b.fix?{x:b.x0,y:b.y0,w:b.x1-b.x0,h:b.y1-b.y0,label,fix:1}:ub(b,label,2);
 const bnd=(u,pad)=>{pad=pad==null?12:pad;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}};
 const r2=v=>Math.round(v*100)/100;
 
@@ -1735,9 +1739,11 @@ D.sim('shields',function(host){
     const rows=ends.length,lt=Y0+rows*44-8+12,sgH=8+36;
     /* the lanes: tracks 28 px apart where the room allows (down to 24 px); each lane as tall as its five tracks (the alpha particle's ring
        reaches a little above and below its lane, at the left, where no label or shield stands); the gaps share what is left (8 to 24 px);
-       "some get through" in the row under the gamma lane */
+       "some get through" in the row under the gamma lane. (fix round 01a, F5) The ring's lowest point stays 8 px or more above the beta
+       lane's top track, so that a zoom clip passes between them: slide 12's summary column, where they met (0.25 px), now has 25 px */
     let pitch=28,laneH,gl;
-    for(;pitch>=24;pitch--){laneH=[4*pitch+20,4*pitch+20,4*pitch+20];gl=((Y1-sgH)-lt-laneH[0]-laneH[1]-laneH[2])/2;if(gl>=8&&gl+laneH[1]/2+laneH[0]/2>=ar+SHD.r+12)break}
+    for(;pitch>=24;pitch--){laneH=[4*pitch+20,4*pitch+20,4*pitch+20];gl=((Y1-sgH)-lt-laneH[0]-laneH[1]-laneH[2])/2;
+      if(gl>=8&&gl+laneH[1]/2+laneH[0]/2>=ar+SHD.r+12&&laneH[0]/2+Math.min(gl,24)+laneH[1]/2-(2*pitch+2)-(ar+2)>=8)break}
     gl=clamp(gl,0,24);
     const lc=[lt+laneH[0]/2,lt+laneH[0]+gl+laneH[1]/2,lt+laneH[0]+gl+laneH[1]+gl+laneH[2]/2],top=lt,bot=lc[2]+laneH[2]/2;
     return {X0,X1,Y0,Y1,ar,lw,iconW,xs,dx0,dx1,fx,rows,names,lt,lc,laneH,top,bot,sw,pitch,gl,
@@ -1772,14 +1778,35 @@ D.sim('shields',function(host){
     last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:shdCap(s),k:I.k,shields:sh,lanes,rows:L.rows,pitch:L.pitch,
       faces:L.fx.slice(1).map(r2),detector:r2(L.dx0),
       pts:[1,2,3].map(i=>[i,r2(L.top+(L.bot-L.top)*(i<n?1:i===n?dropE:0))]).concat(lanes.flatMap(l=>l.tracks.map(q=>[q.end,q.y]))),labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))};SAID=null}
-  function parts(R,s){const g=g0(),L=plan(g,R),n=nOf(s);
-    const U=L.lc.map((cy,i)=>{const h=Math.max(L.laneH[i]/2,i===0?L.ar+2:0);return box4(L.X0-4,cy-h-4,L.X1+4,cy+h+(i===2&&s==='lead'?52:4))});
-    /* the shields with their labels, one unit (in the summary column their labels stand in two rows, too close to crop apart) */
-    const S=[];if(n){const nm=L.names.filter(o=>o.i<=n);S.push(box4(Math.min(L.fx[1],...nm.map(o=>o.cx-o.w/2))-8,L.Y0-4,Math.max(L.fx[n]+SHD.thick[n],...nm.map(o=>o.cx+o.w/2))+8,L.bot+4))}
-    return {u:U.concat(S),labs:LANE.map(k=>'the '+k+' lane').concat(n?['the shields with their labels']:[]),all:box4(L.X0,L.Y0,L.X1,Math.min(L.Y1,L.bot+52))}}
+  /* the zoom parts (fix round 01a, F5: 10.1's clip rule, "Zoom: the clip rule" in handoff-10-1.md): fixed clips, 8 px clear of what each
+     holds, or the middle of a narrower gap that two parts share. A lane holds its label, its particle (the alpha particle's ring whole)
+     and the start of its tracks: it ends 8 px before the first shield that stands (before the detector at none) and before any label
+     level with it, so no lane edge crosses a shield, the lead or the detector; the tracks run out through its right edge (joining). The
+     shields' part holds the shields that stand and their labels; where the detector or its label would meet it (slide 12's two label
+     rows) it takes in the detector, its label and "some get through" too; else the detector's part holds them (the tracks that reach the
+     detector run in through its left edge). Before 01a the lanes ran the room's width, their edges through the shields and the detector */
+  function parts(R,s){const g=g0(),L=plan(g,R),n=nOf(s),C=8,p=L.pitch,cy=L.lc,lo=(a,b)=>a+Math.min(C,(b-a)/2),hi=(a,b)=>b-Math.min(C,(b-a)/2);
+    const hit=(a,b)=>a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1,hull=(...bs)=>uni(...bs);
+    /* the labels that stand at rest: the shields' (1..n), the detector's, "some get through" at lead */
+    const lb=L.names.filter(o=>o.i<=n||o.i===4).map(o=>{const y0=L.Y0+o.row*44,x0=o.i===4?L.X1-o.w:o.cx-o.w/2;return {i:o.i,x0,y0,x1:x0+o.w,y1:y0+36}});
+    const sgY=cy[2]+L.laneH[2]/2+8+18,sg=s==='lead'?box4(L.X1-L.sw,sgY-18,L.X1,sgY+18):null;
+    /* each lane's reach up and down: the alpha particle's ring (4 px stroke), the electron (3 px), the wave's packet (6 px); the tracks */
+    const ext=[[Math.max(L.ar+2,2*p+4,18)],[Math.max(SHD.r+1.5,2*p+2,18)],[Math.max(33,2*p+8,18)]].map((e,i)=>[cy[i]-e[0],cy[i]+e[0]]);
+    const ys=[[ext[0][0]-C,lo(ext[0][1],ext[1][0])],[hi(ext[0][1],ext[1][0]),lo(ext[1][1],ext[2][0])],[hi(ext[1][1],ext[2][0]),ext[2][1]+C]];
+    const U=ys.map(([y0,y1])=>{let x1=n?L.fx[1]-1:L.dx0-2;lb.forEach(b=>{if(b.y0<y1&&b.y1>y0)x1=Math.min(x1,b.x0)});return fx4(L.X0-C,y0,x1-C,y1)});
+    const labs=LANE.map(k=>'the '+k+' lane');
+    /* the shields (paper's stroke 2 px, the others' 3 px) with their labels; the detector (4 px) with its label and "some get through" */
+    const det=hull(box4(L.dx0-2,L.top-2,L.dx1+2,L.bot+2),lb.find(b=>b.i===4),sg);
+    let S=null,take=false;
+    if(n){S=hull(...[1,2,3].filter(i=>i<=n).map(i=>{const w=i===1?1:1.5;return box4(L.fx[i]-w,L.top-w,L.fx[i]+SHD.thick[i]+w,L.bot+w)}),...lb.filter(b=>b.i<=n));
+      take=[box4(L.dx0-2,L.top-2,L.dx1+2,L.bot+2),lb.find(b=>b.i===4),sg].some(b=>b&&hit(box4(S.x0-C,S.y0-C,S.x1+C,S.y1+C),b));if(take)S=hull(S,det)}
+    const x1R=R.x1-1;
+    if(n){U.push(fx4(S.x0-C,S.y0-C,Math.min(x1R,S.x1+C),S.y1+C));labs.push(take?'the shields and the detector with their labels':'the shields with their labels')}
+    if(!take){const x0=n?hi(S.x1,det.x0):det.x0-C;U.push(fx4(x0,det.y0-C,Math.min(x1R,det.x1+C),det.y1+C));labs.push('the detector with its label')}
+    return {u:U,labs,all:box4(L.X0,L.Y0,L.X1,Math.min(L.Y1,L.bot+52))}}
   return D.canvasSim(host,{stages:SHD_ST,params,draw,dur:{none:1,paper:SHD.drop+SHD.end,aluminum:SHD.drop+SHD.end,lead:SHD.drop+SHD.end},
     bounds:(p,I)=>bnd(parts(room(host,I),I.stage).all,0),
-    units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>ub(b,P.labs[i],2)))},
+    units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>mkU(b,P.labs[i])))},
     meta:(p,s)=>{const n=nOf(s);return {stage:s,live:false,shields:SHD_NAME.slice(1,n+1),thick:SHD.thick.slice(1,n+1),
       pass:Object.fromEntries(LANE.map(k=>[k,n?SH.pass(k,n):5])),share:Object.fromEntries(LANE.map(k=>[k,PASS[k][n]])),
       dur:n?SHD.drop+SHD.end:null,phases:n?[SHD.drop,SHD.end]:null,caption:shdCap(s),cur:last.stage===s?last:null}}})});
@@ -1942,11 +1969,24 @@ D.sim('decay',function(host){
     const cb=[chip(g,names[0],L.X0,cy0,ink,{align:'left',w:L.cw}),chip(g,names[1],L.X0,cy0+80,g.c('prot'),{align:'left',w:L.cw}),chip(g,names[2],L.X0,cy0+160,g.c('neut'),{align:'left',w:L.cw})];lb.push(...cb);
     last=Object.assign({stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,caption:decCap,k:I.k,chips:names,counts:{Z:nn.Z,N:nn.N},done,
       discR:DEC.r,labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))},extra);SAID=null}
+  /* the zoom parts (fix round 01a, F5: 10.1's clip rule). gamma/before: the nucleus's part is a fixed clip 8 px clear of the chips, the
+     whole dashed halo and "extra energy" (the halo's label stands right of the halo's top), and there is no particle part: before 01a
+     its right edge cut the halo and a disc, and the particle part held "extra energy" with an arc of the halo. alpha/after: the
+     nucleus's part is a fixed clip 8 px clear of the chips and the 17 discs that stay (the alpha track runs out through its right edge);
+     before 01a its edge stood in the 2 px between the discs and the track's start */
   function parts(R,s){const g=g0(),L=plan(g,R);const nb=box4(L.X0-4,L.ny-L.nh/2-80,L.nx+L.nw/2+12,L.ny+L.nh/2+12),pb=box4(L.nx+L.nw/2+24,L.Y0,L.X1+4,L.Y1+4);
-    return {u:[nb,pb],labs:['the nucleus with its chips','the leaving particle with its label'],all:box4(L.X0,Math.min(L.Y0+20,L.ny-L.nh/2-70),L.X1,L.ny+L.nh/2+10)}}
+    const all=box4(L.X0,Math.min(L.Y0+20,L.ny-L.nh/2-70),L.X1,L.ny+L.nh/2+10),C=8,ch=chipH(40)/2+1.5,cy0=L.ny-80,chips=box4(L.X0-1.5,cy0-ch,L.X0+L.cw+1.5,cy0+160+ch);
+    const fix=b=>fx4(Math.max(R.x0+1,b.x0-C),Math.max(R.y0+1,b.y0-C),Math.min(R.x1-1,b.x1+C),Math.min(R.y1-1,b.y1+C));
+    if(s==='gamma/before'){const S=sketch(L.nx,L.ny,DEC.drawn.g[0],DEC.drawn.g[1],DEC.r),hr=Math.max(...S.discs.map(d=>Math.hypot(d[0]-L.nx,d[1]-L.ny)))+DEC.r+16;
+      const a=-38*Math.PI/180,lx=L.nx+hr*Math.cos(a)+16,ly=L.ny+hr*Math.sin(a)-18;
+      return {u:[fix(uni(box4(L.nx-hr-2,L.ny-hr-2,L.nx+hr+2,L.ny+hr+2),box4(lx,ly-18,lx+tw(g,'extra energy',36),ly+18),chips))],labs:['the nucleus with its chips'],all}}
+    if(s==='alpha/after'){const sp=2*DEC.r+4,pos=cluster(21,sp).map(([x,y])=>[L.nx+x,L.ny+y]),edge=pos.map((q,i)=>i).sort((a,b)=>pos[b][0]-pos[a][0]||pos[a][1]-pos[b][1]).slice(0,4);
+      const rest=pos.filter((q,i)=>!edge.includes(i)),e=DEC.r+1.5,sh=sp/4,X=rest.map(q=>q[0]+sh),Y=rest.map(q=>q[1]);
+      return {u:[fix(uni(box4(Math.min(...X)-e,Math.min(...Y)-e,Math.max(...X)+e,Math.max(...Y)+e),chips)),pb],labs:['the nucleus with its chips','the leaving particle with its label'],all}}
+    return {u:[nb,pb],labs:['the nucleus with its chips','the leaving particle with its label'],all}}
   return D.canvasSim(host,{stages:DEC_ST,params,draw,dur:{'alpha/before':1,'alpha/after':DEC.dur.a,'beta/before':1,'beta/after':DEC.dur.b[0]+DEC.dur.b[1],'gamma/before':1,'gamma/after':DEC.dur.g},
     bounds:(p,I)=>bnd(parts(room(host,I),I.stage).all,0),
-    units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>ub(b,P.labs[i],2)))},
+    units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>mkU(b,P.labs[i])))},
     meta:(p,s)=>{const o=decOf(s),after=/after$/.test(s);return {stage:s,live:false,kind:o.k,parent:{name:o.p.label,A:o.p.A,Z:o.p.Z,N:o.p.N},daughter:{name:(o.k==='g'?NUC.tc99:o.d).label,A:o.d.A,Z:o.d.Z,N:o.d.N},
       shown:after?'after':'before',drawnBefore:{p:DEC.drawn[o.k][1],n:DEC.drawn[o.k][0]-DEC.drawn[o.k][1]},
       dur:!after?null:o.k==='a'?DEC.dur.a:o.k==='b'?DEC.dur.b[0]+DEC.dur.b[1]:DEC.dur.g,phases:after&&o.k==='b'?DEC.dur.b:null,caption:decCap,cur:last.stage===s?last:null}}})});
@@ -2111,12 +2151,23 @@ D.sim('series',function(host){
       pathCells,steps:stepsDrawn,rings,items:placed,pointers,tallies:tall.length?[said_.find(t=>/^alpha decays/.test(t)),said_.find(t=>/^beta decays/.test(t))]:null,only,leastLabelToCell:r2(least),
       squares:Math.abs(V.X(81)-V.X(80)-(V.Y(130)-V.Y(131)))<.01,axisZ:'across',axisN:'up',
       pts:[[r2(V.X(92)),r2(V.Y(146))]].concat(tips.length?[tips[tips.length-1]]:[[r2(V.X(92)),r2(V.Y(146))]]).concat([only?only.tip:[r2(V.X(92)),r2(V.Y(146))]]),labels:lb.map(b=>[b.x0,b.y0,b.x1,b.y1].map(r2))};SAID=null}
-  function parts(R,s){const g=g0(),F=frame(g,R,s),V=view(F,closeOf(s)?0:1),u=[box4(V.px0-F.num-4,F.Y0-4,V.px1+8,F.Y1+4),box4(V.px1+16,F.Y0-4,F.X1+4,F.Y1+4)],labs=['the chart with its axes','the labels right of the chart'];
-    if(!closeOf(s)){u.push(box4(F.X0-4,F.Y0-4,F.leftX1+8,F.Y1+4));labs.push('the labels left of the chart')}
-    const x0=closeOf(s)?V.px0-F.num:F.X0;return {u,labs,all:box4(x0,F.Y0,F.X1,F.Y1)}}
+  /* the zoom parts (fix round 01a, F5: 10.1's clip rule): fixed clips. The chart's part holds the N numbers, the axes with their round
+     ends, the Z numbers, "neutrons, N" and uranium-238's ring on the last column whole; the right labels' part the stacks right of the
+     plot (each step label's underline whole), "protons, Z", the tallies and the key; the left labels' part the stacks left of the N
+     numbers. An edge between two parts stands 8 px clear of both, or in the middle of a narrower gap; a pointer runs out through it
+     (joining). Before 01a the crops left the axis's end and uranium-238's ring (slide 18) and the underlines (slide 17) 1 to 3 px from an
+     edge, and a left pointer's start cut */
+  function parts(R,s){const g=g0(),F=frame(g,R,s),cl=closeOf(s),V=view(F,cl?0:1),C=8,sp=(a,b)=>Math.min(C,(b-a)/2);
+    let nL=V.px0-12;for(let N=Math.ceil(V.n0-1e-6);N<=V.n1;N++){if(!cl&&N%10!==0)continue;nL=Math.min(nL,V.px0-14-tw(g,String(N),36))}
+    let cR=Math.max(V.px1+2,V.px0+6+tw(g,'neutrons, N',36));for(let Z=Math.ceil(V.z0-1e-6);Z<=V.z1;Z++){if(!cl&&Z%4!==0)continue;cR=Math.max(cR,V.X(Z)+tw(g,String(Z),36)/2)}
+    let cT=F.py0-40;if(cl||s==='ends'){const r=cl?Math.max(30,V.c/Math.SQRT2+8):30,x=V.X(SER.path[0].Z),y=V.Y(SER.path[0].N);cR=Math.max(cR,x+r+2);cT=Math.min(cT,y-r-2)}
+    const rL=V.px1+GAPR-3,lR=F.leftX1;
+    const u=[fx4(cl?nL-C:nL-sp(lR,nL),Math.max(R.y0+1,cT-C),cR+sp(cR,rL),F.py1+50+C),fx4(rL-sp(cR,rL),F.Y0-C,Math.min(R.x1-1,F.X1+C),F.Y1+C)],labs=['the chart with its axes','the labels right of the chart'];
+    if(!cl){u.push(fx4(F.X0-C,F.Y0-C,lR+sp(lR,nL),F.Y1+C));labs.push('the labels left of the chart')}
+    const x0=cl?V.px0-F.num:F.X0;return {u,labs,all:box4(x0,F.Y0,F.X1,F.Y1)}}
   return D.canvasSim(host,{stages:SRS_ST,params,draw,dur:{start:1,step1:SWIN.arrow,step2:SWIN.arrow,path:SWIN.view+SWIN.steps,radon:1,alphaonly:SWIN.only,ends:1},
     bounds:(p,I)=>bnd(parts(room(host,I),I.stage).all,0),
-    units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>ub(b,P.labs[i],2)))},
+    units:(p,I)=>{const P=parts(room(host,I),I.stage);return crops(host,draw,p,I,P.u.map((b,i)=>mkU(b,P.labs[i])))},
     meta:(p,s)=>({stage:s,live:false,window:closeOf(s)?SWIN.close:SWIN.full,counts:{alpha:SER.alpha,beta:SER.beta,steps:SER.n},radon:{step:SER.radon,Z:SER.path[SER.radon].Z,N:SER.path[SER.radon].N},
       alphaOnlyEnd:SER.only[SER.only.length-1],dur:s==='step1'||s==='step2'?SWIN.arrow:s==='path'?SWIN.view+SWIN.steps:s==='alphaonly'?SWIN.only:null,
       phases:s==='path'?[SWIN.view,SWIN.steps]:null,caption:srsCap,date:CHART_DATE,cur:last.stage===s?last:null})})});
