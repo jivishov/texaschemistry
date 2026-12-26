@@ -199,3 +199,13 @@ Before merging, fetch main and merge it into the branch:
 - keep every workshop's files under `workshop/` and every `unit.json` entry.
 
 Then rebuild every registered deck and confirm each md5. Merge with `--no-ff`, push, and record the merge commit at the top of `workshop/status.md` and here. If main moved meanwhile, repeat from the fetch.
+
+**Done, 2026-12-26:**
+1. **Merge prep:** the Slides links and `unit.json` (`e999bf47`); this file; `workshop/artifacts` removed (kept in history at `ee5a2d3f`).
+2. **Main merged into the branch** at `c8ce4fc7` (`ee5a2d3f`). Conflicts and how they were resolved:
+   - the registry: 3.3, 1.2 and 10.1 were each appended, so all are kept, 36 entries, each once (main's in order, 10.1 last);
+   - the kit README's `gen_scratch` line: main's line with 10.1 added after 3.3;
+   - `workshop/log.md`: both sides' lines;
+   - `ASSIGNMENT.md`, `status.md` and this file: the branch's.
+   - Every line of both sides' README and log is in the result, every workshop's files are kept, and every `unit.json` entry is kept. Main changed no audit, `suite.py`, `build.py`, shared part or Unit 10 file since the final suite's base.
+3. **Rebuild:** `build.py --all` builds all 36 registered decks. The 35 others are byte-identical to main (deck 8.1 at main's new md5 with its slide 12 title fix), 10.1 is `3632f210`, and the tree stays clean.

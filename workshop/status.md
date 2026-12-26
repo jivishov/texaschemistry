@@ -1,6 +1,6 @@
 turn: orchestrator
-step: merge (the teacher accepted deck 10.1 at the gate; step 02 and fix round 02a done and accepted by reviews 02 and 02a; deck 3632f2100a58847d9ae9b90a77b58319; final suite 23 of 23 in both themes with the full matrix and the strict flags; merge prep, then the merge into main, no further gate)
-waiting_for: orchestrator (merge prep and the merge into main)
+step: merge (the teacher accepted deck 10.1 at the gate; step 02 and fix round 02a done and accepted by reviews 02 and 02a; deck 3632f2100a58847d9ae9b90a77b58319; final suite 23 of 23 in both themes with the full matrix and the strict flags; main c8ce4fc7 merged into the branch (ee5a2d3f), 36 decks rebuilt, 35 byte-identical to main; workshop/artifacts removed; the merge into main next, no further gate)
+waiting_for: orchestrator (the --no-ff merge into main and its record)
 
 **The teacher's reply to the gate (2026-12-26, relayed by the managing session):** accept, no changes to the deck (b058b7a4248400f51cbd54be1e16a9c3); the nine judgment calls, the blueprint sentence and the four lesson-page fixes stand. 1: Slides links on and "10.1": "slides-10-1.html" in `mockups/ui2/units/10/unit.json`. 2: merge into main after the final step without another gate, if the final suite passes and the orchestrator's review accepts the step. 3: note only: both cross-check faults in `handoff-10-1.md` under a heading for the kit's owner. Main 233f5eac (decks 2.3, 3.2) merged into the branch (b0beab92; 34 decks, the 33 others byte-identical to main).
 
@@ -73,16 +73,22 @@ waiting_for: orchestrator (merge prep and the merge into main)
 
 **Gate, 2026-12-25:** review 01a accepted the fixes (deck b058b7a4); main 1914f852 merged (8c83f4c0); GATE MESSAGE above.
 
-Next: the teacher's reply, then step 02 (final step) as the reply allows.
+**2026-12-26:** the teacher accepted the deck; step 02 (blueprint lines, dark theme, matrix, README, handoff; the s16 waste arrow fixed, 0e04cb75) and fix round 02a (zoom part crops, slide 19 gridlines; 3632f210) done and accepted (reviews 02, 02a); final suite 23 of 23 in both themes with the matrix and the strict flags. Merge prep: Slides links and unit.json (e999bf47), FINAL.md, main c8ce4fc7 merged (ee5a2d3f), workshop/artifacts removed (kept in history at ee5a2d3f).
 
-### Reference md5s (must stay; 31 decks after the merge of main 1914f852 at 8c83f4c0)
+Next: the --no-ff merge into main, then its record here, in FINAL.md and the log, and one line to the managing session.
+
+### Reference md5s (must stay; 36 decks after the merge of main c8ce4fc7 at ee5a2d3f; 10.1 is this workshop's deck)
 
 | deck | md5 |
 |---|---|
 | 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
+| 1.2 | e69b9be6da326c4ef9872b6dcf2404a2 |
 | 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
 | 2.2 | aecc460e5d5383ed31a5e8ee85fe8108 |
+| 2.3 | a79b1c777fd90221c2c0d9db35c74053 |
 | 3.1 | fc71d7c28273a4482df585531946a64c |
+| 3.2 | 3261d87c9b5ed29af976cc8ff689c1e9 |
+| 3.3 | 64841afce448bf52a89e70287960ae89 |
 | 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
 | 4.2 | c3fa219a806963f9a66c3baf643153f4 |
 | 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
@@ -102,11 +108,12 @@ Next: the teacher's reply, then step 02 (final step) as the reply allows.
 | 7.4 | 9acd0f50167c1a662c060628022ab23a |
 | 7.5 | e9fea0b8700cb8a59d2344d22d318b84 |
 | 7.6 | c0ae62169b880bb80a89c7ba9aa79f77 |
-| 8.1 | 7ccd1888dba3ba83c9701b7324a06627 |
+| 8.1 | 06d7b945778650364e29e8cb122d8c14 |
 | 8.2 | 7e523e22767aa6b6101fd5a4452e458a |
 | 8.3 | 27d7f5a58bda9ee656e469aee07c72a5 |
 | 8.4 | 87f9c922c64fdba694476e9df2d37bc7 |
 | 8.5 | 9c9c536eaa1347d2f108b9e314f86b27 |
 | 8.6 | dd1ab0b77da20ba9c7857fd53d55bc41 |
 | 9.1 | 80317d1e0548f3727112bd9c0925118a |
+| 10.1 | 3632f2100a58847d9ae9b90a77b58319 |
 | 11.1 | 1b309975632f690c2756662783817784 |
