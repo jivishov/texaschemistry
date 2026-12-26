@@ -14,3 +14,5 @@ waiting_for: workshop/reports/01-deck-9-2.md
 ### Steps
 - **00, 2026-12-26:** setup (this section, ASSIGNMENT.md); lesson sheet `lessons/9-2.md`; plan revision 1, own fidelity review (`reviews/00-plan-9-2.md`, 8 findings), revision 2.
 - **01, 2026-12-26:** brief `briefs/01-deck-9-2.md`; the implementer (in-session, effort xhigh) builds.
+  - The 5-hour limit stopped the session and its implementer at 02:15 UTC (bench in progress); resumed 06:02 UTC on the parent session's word. The implementer's files on disk were committed as a checkpoint (6340e87).
+- **Merge 1, 2026-12-26 (06:10 UTC):** main c8ce4fc (decks 3.3 and 1.2; deck 3.2 slide 17; deck 8.1 slide 12 title) merged into the branch. Conflicts: registry.json (main's 35 entries and 9.2's, each once), log.md (every line of both kept), ASSIGNMENT.md and status.md (this branch's; main's were the 1.2 workshop's, finished). `build.py --all`: all 35 built decks byte-identical to main's committed files. New reference md5s: `workshop/artifacts/00/md5-main-c8ce4fc.txt` (changed against the base: 1.2 e69b9be6 and 3.3 64841afc new, 3.2 2660c64d → 3261d87c, 8.1 7ccd1888 → 06d7b945; 9.1 80317d1e unchanged).
