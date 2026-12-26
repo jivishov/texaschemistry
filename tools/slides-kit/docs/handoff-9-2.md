@@ -226,7 +226,7 @@ and the missions Name it, Write the formula, Name the base, 4 matrix rows, 12 ch
 `python3 build.py 9 2 --scratch --out <scratch>/scratch92.html` builds 45 slides (44 stages; `shelf diff` in two rooms) in the rooms
 the deck gives them: the hook with its band; the launch with its band; a wide slide's picture over its band, b10 (one caption row) for
 the word tiles and b11 (one caption row and one model-caption row) for the rest; slide 13's picture over the review table; slide 19's
-left column. `DECK=… OUT=… node parts/lessons/9-2/scratch-check.js` makes 540 assertions (530 at step 01; fix round 01a adds the badges on the six stages that draw them, the clip check of hcl/names and the stroke table in each theme): floors in every room, every stage's `meta()`
+left column. `DECK=… OUT=… node parts/lessons/9-2/scratch-check.js` makes 539 assertions (530 at step 01; fix round 01a adds the badges on the six stages that draw them, the clip check of hcl/names and the stroke table in each theme): floors in every room, every stage's `meta()`
 against `facts.js` (an independent recomputation from the page's `LIVE`, `ANIONS` and `HYDROXIDES`), the rules' outputs against the
 page's tables, forbidden canvas words, 14-word sentences, the anion labels clear of their − marks, contrast in both themes,
 reduced-motion snapshots, and under the paused clock every move at rest at 150 ms, moving by half its time, at rest by its time plus
