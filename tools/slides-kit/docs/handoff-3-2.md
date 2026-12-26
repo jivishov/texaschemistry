@@ -1,16 +1,18 @@
 # Unit 3 deck 3.2: handoff
 
 **Deck.** `unit3/slides-3-2.html`, Lesson 3.2 Atomic radius and ionization energy (TEKS C.5(C)): md5
-bd5dacca03b256d8fb71ee3c00f0ebbc, 301,517 bytes, 2,649 lines, 25 slides, 169 frames, 10 checks (slides 6 to 11 and 14 to 17, answer
+3261d87c9b5ed29af976cc8ff689c1e9, 301,525 bytes, 2,649 lines, 25 slides, 169 frames, 10 checks (slides 6 to 11 and 14 to 17, answer
 letters B, C, A, C, B, A, C, A, B, C) and 3 Predict-now questions on slide 4 (A, C, B; revisited on slide 23); period 1 = slides 1 to
 12 (42.0 min: radius), period 2 = 13 to 25 (46.25 min: ionization energy, ranking, three checkpoints, the exit ticket, the
 self-rating), per-slide minutes in `parts/lessons/3-2/budget.json` (period 1: 0.5, 2.5, 3.75, 2, 3, 4.5, 4.5, 3.75, 4.75, 4.5, 4.75,
 3.5; period 2: 2.5, 4.5, 4.5, 4.25, 5.25, 7, 1, 3.25, 3.25, 3.25, 5.5, 1.5, 0.5). Built by `python3 build.py 3 2` from
 `parts/shared/` and `parts/lessons/3-2/` (markers `01-head-32`, `css-32`, `02-runtime`, `02b-shared`, `sims-32`, `slides-32`);
 audited by `python3 suite.py 3 2 --theme both --strict-gaps --small-screens-warn` (add `--matrix` once per workshop).
-The final run on this md5 is workshop 3.3's step 01 (the teacher's fix of slide 17's answer line, now "C. Cl 1251, P 1012, Na 496
-kJ/mol. In period 3, ionization energy rises left to right."; `workshop/reports/01-fix32-3-3.md`; `--theme both --matrix
---strict-gaps --small-screens-warn`, 2,285 s); the deck before the teacher's fix of 2026-12-25 was 2660c64d… (301,509 bytes), whose
+The final run on this md5 is workshop 3.3's step 03a (the teacher's second fix, slide 17's option C feedback, now "Right. In period
+3, ionization energy rises left to right: Cl 1251, P 1012, Na 496 kJ/mol."; `workshop/reports/03a-fix32-3-3.md`; `--theme both
+--matrix --strict-gaps --small-screens-warn`, 2,354 s); step 01's fix of slide 17's answer line, now "C. Cl 1251, P 1012, Na 496
+kJ/mol. In period 3, ionization energy rises left to right." (`workshop/reports/01-fix32-3-3.md`), was bd5dacca… (301,517 bytes;
+2,285 s, the same results); the deck before the teacher's fix of 2026-12-25 was 2660c64d… (301,509 bytes), whose
 step 02 final run took 2,358 s with the same results. **23 of 23 audits pass**: walk
 169 states in each theme, at rest 169 of 169, 0 at the 6 s ceiling; back 169/169 in each theme; fonts; keys 48; readability; print (25
 slides, 169 frame lines, 16 pages); render3d; extras; chem 183 assertions (183 again in the dark theme, run alone); timing 42 / 46.25
