@@ -1,6 +1,6 @@
 turn: implementer
-step: 01 (11.2): part B, the deck (bench accepted with P1 and P2)
-waiting_for: the implementer's report 01 (deck)
+step: 01a (11.2): fix round (F1 to F4, layout), brief 01a-fix-11-2.md
+waiting_for: the implementer's report 01a
 workshop: unit 11, lesson 11.2 (Alpha, beta and gamma decay), in-session, lean; branch `claude/workshop-unit11-11-2` from main 233f5ea; main c8ce4fc merged
 
 ## Workshop 11.2 (Alpha, beta and gamma decay)
