@@ -9,7 +9,11 @@ minutes in `parts/lessons/3-3/budget.json` (period 1: 0.5, 2.5, 3.75, 2, 3, 4.5,
 4.75, 4.75, 4.75, 7, 1, 3.25, 3.25, 3.25, 5.5, 1.5, 0.5). Built by `python3 build.py 3 3` from `parts/shared/` and
 `parts/lessons/3-3/` (markers `01-head-33`, `css-33`, `02-runtime`, `02b-shared`, `sims-33`, `slides-33`); audited by
 `python3 suite.py 3 3 --theme both --strict-gaps --small-screens-warn` (add `--matrix` once per workshop).
-The final suite on this md5 (step 03, `--theme both --matrix --strict-gaps --small-screens-warn`) is recorded in `workshop/reports/03-final-3-3.md`.
+The final suite on this md5 (step 03, `--theme both --matrix --strict-gaps --small-screens-warn`, 2,337 s) passed 23 of 23: walk
+175 states per theme, 0 at the ceiling; back 175/175; keys 48; chem 197; timing 41.75 and 46.5 min; supgap 17; zoom 676 states per
+theme, min fill 63%, bare text 0 out of 1,877; the matrix 12 cells per theme (tablet, laptop and projector at ×1, ×1.25 and ×1.5),
+2,292 states, 0 fails and 0 warns, so no small-screen waiver; click 51; layout 0 intersections over 5,869 boxes in each theme;
+xcheck 105 of 105 (`workshop/reports/03-final-3-3.md`, `workshop/artifacts/03/suite/`).
 The rejected older deck is `unit3/old-slides/slides-3-3.html` (md5 25947058…, 256,809 bytes) and was never read. 3.3 is the third
 Unit 3 deck: it starts from `docs/handoff-3-2.md` (the atom model, the ramps, `--rad` and `--ien`) and `docs/handoff-3-1.md` (the
 table, the Unit 3 color code, the bench).
@@ -200,6 +204,11 @@ ids, as for 3.1 and 3.2.
 - **The zoom audit cannot see a blank zoom** (below).
 - **A dark-only suite run fails xcheck** (it reads `walk-light.json`), as for 3.1 and 3.2; run `--theme both`, or light first.
 - **Neighbor slivers** at some crop edges (layout lessons above).
+- **Slide 15 frame 5's ring touches its chip.** The `--accent` ring around sodium's level 2 electron (radius 27, 4 px stroke) reaches
+  3.3 px into the left edge of the "level 2: close in" chip, in both themes (canvas units, measured at 1920 × 1080; `workshop/artifacts/03/eye-dark/`). The
+  layout audit does not count it (0 intersections; the ring and the chip share the zoom unit "level 2"). It was so at the gate and was
+  not changed in step 03. Moving the chip (`cx1=A.cx+Ra+ZN-20` in `ions`) about 8 px right would clear the ring; check its gap to
+  magnesium's count chip (36 px now) and rings if the teacher wants it.
 - The walk audit waits 1,100 ms after each press; the three 900 ms plays settle before it.
 
 ## For 3.4
