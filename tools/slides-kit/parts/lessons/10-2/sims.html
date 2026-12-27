@@ -235,7 +235,7 @@ D.sim('pans',function(host){
   /* the two scenes leave a 290 px gap at the room's middle for "the same heat"; each scene reaches from 296 px left of its pan's centre
      (the handle) to 203 px right of it (the pan's lip) */
   function plan(R){const mid=R.x0+R.W/2,cx=[mid-348,mid+441],y=R.y0;
-    return {mid,cx,chipY:y+32,wordY:y+104,rim:y+170,bot:y+254,pw:380,thX:120,thY:y+44,thH:154,flameB:y+446,flameS:.38,slab:y+446,slabH:20,labY:y+304,
+    return {mid,cx,chipY:y+32,wordY:y+104,rim:y+170,bot:y+254,pw:380,thX:120,thY:y+44,thH:154,flameB:y+446,flameS:.46,slab:y+446,slabH:20,labY:y+304,
       fits:R.W>=1400&&R.H>=460}}
   /* one scene: k 0 the water, 1 the nails */
   function scene(g,p,L,k,R){const cx=L.cx[k],P0=cx-L.pw/2,P1=cx+L.pw/2,rim=L.rim,bot=L.bot,sc=k?'nails ':'water ';
@@ -301,7 +301,8 @@ D.sim('cities',function(host){
   function plan(R){const axW=96,x0=R.x0+axW,x1=R.x1,y=R.y0,labY=y+18,top=y+48,nameY=R.y1-62,setY=R.y1-18,yA=top+8+CHIPH+8,yB=nameY-18-8-CHIPH-8-6;
     const lanes=n=>[...Array(n).keys()].map(i=>({x0:x0+(x1-x0)*i/n,x1:x0+(x1-x0)*(i+1)/n}));
     return {axW,x0,x1,labY,top,nameY,setY,yA,yB,lanes,cY:R.y1-18,legY:y+80,pa:y+128,pb:R.y1-104,dayY:R.y1-66,fits:R.H>=460&&R.W>=1400}}
-  const win2=[53.8,78.8],win4=[44.9,80.4];
+  /* the value windows: whole tens around the data, so the gridlines span every bar (two cities 50 to 80 °F; four 40 to 80.4 °F) */
+  const win2=[50,80],win4=[40,80.4];
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R);
     /* the °F picture: the window tweens from two cities to four; each city's lane x from two lanes to four */
     const Pr=prog(I,CT_ST),f4=Pr.from&&CT_P[Pr.from].four!==CT_P[s].four?(CT_P[s].four?Pr.u:1-Pr.u):CT_P[s].four,aj=Pr.from&&CT_P[Pr.from].four!==CT_P[s].four?half(CT_P[s].four?Pr.e:1-Pr.e):CT_P[s].four;
@@ -316,11 +317,15 @@ D.sim('cities',function(host){
       const lay=shown.map(c=>{const ln=laneOf(c.k),bw=64,bx=ln.x0+(ln.x1-ln.x0)*.3,yh=Y(c.hi),yl=Y(c.lo),g2=g0();
         const hiB=box4(bx-chipW(g2,degF(c.hi))/2-1.5,yh-8-CHIPH-1.5,bx+chipW(g2,degF(c.hi))/2+1.5,yh-8+1.5),loB=box4(bx-chipW(g2,degF(c.lo))/2-1.5,yl+8-1.5,bx+chipW(g2,degF(c.lo))/2+1.5,yl+8+CHIPH+1.5);
         const brx=bx+bw/2+14,rgB=box4(brx+22-1.5,(yh+yl)/2-CHIPH/2-1.5,brx+22+chipW(g2,c.txt)+1.5,(yh+yl)/2+CHIPH/2+1.5),brB=box4(brx-2,yh-2,brx+18,yl+2);
-        return {c,ln,bw,bx,yh,yl,hiB,loB,rgB,brB,a:c.k==='galv'||c.k==='elp'?1:aj}});
+        const tkB=box4(bx-bw/2-8,yh-12,bx+bw/2+8,yh+12),barB=box4(bx-bw/2-8,yh-8,bx+bw/2+8,yl+8);
+        return {c,ln,bw,bx,yh,yl,hiB,loB,rgB,brB,tkB,barB,a:c.k==='galv'||c.k==='elp'?1:aj}});
       /* the gridlines, lane by lane (each run 12 px inside its lane), and the tick values in the axis column */
-      for(let v=Math.ceil(W0/10)*10;v<=W1+1e-9;v+=10){const y=Y(v);if(y<L.top+4||y>L.nameY-24)continue;
-        lab(g,fmt(v,0),L.x0-20,y,{align:'right',name:'tick'});ticks.push(v);
-        lay.forEach(o=>{const av=[o.hiB].concat(p.bars>=.5?[o.loB,o.rgB,o.brB]:[]);alpha(g,o.a,()=>gl.push(...gridline(g,o.ln.x0+12,o.ln.x1-12,y,av)))})}
+      /* a gridline just outside the window (the 40 °F line while the window opens from two cities to four) fades in over the last
+         4 °F of the window's travel, so no line pops in at the end of the tween */
+      for(let v=40;v<=80;v+=10){const y=Y(v),ga=Math.min(clamp(1-(W0-v)/4,0,1),clamp(1-(v-W1)/4,0,1));if(ga<=.01||y<L.top+4||y>L.nameY-24)continue;
+        if(ga>=.5)ticks.push(v);
+        alpha(g,ga,()=>{lab(g,fmt(v,0),L.x0-20,y,{align:'right',name:'tick'});
+          lay.forEach(o=>{const av=[o.hiB,o.tkB].concat(p.bars>=.5?[o.loB,o.rgB,o.brB,o.barB]:[]);alpha(g,o.a,()=>gl.push(...gridline(g,o.ln.x0+12,o.ln.x1-12,y,av)))})})}
       lay.forEach(o=>alpha(g,o.a,()=>{const c=o.c;
         if(p.bars>.01)fade(g,p.bars,()=>{
           role('temp',()=>{g.rrect(o.bx-o.bw/2,o.yh,o.bw,o.yl-o.yh,6,g.c('card2'),null);const ctx=g.ctx;ctx.save();ctx.globalAlpha*=.35;g.rrect(o.bx-o.bw/2,o.yh,o.bw,o.yl-o.yh,6,g.c('temp'),null);ctx.restore();g.rrect(o.bx-o.bw/2,o.yh,o.bw,o.yl-o.yh,6,null,g.c('temp'),3)});
@@ -429,49 +434,59 @@ D.sim('sameheat',function(host){
 
 /* ---------- benches: a metal bench and a wooden bench (slide 7) ----------
    A metal bench (a --metal mix seat on two legs) and a wooden bench (--card2 with thin --ink grain lines) side by side under a pale
-   shade band (--card with 7% --metal, 10.1's outdoors), the caption "A cool morning, in the shade". still: the benches only, no
-   temperature chip (the picture does not answer slide 7's check). hands (700 ms): the --temp chip "air temperature" over each bench; a
-   hand resting on each seat (a --card2 outline); a --heat arrow from each hand down into its seat (it passes under the seat's top edge,
-   which stays drawn), the metal's wider, labeled "fast" and "slow"; the captions "metal carries heat from your hand faster" and "not to
-   scale" (the page gives no amounts). */
+   shade band (--card with 7% --metal, 10.1's outdoors), the caption "A cool morning, in the shade". Each seat is a box drawn in an
+   oblique view (its front, its top and its right end, one fill, --ink outlines), so a hand can lie flat on its top. still: the benches
+   only, no temperature chip (the picture does not answer slide 7's check). hands (700 ms): a hand lying flat on each seat's top, palm
+   down, seen from above (a palm with four fingers and a thumb, a sleeve cuff at the wrist; a --card2 outline); a --heat arrow from under
+   each hand down into its seat (it passes under the seat's front edge, which stays drawn), the metal's wider, labeled "fast" and "slow"
+   under the seats; the --temp chip "air temperature" above each seat's back edge, beside the hand, never on a drawing; the captions
+   "metal carries heat from your hand faster" and "not to scale" in the bottom corners (the page gives no amounts). */
 const BN_ST=['still','hands'];
 const BN_P={still:{h:0},hands:{h:1}};
 const BN_L={cap:'A cool morning, in the shade',air:'air temperature',fast:'fast',slow:'slow',why:'metal carries heat from your hand faster',scale:'not to scale'};
-/* the wood grain: [x0, y, x1] as fractions of the seat (thin --ink lines at 55%), broken where the heat arrow passes */
+/* the wood grain: [x0, y, x1] as fractions of the seat's front (thin --ink lines at 55%), broken where the heat arrow passes */
 const BN_GRAIN=[[.05,.26,.40],[.56,.22,.95],[.10,.52,.44],[.58,.58,.92],[.04,.78,.36],[.62,.80,.96]];
+/* the hand, palm down, seen from above, in the seat top's own units: x along the bench (the fingers point right), y toward the back
+   (the thumb); the sleeve cuff at the wrist */
+const BN_HAND=[[0,-40],[70,-44],[78,-44],[120,-44],[127,-37],[120,-30],[90,-30],[92,-23],[148,-23],[155,-16],[148,-9],[94,-9],[96,-2],[158,-2],
+  [165,5],[158,12],[94,12],[92,19],[146,19],[153,26],[146,33],[86,34],[74,40],[96,52],[114,60],[117,67],[108,71],[86,64],[56,50],[30,46],[0,42]];
+const BN_CUFF=[[-36,-48],[2,-48],[2,46],[-36,46]];
 D.sim('benches',function(host){
   const st=stats(),params={};BN_ST.forEach(s=>params[s]=Object.assign({},BN_P[s]));let last={};
-  function plan(R){const y=R.y0,G=R.y1-62,seatH=110,legH=120,ST=G-legH-seatH,bw=520,mid=R.x0+R.W/2;
-    return {G,seatH,legH,ST,bw,bx:[R.x0+R.W*.27-bw/2,R.x0+R.W*.73-bw/2],capY:y+22,chipY:ST-110,labY:ST+seatH+40,botY:R.y1-22,mid,hx:150,ax:260,fits:R.H>=500&&R.W>=1400}}
-  /* a hand resting on the seat, palm down, seen from the side: the forearm from the upper left, the hand and its fingers, the thumb */
-  function hand(g,x,y){objPath(g,[[x-104,y-142],[x-62,y-178],[x+60,y-72],[x+22,y-40]],'card2',{lw:4,name:'forearm'});
-    objPath(g,[[x+10,y-60],[x+40,y-72],[x+108,y-66],[x+170,y-44],[x+222,y-30],[x+234,y-18],[x+228,y-5],[x+214,y],[x+20,y],[x+4,y-22]],'card2',{lw:4,st,name:'hand'});
-    objPath(g,[[x+64,y-44],[x+100,y-46],[x+132,y-38],[x+150,y-30],[x+153,y-22],[x+141,y-16],[x+110,y-19],[x+78,y-25],[x+64,y-34]],'card2',{lw:3,name:'thumb'})}
+  /* the seat: front bw x seatH; its top recedes D right and Tt up (an oblique view of a seat DEP deep); the hand's middle lies hc deep */
+  function plan(R){const y=R.y0,G=R.y1-62,seatH=110,legH=120,ST=G-legH-seatH,bw=520,D=60,Tt=90,DEP=130,mid=R.x0+R.W/2;
+    const bx=[R.x0+R.W*.27-(bw+D)/2,R.x0+R.W*.73-(bw+D)/2],sq=Tt/DEP,sh=D/DEP,hx=70,hc=52;
+    return {G,seatH,legH,ST,bw,D,Tt,sq,sh,hx,hc,bx,capY:y+22,chipY:ST-Tt-14-CHIPH/2,chipX:260,labY:ST+seatH+40,botY:R.y1-22,mid,
+      ax:hx+45+hc*sh,fits:R.H>=500&&R.W>=1400}}
+  function hand(g,L,bx){const T=P=>P.map(([x,y])=>[bx+L.hx+x+(y+L.hc)*L.sh,L.ST-(y+L.hc)*L.sq]);
+    objPath(g,T(BN_CUFF),'dark',{lw:4,name:'sleeve cuff'});return objPath(g,T(BN_HAND),'card2',{lw:3,st,name:'hand'})}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink'),ctx=g.ctx;
     /* the shade band and the ground line */
     role('ground',()=>{ctx.fillStyle=OBJ(g,'shade');ctx.beginPath();ctx.roundRect(R.x0+4,R.y0+56,R.W-8,L.G-R.y0-56,16);ctx.fill()});
     line(g,'ink',R.x0+8,L.G,R.x1-8,L.G,3,null,'ground');
     cap(g,BN_L.cap,L.mid,L.capY);
     const arrows=[];
-    L.bx.forEach((bx,k)=>{const metal=k===0,ST=L.ST,ax=bx+L.ax,w=metal?48:12;
-      /* legs, seat, grain */
-      obj(g,bx+40,ST+L.seatH-4,44,L.legH+4,6,metal?'metal':'card2',{name:'leg'});obj(g,bx+L.bw-84,ST+L.seatH-4,44,L.legH+4,6,metal?'metal':'card2',{name:'leg'});
-      obj(g,bx,ST,L.bw,L.seatH,12,metal?'metal':'card2',{st,name:metal?'metal bench':'wooden bench'});
-      if(!metal)role('object',()=>{ctx.save();ctx.globalAlpha*=.55;BN_GRAIN.forEach(([a,y,b])=>{const x0=bx+L.bw*a,x1=bx+L.bw*b,yy=ST+L.seatH*y,gap=[ax-46,ax+46];
+    L.bx.forEach((bx,k)=>{const metal=k===0,ST=L.ST,ax=bx+L.ax,w=metal?48:12,f=metal?'metal':'card2',B=L.bw,D=L.D,Tt=L.Tt,H=L.seatH;
+      /* legs, then the seat: its front, its right end and its top; the grain on the front */
+      obj(g,bx+40,ST+H-4,44,L.legH+4,6,f,{name:'leg'});obj(g,bx+B-84,ST+H-4,44,L.legH+4,6,f,{name:'leg'});
+      obj(g,bx,ST,B,H,4,f,{st,name:metal?'metal bench':'wooden bench'});
+      objPath(g,[[bx+B,ST],[bx+B+D,ST-Tt],[bx+B+D,ST-Tt+H],[bx+B,ST+H]],f,{lw:4,name:metal?'metal bench end':'wooden bench end'});
+      objPath(g,[[bx,ST],[bx+B,ST],[bx+B+D,ST-Tt],[bx+D,ST-Tt]],f,{lw:4,name:metal?'metal bench top':'wooden bench top'});
+      if(!metal)role('object',()=>{ctx.save();ctx.globalAlpha*=.55;BN_GRAIN.forEach(([a,y,b])=>{const x0=bx+B*a,x1=bx+B*b,yy=ST+H*y,gap=[ax-46,ax+46];
         [[x0,Math.min(x1,gap[0])],[Math.max(x0,gap[1]),x1]].forEach(([u,v])=>{if(v-u>20)g.line(u,yy,v,yy,ink,2)})});ctx.restore()});
       if(p.h>.01)fade(g,p.h,()=>{
-        /* the heat arrow from under the hand down into the seat; the seat's top edge again over it (no arrow covers a border); the hand */
-        arrows.push(arrow(g,'heat',ax,ST-24,ax,ST+L.seatH-10,w,{st,name:metal?'heat into the metal bench':'heat into the wooden bench'}));
-        role('object',()=>{ctx.save();ctx.beginPath();ctx.moveTo(bx+12,ST);ctx.lineTo(bx+L.bw-12,ST);ctx.lineWidth=4;ctx.strokeStyle=ink;ctx.stroke();ctx.restore()});
-        hand(g,bx+L.hx,ST);
+        /* the heat arrow from under the hand down into the seat; the seat's front edge again over it (no arrow covers a border); the hand */
+        arrows.push(arrow(g,'heat',ax,ST-L.hc*L.sq,ax,ST+H-10,w,{st,name:metal?'heat into the metal bench':'heat into the wooden bench'}));
+        role('object',()=>{ctx.save();ctx.beginPath();ctx.moveTo(bx+4,ST);ctx.lineTo(bx+B,ST);ctx.lineWidth=4;ctx.strokeStyle=ink;ctx.stroke();ctx.restore()});
+        hand(g,L,bx);
         lab(g,metal?BN_L.fast:BN_L.slow,ax,L.labY,{name:metal?'fast':'slow'});
-        chip(g,BN_L.air,bx+240,L.chipY,'temp',{align:'left',name:'air temperature'})})});
+        chip(g,BN_L.air,bx+L.chipX,L.chipY,'temp',{align:'left',name:'air temperature'})})});
     let c=null;if(p.h>=.5){cap(g,BN_L.why,R.x0+8,L.botY,{align:'left'});cap(g,BN_L.scale,R.x1-8,L.botY,{align:'right'});c=BN_L.why+' | '+BN_L.scale}
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:c?BN_L.cap+' | '+c:BN_L.cap,widths:arrows.map(a=>a&&a.rec&&a.rec.w),chips:(REC?REC.items:[]).filter(x=>x.k==='chip').map(x=>x.text)});if(K)last=K;finish()}
   /* the zoom parts, fixed clips 10 px clear: each bench with its legs, hand, arrow, label and chip (the ground line crosses them) */
   function zparts(R,s){const L=plan(R),g=g0(),out=[],h=BN_P[s].h;
-    L.bx.forEach((bx,k)=>{const x1=h?Math.max(bx+L.bw,bx+240+chipW(g,BN_L.air)+1.5):bx+L.bw;
-      out.push([box4(bx-12,h?L.ST-180-12:L.ST-12,x1+12,L.G+10),k?'the wooden bench':'the metal bench',0,FIX])});
+    L.bx.forEach((bx,k)=>{const x1=Math.max(bx+L.bw+L.D+2,h?bx+L.chipX+chipW(g,BN_L.air)+1.5:0),y0=h?L.chipY-CHIPH/2-1.5:L.ST-L.Tt-2;
+      out.push([box4(bx-12,y0-10,x1+10,L.G+10),k?'the wooden bench':'the metal bench',0,FIX])});
     return out}
   return D.canvasSim(host,{stages:BN_ST,params,draw,dur:700,
     bounds:(p,I)=>{const R=room(host,I),L=plan(R);return mkBounds(zparts(R,I.stage).concat([[box4(R.x0,R.y0,R.x1,L.botY+18)]]))},
@@ -620,8 +635,8 @@ mkBench('solve',SV_ST,SV_S,'solve');
 /* ---------- cline: finding c, and naming the metal (slides 11 and 14) ----------
    Left: a metal sample block (a --metal mix, 4 px --ink) with its chips stacked above it and the heat chip by its --heat arrow (into the
    block from the left); right: a horizontal number line of specific heat from 0.1 to 1.0 J/(g·°C), 950 px long (an --ink axis, ticks
-   every 0.1 with their values, the label "specific heat, J/(g·°C)"), the four metals of the table as 60 px --ink marks with their
-   labels below the values (gold 0.129, copper 0.385, iron 0.449, aluminum 0.897; copper's on a second row with a leader: copper and iron
+   every 0.1 with their values above the line, the label "specific heat, J/(g·°C)"), the four metals of the table as 60 px --ink marks below the line with their
+   labels under them (gold 0.129, copper 0.385, iron 0.449, aluminum 0.897; copper's on a second row with a leader: copper and iron
    lie 68 px apart). The measured value is an --ink pin above the line with a dashed leader and its chip above it (or beside it, where the
    line ends). table: the line only. we4/still: the block, "348 g", "6.64 kJ in" with its arrow, "22.4 °C → 43.6 °C", "c = ?". we4:
    "ΔT = +21.2 °C", c = 6,640 ÷ (348 × 21.2) = 0.900, the pin at 0.900, the chip "closest: aluminum, 0.897". r6: "100.0 g", "897 J in",
@@ -638,21 +653,21 @@ const CL_L={ax:'specific heat, '+CU,meas:'measured: c = '+fmt(R7.c,2)};
 D.sim('cline',function(host){
   const st=stats(),params={};CL_ST.forEach(s=>{const P=CL_P[s];params[s]={pin:P.pin==null?0:1,pv:P.pin!=null?P.pin:s==='r7'?R7.c:C_WE4}});let last={};
   function plan(R){const x0=R.x0+460,x1=x0+950,X=v=>x0+(v-0.1)/0.9*(x1-x0),ly=R.y1-(R.H>560?200:176),y=R.y0;
-    return {x0,x1,X,ly,tickY:ly+44,metY:ly+94,cuY:ly+144,pinY:ly-118,pinChipY:ly-206,axY:y+18,colX:R.x0,blkX:R.x0+240,blkY:R.y1-130,blkW:150,blkH:116,
-      fits:x1-x0>=950&&x1+26<=R.x1&&ly+144+18<=R.y1}}
+    return {x0,x1,X,ly,tickY:ly-36,metY:ly+92,cuY:ly+142,pinY:ly-150,pinChipY:ly-238,axY:y+18,colX:R.x0,blkX:R.x0+240,blkY:R.y1-130,blkW:150,blkH:116,
+      fits:x1-x0>=950&&x1+26<=R.x1&&ly+142+18<=R.y1}}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,P=CL_P[s],L=plan(R),ink=g.c('ink');
     /* the number line */
     lab(g,CL_L.ax,L.x1+12,L.cuY,{align:'right',name:'axis label'});
     line(g,'ink',L.x0-12,L.ly,L.x1+12,L.ly,4,null,'number line');
-    for(let k=1;k<=10;k++){const v=k/10,x=L.X(v);line(g,'ink',x,L.ly-14,x,L.ly+14,3,null,'tick');lab(g,fmt(v,1),x,L.tickY,{name:'tick value'})}
+    for(let k=1;k<=10;k++){const v=k/10,x=L.X(v);line(g,'ink',x,L.ly-16,x,L.ly+2,3,null,'tick');lab(g,fmt(v,1),x,L.tickY,{name:'tick value'})}
     const marks=[];METALS.forEach(M=>{const x=L.X(M.c),cu=M.k==='copper',gold=M.k==='gold',iron=M.k==='iron';
-      /* the metal's mark: 60 px, mostly above the line, so the values row below stays clear */
-      role('ink',()=>g.rrect(x-3,L.ly-44,6,60,2,ink,null));st.add(60);item('rung','ink',box4(x-3,L.ly-44,x+3,L.ly+16),{name:M.k,c:M.c,x:R1(x)});
+      /* the metal's mark: 60 px, below the line (the axis ticks and their values stand above it, so no value crowds a metal) */
+      role('ink',()=>g.rrect(x-3,L.ly-2,6,62,2,ink,null));st.add(60);item('rung','ink',box4(x-3,L.ly-2,x+3,L.ly+60),{name:M.k,c:M.c,x:R1(x)});
       const t=M.name+' '+fmt(M.c,3);
-      /* copper's label on the third row, its leader passing between the values 0.3 and 0.4 and between the gold and iron labels */
-      if(cu){const jx=(L.X(0.3)+L.X(0.4))/2-6,pts=[[x,L.ly+18],[jx,L.ly+22],[jx,L.cuY-20]];
+      /* copper's label on the second row of labels, its leader passing between the gold and iron labels */
+      if(cu){const jx=(L.X(0.3)+L.X(0.4))/2-6,pts=[[x,L.ly+62],[jx,L.ly+66],[jx,L.cuY-20]];
         role('ink',()=>{const c=g.ctx;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.lineWidth=2;c.lineJoin='round';c.strokeStyle=ink;c.stroke()});
-        item('leader','ink',box4(Math.min(x,jx)-1,L.ly+17,Math.max(x,jx)+1,L.ly+23),{name:'copper',pts:pts.slice(0,2).map(p=>p.map(R1))});item('leader','ink',box4(jx-1,L.ly+21,jx+1,L.cuY-20),{name:'copper',pts:pts.slice(1).map(p=>p.map(R1))});
+        item('leader','ink',box4(Math.min(x,jx)-1,L.ly+61,Math.max(x,jx)+1,L.ly+67),{name:'copper',pts:pts.slice(0,2).map(p=>p.map(R1))});item('leader','ink',box4(jx-1,L.ly+65,jx+1,L.cuY-20),{name:'copper',pts:pts.slice(1).map(p=>p.map(R1))});
         lab(g,t,jx,L.cuY,{name:'metal label'})}
       else lab(g,t,gold?x-22:iron?x-10:x,L.metY,{align:gold||iron?'left':'center',name:'metal label'});
       marks.push({k:M.k,c:M.c,x})});
@@ -672,7 +687,10 @@ D.sim('cline',function(host){
     let pin=null;if(p.pin>.01)fade(g,p.pin,()=>{const x=L.X(p.pv),hy=L.pinY;
       role('ink',()=>{const c=g.ctx;c.save();c.beginPath();c.arc(x,hy,30,Math.PI*.82,Math.PI*.18,false);c.lineTo(x,hy+58);c.closePath();c.fillStyle=g.c('card2');c.fill();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=ink;c.stroke();
         c.beginPath();c.arc(x,hy,10,0,Math.PI*2);c.fillStyle=ink;c.fill();c.restore()});st.add(60);pin=item('pin','ink',box4(x-32,hy-32,x+32,hy+60),{v:p.pv,x:R1(x)});
-      line(g,'ink',x,hy+62,x,L.ly-4,3,[8,8],'pin leader');
+      /* the dashed leader down to the line, broken around a value it would cross (0.4 for the halfway pin, 0.9 for aluminum's) */
+      const vk=Math.round((p.pv)*10)/10,cross=Math.abs(x-L.X(vk))<tw(g,fmt(vk,1),36)/2+6;
+      if(cross){line(g,'ink',x,hy+62,x,L.tickY-20,3,[8,8],'pin leader');line(g,'ink',x,L.tickY+20,x,L.ly-4,3,[8,8],'pin leader')}
+      else line(g,'ink',x,hy+62,x,L.ly-4,3,[8,8],'pin leader');
       if(Pf&&Pf.pt!==P.pt){pinChip(Pf.pt,x,half(1-Pr.e));pinChip(P.pt,x,half(Pr.e))}else pinChip(P.pt,x,1)});
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:null,marks:marks.map(m=>({k:m.k,c:m.c,x:R1(m.x)})),pin:p.pin>=.5?{v:p.pv,x:R1(L.X(p.pv))}:null,X0:L.x0,X1:L.x1,
       chips:(REC?REC.items:[]).filter(x=>x.k==='chip').map(x=>x.text)});if(K)last=K;finish()}
@@ -697,7 +715,7 @@ D.sim('cline',function(host){
    toward the vertical) and two curved --ink arrows show mixing, "waves mix it deep", with a dashed --ink bracket "a deep layer warms"; in
    the ground a short bracket "only the top few inches"; the --temp chips "warms far less" (the Gulf) and "warms far more" (the ground).
    night: the sun and rays gone, a --muted moon outline; equal --heat arrows up from both surfaces; the --temp chips "cools slowly" and
-   "cools quickly"; the caption "not to scale". factors: the ground's arrow widens under the label "dry, clear air", the Gulf's thins
+   "cools quickly"; the caption "not to scale" in the bottom-left corner, under the sections. factors: the ground's arrow widens under the label "dry, clear air", the Gulf's thins
    under an --ink cloud outline labeled "humid air, clouds"; "over 1,000 m high" on the ground's side; an --ink arrow inland from the
    Gulf, "sea breeze (by day)"; "not to scale". No numbers (the page gives none for depths or amounts). */
 const SU_ST=['day/still','day','night','factors'];
@@ -711,23 +729,23 @@ D.sim('sun',function(host){
   /* the sky above (y0 to S), the two sections below, 140 px apart so the sun (or the moon) between them stays out of both sections'
      zoom parts; the rays end on the inner thirds of the surfaces, so the chips at the outer ends and the labels in the water stay clear
      of them; the ground's night arrow at its far right, with its chip, its labels and the sea breeze to its left */
-  function plan(R){const y=R.y0,S=R.y0+274,B=R.y1-4,gx0=R.x0+4,gx1=R.x0+R.W/2-70,dx0=R.x0+R.W/2+70,dx1=R.x1-4,sx=R.x0+R.W/2,sy=y+48;
+  function plan(R){const y=R.y0,S=R.y0+244,B=R.y1-50,gx0=R.x0+4,gx1=R.x0+R.W/2-70,dx0=R.x0+R.W/2+70,dx1=R.x1-4,sx=R.x0+R.W/2,sy=y+48;
     const rays=[[gx1-282,'g'],[gx1-182,'g'],[gx1-82,'g'],[dx0+82,'d'],[dx0+182,'d'],[dx0+282,'d']];
-    return {S,B,gx0,gx1,dx0,dx1,sx,sy,sr:40,rays,deepY:S+146,gA:gx0+214,dA:dx1-46,chipY:y+150,nChipY:y+174,top:y+114,row1:S+180,row2:S+224,fits:R.H>=520&&R.W>=1400}}
+    return {S,B,gx0,gx1,dx0,dx1,sx,sy,sr:40,rays,deepY:S+140,gA:gx0+214,dA:dx1-46,chipY:y+150,nChipY:y+150,top:y+114,row1:S+170,row2:S+210,capY:R.y1-22,fits:R.H>=520&&R.W>=1400}}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink'),ctx=g.ctx;
     /* the two sections: the water and the ground, their names above them */
     const W=obj(g,L.gx0,L.S,L.gx1-L.gx0,L.B-L.S,12,'water',{lw:3,st,name:'the Gulf'}),Gd=obj(g,L.dx0,L.S,L.dx1-L.dx0,L.B-L.S,12,'card2',{lw:3,st,name:'desert ground'});
     const avoidW=[lab(g,SU_L.gulf,L.gx1-20,L.row2,{align:'right',name:'section'})],avoidD=[lab(g,SU_L.ground,L.dx1-20,L.row2,{align:'right',name:'section'})];
     /* day: the dashed bracket and the mixing loop in the water, their labels on two rows under them; the short bracket in the ground */
     if(p.day>.01)fade(g,p.day,()=>{avoidW.push(bracket(g,'ink',L.gx0+34,L.S+10,L.deepY,1,{dash:true,name:'a deep layer'}));
-      avoidW.push(carrow(g,'ink',L.gx0+150,L.S+26,L.gx0+70,L.S+80,L.gx0+136,L.S+142,6,{st,name:'mixing down'}));
-      avoidW.push(carrow(g,'ink',L.gx0+226,L.S+142,L.gx0+306,L.S+88,L.gx0+240,L.S+26,6,{st,name:'mixing up'}));
+      avoidW.push(carrow(g,'ink',L.gx0+150,L.S+24,L.gx0+70,L.S+80,L.gx0+136,L.S+136,6,{st,name:'mixing down'}));
+      avoidW.push(carrow(g,'ink',L.gx0+226,L.S+136,L.gx0+306,L.S+84,L.gx0+240,L.S+24,6,{st,name:'mixing up'}));
       avoidW.push(lab(g,SU_L.mix,L.gx0+30,L.row1,{align:'left',name:'mix'}));avoidW.push(lab(g,SU_L.deep,L.gx0+30,L.row2,{align:'left',name:'deep'}));
       avoidD.push(bracket(g,'ink',L.dx0+30,L.S+8,L.S+40,1,{name:'the top few inches'}));avoidD.push(lab(g,SU_L.top,L.dx0+60,L.S+28,{align:'left',name:'top'}))});
     if(p.deep>.01)L.rays.filter(r=>r[1]==='g').forEach(([x])=>{const dx=x-L.sx,dy=L.S-L.sy,d=Math.hypot(dx,dy),x2=x+dx/d*34;avoidW.push(box4(Math.min(x,x2)-2,L.S,Math.max(x,x2)+2,L.deepY))});
     /* the textures (the wave lines, the soil dots) leave 14 px around every label, bracket and arrow in their section */
     const clear=(x,y,A)=>A.every(b=>!(x>b.x0-14&&x<b.x1+14&&y>b.y0-14&&y<b.y1+14));
-    const waves=[];for(let r=0;r<4;r++)for(let i=0;i<6;i++){const y=L.S+36+r*50,x=L.gx0+44+i*((L.gx1-L.gx0-150)/5)+(r%2)*40;if(clear(x,y,avoidW)&&clear(x+64,y,avoidW)&&clear(x+32,y,avoidW))waves.push([x,y])}
+    const waves=[];for(let r=0;r<4;r++)for(let i=0;i<6;i++){const y=L.S+32+r*48,x=L.gx0+44+i*((L.gx1-L.gx0-150)/5)+(r%2)*40;if(clear(x,y,avoidW)&&clear(x+64,y,avoidW)&&clear(x+32,y,avoidW))waves.push([x,y])}
     role('object',()=>{ctx.save();ctx.globalAlpha*=.5;waves.forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+16,y-10,x+32,y);ctx.quadraticCurveTo(x+48,y+10,x+64,y);ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke()});ctx.restore()});
     item('texture','object',box4(L.gx0,L.S,L.gx1,L.B),{name:'waves',n:waves.length});
     const dots=SU_DOTS.map(([fx,fy])=>[L.dx0+24+fx*(L.dx1-L.dx0-48),L.S+18+fy*(L.B-L.S-36)]).filter(([x,y])=>clear(x,y,avoidD));
@@ -755,7 +773,7 @@ D.sim('sun',function(host){
       objPath(g,C,'card',{lw:4,st,name:'cloud'});
       lab(g,SU_L.humid,cxg+128,cy,{align:'left',name:'humid'});lab(g,SU_L.dry,L.dx1-6,R.y0+30,{align:'right',name:'dry'});lab(g,SU_L.high,L.dx1-6,R.y0+74,{align:'right',name:'high'});
       const by=L.S-38;arrows.push(arrow(g,'ink',L.dx0+10,by,L.dx0+200,by,14,{st,name:'sea breeze'}));lab(g,SU_L.breeze,L.dx0+216,by,{align:'left',name:'breeze'})});
-    const c=p.night>=.5?SU_L.scale:null;if(c)cap(g,c,L.gA+128,L.top,{align:'left'});
+    const c=p.night>=.5?SU_L.scale:null;if(c)cap(g,c,R.x0+8,L.capY,{align:'left'});
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,rays:rays.length,arrows:arrows.filter(Boolean).map(a=>a.rec),chips:(REC?REC.items:[]).filter(x=>x.k==='chip').map(x=>x.text),
       sections:[W.rec&&W.rec.box,Gd.rec&&Gd.rec.box]});if(K)last=K;finish()}
   /* the zoom parts, fixed clips: each section with the sky above it, the sun (or the moon) wholly outside both (the rays from the sun
