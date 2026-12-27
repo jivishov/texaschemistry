@@ -102,6 +102,66 @@ Contrast on the canvas (measured on the bench by `scratch-check.js`):
 | "+" on a proton and on the positive plate; "−" on the electron and on the negative plate | 5.47; 6.79 | 8.10; 7.94 | 3 |
 | reported only: `--alpha` as text (never drawn) | 4.24 | 10.00 | |
 
+## Fix round 01a (review 01, brief 01a)
+
+- **F1.** A stacked symbol keeps the punctuation after it on its line (`hold_punct` in `gen_slides.py`: the symbol and a following , . ; :
+  ? or ! in one no-break span; in an equation the mark moves inside the equation's span). Every card with a stacked symbol: 30 hosts at
+  rest, 0 lines that start with punctuation; zoomed on slides 10, 11, 13 to 16, 18, 21 and 23, 281 states, 0.
+- **F2.** Slide 18's you-do row 2 frame reads "____ alpha" (its answer line unchanged).
+- **F3.** Slide 23's word banks: the chips are inline blocks whose rows balance (2 and 3 chips a row, at rest and zoomed), each row a
+  chip and its 2 px margins (47 px), so the starters card keeps the stack's height (the walk's container check).
+- **F4.** Slide 24 zoomed: a rating row's review reference stands under its text, which is read at 0.82 of the zoomed size: no zoomed line
+  under four words. At rest unchanged.
+- **F5. Zoom: the clip rule** (10.1's, `handoff-10-1.md`): a clip edge never passes through a drawn object; only ground lines and joining
+  objects cross one, each only the edge it travels through, its head and label whole where they show. The crop probe (deck 1.2's, through
+  10.1: `parts/lessons/11-2/cropprobe.js` and `cropprobe.py`, which `build.py` does not read) found on `a9b0799f` (light, 106 clipped
+  states, 66 with ink at an edge) edges through the shields, the lead and the detector (the lanes ran the room's width), the alpha ring's
+  arc at slide 12's beta lane, the lead cut by slide 12's shields part, slide 16's halo and a disc cut by the nucleus's part, and
+  uranium-238's ring, the axis's end, the underlines and alpha/after's discs 1 to 3 px from an edge. The parts that must hold shapes are
+  now **fixed clips** (`fx4`; `crops()` passes them through as 10.1's FIX: pad 0, no `enclose`, no `fitCrops`), 8 px clear of what each
+  holds, or in the middle of a narrower gap two parts share:
+  - **shields** (slides 8, 12): a lane holds its label, its particle (the ring whole) and the start of its tracks, and ends 8 px before
+    the first shield that stands (the detector at `none`) and before any label level with it; the shields' part holds the shields that
+    stand with their labels; a new part, "the detector with its label", holds the detector, its label and, at `lead`, "some get through".
+    On slide 12 the detector's label stands over the lead, so the shields' part takes them in ("the shields and the detector with their
+    labels"). Slide 8 has 4 parts at `none` (3 before), 5 from `paper` on (4); slide 12 keeps 4. Slide 12's tracks are now 25 px apart
+    (28): the plan keeps the ring's lowest point 8 px above the beta lane's top track (they met, 0.25 px), so an edge passes between.
+  - **decay**: gamma/before (slide 16) has one part, the nucleus with its chips, the whole dashed halo and "extra energy" (the particle
+    part held "extra energy" and an arc of the halo); alpha/after (slide 10): the nucleus's part 8 px clear of the 17 discs and the chips.
+  - **series** (slides 17, 18): the chart (the N numbers, the axes with their round ends, the Z numbers, "neutrons, N", uranium-238's ring
+    on the last column); the labels right of it (the stacks and their underlines, "protons, Z", the tallies, the key); the labels left.
+
+  After (deck `0f4cc46f`, light and dark): 505 zoomed states, 124 clipped, 98 with ink at an edge, the same 98 in each theme, each a
+  joining object or a ground line: the detector's ceiling line and its two lines to the inset (2.2 to 2.4, 11.6; 8); the field's tracks
+  out of the source's part and into the screen's (3.0 to 3.3, 6.0, 6.4 to 6.7; 18); the shields' tracks out of each lane, through the
+  shields' part and into the detector's (8.0, 8.2, 8.6, 8.8, 12.0 to 12.4; 39); the alpha track and the beta arrow from the nucleus's
+  part to the particle's (10.2, 14.4; 4); the series' pointers from the label parts into the chart's (17.0 to 17.11, 18.0 to 18.7; 29).
+  The report lists every state; montages and edge lists: `workshop/artifacts/01a/crops/`.
+- **F6. Line contrast.** Every thin line meant to be read, against each fill it meets, in both themes (the bench's "lines" group,
+  `scratch-check.js`). Four fixes: in the full view the path's cells lie over the step polyline and the alpha-only path (a line over a path
+  cell of the other mode met it at 1.59 : 1 light, 1.27 : 1 dark; the last step into lead-206's --ink cell 1.44 : 1 dark), so those lines
+  meet only the neutral cells; a 2 px rim in the panel's colour under the chart's rings and the band's frame (--ink over a stable cell
+  1 : 1, over --beta 2.05 and 1.83, over --alpha 1.44 dark), under the close view's step arrows (their --ink casing and head edge over
+  the cells) and under beta/after's ring (over the neighbouring discs: --ink on a proton 2.55 and 1.79, on a neutron 2.81 and 2.21).
+
+  | Pair (against what it meets) | Light | Dark | Need |
+  |---|---|---|---|
+  | tracks, rings, underline `--alpha` on the panel (shields, field, decay, body, kinds, the speck) | 4.24 | 10.00 | 3 |
+  | `--alpha` tracks on the chamber and the paper's face (`--card`) | 4.28 | 9.36 | 3 |
+  | `--alpha` into the lung cells, the screen's spot, the step polyline and the alpha-only path on the neutral cells (`--card2`) | 3.89 | 9.92 | 3 |
+  | `--alpha` tracks into the outer layer of skin (`--card2` with 12% `--muted`) | 3.28 | 7.84 | 3 |
+  | tracks, arrow, underline, key `--beta` on the panel; across the paper (`--card`); spots and polyline on `--card2` | 6.73; 6.79; 6.17 | 7.85; 7.35; 7.78 | 3 |
+  | waves and halo `--gam` on the panel; across the paper (`--card`); across the aluminum and the lead (`--card2`) | 8.13; 8.20; 7.45 | 7.92; 7.42; 7.85 | 3 |
+  | leaders and pointers `--muted` (3 px) on the panel; the americium leader on the inset (`--card`) and the case (`--card2`) | 7.02; 7.08, 6.43 | 8.23; 7.70, 8.16 | 3 |
+  | hatching `--muted` (2 px) of the lead block and the lead shield, the detector's vents, the chart's 1 px cell edges, on `--card2` | 6.43 | 8.16 | 3 |
+  | hatching and radon's wavy arrows `--muted` on the soil (`--card2` with 15% `--muted`); the outer layer's cell lines on the outer layer | 5.19; 5.43 | 6.02; 6.45 | 3 |
+  | axes, ticks, outlines `--ink` (2 to 4 px: plates, shields, detectors, house, soil, cells, discs, lead block, screen) on the panel; on `--card`; on `--card2` | 13.80; 13.92; 12.65 | 14.38; 13.46; 14.25 | 3 |
+  | rings, the band's frame, the step arrows' casing `--ink` on their rim (the panel's colour) | 13.80 | 14.38 | 3 |
+  | the rim on what it crosses: `--alpha`, `--beta`, stable `--ink` cells, `--prot` and `--neut` discs (lowest) | 4.24 | 6.51 | 3 |
+  | exempt, listed: the field's stepped-back tracks at 30% on the panel, `--ink`, `--alpha`, `--beta`, `--gam` | 1.83, 1.45, 1.61, 1.66 | 2.49, 2.09, 1.90, 1.89 | |
+  | exempt, listed: the chart's neutral cells `--card2` on the panel (their 1 px edge carries them) | 1.09 | 1.01 | |
+  | reported: the body's divider `--line` (3 px), a separator between the two scenes, as the panel's own border | 1.54 | 1.78 | |
+
 ## The bench (part A)
 
 `parts/lessons/11-2/gen_scratch.py` → `scratch.html`; `python3 build.py 11 2 --scratch --out <scratchpad>/scratch112.html` (never in a
@@ -110,7 +170,7 @@ the hook (slide 2: two lines and the model caption, 1440 × 429); the launch (sl
 (one caption row and the model caption, 1440 × 549: slides 6, 8, 11) or b21 (two caption rows, 1440 × 487: slides 7, 9, 10, 14, 16, 17,
 whose longest captions take two rows); slide 12's summary column (808 × 567); slide 18's example column, 58 : 42, the data line under both
 columns (803 × 608). Every drawing computes its layout from its room.
-`DECK=<bench> OUT=<folder> node parts/lessons/11-2/scratch-check.js`: 429 assertions (brief A2 and review 01's P1 and P2: floors, margins, crops, rooms, captions,
+`DECK=<bench> OUT=<folder> node parts/lessons/11-2/scratch-check.js`: 431 assertions (429 before fix round 01a, whose F6 adds the line contrast in each theme; brief A2 and review 01's P1 and P2: floors, margins, crops, rooms, captions,
 bounds; the meta() facts and the physical sense of every stage in every room; the page's CHART byte for byte, SERIES, PASS, SHIELDS, the
 element names; the counts; contrast in both themes; reduced-motion end states; every move under the paused test clock). The bench suite:
 `python3 suite.py 11 2 --deck <bench> --only walk,back,fonts,layout,extras,zoom --theme light --strict-gaps --small-screens-warn`;
