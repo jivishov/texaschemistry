@@ -1,6 +1,6 @@
 turn: implementer
-step: 01a (11.2): fix round (F1 to F4, layout), brief 01a-fix-11-2.md
-waiting_for: the implementer's report 01a
+step: 01b (11.2): last layout fixes (G1 to G3), brief 01b-fix-11-2.md
+waiting_for: the implementer's report 01b, then the gate
 workshop: unit 11, lesson 11.2 (Alpha, beta and gamma decay), in-session, lean; branch `claude/workshop-unit11-11-2` from main 233f5ea; main c8ce4fc and f919d9a merged
 
 ## Workshop 11.2 (Alpha, beta and gamma decay)
