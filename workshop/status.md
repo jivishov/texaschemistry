@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 01 (brief 01: the 10.2 bench and deck; the implementer runs in-session at extra-high effort)
-waiting_for: report 01 (workshop/reports/01-deck-10-2.md)
+step: 01a (brief 01a: four by-eye fixes after review 01; the same implementer, resumed)
+waiting_for: report 01a (workshop/reports/01a-fix-10-2.md)
 
 ## Handoff to a new orchestrator session
 
@@ -10,12 +10,13 @@ waiting_for: report 01 (workshop/reports/01-deck-10-2.md)
 
 **2026-12-26, 19:52 to 23:40 UTC:** the 5-hour limit stopped the session with the implementer mid-step; on resume its bench work was committed as found (cdaecc0a: parts/lessons/10-2 with sims.html, css, gen_scratch, facts.js, scratch-check 458 of 458; registry entry built false; bench sheets). The same implementer resumed with five bench notes (cities gridlines 50 to 80 °F, benches' chips off the arms and real hands, the night's "not to scale" in a corner, flames 60 px, cline's axis numbers clear of the metal ticks) and may now commit checkpoints of its own paths.
 
-Next: report 01, review 01 (with my own crop probe), merge main, GATE MESSAGE.
+**2027-01-01:** the weekly limit (Dec 27 00:20 to Dec 31 09:00 UTC) stopped the session in part B; on resume the work was committed as found (9af5c201) and the implementer resumed. Report 01 (46822393): deck ca65889b, suite 16 of 17 (xcheck crashes as expected on today's blueprint; 99 of 99 on the scratch copy), crop probe 16 joining crossings. Review 01 (a1e541d1): sound; four faults the audits miss (sameheat gridline stubs that read as minus signs; workings breaks on slides 10 and 16; slide 18's head-heavy mixing arrows and weak brackets; slide 18 factors crowding) go to brief 01a; registry checks 8 accepted.
+
+Next: report 01a, review 01a, merge main, GATE MESSAGE.
 
 ### Reference md5s (must stay; 36 decks on main f919d9a)
 
 | deck | md5 |
-|---|---|
 |---|---|
 | 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
 | 1.2 | e69b9be6da326c4ef9872b6dcf2404a2 |
