@@ -27,7 +27,7 @@ const CHECKS=[
  ['s14','u32-r8','Which equation shows the first ionization of magnesium?',['Mg(g) + e− → Mg−(g)','Mg(s) → Mg+(aq) + e−','Mg(g) + 738 kJ → Mg+(g) + e−','Mg(g) → Mg+(g) + e− + 738 kJ'],'C','C. Energy goes in to remove one electron from each gas atom.'],
  ['s15','u32-s-ie','Which group 2 element has the lowest first ionization energy?',['Barium','Beryllium','Magnesium'],'A','A. Ionization energy falls down a group. Barium needs only 503 kJ/mol.'],
  ['s16','u32-s-drop','Why is potassium\'s first ionization energy far lower than argon\'s?',['It has fewer protons than argon.','Its outer electron is the first in level 4, outside 18 inner electrons.','Argon\'s outer electrons are farther out.'],'B','B. A new level puts the electron farther out and well shielded.'],
- ['s17','u32-s-rank','Rank chlorine, phosphorus and sodium from highest to lowest first ionization energy.',['Na > P > Cl','P > Cl > Na','Cl > P > Na'],'C','C. In period 3, ionization energy rises left to right: 1251, 1012, 496 kJ/mol.']];
+ ['s17','u32-s-rank','Rank chlorine, phosphorus and sodium from highest to lowest first ionization energy.',['Na > P > Cl','P > Cl > Na','Cl > P > Na'],'C','C. Cl 1251, P 1012, Na 496 kJ/mol. In period 3, ionization energy rises left to right.']];
 /* the plan's answer lines that the 35-word budget cut (the report lists each) */
 const CUTS={s09:'C. In sodium, 10 inner electrons shield the outer electron from most of the pull.',s10:'B. The pull on level 3 is stronger, so its electrons are drawn closer.',s11:'A. The higher level is farther out. Inner electrons cancel most of the extra charge.'};
 /* a deck option and the bank's right option share their content words (the plan's cut keeps the bank's meaning) */
@@ -95,7 +95,8 @@ const NAMES=Object.fromEntries(DATA.map(e=>[e.name.toLowerCase(),e.z]));
     ['estimate: '+RB[0]+' to '+RB[1]+' pm',ARITH[9]],['between '+BR[0]+' and '+BR[1]+' kJ/mol',ARITH[10]],['Na > Mg > Cl',ARITH[11]]];
   const missP=PRINT.filter(([t])=>!T.includes(t)).map(([t])=>t);
   ok(`the workings and the computed values are printed as computed (${PRINT.length}: ${PRINT.map(p=>p[0]).join('; ')})`,!missP.length,missP);
-  ok('the ionization energy rank of the slide 17 check is computed (Cl > P > Na: 1251, 1012, 496 kJ/mol)',ARITH[12][1]==='Cl > P > Na'&&T.includes('1251, 1012, 496 kJ/mol'));
+  const RK=ARITH[12][1].split(' > ').map(s=>s+' '+IE(Z(s))).join(', ')+' kJ/mol';
+  ok(`the ionization energy rank of the slide 17 check is computed (Cl > P > Na), each label printed with its own value from facts.js (${RK})`,ARITH[12][1]==='Cl > P > Na'&&RK==='Cl 1251, P 1012, Na 496 kJ/mol'&&T.includes(RK));
   /* ramps, both themes: every symbol on the colored stages 4.5 : 1 on its fill (this theme; the bench checks both) */
   for(const x of FR)for(const h of x.hosts.filter(h=>h.shown&&h.sim==='ptable'&&h.stage!=='plain')){const C=(h.meta.facts||{}).cells||[];const lo=C.filter(c=>c.w!=null).map(c=>({s:c.sym,cr:contrast(toHex(c.ink),toHex(c.fill))})).reduce((a,b)=>b.cr<a.cr?b:a,{cr:99});
     if(x.f===0||!FR.some(y=>y.sid===x.sid&&y.f<x.f&&y.hosts.some(q=>q.shown&&q.stage===h.stage)))ok(`${theme} theme, ${x.sid} frame ${x.f} ${h.stage}: every ramped symbol 4.5 : 1 on its fill (lowest ${lo.s} ${lo.cr.toFixed(2)})`,lo.cr>=4.5)}

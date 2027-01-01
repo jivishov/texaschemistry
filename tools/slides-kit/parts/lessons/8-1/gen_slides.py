@@ -420,7 +420,7 @@ S.append(slide('s11','t-concept wide','Water around a sodium ion','Hydration','R
   dict(show='s11-ans',hide='s11-q',cls={'s11-a':'right','s11-check':'done'},note='The question steps back for the answer line. ' + ans_note('A','O ends toward it. The O end is partly negative, and opposite charges attract.',[('B','H ends','the H ends are partly positive; a positive ion would repel them.'),('C','no set direction','water has no overall charge, but its ends do: the O end attracts positive ions.')]))]))
 # ---------- 12 water around a chloride ion (wide; the crystal over b12; the rule card; the 3D shells on a second host over b10; the prompt
 # and the card on limits; the check alone)
-S.append(slide('s12','t-concept wide','Water around a chloride ion','Hydration','Reading §8.1.3',f'''    {sim('s12-sim','crystal','The same sketch: three water molecules near a chloride ion at the other corner, pointing every way; then each turns one hydrogen atom toward the chloride ion; then the chloride ion leaves with them.')}
+S.append(slide('s12','t-concept wide','Water around each ion','Hydration','Reading §8.1.3',f'''    {sim('s12-sim','crystal','The same sketch: three water molecules near a chloride ion at the other corner, pointing every way; then each turns one hydrogen atom toward the chloride ion; then the chloride ion leaves with them.')}
 {band('s12-row','b12',caps('s12',[('Now a corner with a chloride ion, Cl⁻.','a new corner'),('This corner is Cl⁻, a negative ion. Which end will face it?','predict'),
   ('Each molecule points one H atom at it.','the water turns'),('The chloride ion leaves too.','the ion leaves')]),'s12-sim')}
 {cover('s12-cv',rulecard('s12-rule',['Water surrounds each ion that leaves.','This is hydration.']),'rule')}

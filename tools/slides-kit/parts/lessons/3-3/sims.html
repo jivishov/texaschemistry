@@ -1,0 +1,887 @@
+<script>
+/* ===== Animations for Lesson 3.3, Electronegativity and reactivity (workshop/plan/3-3.md revision 2, section 4; brief 02).
+   Eight animations, 41 stages: comb (the hook, no chemistry: a charged comb and bits of paper), water (metals in cold water, as the
+   reading's observations), share (the shared pair between hydrogen and fluorine, or chlorine), graph (electronegativity against atomic
+   number), ptable (3.2's table, colored by electronegativity, ionization energy or radius; the two trends), atom (3.2's model with its
+   three factors: two atoms on one scale; an electron lost or gained), ions (the cost of Na+ and Mg2+ as bars on one scale) and halo
+   (the halogen displacement grid). Each is a Deck.sim over Deck.canvasSim with named stages; every stage is a full parameter set, so
+   Back replays it exactly. Every stage is a 700 ms reveal (its new parts fade in, or move to their new places), except the three plays,
+   comb near (the comb lowers and the bits jump), atom lose1 (the outer electrons leave) and atom gain1 (an electron comes in), 900 ms
+   each; a stage that moves opens at rest on its own frame and plays on the next press. Under reduced motion every stage is its end
+   state. No live stage. No 3D.
+   Colors (plan section 3): the Unit 3 code of 3.1 and 3.2 unchanged (protons --e, bands and rings --accent, word chips --ink on --card2
+   with a 2 px --line edge, labels --ink, captions and ticks --muted, atomic radius --rad, first ionization energy --ien, electrons --an
+   with their drawn "−", the nucleus --e with "+Z", the shield band --muted mixed .86 with --card) and 3.3's additions: electronegativity
+   --eng (each value a chip in --eng on its .86 tint with a 3 px outline; the graph's points and y-axis title; the table's ramp; the pull
+   arrows of the shared pair), the second ionization energy bar (--ien mixed .55 with --card, outlined 3 px in --ien, always labeled
+   "second"), and the illustration tints (fills only, never text): --h2o water, --lilac the potassium flame, --clw, --brw and --iw the
+   halogen solutions, --glass the walls of the beakers and tubes, --comb the comb, --paper the paper bits; the metal pieces use the
+   shared --metal (a fill of --metal mixed with --card, a 3 px --metal edge). Reactivity has no color and no number: words only.
+   Labels 36 px or more, shapes 60 px or more (each atom drawing, the molecule, each beaker, tube, table cell, the comb, the bar chart;
+   points, electrons, bubbles, paper bits and bars sit inside a drawing registered as one shape); no label crosses another or cuts a
+   shape; every drawing 12 px inside its panel. Every difference, sum, ratio, ramp weight, pair offset, bar length, inner-electron
+   count, point position and the halogen order is computed here from the constants; only the lesson sheet's givens are typed in. A
+   null is a gap: never a zero, never interpolated, never drawn.
+   Code copied from parts/lessons/3-2/sims.html (the drawing helpers, the room, the panel, the parts painter with 8.3's crop fix, the
+   graph, the table and the atom model) and adapted; the comb, water, share, ions and halo drawings are new. Lessons never import each
+   other. ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+
+/* ---------- lesson data: workshop/lessons/3-3.md, "Data the deck may use" (the reading's DATA, ION, OBS and MIX, unit3/reading-3-3.html);
+   no other numbers ---------- */
+const SYM=["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn","Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr","Nb","Mo","Tc","Ru","Rh","Pd","Ag","Cd","In","Sn","Sb","Te","I","Xe","Cs","Ba","La","Ce","Pr","Nd","Pm","Sm","Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg","Tl","Pb","Bi","Po","At","Rn","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf","Db","Sg","Bh","Hs","Mt","Ds","Rg","Cn","Nh","Fl","Mc","Lv","Ts","Og"];
+/* electronegativities (Pauling, Allred 1961; no unit; DATA.en, strings with the reading's printed digits): 95 elements; null for He, Ne,
+   Ar, Kr, Xe, Rn, Fr and Z 103 to 118 */
+const ENV={1:"2.20",3:"0.98",4:"1.57",5:"2.04",6:"2.55",7:"3.04",8:"3.44",9:"3.98",11:"0.93",12:"1.31",13:"1.61",14:"1.90",15:"2.19",16:"2.58",17:"3.16",
+  19:"0.82",20:"1.00",21:"1.36",22:"1.54",23:"1.63",24:"1.66",25:"1.55",26:"1.83",27:"1.88",28:"1.91",29:"1.90",30:"1.65",31:"1.81",32:"2.01",33:"2.18",
+  34:"2.55",35:"2.96",37:"0.82",38:"0.95",39:"1.22",40:"1.33",41:"1.6",42:"2.16",43:"1.9",44:"2.2",45:"2.28",46:"2.20",47:"1.93",48:"1.69",49:"1.78",
+  50:"1.96",51:"2.05",52:"2.1",53:"2.66",55:"0.79",56:"0.89",57:"1.10",58:"1.12",59:"1.13",60:"1.14",61:"1.10",62:"1.17",63:"1.1",64:"1.20",65:"1.1",
+  66:"1.22",67:"1.23",68:"1.24",69:"1.25",70:"1.1",71:"1.27",72:"1.3",73:"1.5",74:"2.36",75:"1.9",76:"2.2",77:"2.20",78:"2.28",79:"2.54",80:"2.00",
+  81:"1.62",82:"2.33",83:"2.02",84:"2.0",85:"2.2",88:"0.9",89:"1.1",90:"1.3",91:"1.5",92:"1.38",93:"1.36",94:"1.28",95:"1.3",96:"1.3",97:"1.3",98:"1.3",
+  99:"1.3",100:"1.3",101:"1.3",102:"1.3"};
+/* covalent radii (Cordero et al. 2008, pm; DATA.r): 31 elements; null for the noble gases, Sc to Zn, Y to Cd and every element from 57 */
+const RADV={1:31,3:128,4:96,5:84,6:76,7:71,8:66,9:57,11:166,12:141,13:121,14:111,15:107,16:105,17:102,19:203,20:176,31:122,32:120,33:119,34:120,35:120,
+  37:220,38:195,49:142,50:139,51:139,52:138,53:139,55:244,56:215};
+/* first ionization energies (NIST, kJ/mol, whole numbers; DATA.ie): Z 1 to 88; null from 89 on */
+const IEV=[1312,2372,520,900,801,1086,1402,1314,1681,2081,496,738,578,787,1012,1000,1251,1521,419,590,633,659,651,653,717,762,760,737,745,906,579,762,944,941,1140,1351,
+  403,549,600,640,652,684,687,710,720,804,731,868,558,709,831,869,1008,1170,376,503,538,534,528,533,539,545,547,593,566,573,581,589,597,603,524,659,728,759,756,814,865,864,890,1007,
+  589,716,703,812,899,1037,393,509];
+/* first and second ionization energies of sodium and magnesium (the reading's ION, NIST, kJ/mol); no other second ionization energy */
+const ION2={11:[496,4562],12:[738,1451]};
+const rad=z=>RADV[z]==null?null:RADV[z];
+const ien=z=>z>=1&&z<=IEV.length?IEV[z-1]:null;
+const enS=z=>ENV[z]==null?null:ENV[z];
+const en=z=>ENV[z]==null?null:+ENV[z];
+/* hundredths of an electronegativity, for exact differences with two decimals */
+const enH=z=>Math.round(en(z)*100);
+const NAME={1:'hydrogen',3:'lithium',4:'beryllium',8:'oxygen',9:'fluorine',11:'sodium',12:'magnesium',17:'chlorine',19:'potassium',20:'calcium',35:'bromine',37:'rubidium',38:'strontium',53:'iodine',55:'cesium',56:'barium'};
+const ZOF=s=>SYM.indexOf(s)+1;
+/* the reading's levels(): electrons filled in its ORDER (correct for every main-group element used here); inner = Z − outer */
+const ORDER=[[1,2],[2,2],[2,6],[3,2],[3,6],[4,2],[3,10],[4,6],[5,2],[4,10],[5,6],[6,2],[4,14],[5,10],[6,6],[7,2]];
+function levels(z){const n=[];let left=z;for(const [k,cap] of ORDER){if(left<=0)break;const a=Math.min(cap,left);n[k-1]=(n[k-1]||0)+a;left-=a}return n}
+const outerN=z=>{const l=levels(z);return l[l.length-1]},outerL=z=>levels(z).length,innerN=z=>z-outerN(z);
+/* the reading's pos() (RSC layout) */
+function pos(z){if(z===1)return{p:1,g:1};if(z===2)return{p:1,g:18};
+  if(z<=10)return{p:2,g:z<=4?z-2:z+8};if(z<=18)return{p:3,g:z<=12?z-10:z};
+  if(z<=36)return{p:4,g:z-18};if(z<=54)return{p:5,g:z-36};
+  if(z<=57)return{p:6,g:z-54};if(z<=71)return{p:6,g:null,f:z-57};if(z<=86)return{p:6,g:z-68};
+  if(z<=89)return{p:7,g:z-86};if(z<=103)return{p:7,g:null,f:z-89};return{p:7,g:z-100}}
+/* the metals in cold water (the reading's OBS: the word, floats or sinks); reactivity is never a number: the pictures differ only in
+   what is drawn (plan section 4: bubbles, a ball, a flame, droplets, a spray, a cloud) */
+const OBSW={3:{word:'fizzes gently',sink:0},11:{word:'melts, darts',sink:0},19:{word:'lilac flame',sink:0},37:{word:'violent',sink:1},55:{word:'explodes',sink:1},
+  4:{word:'no reaction',sink:1},12:{word:'very slight',sink:1},20:{word:'fairly vigorous',sink:1},38:{word:'faster',sink:1},56:{word:'faster still',sink:1}};
+/* the halogen solutions added (rows) to the potassium halide solutions (columns), the reading's MIX as words: [reacts, the color after,
+   what forms]; null on the diagonal (the same halogen) */
+const HALN=['chlorine water','bromine water','iodine solution'],HALS=['Cl','Br','I'],HALT=['clw','brw','iw'];
+const SALTN=['potassium chloride','potassium bromide','potassium iodide'];
+const MIXW=[[null,[1,'yellow-orange','bromine forms'],[1,'brown','iodine forms']],
+            [[0,'yellow-orange','no reaction'],null,[1,'brown','iodine forms']],
+            [[0,'brown','no reaction'],[0,'brown','no reaction'],null]];
+/* the sets the deck draws */
+const G1=[3,11,19,37,55],G2=[4,12,20,38,56],NOBLE=[2,10,18,36,54],HAL=[9,17,35,53];
+/* the captions (plan section 3) */
+const CAP={comb:'An everyday model.',share:'Model, not a picture.',water:'Illustration of reported observations. Shown in class by video only.',
+  halo:'Illustration of results reported by RSC Education. Shown in class by video only.',ions:'Model: energy levels are schematic. Both bars share one scale, in kJ/mol.',
+  guide:'Lines guide the eye between real data points.',srcE:'Source: Pauling scale (Allred 1961). No unit.',
+  srcR:'Source: covalent radii, Cordero et al. 2008.',srcI:'Source: NIST, rounded to whole kJ/mol.',
+  model:'Model, not a picture: the outer circle is to scale; the inner levels are not.',ion:"Model, not a picture: the ion's size is not drawn."};
+
+/* ---------- arithmetic (computed from the constants) ---------- */
+const VALS=k=>(k==='r'?Object.entries(RADV).map(([z,v])=>({z:+z,v})):k==='i'?IEV.map((v,i)=>({z:i+1,v})):Object.keys(ENV).map(z=>({z:+z,v:en(+z)}))).filter(q=>q.v!=null);
+const rng=k=>{const a=VALS(k);return {min:Math.min(...a.map(q=>q.v)),max:Math.max(...a.map(q=>q.v)),zmin:a.reduce((b,q)=>q.v<b.v?q:b).z,zmax:a.reduce((b,q)=>q.v>b.v?q:b).z,n:a.length}};
+const RANGE={r:rng('r'),i:rng('i'),n:rng('n')};
+/* the ramp weight: 0.08 at the data minimum, 0.80 at the maximum, linear in the value */
+const W0=.08,W1=.80,rampW=(k,v)=>{const R=RANGE[k];return v==null?null:W0+(W1-W0)*(v-R.min)/(R.max-R.min)};
+/* differences of electronegativities with two decimals (from hundredths: exact), sums, ratios to one place */
+const dEN=(a,b)=>((enH(a)-enH(b))/100).toFixed(2);
+const r1=(a,b)=>(Math.round(a/b*10)/10).toFixed(1);
+/* the period runs Z 1 to 56 (periods end at the noble gases): the halogen maxima and the group 1 minima of electronegativity, found here */
+const RUNS=[[1,2],[3,10],[11,18],[19,36],[37,54],[55,56]];
+const runMax=(f,a,b)=>{let best=null;for(let z=a;z<=b;z++){const v=f(z);if(v!=null&&(best==null||v>f(best)))best=z}return best};
+const runMin=(f,a,b)=>{let best=null;for(let z=a;z<=b;z++){const v=f(z);if(v!=null&&(best==null||v<f(best)))best=z}return best};
+/* the halogen order from the grid: each halogen's count of salts it changes, highest first */
+const HCOUNT=MIXW.map(row=>row.filter(c=>c&&c[0]===1).length);
+const HORDER=HCOUNT.map((n,i)=>({n,i})).sort((a,b)=>b.n-a.n).map(q=>HALS[q.i]);
+/* the computed values of plan section 10 item 3 */
+const COMP={hf:dEN(9,1),hcl:dEN(17,1),ho:dEN(8,1),lif:dEN(9,3),nacl:dEN(17,11),fi:dEN(9,53),nak:ien(11)-ien(19),bemg:ien(4)-ien(12),lirb:ien(3)-ien(37),
+  mg2:ION2[12][0]+ION2[12][1],ratio:r1(ION2[12][0]+ION2[12][1],ION2[11][0]),na21:r1(ION2[11][1],ION2[11][0]),mg21:(Math.round(ION2[12][1]/ION2[12][0]*100)/100).toFixed(2),
+  order:HORDER.join(' > '),enMax:SYM[RANGE.n.zmax-1],enMin:SYM[RANGE.n.zmin-1]};
+/* ---------- drawing helpers (3.1's, copied) ---------- */
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+let SAID=null;
+const said=(g,s)=>{if(SAID&&g.ctx.globalAlpha>.5)SAID.push(String(s))};
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+const SUBD='₀₁₂₃₄₅₆₇₈₉',SUBPX=px=>Math.max(36,Math.round(px*.7));
+function textRuns(s,px,col){const out=[];String(s).split(/([₀-₉]+)/).forEach(t=>{if(!t)return;
+  if(/^[₀-₉]+$/.test(t))out.push({t:[...t].map(c=>SUBD.indexOf(c)).join(''),px:SUBPX(px),dy:.3*px,col,k:'s'});else out.push({t,px,dy:0,col,k:'w'})});return out}
+const runsW=(g,R)=>R.reduce((a,r)=>a+tw(g,r.t,r.px,r.wt),0);
+const runsV=R=>({up:Math.max(...R.map(r=>.8*r.px-r.dy)),dn:Math.max(...R.map(r=>.2*r.px+r.dy))});
+function drawRuns(g,R,x,yb,col,h){R.forEach(r=>{const w=tw(g,r.t,r.px,r.wt),c=r.col?g.c(r.col):col;
+  if(r.t.trim())g.text(r.t,x,yb+r.dy,r.px,{align:'left',base:'alphabetic',color:c||g.c('ink'),wt:r.wt,halo:h&&h.w,haloColor:h&&h.c});x+=w})}
+function line(g,s,x,y,px,col,o){o=o||{};const R=textRuns(s,px),w=runsW(g,R),x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x,yb=y+.3*px;
+  said(g,s);drawRuns(g,R,x0,yb,col,o.halo?{w:o.halo,c:o.haloColor}:null);const v=runsV(R);return {x0,x1:x0+w,y0:yb-v.up,y1:yb+v.dn,w}}
+const lineW=(g,s,px)=>runsW(g,textRuns(s,px||36));
+const lab=(g,s,x,y,o)=>{o=o||{};return line(g,s,x,y,o.px||36,o.color||g.c('muted'),o)};
+const say=(g,s,x,y,px,o)=>{o=o||{};return line(g,s,x,y,px,o.color||g.c('ink'),o)};
+function wrap(g,s,px,maxW){const w=String(s).split(' '),out=[];let cur='';w.forEach(x=>{const n=cur?cur+' '+x:x;if(lineW(g,n,px)<=maxW||!cur)cur=n;else{out.push(cur);cur=x}});if(cur)out.push(cur);return out}
+const rlW=(g,R,px)=>R.reduce((a,[t,c,wt])=>a+tw(g,t,px,wt),0);
+/* a run line ("Ar 1521", "Na 166 pm"): in the dry render its whole box is marked as one label, so a zoom crop takes the line whole or
+   leaves it out (8.3's chip mark, applied to a line of runs) */
+function rline(g,R,x,y,px,o){o=o||{};const w=rlW(g,R,px),x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x;let xx=x0;said(g,R.map(r=>r[0]).join(''));
+  if(g.mark&&R.length>1)g.mark(x0,y-.5*px,x0+w,y+.5*px,'line');
+  R.forEach(([t,c,wt])=>{if(t.trim())g.text(t,xx,y+.3*px,px,{align:'left',base:'alphabetic',color:g.c(c),wt});xx+=tw(g,t,px,wt)});return {x0,x1:x0+w,y0:y-.5*px,y1:y+.5*px,w}}
+/* a quantity chip: one or more lines (or runs) inside a rounded box; fill the color mixed .86 with --card, a 3 px outline in the color,
+   solid (a data value) or dashed (an estimate); text in the color (o.ink overrides). 8.3's fix: in the dry render the box is marked as a
+   label, so a zoom crop takes the chip whole or leaves it out */
+const CH_LH=px=>Math.round(px*1.17);
+function chipLay(g,s,px,o){o=o||{};const L=Array.isArray(s)?s:[s],pad=o.pad==null?18:o.pad;
+  const ws=L.map(t=>Array.isArray(t)?rlW(g,t,px):lineW(g,t,px)),w=Math.max(...ws)+2*pad,h=Math.round(px+20+(L.length-1)*CH_LH(px));return {L,ws,w,h,pad}}
+const chipW=(g,s,px,o)=>chipLay(g,s,px||36,o).w,chipH=(g,s,px,o)=>chipLay(g,s,px||36,o).h;
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||36,C=chipLay(g,s,px,o),x0=o.align==='left'?x:o.align==='right'?x-C.w:x-C.w/2,y0=y-C.h/2,c=g.ctx;
+  const fill=o.fill||D.mix(col,g.c('card'),.86);
+  if(o.dash){c.save();c.setLineDash([11,8]);g.rrect(x0,y0,C.w,C.h,14,fill,col,3);c.restore()}else g.rrect(x0,y0,C.w,C.h,14,fill,col,3);
+  if(g.mark)g.mark(x0-1.5,y0-1.5,x0+C.w+1.5,y0+C.h+1.5,'chip');
+  C.L.forEach((t,i)=>{const yc=y0+10+px/2+i*CH_LH(px),xl=o.center?x0+(C.w-C.ws[i])/2:x0+C.pad;
+    if(Array.isArray(t))rline(g,t,xl,yc,px);else line(g,t,xl,yc,px,o.ink||col,{align:'left'})});
+  return {x0,x1:x0+C.w,y0,y1:y0+C.h,w:C.w,h:C.h}}
+/* a word chip: --ink on --card2, 2 px --line (plan section 3) */
+function schip(g,s,x,y,o){o=o||{};const px=o.px||36,C=chipLay(g,s,px,o),x0=o.align==='left'?x:o.align==='right'?x-C.w:x-C.w/2,y0=y-C.h/2;
+  g.rrect(x0,y0,C.w,C.h,14,g.c('card2'),g.c('line'),2);if(g.mark)g.mark(x0-1,y0-1,x0+C.w+1,y0+C.h+1,'chip');
+  C.L.forEach((t,i)=>{const yc=y0+10+px/2+i*CH_LH(px);
+    if(Array.isArray(t))rline(g,t,x0+C.pad,yc,px);else line(g,t,x0+C.pad,yc,px,g.c('ink'),{align:'left'})});return {x0,x1:x0+C.w,y0,y1:y0+C.h,w:C.w,h:C.h}}
+/* a quantity chip in a token's color */
+const qchip=(g,s,x,y,tok,o)=>chip(g,s,x,y,g.c(tok),o);
+function dcircle(g,x,y,r,col,lw,dash){const c=g.ctx;c.save();c.setLineDash(dash||[10,8]);c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.lineWidth=lw||3;c.strokeStyle=col;c.stroke();c.restore()}
+/* an arrow (shaft and head); a double arrow */
+function arrow(g,x0,y0,x1,y1,col,lw,hl){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=hl||20;g.line(x0,y0,x1-Math.cos(a)*8,y1-Math.sin(a)*8,col,lw);
+  const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
+function arrow2(g,x0,y0,x1,y1,col,lw){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=20;g.line(x0+Math.cos(a)*8,y0+Math.sin(a)*8,x1-Math.cos(a)*8,y1-Math.sin(a)*8,col,lw);
+  const c=g.ctx;[[x1,y1,a],[x0,y0,a+Math.PI]].forEach(([x,y,b])=>{c.beginPath();c.moveTo(x,y);c.lineTo(x-L*Math.cos(b-.45),y-L*Math.sin(b-.45));c.lineTo(x-L*Math.cos(b+.45),y-L*Math.sin(b+.45));c.closePath();c.fillStyle=col;c.fill()})}
+/* the smallest primary shape of the last paint, for the 60 px rule */
+function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null}}}
+/* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre (sims-55) */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni2=(a,b)=>a&&b?{x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}:a||b;
+const bx=(x0,y0,x1,y1)=>({x0,y0,x1,y1});
+/* ---------- the crops and the room (3.1's sims-31 and 8.3's sims-83: drawn() records what the painter draws at a stage as boxes in host
+   px (labels at fillText with the font in use, shapes, every other fill and stroke as a path box, and, 8.3's fix, every chip's box as a
+   label through mark()); enclose() grows a sub-unit to hold its own drawing; apart() keeps two units from starting at one corner;
+   fitCrops() keeps every crop from slicing a label and sets its pad ---------- */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  const W={mark(x0,y0,x1,y1,s){add(x0,y0,x1,y1,'label',s)},badge(x,y,txt,col,r){const R=r||36;add(x-R,y-R,x+R,y+R);return g.badge(x,y,txt,col,r)},
+    circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+/* the room an animation has: the whole host, or the host above its band (.ptrow), whichever the frame shows (3.1's). Everything is drawn
+   12 px or more inside the panel's border (x0 = 16) */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
+  if(host.classList.contains('blk')&&!shown(host)){}
+  else if(par){const bands=[...par.querySelectorAll(':scope>.ptrow')].filter(shown);if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight));mode='band'}}
+  return {w,h,mode,x0:16,y0:16,x1:w-16,y1:h-16,W:w-32,H:h-32}}
+function panel(g,R){g.rrect(3,3,R.w-6,R.h-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
+function paintParts(g,L,prevKeys,I,playing){const c=g.ctx;L.parts.forEach(q=>{const fresh=prevKeys&&!prevKeys.has(q.key);c.save();
+  if(fresh&&!(q.play&&playing))c.globalAlpha*=Math.max(.02,I.k);q.draw(playing?I.k:1);c.restore()})}
+/* one animation over the parts painter (3.1's): spec.plan(g, stage, room, params, info, stats) gives {parts, units, facts, fits}; a stage
+   in spec.play plays from the stage named there while its tween runs; every other change fades the fresh parts in. meta() gives the
+   stage's own facts (spec.meta) and, for the stage on screen, what the last paint drew */
+function mkSim(host,spec){const st=stats();let last={};const S=spec.stages,PL=spec.play||{};
+  const playOf=(s,I)=>{const f=PL[s];return f!=null&&(f==='*'||f===I.from)&&I.k<1&&!I.dry};
+  function draw(g,p,I){st.reset();const said_=[];const sv=SAID;SAID=I.dry?null:said_;const R=room(host,I);panel(g,R);const s=I.stage,playing=playOf(s,I);
+    const L=spec.plan(g,s,R,p,Object.assign({},I,{playing}),st);let prev=null;
+    if(!I.dry&&I.from&&I.from!==s&&I.k<1&&S.includes(I.from))prev=new Set(spec.plan(g0(),I.from,R,spec.params[I.from],Object.assign({},I,{stage:I.from,dry:true,playing:false}),stats()).parts.map(q=>q.key));
+    paintParts(g,L,prev,I,playing);
+    if(!I.dry)last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits,texts:said_.slice(),minShape:st.min,playing};SAID=I.dry?sv:null}
+  const api=D.canvasSim(host,{stages:S,params:spec.params,dur:spec.dur,draw,
+    units:(p,I)=>{const R=room(host,I);const B=drawn(draw,p,I);return fitCrops(apart(enclose(spec.plan(g0(),I.stage,R,p,Object.assign({},I,{dry:true,playing:false}),stats()).units,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s;return Object.assign({stage:s,play:PL[s]||null,live:false},spec.meta?spec.meta(s):{},
+      {room:cur?last.room:null,R:cur?last.R:null,fits:cur?last.fits:null,facts:cur?last.facts:null,texts:cur?last.texts:null,minShape:cur?last.minShape:null})}});
+  /* for the bench's crop check: each zoom unit as the painter declares it, the chips' boxes of the dry render, and the crops */
+  api.cropInfo=()=>{const s=api.get(),I={w:host.clientWidth,h:host.clientHeight,stage:s},p=spec.params[s],R=room(host,I);
+    const dec=spec.plan(g0(),s,R,p,Object.assign({},I,{from:s,k:1,t:0,dry:true,playing:false}),stats()).units,B=drawn(draw,p,I),U=api.units();
+    const bb=u=>({label:u.label,x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h,pad:u.pad||0});
+    return {decl:dec.map(bb),U:U.map(bb),B:B.map(b=>({x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,t:b.t,s:b.s})),chips:B.filter(b=>b.t==='label'&&(b.s==='chip'||b.s==='count')).map(b=>({x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1}))}};
+  return api}
+const ease=u=>.5-.5*Math.cos(Math.PI*clamp(u,0,1));
+const P0=S=>Object.fromEntries(S.map(s=>[s,{k:1}]));
+/* the caption under a picture (36 px --muted, left), one or more lines, wrapped to the room; returns its top */
+function capLines(g,R,lines){return [].concat(lines).flatMap(t=>wrap(g,t,36,R.W-8))}
+function caption(g,R,L,P,key){const y0=R.y1-18-(L.length-1)*42;P(key||'cap',()=>L.forEach((t,i)=>lab(g,t,R.x0+4,y0+i*42)));return y0-18-8}
+const capH=n=>36+(n-1)*42+18;
+/* a wrapping chip: one line if it fits maxW, else the fewest lines that do (36 px) */
+function chipLines(g,s,maxW,px,pad){px=px||36;pad=pad==null?18:pad;const lim=maxW-2*pad;if(lineW(g,s,px)<=lim)return [s];
+  const i=s.indexOf(': ');if(i>0){const a=s.slice(0,i+1),b=s.slice(i+2);if(lineW(g,a,px)<=lim&&lineW(g,b,px)<=lim)return [a,b]}
+  const i2=s.indexOf(', ');if(i2>0){const a=s.slice(0,i2+1),b=s.slice(i2+2);if(lineW(g,a,px)<=lim&&lineW(g,b,px)<=lim)return [a,b]}
+  return wrap(g,s,px,lim)}
+const dashOn=(g,d)=>g.ctx.setLineDash(d||[11,8]),dashOff=g=>g.ctx.setLineDash([]);
+/* overlap test of two boxes (2 px slack) and a box list */
+const hitB=(a,b,m)=>{m=m==null?0:m;return a.x0<b.x1+m&&b.x0<a.x1+m&&a.y0<b.y1+m&&b.y0<a.y1+m};
+/* a chip's box at (x, y) as chip() draws it */
+const chipBox=(g,s,x,y,o)=>{o=o||{};const C=chipLay(g,s,o.px||36,o),x0=o.align==='left'?x:o.align==='right'?x-C.w:x-C.w/2;return {x0,x1:x0+C.w,y0:y-C.h/2,y1:y+C.h/2,w:C.w,h:C.h}};
+/* the fixed inks of the ramps: per cell the higher-contrast of these two (2.1's rule) */
+const INK_D='#000000',INK_L='#ffffff';
+const cr=(a,b)=>{const x=D.lum(a),y=D.lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const inkOn=f=>cr(INK_D,f)>=cr(INK_L,f)?INK_D:INK_L;
+/* ---------- 3.3's additions to the helpers (the workings are the frames' lines, through eqline(), never canvas text) ---------- */
+/* an electron as 3.2's atom draws it: a 36 px --an disc with a drawn "−" in --card (never an electron without its "−") */
+function elec(g,x,y){g.circle(x,y,18,g.c('an'));g.line(x-9,y,x+9,y,g.c('card'),4)}
+/* the metal of the beakers: the shared --metal (a gray), as a fill mixed .5 with --card and a 3 px edge in --metal */
+const metalFill=g=>D.mix(g.c('metal'),g.c('card'),.5);
+/* a check mark or a cross (✓ --ok, ✗ --bad) drawn as strokes, about 30 px, centred at (x, y) */
+function tick(g,x,y,ok){const c=ok?g.c('ok'):g.c('bad');if(ok){const p=g.ctx;p.save();p.beginPath();p.moveTo(x-15,y+1);p.lineTo(x-4,y+13);p.lineTo(x+16,y-13);p.lineWidth=6;p.lineCap='round';p.lineJoin='round';p.strokeStyle=c;p.stroke();p.restore()}
+  else{g.line(x-13,y-13,x+13,y+13,c,6);g.line(x-13,y+13,x+13,y-13,c,6)}}
+/* rounding for the facts; degrees */
+const r2=v=>Math.round(v*100)/100;
+const DEG=Math.PI/180;
+/* 3.2's bond cloud: a soft --rad disc with no hard edge (a radial gradient), at most .36 --rad (3.2's .46) so the --eng pull arrows keep 3 : 1 */
+function cloud(g,x,y,R){const c=g.ctx,col=g.c('rad'),gr=c.createRadialGradient(x,y,0,x,y,R),A=a=>{const m=/rgb\((\d+),(\d+),(\d+)\)/.exec(D.mix(col,col,0));return 'rgba('+m[1]+','+m[2]+','+m[3]+','+a+')'};
+  gr.addColorStop(0,A(.36));gr.addColorStop(.35,A(.27));gr.addColorStop(.7,A(.11));gr.addColorStop(1,A(0));g.circle(x,y,R,gr)}
+/* =====================================================================================================================================
+   1. comb: the hook, no chemistry (plan section 4). A table top (a horizontal band, --card2 with a 3 px --muted edge) across the room with
+      nine small paper bits (irregular quadrilaterals 18 to 30 px, --paper with a 2 px --glass edge), each resting flat on the table top.
+      A plastic comb (--comb): a spine about 360 px long on top with 24 teeth pointing down, and a grip at its right end (the spine runs on
+      without teeth; no hand is drawn). far: the comb level, its tooth tips high above the table top (as high as the room allows, about
+      250 px); nothing moves; the chip "far". near (plays, 900 ms): the comb lowers until its tooth tips are 40 px above the table top
+      (the first 60% of the play), then five bits rise and cling to the tooth tips (each bit's top edge touching a tooth tip, none
+      passing into the comb), the other four stay on the table; the chip "close". The caption "An everyday model." on both stages.
+   stages: far, near */
+const CBS=['far','near'],CBPLAY={near:'far'};
+const CBT={far:'far',near:'close'};
+/* the bits: x offset from the comb's left end (px), width, height, the skew of their corners (px); cling: the index of the tooth whose
+   tip the bit's top edge touches on near (null: it stays on the table) */
+const CBB=[{x:-150,w:26,h:20,k:[2,-3,3,0],cling:null},{x:-70,w:22,h:18,k:[-2,2,0,3],cling:null},{x:31,w:24,h:22,k:[3,0,-2,2],cling:2},
+  {x:106,w:28,h:20,k:[-3,2,2,-2],cling:7},{x:168,w:20,h:24,k:[2,3,-3,0],cling:11},{x:242,w:30,h:22,k:[0,-2,3,2],cling:16},{x:301,w:24,h:18,k:[-2,0,2,3],cling:20},
+  {x:420,w:26,h:22,k:[3,-2,0,2],cling:null},{x:505,w:22,h:20,k:[-3,2,2,0],cling:null}];
+D.sim('comb',function(host){
+  const NT=24,TW=8,TG=7,TL=50,SP=34,GRIP=120,L=NT*(TW+TG)-TG;
+  function geo(g,R){const capT=R.y1-capH(1),tableTop=capT-8-60,x0=R.x0+Math.round((R.W-(L+GRIP))/2)-60,tipFar=Math.max(R.y0+14+SP+TL,tableTop-300),tipNear=tableTop-40;
+    const chipX=x0+L+GRIP+40;return {capT,tableTop,x0,tipFar,tipNear,chipX,fits:x0+L+GRIP+40+chipW(g,CBT.near)<=R.x1+.5&&x0+CBB[0].x>=R.x0+8&&x0+CBB[CBB.length-1].x+40<=R.x1+.5}}
+  const toothX=(G,i)=>G.x0+i*(TW+TG)+TW/2;
+  /* a bit as a quadrilateral: its top edge from (x, top) and its bottom edge at top + h, the corners skewed by k */
+  const quad=(x,top,b)=>[[x+b.k[0],top+Math.max(0,b.k[1])*.3],[x+b.w+b.k[1]*.5,top],[x+b.w+b.k[2]*.5,top+b.h],[x+b.k[3]*.5,top+b.h]];
+  function plan(g,s,R,p,I,st){const G=geo(g,R),parts=[],units=[],facts={};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+    const play=s==='near'&&I.playing,k=play?I.k:1;
+    const kc=s==='near'?ease(clamp(k/.6,0,1)):0,kb=s==='near'?ease(clamp((k-.6)/.4,0,1)):0,tip=lerp(G.tipFar,G.tipNear,kc),spineY=tip-TL-SP;
+    /* the table top: a band across the room */
+    P('table',()=>{g.rrect(R.x0+8,G.tableTop,R.W-16,60,10,g.c('card2'),g.c('muted'),3);st.add(60)});
+    /* the comb: spine, teeth, grip */
+    P('comb',()=>{const c=g.ctx,col=g.c('comb');g.rrect(G.x0,spineY,L+GRIP,SP,10,col,null);c.fillStyle=col;
+      for(let i=0;i<NT;i++)c.fillRect(G.x0+i*(TW+TG),spineY+SP-4,TW,TL+4);st.add(Math.min(L+GRIP,SP+TL))},{play:true});
+    /* the bits: resting (bottom on the table top) or, on near, clinging (top edge at a tooth tip) */
+    const bits=CBB.map((b,i)=>{const restTop=G.tableTop-b.h,cl=s==='near'&&b.cling!=null;
+      const x=cl?lerp(G.x0+b.x,toothX(G,b.cling)-b.w/2,kb):G.x0+b.x,top=cl?lerp(restTop,tip,kb):restTop;return {i,x,top,w:b.w,h:b.h,cling:cl,b}});
+    P('bits',()=>{bits.forEach(q=>{const c=g.ctx,pts=quad(q.x,q.top,q.b);c.beginPath();pts.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+      c.fillStyle=g.c('paper');c.fill();c.lineWidth=2;c.strokeStyle=g.c('glass');c.stroke()})},{play:true});
+    facts.table=r2(G.tableTop);facts.tip=r2(tip);facts.spine=[r2(spineY),r2(spineY+SP)];facts.teeth=Array.from({length:NT},(_,i)=>r2(toothX(G,i)));
+    facts.bits=bits.map(q=>{const pts=quad(q.x,q.top,q.b),ys=pts.map(v=>v[1]),xs=pts.map(v=>v[0]);
+      return {i:q.i,x0:r2(Math.min(...xs)),x1:r2(Math.max(...xs)),top:r2(Math.min(...ys)),bottom:r2(Math.max(...ys)),state:q.cling?'clings':'rests',tooth:q.cling?q.b.cling:null}});
+    facts.comb={x0:r2(G.x0),x1:r2(G.x0+L+GRIP),teeth:NT,length:L+GRIP,toothLen:TL};
+    const top=Math.min(spineY,G.tipFar-TL-SP);
+    units.push(unit(G.x0+CBB[0].x-10,top-10,CBB[CBB.length-1].x+40-CBB[0].x+20,G.tableTop+60-top+20,'the comb with the bits'));
+    /* the chip, right of the grip at the spine's height (it moves with the comb) */
+    const t=CBT[s],cy=spineY+SP/2;P('chip'+s,()=>fade(g,play?clamp((k-.85)/.15,0,1):1,()=>{schip(g,t,G.chipX,cy,{align:'left'});facts.chip=t}),{play:true});
+    if(!play)units.push(ub(chipBox(g,t,G.chipX,cy,{align:'left'}),'chip "'+t+'"'));
+    caption(g,R,[CAP.comb],P);facts.caption=CAP.comb;facts.fits=G.fits;return {parts,units,facts,fits:G.fits}}
+  return mkSim(host,{stages:CBS,play:CBPLAY,params:P0(CBS),dur:{far:700,near:900},plan,
+    meta:s=>({stage:s,tipAboveTable:s==='near'?40:null,clinging:s==='near'?CBB.filter(b=>b.cling!=null).length:0,bits:CBB.length,caption:CAP.comb})});
+});
+/* =====================================================================================================================================
+   2. water: the reading's observations of metals in cold water, as illustrations (plan section 4). Beakers in rows, each row on one
+      bench line (3 px --muted). Each beaker: straight glass walls (--glass, 3 px) with a lip flaring out at the top, a flat bottom with
+      rounded corners, water (--h2o) filled to 70% of the inner height, the same level in every beaker; the symbol (48 px) and name above,
+      the observation word chip under it. The metal piece (--metal mixed .5 with --card, a 3 px --metal edge): the floaters (lithium a
+      small block; sodium and potassium melted into a ball) sit at the water surface, half above and half below it; the sinkers (Rb, Cs,
+      Be, Mg, Ca, Sr, Ba) rest on the inner bottom. Bubbles (--card discs, a 2 px --glass edge) only inside the water, more of them for a
+      faster reaction: Li 3; Na a trail of 6 behind the ball; K a trail of 8 and a lilac flame tongue above the surface over the ball; Rb
+      12 rising and 4 droplets above the surface (inside the beaker); Cs 16 through the water and a burst of spray lines above and around
+      the rim (the beaker drawn intact); Be none; Mg 3 on the piece; Ca 10, Sr 13 and Ba 16 rising, with the water tinted cloudy (--h2o
+      mixed .5 with --paper). li and cs (the launch, slide 3): two places, lithium, then cesium. g1a, g1k, g1rc (slide 10): group 1's
+      row, Li and Na, then K, then Rb and Cs; g2a and g2b: group 2's row under it, Be and Mg, then Ca, Sr and Ba. bemg (slide 18's narrow
+      picture): group 2 alone, Be and Mg in a row of two, Ca, Sr and Ba in a row of three, Be and Mg ringed (--accent). No ionization energy chip on any beaker. The caption on
+      every stage.
+   stages: li, cs, g1a, g1k, g1rc, g2a, g2b, bemg */
+const WAS=['li','cs','g1a','g1k','g1rc','g2a','g2b','bemg'];
+const WSET={li:[3],cs:[3,55],g1a:[3,11],g1k:[3,11,19],g1rc:G1,g2a:G1.concat([4,12]),g2b:G1.concat(G2),bemg:G2};
+const WRING={bemg:[4,12]};
+const WKIND=s=>s==='li'||s==='cs'?'pair':s==='bemg'?'g2':'grid';
+/* what each picture draws (plan section 4): the piece, the bubbles, the trail, the flame, the droplets, the spray, the cloudy water */
+const WLOOK={3:{piece:'block',bub:3},11:{piece:'ball',bub:6,trail:true},19:{piece:'ball',bub:8,trail:true,flame:true},37:{piece:'block',bub:12,drops:true},
+  55:{piece:'block',bub:16,spray:true},4:{piece:'block',bub:0},12:{piece:'block',bub:3,onPiece:true},20:{piece:'block',bub:10,cloud:true},
+  38:{piece:'block',bub:13,cloud:true},56:{piece:'block',bub:16,cloud:true}};
+/* a fixed pseudo-random sequence per metal (the bubbles' scatter is the same on every paint) */
+const seq=n=>{let s=n*7919%233280;return ()=>{s=(s*9301+49297)%233280;return s/233280}};
+D.sim('water',function(host){
+  function geo(g,R,kind){const capL=capLines(g,R,[CAP.water]),capT=R.y1-capH(capL.length);let rows,cols,bh,bw,slotW;const RP=kind==='g2'?10:0;
+    if(kind==='pair'){rows=1;cols=2;bh=Math.min(200,capT-8-R.y0-130);bw=Math.round(bh*.72);slotW=Math.min(R.W/2,460)}
+    else{rows=2;cols=kind==='grid'?5:3;bh=Math.min(140,Math.floor((capT-8-R.y0-RP-12)/2)-130);bw=Math.round(bh*.8);slotW=R.W/cols}
+    const RH=130+bh,used=rows*RH+(rows-1)*12,top0=R.y0+RP+Math.max(0,Math.floor((capT-8-R.y0-RP-used)/2)),x0=R.x0+(R.W-cols*slotW)/2;
+    /* slide 18's narrow picture (g2): Be and Mg in a row of two, Ca, Sr and Ba in a row of three, each row across the whole room */
+    const sw=r=>kind==='g2'?(R.W-16)/(r?3:2):slotW,rx0=r=>kind==='g2'?R.x0+8:x0;
+    const slot=(r,c)=>{const cx=rx0(r)+(c+.5)*sw(r),rt=top0+r*(RH+12),itop=rt+62,ibot=itop+bh;
+      return {r,c,cx,rt,itop,ibot,sw:sw(r),ix0:cx-bw/2,ix1:cx+bw/2,wy:itop+Math.round(.3*bh),ty:rt+24,chipY:ibot+40,bot:rt+RH}};
+    return {capL,capT,rows,cols,bh,bw,slotW,x0,RH,slot,fits:bh>=100&&top0+used<=capT-8+.5}}
+  /* where each metal stands: [row, column] */
+  function placeOf(kind,z){if(kind==='pair')return [0,z===3?0:1];
+    if(kind==='grid'){const i=G1.indexOf(z);return i>=0?[0,i]:[1,G2.indexOf(z)]}
+    const i=G2.indexOf(z);return i<2?[0,i]:[1,i-2]}
+  /* one beaker: water, surface, flame, piece, bubbles, droplets, walls, spray; returns its geometry for the facts */
+  function beaker(g,S,z){const c=g.ctx,L=WLOOK[z],gl=g.c('glass'),wcol=L.cloud?D.mix(g.c('h2o'),g.c('paper'),.5):g.c('h2o');
+    const {ix0,ix1,itop,ibot,wy,cx}=S,bw=ix1-ix0,rr=12,rnd=seq(z),out={z,sym:SYM[z-1],word:OBSW[z].word,sink:!!OBSW[z].sink,x0:r2(ix0),x1:r2(ix1),rim:r2(itop),lip:r2(itop-6),bottom:r2(ibot),water:r2(wy),cloudy:!!L.cloud,bubbles:[],drops:[],flame:null,spray:!!L.spray};
+    c.beginPath();c.moveTo(ix0,wy);c.lineTo(ix1,wy);c.lineTo(ix1,ibot-rr);c.quadraticCurveTo(ix1,ibot,ix1-rr,ibot);c.lineTo(ix0+rr,ibot);c.quadraticCurveTo(ix0,ibot,ix0,ibot-rr);c.closePath();c.fillStyle=wcol;c.fill();
+    g.line(ix0+3,wy,ix1-3,wy,D.mix(gl,wcol,.35),2);
+    /* the piece: a floater's centre on the surface, a sinker's bottom on the inner bottom (its edge's outer half drawn above it) */
+    const sink=out.sink,ball=L.piece==='ball',pw=ball?26:Math.round(bw*.3),ph=ball?26:22,px=ball?cx+Math.round(bw*.12):cx,py0=sink?ibot-ph:wy-ph/2,py1=py0+ph;
+    out.piece={kind:ball?'ball':'block',x0:r2(px-pw/2),x1:r2(px+pw/2),y0:r2(py0),y1:r2(py1),cx:r2(px)};
+    if(L.flame){const fh=clamp(wy-(S.ty+26)-18,30,64),b=wy-ph/2+4,x=px;c.beginPath();c.moveTo(x-15,b);c.bezierCurveTo(x-18,b-fh*.45,x-6,b-fh*.7,x+3,b-fh);c.bezierCurveTo(x+6,b-fh*.62,x+19,b-fh*.4,x+15,b);c.closePath();
+      c.fillStyle=g.c('lilac');c.fill();c.lineWidth=2;c.strokeStyle=D.mix(g.c('lilac'),'#000000',.35);c.stroke();out.flame={x0:r2(x-19),x1:r2(x+19),y0:r2(b-fh),y1:r2(b),over:r2(x)}}
+    if(ball)g.circle(px,wy,13,metalFill(g),g.c('metal'),3);else g.rrect(px-pw/2,py0,pw,ph,6,metalFill(g),g.c('metal'),3);
+    const bub=(x,y,r)=>{x=clamp(x,ix0+r+5,ix1-r-5);y=clamp(y,wy+r+4,ibot-r-4);g.circle(x,y,r,g.c('card'),gl,2);out.bubbles.push({x:r2(x),y:r2(y),r})};
+    if(L.trail){for(let i=0;i<L.bub;i++)bub(px-24-i*11,wy+9+(i%2)*7+i*.6,4.5+(i%3)*.8)}
+    else if(L.onPiece){[-11,1,12].forEach((dx,i)=>bub(px+dx,py0-4.5-1,4.5))}
+    else if(L.bub){const n=L.bub,y0=sink?py0-10:wy+14,y1=sink?wy+10:wy+46;for(let i=0;i<n;i++){const t=(i+.5)/n,spread=(sink?16:24)+(L.spray?bw*.55:bw*.42)*t;
+      bub(px+(rnd()-.5)*spread,lerp(y0,y1,t)+(rnd()-.5)*8,3.5+rnd()*2.5+(sink?t*1.5:0))}}
+    if(L.drops)[[-22,-12],[12,-20],[-4,-30],[26,-10]].forEach(([dx,dy])=>{const x=clamp(px+dx,ix0+9,ix1-9),y=wy+dy;g.circle(x,y,4,wcol,gl,2);out.drops.push({x:r2(x),y:r2(y),r:4})});
+    c.beginPath();c.moveTo(ix0-8,itop-6);c.lineTo(ix0,itop);c.lineTo(ix0,ibot-rr);c.quadraticCurveTo(ix0,ibot,ix0+rr,ibot);c.lineTo(ix1-rr,ibot);c.quadraticCurveTo(ix1,ibot,ix1,ibot-rr);c.lineTo(ix1,itop);c.lineTo(ix1+8,itop-6);
+    c.lineWidth=3;c.lineJoin='round';c.lineCap='round';c.strokeStyle=gl;c.stroke();
+    if(L.spray){const top=S.ty+26+8,lines=[];for(let i=0;i<7;i++){const a=(-150+i*20)*DEG,sx=cx+(i-3)*bw/8,sy=itop-8,len=Math.min(40,sy-top);lines.push([sx,sy,sx+Math.cos(a)*len,sy+Math.sin(a)*len])}
+      lines.push([ix0-12,itop+12,ix0-34,itop-2],[ix1+12,itop+12,ix1+34,itop-2],[ix0-14,itop+30,ix0-38,itop+24],[ix1+14,itop+30,ix1+38,itop+24]);
+      lines.forEach(([a,b,x,y])=>g.line(a,b,x,y,gl,3));out.sprayBox={x0:r2(Math.min(...lines.map(l=>Math.min(l[0],l[2])))),x1:r2(Math.max(...lines.map(l=>Math.max(l[0],l[2])))),y0:r2(Math.min(...lines.map(l=>Math.min(l[1],l[3]))))}}
+    return out}
+  function title(g,z,cx,y){const s=SYM[z-1],n=NAME[z],ws=tw(g,s,48),wn=lineW(g,n),W=ws+12+wn,x0=cx-W/2;return {draw:()=>{say(g,s,x0,y,48,{align:'left'});lab(g,n,x0+ws+12,y,{align:'left'})},box:{x0,x1:x0+W,y0:y-28,y1:y+22}}}
+  function plan(g,s,R,p,I,st){const kind=WKIND(s),G=geo(g,R,kind),parts=[],units=[],facts={beakers:[]};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+    const set=WSET[s],rowsOn=[...new Set(set.map(z=>placeOf(kind,z)[0]))];
+    rowsOn.forEach(r=>{const S=G.slot(r,0),y=S.ibot+3;P('bench'+r,()=>{g.line(G.x0+8,y,G.x0+G.cols*G.slotW-8,y,g.c('muted'),3)})});
+    const rowB={},TB={};
+    set.forEach(z=>{const [r,cc]=placeOf(kind,z),S=G.slot(r,cc),T=title(g,z,S.cx,S.ty),w=OBSW[z].word,cb=chipBox(g,w,S.cx,S.chipY);
+      P('b'+z+kind,()=>{T.draw();const f=beaker(g,S,z);schip(g,w,S.cx,S.chipY);st.add(Math.min(G.bw,G.bh));f.title=SYM[z-1]+' '+NAME[z];f.chipBox=[r2(cb.x0),r2(cb.y0),r2(cb.x1),r2(cb.y1)];facts.beakers.push(f)});
+      const L=WLOOK[z],bb={x0:Math.min(S.ix0-10,L.spray?S.ix0-40:1e9),x1:Math.max(S.ix1+10,L.spray?S.ix1+40:-1e9),y0:S.itop-8-(L.spray?40:0),y1:S.ibot+4};
+      /* the titles and chips: inside the room, 16 px or more apart in a row, and inside the ring of a ringed beaker */
+      const ringed=(WRING[s]||[]).includes(z),wide=[T.box,cb].reduce(uni2);(TB['t'+r]=TB['t'+r]||[]).push(T.box);(TB['c'+r]=TB['c'+r]||[]).push(cb);
+      const slack=Math.min(wide.x0-R.x0-4,R.x1-4-wide.x1,ringed?Math.min(wide.x0-(S.cx-S.sw/2+14),S.cx+S.sw/2-14-wide.x1):1e9);facts.slack=Math.min(facts.slack==null?1e9:facts.slack,Math.round(slack));if(slack<0)G.fits=false;
+      const box=[T.box,bb,cb].reduce(uni2);units.push(ub(box,SYM[z-1]+' beaker'));rowB[r]=uni2(rowB[r],box)});
+    if(WRING[s])WRING[s].forEach(z=>{const [r,cc]=placeOf(kind,z),S=G.slot(r,cc),x0=S.cx-S.sw/2+6,y0=S.rt-6;P('ring'+z,()=>{g.rrect(x0,y0,S.sw-12,G.RH+10,18,null,g.c('accent'),4)});facts.ringed=(facts.ringed||[]).concat([SYM[z-1]])});
+    Object.keys(rowB).forEach(r=>units.push(ub(rowB[r],'row '+(+r+1),10)));
+    Object.values(TB).forEach(L=>{L.sort((a,b)=>a.x0-b.x0);for(let i=1;i<L.length;i++){const gp=L[i].x0-L[i-1].x1;facts.slack=Math.min(facts.slack,Math.round(gp-16));if(gp<16)G.fits=false}});
+    facts.set=set.map(z=>SYM[z-1]);facts.kind=kind;facts.bench=rowsOn.map(r=>r2(G.slot(r,0).ibot+3));
+    caption(g,R,G.capL,P);facts.caption=CAP.water;facts.fits=G.fits;return {parts,units,facts,fits:G.fits}}
+  return mkSim(host,{stages:WAS,play:{},params:P0(WAS),dur:700,plan,
+    meta:s=>({set:WSET[s].map(z=>({z,sym:SYM[z-1],word:OBSW[z].word,sink:!!OBSW[z].sink})),ringed:(WRING[s]||[]).map(z=>SYM[z-1]),caption:CAP.water})});
+});
+/* =====================================================================================================================================
+   3. share: the reading's hydrogen fluoride illustration, projector-first (plan section 4). Two soft atom clouds (3.2's bond cloud, no
+      hard edge) overlapping, each nucleus a 28 px --e disc with its chip "+1", "+9" or "+17" (--e) under it inside its cloud; the
+      symbols above; a thin --muted line between the nuclei with the "halfway" tick (--ink) at the midpoint, its label "halfway" above
+      the drawing joined to the tick by a dashed guide. The shared pair: two --an electron discs with their "−", side by side on the
+      line. pair: the pair at halfway; the chip "shared pair" under the drawing, its leader to the pair. pull: the pair at its place,
+      closer to fluorine by k × (3.98 − 2.20) (k = 30 px per unit, one constant for the deck); two --eng pull arrows from the pair
+      toward each nucleus above the line, fluorine's thicker. values: the label "electronegativity" over each --eng chip, "2.20" under
+      hydrogen and "3.98" under fluorine. diff: the offset from halfway to the pair marked by an --eng bracket (the working is the
+      frame's line, through eqline(), in the column beside the picture). hcl (slide 18): the same drawing for hydrogen and chlorine,
+      chips 2.20 and 3.16, the offset k × 0.96, smaller than HF's. The caption "Model, not a picture." on every stage.
+   stages: pair, pull, values, diff, hcl */
+const SHS=['pair','pull','values','diff','hcl'];
+const SHZ=s=>s==='hcl'?[1,17]:[1,9];
+const SHK=30;
+const SHT={pair:'shared pair',half:'halfway',en:'electronegativity'};
+D.sim('share',function(host){
+  function geo(g,R){const capT=R.y1-capH(1),Hav=capT-8-R.y0-56-10-56-6-56;const d=Math.floor(Math.min(258,(R.W-24)/2.44,Hav/1.44)),Rc=Math.round(.72*d);
+    const cy=R.y0+56+Rc,xm=Math.round(R.x0+R.W/2),x1=xm-d/2,x2=xm+d/2,rowA=cy+Rc+10+28,rowB=rowA+56+6;
+    return {d,Rc,cy,xm,x1,x2,rowA,rowB,top:R.y0+26,fits:d>=220&&rowB+28<=capT-8+.5}}
+  function plan(g,s,R,p,I,st){const G=geo(g,R),zs=SHZ(s),iS=SHS.indexOf(s),parts=[],units=[],facts={};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+    const [za,zb]=zs,dif=(enH(zb)-enH(za))/100,toward=dif>=0?1:-1,off=iS>=1?SHK*dif:0,px=G.xm+off,X=[G.x1,G.x2];
+    /* the molecule: clouds, the line, the tick, the nuclei and their chips, the symbols, the halfway label */
+    P('mol'+zb,()=>{cloud(g,G.x1,G.cy,G.Rc);cloud(g,G.x2,G.cy,G.Rc);g.line(G.x1+16,G.cy,G.x2-16,G.cy,g.c('muted'),2);
+      g.line(G.xm,G.cy-24,G.xm,G.cy+24,g.c('ink'),3);dashOn(g,[8,7]);g.line(G.xm,G.top+22,G.xm,G.cy-62,g.c('muted'),2,[8,7]);dashOff(g);
+      zs.forEach((z,i)=>{const x=X[i];g.circle(x,G.cy,14,g.c('e'),D.mix(g.c('e'),'#000000',.3),2);qchip(g,'+'+z,x,G.cy+52,'e');say(g,SYM[z-1],x,G.top,48,{align:'center'})});
+      lab(g,SHT.half,G.xm,G.top,{align:'center',color:g.c('ink')});st.add(2*G.Rc+G.d)});
+    units.push(unit(G.x1-G.Rc-6,G.top-30,G.d+2*G.Rc+12,G.cy+G.Rc-G.top+36,'the molecule'));
+    /* the two dashed lines (step 03): the halfway guide on every stage, the "shared pair" leader on pair and pull; the bench asserts the dash as stroked */
+    facts.dashes={guide:{from:[r2(G.xm),r2(G.top+22)],to:[r2(G.xm),r2(G.cy-62)],dash:[8,7]}};
+    /* the pair, at halfway or at its place */
+    P('pair'+(iS>=1?'o'+zb:'h'),()=>{elec(g,px-19,G.cy);elec(g,px+19,G.cy)});
+    if(iS<=1){const cb=chipBox(g,SHT.pair,G.xm,G.rowA);P('sp'+iS,()=>{dashOn(g,[8,7]);g.line(px,G.cy+22,G.xm,cb.y0-4,g.c('ink'),2,[8,7]);dashOff(g);schip(g,SHT.pair,G.xm,G.rowA)});units.push(ub(cb,'shared pair'));facts.chip=SHT.pair;
+      facts.dashes.leader={from:[r2(px),r2(G.cy+22)],to:[r2(G.xm),r2(cb.y0-4)],dash:[8,7]}}
+    /* the pull arrows: from the pair toward each nucleus, above the line; the higher value's thicker */
+    if(iS>=1){const y=G.cy-46,la=toward>0?4:8,lb=toward>0?8:4;const AL=Math.min(74,X[1]-px-14,px-X[0]-14);P('pull'+zb,()=>{arrow(g,px-8,y,px-8-AL,y,g.c('eng'),la,18);arrow(g,px+8,y,px+8+AL,y,g.c('eng'),lb,18)});facts.arrows={len:r2(AL),thick:toward>0?'right':'left',ends:[r2(px-8-AL),r2(px+8+AL)]};
+      facts.arrows={toward:SYM[(toward>0?zb:za)-1],width:{[SYM[za-1]]:la,[SYM[zb-1]]:lb},y:r2(y)}}
+    /* the values: a label line over each chip; hydrogen's label right of centre-left, the other's left-aligned past the middle */
+    if(iS>=2){zs.forEach((z,i)=>{const x=X[i],al=i?'left':'right',lx=i?G.xm+10:G.xm-10;P('v'+z+zb,()=>{lab(g,SHT.en,lx,G.rowA,{align:al,color:g.c('ink')});qchip(g,enS(z),x,G.rowB,'eng')});
+      const lw=lineW(g,SHT.en),lb={x0:i?lx:lx-lw,x1:i?lx+lw:lx,y0:G.rowA-22,y1:G.rowA+22};units.push(ub(uni2(lb,chipBox(g,enS(z),x,G.rowB)),SYM[z-1]+' value'))});facts.values=zs.map(z=>enS(z))}
+    if(s==='diff'){const y=G.cy+34;P('off',()=>{g.line(G.xm,y-10,G.xm,y+10,g.c('eng'),3);g.line(px,y-10,px,y+10,g.c('eng'),3);g.line(G.xm,y,px,y,g.c('eng'),3)});facts.bracket=[r2(G.xm),r2(px)]}
+    facts.nuclei=X.map(r2);facts.halfway=r2(G.xm);facts.tick=r2(G.xm);facts.pairX=r2(px);facts.pairDiscs=[r2(px-19),r2(px+19)];facts.offset=r2(off);facts.k=SHK;
+    facts.diff=dEN(zb,za);facts.atoms=zs.map(z=>SYM[z-1]);facts.cloudR=G.Rc;facts.d=G.d;facts.y=G.cy;
+    caption(g,R,[CAP.share],P);facts.caption=CAP.share;facts.fits=G.fits;return {parts,units,facts,fits:G.fits}}
+  return mkSim(host,{stages:SHS,play:{},params:P0(SHS),dur:700,plan,
+    meta:s=>{const zs=SHZ(s),iS=SHS.indexOf(s);return {atoms:zs.map(z=>SYM[z-1]),values:iS>=2?zs.map(z=>enS(z)):null,diff:dEN(zs[1],zs[0]),offset:iS>=1?r2(SHK*(enH(zs[1])-enH(zs[0]))/100):0,k:SHK,caption:CAP.share}}});
+});
+/* =====================================================================================================================================
+   4. graph: 3.2's trend plot, copied (plan section 4). x: "atomic number" (--e), Z 1 to 56, ticks every 10; y: "electronegativity (no
+      unit)" (--eng), 0 to 4, ticks every 1. Points 14 px --eng dots joined in Z order by a 3 px --muted line that breaks at every gap; a
+      missing value is a thin --line column at its Z (He 2, Ne 10, Ar 18, Kr 36, Xe 54) with the chip "no value: noble gas"; the points
+      and the line are one shape, the graph, framed by the plot box. The source line and "Lines guide the eye between real data points."
+      under the plot. e17: H to Cl (the axes already to 56); eall: Z 1 to 56; ehal: F, Cl, Br and I ringed (--accent) with their symbols
+      only; eg1: Li, Na, K, Rb and Cs ringed with their symbols only, the halogens still ringed. No stage prints a value. Labels and chips
+      are placed by 3.2's search for the nearest free spot: clear of every point, every line segment, every ring and every label placed
+      before.
+   stages: e17, eall, ehal, eg1 */
+const GRS=['e17','eall','ehal','eg1'];
+const GRT={x:'atomic number',ye:'electronegativity (no unit)',gap:'no value: noble gas'};
+const GQ={n:{f:en,max:4,step:1,tok:'eng',title:GRT.ye,src:CAP.srcE},r:{src:CAP.srcR,title:'atomic radius (pm)'},i:{src:CAP.srcI,title:'first ionization energy (kJ/mol)'}};
+const GLAY={};
+D.sim('graph',function(host){
+  function box(g,R,capN,ymax){const top=R.y0+76,bot=R.y1-capH(capN)-8-44-48,left=R.x0+8+lineW(g,String(ymax))+36,right=R.x1-24;return {x0:left,x1:right,y0:top,y1:bot,fits:bot-top>=260}}
+  function axes(g,B,xs,ys,X,Y,yl,ytok){g.line(B.x0,B.y1,B.x1,B.y1,g.c('ink'),4);g.line(B.x0,B.y0-10,B.x0,B.y1,g.c('ink'),4);
+    xs.forEach(v=>{const x=X(v);g.line(x,B.y1,x,B.y1+12,g.c('ink'),3);lab(g,String(v),x,B.y1+36,{align:'center'})});
+    ys.forEach(v=>{const y=Y(v);g.line(B.x0-12,y,B.x0,y,g.c('ink'),3);lab(g,String(v),B.x0-18,y,{align:'right'})});
+    lab(g,yl,B.x0-12,B.y0-56,{color:g.c(ytok)});lab(g,GRT.x,B.x1,B.y1+84,{align:'right',color:g.c('e')})}
+  /* a segment against a box (the box grown by m) */
+  function segHit(p,q,b,m){const x0=b.x0-m,x1=b.x1+m,y0=b.y0-m,y1=b.y1+m;let t0=0,t1=1;const dx=q.x-p.x,dy=q.y-p.y;
+    for(const [pp,qq] of [[-dx,p.x-x0],[dx,x1-p.x],[-dy,p.y-y0],[dy,y1-p.y]]){if(pp===0){if(qq<0)return false}else{const r=qq/pp;if(pp<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}return true}
+  /* the nearest free spot for a w × h box to an anchor, searched outward; pref biases the side (dx, dy unit vector) */
+  function spot(w,h,ax,ay,O,lim,pref){const free=b=>b.x0>=lim.x0&&b.x1<=lim.x1&&b.y0>=lim.y0&&b.y1<=lim.y1&&!O.boxes.some(o=>hitB(o,b,6))&&!O.segs.some(([p,q])=>segHit(p,q,b,5));
+    const px=pref?pref[0]:0,py=pref?pref[1]:0;
+    for(let r=0;r<=900;r+=8){const n=Math.max(1,Math.ceil(2*Math.PI*r/10)),C=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n,cx=ax+r*Math.cos(a),cy=ay+r*Math.sin(a);C.push({cx,cy,s:-(Math.cos(a)*px+Math.sin(a)*py)})}
+      C.sort((a,b)=>a.s-b.s);for(const c of C){const b={x0:c.cx-w/2,x1:c.cx+w/2,y0:c.cy-h/2,y1:c.cy+h/2};if(free(b))return Object.assign(b,{cx:c.cx,cy:c.cy,ok:true})}}
+    return {x0:ax-w/2,x1:ax+w/2,y0:ay-h/2,y1:ay+h/2,cx:ax,cy:ay,ok:false}}
+  function lay(g,s,R){const key=s+'|'+Math.round(R.W)+'|'+Math.round(R.H);if(GLAY[key])return GLAY[key];
+    const Q=GQ.n,capL=capLines(g,R,[Q.src,CAP.guide]),ymax=Q.max,B=box(g,R,capL.length,ymax);
+    const za=1,zb=s==='e17'?17:56,X=v=>B.x0+v*(B.x1-B.x0)/57,Y=v=>B.y1-v*(B.y1-B.y0)/ymax;
+    const ys=[];for(let v=0;v<=ymax;v+=Q.step)ys.push(v);const xs=[10,20,30,40,50];
+    const pts=[];for(let z=za;z<=zb;z++){const v=Q.f(z);pts.push({z,v,x:X(z),y:v==null?null:Y(v)})}
+    const segs=[];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(a.v!=null&&b.v!=null)segs.push([a,b])}
+    const PR=10,O={boxes:pts.filter(p=>p.v!=null).map(p=>({x0:p.x-PR,x1:p.x+PR,y0:p.y-PR,y1:p.y+PR})),segs:segs.slice()};
+    const gaps=pts.filter(p=>p.v==null).map(p=>p.z);
+    const lim={x0:B.x0+8,x1:B.x1-6,y0:B.y0-4,y1:B.y1-8},L={ymax,q:'n',Q,B,X,Y,xs,ys,pts,segs,gaps,capL,rings:[],labels:[],chips:[],ok:true};
+    const P=z=>pts.find(p=>p.z===z);
+    const ring=z=>{const p=P(z);L.rings.push(p);O.boxes.push({x0:p.x-33,x1:p.x+33,y0:p.y-33,y1:p.y+33})};
+    const put=(kind,s_,ax,ay,pref,extra)=>{const w=kind==='label'?lineW(g,s_):chipW(g,s_),h=kind==='label'?40:56;
+      const b=spot(w,h,ax,ay,O,lim,pref);O.boxes.push(b);L.ok=L.ok&&b.ok;const o=Object.assign({kind,s:s_,b},extra||{});(kind==='label'?L.labels:L.chips).push(o);return o};
+    if(s==='ehal'||s==='eg1'){HAL.forEach(ring);HAL.forEach(z=>put('label',SYM[z-1],P(z).x,P(z).y-58,[0,-1],{z}))}
+    if(s==='eg1'){G1.forEach(ring);G1.forEach(z=>put('label',SYM[z-1],P(z).x,P(z).y+56,[0,1],{z}))}
+    /* the gap chip, near neon's gap column, low on the plot */
+    put('chip',GRT.gap,X(10)+150,Y(.45),[1,1],{gap:true});
+    L.fits=B.fits&&L.ok;GLAY[key]=L;return L}
+  function plan(g,s,R,p,I,st){const L=lay(g,s,R),B=L.B,parts=[],units=[],facts={};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));const Q=L.Q,tok=Q.tok;
+    P('ax',()=>{axes(g,B,L.xs,L.ys,L.X,L.Y,Q.title,tok)});units.push(unit(B.x0-90,B.y0-78,B.x1-B.x0+100,B.y1+104-(B.y0-78),'the axes'));
+    P('frame',()=>{g.rrect(B.x0,B.y0-10,B.x1-B.x0,B.y1-B.y0+10,6,null,g.c('line'),2);st.add(Math.min(B.x1-B.x0,B.y1-B.y0+10));
+      L.gaps.forEach(z=>{const c=g.ctx;c.fillStyle=g.c('line');c.fillRect(L.X(z)-2,B.y0-8,4,B.y1-B.y0+6)})});
+    /* the line, one segment per part (a reveal fades in the new ones) */
+    L.segs.forEach(([a,b])=>P('ns'+b.z,()=>{const c=g.ctx;c.save();c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineWidth=3;c.strokeStyle=g.c('muted');c.lineCap='round';c.stroke();c.restore()}));
+    L.pts.forEach(q=>{if(q.v==null)return;P('np'+q.z,()=>{const c=g.ctx;c.beginPath();c.arc(q.x,q.y,7,0,2*Math.PI);c.fillStyle=g.c(tok);c.fill()})});
+    units.push(unit(B.x0-10,B.y0-14,B.x1-B.x0+20,B.y1-B.y0+24,'the line'));
+    facts.points=L.pts.filter(q=>q.v!=null).map(q=>({z:q.z,v:q.v,x:r2(q.x),y:r2(q.y)}));facts.gaps=L.gaps.slice();facts.q='n';
+    facts.scale={x0:B.x0,x1:B.x1,y0:B.y0,y1:B.y1,zspan:[0,57],ymax:L.ymax};
+    facts.segments=L.segs.map(([a,b])=>[a.z,b.z]);facts.yTitle=Q.title;facts.range=[L.pts[0].z,L.pts[L.pts.length-1].z];
+    if(L.rings.length){P('rings'+s,()=>{L.rings.forEach(q=>{g.circle(q.x,q.y,30,null,g.c('accent'),4);st.add(60)})});facts.ringed=L.rings.map(q=>SYM[q.z-1])}
+    if(L.labels.length){P('labels'+s,()=>{L.labels.forEach(l=>{const b=l.b;say(g,l.s,b.cx,b.cy,36,{align:'center'})})});facts.labels=L.labels.map(l=>l.s);
+      [HAL,G1].forEach((set,j)=>{const rs=L.rings.filter(q=>set.includes(q.z));if(!rs.length)return;const bb=rs.map(q=>({x0:q.x-34,x1:q.x+34,y0:q.y-34,y1:q.y+34})).concat(L.labels.filter(l=>set.includes(l.z)).map(l=>l.b));
+        units.push(ub(bb.reduce(uni2),j?'group 1 ringed':'group 17 ringed'))})}
+    L.chips.forEach((o,i)=>{P('chip'+i,()=>{const b=o.b;schip(g,o.s,b.x0,b.cy,{align:'left'})});units.push(ub(o.b,'chip '+(i+1)))});
+    facts.chips=L.chips.map(o=>o.s);facts.placed=L.ok;
+    caption(g,R,L.capL,P);facts.caption=[Q.src,CAP.guide];facts.fits=L.fits;return {parts,units,facts,fits:L.fits}}
+  return mkSim(host,{stages:GRS,play:{},params:P0(GRS),dur:700,plan,
+    meta:s=>{const zb=s==='e17'?17:56,Z=[];for(let z=1;z<=zb;z++)Z.push(z);
+      return {q:'n',points:Z.filter(z=>en(z)!=null).map(z=>({z,sym:SYM[z-1],v:en(z),s:enS(z)})),gaps:Z.filter(z=>en(z)==null),
+        peaks:RUNS.filter(([a,b])=>b-a>2).map(([a,b])=>SYM[runMax(en,a,b)-1]),lows:RUNS.filter(([a,b])=>a>1).map(([a,b])=>SYM[runMin(en,a,b)-1]),
+        ringed:s==='ehal'?HAL.map(z=>SYM[z-1]):s==='eg1'?HAL.concat(G1).map(z=>SYM[z-1]):[],values:false,caption:[GQ.n.src,CAP.guide]}}});
+});
+/* =====================================================================================================================================
+   5. ptable: 3.2's table, copied (RSC layout, the reading's pos(); 76 × 60 px cells on a 78 × 62 pitch; group and period numbers; the f
+      rows 10 px below; 3.1's cell geometry unchanged). The table sits 40 px from the room's left edge (the strip for the down arrow).
+      The free places it uses: the period 1 strip (groups 2 to 17: the source line from group 4, and chips), the hole of periods 2 and 3
+      (groups 3 to 12: the legend or the chips) and the place under period 7 left of the f rows. encolor: the electronegativity ramp
+      (95 cells; the 23 null cells plain, their symbols --muted), the legend ("electronegativity (no unit)", a bar drawn with the ramp
+      from 0.79 to 3.98, a plain sample cell with "no value in this data set"), the source line. icolor and rcolor: 3.2's first
+      ionization energy and radius ramps with their legends and source lines. ensum: the electronegativity ramp with an arrow across the
+      hole (left to right, "rises"), an arrow down the left edge ("falls"), groups 1 and 2 banded (--accent) with the chip "metals:
+      faster down the group". two (slide 17's wide picture): the reading's opener figure: the table neutral (--card2 cells) with groups
+      1 and 2 (hydrogen apart) and 17 in 3.1's category colors (alkali, alkaline earth, halogen: the color mixed with --card by --tmix,
+      a 2 px edge darkened by --tedge), an arrow down beside groups 1 and 2 with "react faster down the group", an arrow up beside group
+      17 (a lane opened between groups 17 and 18) with "react faster up the group", the chips "metals lose electrons" and "halogens gain
+      one". On two the pitch narrows (73 px in the 52/48 slide's body) so the lane between groups 17 and 18 and the down arrow left of the period numbers fit the room.
+   stages: encolor, icolor, rcolor, ensum, two */
+const PTS=['encolor','icolor','rcolor','ensum','two'];
+const PTRAMP={encolor:'n',icolor:'i',rcolor:'r',ensum:'n',two:null};
+const PTT={nov1:'no value in',nov2:'this data set',rises:'rises',falls:'falls',metals:'metals: faster down the group',
+  down:'react faster down the group',up:'react faster up the group',lose:'metals lose electrons',gain:'halogens gain one',
+  name:{n:GRT.ye,i:GQ.i.title,r:GQ.r.title}};
+const PTEL=Array.from({length:118},(_,i)=>{const z=i+1,q=pos(z);return {z,sym:SYM[i],p:q.p,g:q.g,f:q.f||null}});
+/* 3.1's category colors for the opener figure (the readings' palette, css-31's --c-alkali, --c-alkaline, --c-halogen) */
+const CATC={1:'#e05d5d',2:'#e0a030',17:'#3fae6e'};
+const tnum=(n,d)=>{const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));return isFinite(v)?v:d};
+D.sim('ptable',function(host){
+  function geo(R,s){const two=s==='two',PC=44,LANE=two?30:0,PW=two?Math.min(78,Math.floor((R.W-40-PC-LANE+2)/18)):78,PH=62,CW=PW-2,CHh=60,HD=36,FG=10;
+    const TW=PC+18*PW-2+LANE,TH=HD+7*PH+FG+2*PH-2,tx=R.x0+Math.min(40,Math.max(0,R.W-TW-1)),ty=R.y0+Math.max(0,(R.H-TH)/2);
+    const cx=g=>tx+PC+(g-1)*PW+(g===18?LANE:0),ry=p=>ty+HD+(p-1)*PH,fy=r=>ty+HD+7*PH+FG+r*PH;
+    const at=e=>e.g?{x:cx(e.g),y:ry(e.p)}:{x:cx(3+e.f),y:fy(e.p-6)};
+    return {PW,PH,CW,CHh,HD,PC,LANE,TW,TH,tx,ty,cx,ry,fy,at,fits:TH<=R.H+.5&&tx+TW<=R.x1-.5&&tx-R.x0>=36,rowc:p=>ry(p)+CHh/2,
+      hole:{x0:cx(3),x1:cx(12)+CW},strip:{x0:cx(2),x1:cx(17)+CW},ll:{x0:tx,x1:cx(4)-12,y0:fy(0),y1:fy(1)+CHh}}}
+  const valOf=(k,z)=>k==='r'?rad(z):k==='i'?ien(z):en(z);
+  const tokOf=k=>k==='r'?'rad':k==='i'?'ien':'eng';
+  /* a cell's look on a stage: [fill, edge, edge width, symbol ink, weight] */
+  function look(g,k,e,two){if(two){const col=CATC[e.g];if(col&&e.z!==1){const dark=document.documentElement.dataset.theme==='dark',f=D.mix(col,g.c('card'),tnum('--tmix',.7));
+      return [f,D.mix(col,'#000000',dark?0:tnum('--tedge',.4)),2,inkOn(f),null]}return [g.c('card2'),g.c('line'),1,g.c('ink'),null]}
+    const v=valOf(k,e.z);if(v==null)return [g.c('card2'),g.c('line'),1,g.c('muted'),null];const w=rampW(k,v),f=D.mix(g.c(tokOf(k)),g.c('card'),1-w);return [f,g.c('line'),1,inkOn(f),w]}
+  function legendBar(g,k,x0,x1,y){const R=RANGE[k],a=k==='n'?ENV[R.zmin]:String(R.min),b=k==='n'?ENV[R.zmax]:String(R.max),wa=lineW(g,a),wb=lineW(g,b),bx0=x0+wa+14,bx1=x1-wb-14,c=g.ctx,n=48;
+    say(g,a,x0,y,36,{align:'left'});say(g,b,x1,y,36,{align:'right'});
+    for(let i=0;i<n;i++){const v=R.min+(R.max-R.min)*(i+.5)/n;c.fillStyle=D.mix(g.c(tokOf(k)),g.c('card'),1-rampW(k,v));c.fillRect(bx0+(bx1-bx0)*i/n,y-20,(bx1-bx0)/n+.6,40)}
+    g.rrect(bx0,y-20,bx1-bx0,40,4,null,g.c('line'),1);return {bx0,bx1,a,b}}
+  function plan(g,s,R,p,I,st){const G=geo(R,s),k=PTRAMP[s],two=s==='two',parts=[],units=[],facts={};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+    const rc=G.rowc,H=G.hole,hx=(H.x0+H.x1)/2,cells=[],CW=G.CW,CHh=G.CHh;
+    P('table'+(k||'c')+(two?'2':''),()=>{for(let gg=1;gg<=18;gg++)lab(g,String(gg),G.cx(gg)+CW/2,G.ty+G.HD/2-2,{align:'center'});for(let pp=1;pp<=7;pp++)lab(g,String(pp),G.tx+G.PC/2-4,rc(pp),{align:'center'});
+      PTEL.forEach(e=>{const q=G.at(e),[f,ed,lw,ink,w]=look(g,k,e,two);g.rrect(q.x,q.y,CW,CHh,8,f,ed,lw);say(g,e.sym,q.x+CW/2,q.y+CHh/2,36,{align:'center',color:ink});
+        cells.push({z:e.z,sym:e.sym,p:e.p,g:e.g,f:e.f,x:r2(q.x),y:r2(q.y),w:w==null?null:r2(w),fill:f,ink})});st.add(CHh);facts.cells=cells;facts.ramp=k||'categories'});
+    units.push(unit(G.tx-6,G.ty-6,G.TW+12,G.TH+12,'the table'));units.push(unit(G.cx(4)-6,G.fy(0)-6,14*G.PW+10,2*G.PH+10,'the f rows'));
+    const yA=rc(1),yB=rc(2),yC=rc(3),chips=[];
+    const putW=(key,s_,x,y,o,label)=>{const b=chipBox(g,s_,x,y,o);P(key,()=>{schip(g,s_,x,y,o)});units.push(ub(b,label||key));chips.push([].concat(s_).join(' '));return b};
+    /* the source line, on every colored stage, in the period 1 strip from group 4 */
+    if(k){const src=GQ[k].src;P('src'+k,()=>{lab(g,src,G.cx(4),yA,{align:'left'})});facts.source=src}
+    if(s==='encolor'||s==='icolor'||s==='rcolor'){const nm=PTT.name[k];
+      P('legend'+k,()=>{lab(g,nm,H.x0+8,yB,{align:'left',color:g.c(tokOf(k))});const b=legendBar(g,k,H.x0+8,H.x1-8,yC);
+        const SQ=60,lx=G.ll.x0-34,ly=G.ll.y0+(G.ll.y1-G.ll.y0-SQ)/2;g.rrect(lx,ly,SQ,SQ,8,g.c("card2"),g.c("line"),1);st.add(SQ);
+        lab(g,PTT.nov1,lx+SQ+10,ly+SQ/2-21,{align:'left',color:g.c('ink')});lab(g,PTT.nov2,lx+SQ+10,ly+SQ/2+21,{align:'left',color:g.c('ink')});
+        facts.legend={name:nm,ends:[b.a,b.b],none:PTT.nov1+' '+PTT.nov2,bar:[r2(b.bx0),r2(b.bx1)]}});
+      units.push(unit(H.x0,G.ry(2)-4,H.x1-H.x0,2*G.PH+6,'the legend bar'));units.push(unit(G.ll.x0-38,G.ll.y0-4,G.ll.x1-G.ll.x0+42,G.ll.y1-G.ll.y0+8,"no value"))}
+    if(s==='ensum'){const ax0=H.x0+16,ax1=H.x1-16,dx=G.tx-20,top=G.ry(1)+4,bot=G.ry(7)+CHh-4;
+      P('arrows',()=>{arrow(g,ax0,yB,ax1,yB,g.c('ink'),5);arrow(g,dx,top,dx,bot,g.c('ink'),5);lab(g,PTT.rises,ax1,yC,{align:'right',color:g.c('ink')});lab(g,PTT.falls,G.ll.x0+4,G.ll.y0+24,{align:'left',color:g.c('ink')});
+        facts.arrows={across:[r2(ax0),r2(ax1)],down:[r2(top),r2(bot)],words:[PTT.rises,PTT.falls]}});
+      const rw=lineW(g,PTT.rises);units.push(ub({x0:ax0,y0:yB-14,x1:ax1,y1:yC+22},'the across arrow'));units.push(ub({x0:dx-12,y0:top,x1:G.ll.x0+4+lineW(g,PTT.falls),y1:Math.max(bot,G.ll.y0+46)},'the down arrow'));
+      P('band12',()=>{g.rrect(G.cx(1)-9,G.ry(2)-9,2*G.PW-2+18,6*G.PH-2+18,14,null,g.c('accent'),4)});facts.band=[1,2];
+      const b=putW('metals',PTT.metals,H.x0+8,yC,{align:'left'},'metals faster');units.push(ub(uni2(b,{x0:G.cx(1)-14,y0:G.ry(2)-14,x1:G.cx(2)+CW+14,y1:G.ry(7)+CHh+14}),'groups 1 and 2'))}
+    if(two){const dx=G.tx-20,top=G.ry(2)+4,bot=G.ry(7)+CHh-4,ux=G.cx(17)+CW+G.LANE/2+1,utop=G.ry(2)+4,ubot=G.ry(7)+CHh-4;
+      P('arrows2',()=>{arrow(g,dx,top,dx,bot,g.c('ink'),5);arrow(g,ux,ubot,ux,utop,g.c('ink'),5);facts.arrows={down:{x:r2(dx),from:r2(top),to:r2(bot)},up:{x:r2(ux),from:r2(ubot),to:r2(utop)}}});
+      const bd=putW('down',PTT.down,G.cx(2)+4,yA,{align:'left'},'react faster down');const bu=putW('up',PTT.up,G.cx(17)+CW,yA,{align:'right'},'react faster up');
+      units.push(ub(uni2(bd,{x0:dx-12,y0:top,x1:dx+12,y1:bot}),'the down arrow'));units.push(ub(uni2(bu,{x0:ux-12,y0:utop,x1:ux+12,y1:ubot}),'the up arrow'));
+      putW('lose',PTT.lose,H.x0+8,yB,{align:'left'},'metals lose');putW('gain',PTT.gain,H.x1-8,yC,{align:'right'},'halogens gain');
+      facts.tinted={1:'alkali',2:'alkaline earth',17:'halogen'};facts.lane=G.LANE}
+    facts.chips=chips;facts.pitch=G.PW;facts.fits=G.fits&&(!two||chipW(g,PTT.down)+chipW(g,PTT.up)+16<=G.cx(17)+CW-G.cx(2)-4);return {parts,units,facts,fits:facts.fits}}
+  return mkSim(host,{stages:PTS,play:{},params:P0(PTS),dur:700,plan,
+    meta:s=>{const k=PTRAMP[s];return {ramp:k||'categories',elements:PTEL.map(e=>({z:e.z,sym:e.sym,p:e.p,g:e.g,f:e.f})),
+      weights:k?PTEL.map(e=>({z:e.z,v:valOf(k,e.z),w:valOf(k,e.z)==null?null:rampW(k,valOf(k,e.z))})):null,
+      range:k?RANGE[k]:null,nulls:k?PTEL.filter(e=>valOf(k,e.z)==null).map(e=>e.z):null,corners:{max:SYM[RANGE.n.zmax-1],min:SYM[RANGE.n.zmin-1]},source:k?GQ[k].src:null}}});
+});
+/* =====================================================================================================================================
+   6. atom: 3.2's atom model with its three factors, copied (plan section 4): the nucleus disc (--e mixed .86 with --card, 3 px --e edge)
+      with "+Z" (--e bold 36 px); the inner rings (2 px --muted, evenly spaced: not to scale); the shield band (the disc inside the last
+      inner ring, --muted mixed .86 with --card, .7 when brightened); the outer electrons (36 px --an discs with a drawn "−" in --card) on
+      the dashed --rad outer circle, drawn to scale (one px-per-pm scale per stage); the symbol and name above. Levels from the reading's
+      levels(); inner = Z − outer. Two atoms side by side, each with its chip rows under it (the counts as chips: --an "N inner
+      electrons", --e "N protons"; the stage's value chip: --eng, --ien or --rad). Slide 9: enLF (lithium 128 pm and fluorine 57 pm, both
+      level 2 outside 2 inner electrons; on each outer circle, on the side facing the other atom, a shared pair: the atom's own electron
+      and its partner, side by side; on all three en stages the word chip "shared pair" with a dashed leader to each atom's pair, review
+      02), enLF2 (--eng pull arrows from the nucleus to the pair, fluorine's thicker; "3 protons", "9
+      protons", "0.98", "3.98"), enCI (chlorine 102 pm, level 3, 10 inner, and iodine 139 pm, level 5, 46 inner; iodine's band brighter;
+      "17 protons", "53 protons", "3.16", "2.66", chlorine's arrow thicker). Slide 11: lose0 (lithium 128 pm, 2 inner, and cesium 244 pm,
+      54 inner, level 6; the outer electron on each outer circle, on the outer side), lose1 (plays, 900 ms: each outer electron moves
+      straight out past its outer circle and stops 56 px outside with "e⁻"; the outer circles fade out (an ion's size is not drawn); the
+      symbols become Li⁺ and Cs⁺; "520 kJ/mol" and "376 kJ/mol"). Slide 17: gain0 (fluorine 57 pm, 2 inner, and iodine 139 pm, 46 inner,
+      each with an electron 66 px outside its outer circle, on the outer side, its seven outer electrons leaving that place free),
+      gain1 (plays, 900 ms: each electron moves in and stops on its outer circle; F⁻ and I⁻, no new circle drawn; an --accent distance
+      marker from each nucleus centre to the new electron, "57 pm" and "139 pm"; a pull arrow toward the nucleus just outside each new electron, where it came from, fluorine's thicker).
+      Captions: the model caption on every stage with an outer circle; on lose1 "Model, not a picture: the ion's size is not drawn."
+   stages: enLF, enLF2, enCI, lose0, lose1, gain0, gain1 */
+const ATS=['enLF','enLF2','enCI','lose0','lose1','gain0','gain1'],ATPLAY={lose1:'lose0',gain1:'gain0'};
+const AGRP={enLF:'en',enLF2:'en',enCI:'en',lose0:'lose',lose1:'lose',gain0:'gain',gain1:'gain'};
+const AZ={enLF:[3,9],enLF2:[3,9],enCI:[17,53],lose0:[3,55],lose1:[3,55],gain0:[9,53],gain1:[9,53]};
+const OUT_L=56,OUT_G=66;
+const ACH={inner:z=>innerN(z)+' inner electrons',prot:z=>z+' protons'};
+D.sim('atom',function(host){
+  /* the nucleus radius: the "+Z" label's em box (36 px tall) inside the disc */
+  const rnOf=(g,z)=>Math.max(26,Math.ceil(Math.hypot(lineW(g,'+'+z)/2,18)+1));
+  function lay(g,R,s,spb){const grp=AGRP[s],zs=AZ[s],capN=Math.max(capLines(g,R,[CAP.model]).length,capLines(g,R,[CAP.ion]).length),capT=R.y1-capH(capN);
+    /* spb (en stages): a band over the titles, as small as gives the "shared pair" chip a place clear of both atoms' zoom crops (spBand) */
+    const out=grp==='en'?12:grp==='lose'?OUT_L+18:OUT_G+18,TT=(grp==='lose'?56:78)+(spb||0),Hav=capT-8-R.y0-TT-24-2*58-6,pm=zs.map(rad);
+    let sc=Math.min(Hav/(2*Math.max(...pm)),(R.W-16-2*out-24)/(2*(pm[0]+pm[1])));sc=Math.floor(sc*1000)/1000;
+    const Rs=pm.map(v=>v*sc),Rmax=Math.max(...Rs),cy=R.y0+TT+Rmax,cxs=[R.x0+8+out+Rs[0],R.x1-8-out-Rs[1]];
+    /* the outward angle of each atom (0: right) and the side facing the other atom */
+    const outA=[180,0],inA=[0,180];
+    const M=zs.map((z,i)=>{const r=Rs[i],rn=rnOf(g,z),n=outerL(z),gap=r>=150?Math.min(60,.34*r):28,Rin=r-gap;
+      return {z,i,cx:cxs[i],cy,R:r,rn,n,ring:j=>rn+(Rin-rn)*(j+1)/(n-1),s:sc,outA:outA[i],inA:inA[i]}});
+    return {grp,zs,capT,M,Rmax,sc,fits:Math.min(...M.map(m=>m.n>1?m.ring(0)-m.rn:99))>=10&&Math.min(...Rs)>=60&&cxs[1]-cxs[0]>=Rs[0]+Rs[1]+24}}
+  /* the outer electrons' angles: en, a shared pair on the facing side (the atom's own electron and its partner) and the rest evenly
+     spaced; lose, the one outer electron on the outer side; gain, the seven spaced as eight with the outer side left free */
+  function eAngles(M,grp){const no=outerN(M.z),A=[];
+    if(grp==='en'){const d=Math.asin(19/M.R)/DEG;A.push(M.inA-d,M.inA+d);for(let j=0;j<no-1;j++)A.push(M.inA+360*(j+1)/no)}
+    else if(grp==='lose')A.push(M.outA);else for(let j=0;j<no;j++)A.push(M.outA+360*(j+1)/(no+1));return A}
+  const at=(M,a,r)=>[M.cx+Math.cos(a*DEG)*r,M.cy+Math.sin(a*DEG)*r];
+  function model(g,M,o,st){const c=g.ctx,mut=g.c('muted');
+    if(o.band&&M.n>1){c.beginPath();c.arc(M.cx,M.cy,M.ring(M.n-2),0,2*Math.PI);c.fillStyle=D.mix(mut,g.c('card'),o.band===2?.7:.86);c.fill()}
+    for(let j=0;j<M.n-1;j++){c.beginPath();c.arc(M.cx,M.cy,M.ring(j),0,2*Math.PI);c.lineWidth=2;c.strokeStyle=mut;c.stroke()}
+    fade(g,o.outer==null?1:o.outer,()=>{dashOn(g,[10,8]);g.circle(M.cx,M.cy,M.R,null,g.c('rad'),3);dashOff(g)});
+    if(o.marker)fade(g,o.markerA,()=>g.line(M.cx,M.cy,o.marker[0],o.marker[1],g.c('accent'),4));
+    g.circle(M.cx,M.cy,M.rn,D.mix(g.c('e'),g.c('card'),.86),g.c('e'),3);say(g,'+'+M.z,M.cx,M.cy,36,{align:'center',color:g.c('e')});
+    st.add(Math.min(2*M.R,2*M.rn+40))}
+  /* the symbol and name above the model; the symbol fades to the ion's (q "+" or "−") as a rises */
+  function title(g,M,q,top){const sy=SYM[M.z-1],w1=lineW(g,sy,48),wi=tw(g,sy,52)+tw(g,'+',36)+4,wn=Math.max(w1,q?wi:w1),w2=lineW(g,NAME[M.z]),W=wn+16+w2,y=M.cy-M.R-(top?48:26),x0=M.cx-W/2;
+    return {draw:a=>{a=a||0;const ao=1-clamp(a/.45,0,1),ai=clamp((a-.55)/.45,0,1);fade(g,ao,()=>say(g,sy,x0,y,48,{align:'left'}));if(q)fade(g,ai,()=>g.chem(sy+'^'+q,x0,y,52,{align:'left',color:g.c('ink')}));
+      lab(g,NAME[M.z],x0+wn+16,y,{align:'left'})},box:{x0,x1:x0+W,y0:y-30,y1:y+26}}}
+  /* the en stages' "shared pair" chip (review 02, call 24): one word chip (share's schip, SHT.pair) with a dashed leader to each atom's
+     pair. Placed by a search: the lowest place above the pairs, then nearest the middle between them, with the chip and its 2 px edge inside the room and
+     12 px or more from every title, chip, outer circle and electron (O: boxes and discs) and 12 px or more outside each atom's zoom box
+     (O.zones: its title, its circle with the electrons and 4 px, its chips, all with the unit's 8 px pad), so a zoomed atom's crop never
+     slices the chip (spBand() gives lay() the smallest band over the titles that lets it). Each leader runs from 4 px under the chip to
+     4 px off its atom's upper pair disc, coming from the gap's side (the left atom's from the right, the right atom's from the left), and
+     stays 6 px or more off every box and 4 px or more off every disc, the outer circles included (so off every ring, nucleus and pull
+     arrow inside them). Cached per stage and room; null when no place is found (then fits is false). */
+  const SPC={};
+  function sharedPair(g,R,L,s,O,capT,spb){const w=chipW(g,SHT.pair,36),h=chipH(g,SHT.pair,36),key=s+'|'+Math.round(R.W)+'|'+Math.round(R.H)+'|'+Math.round(w)+'|'+spb;if(key in SPC)return SPC[key];
+    const U=L.M.map(M=>{const d=Math.asin(19/M.R)/DEG;return [at(M,M.inA-d,M.R),at(M,M.inA+d,M.R)].sort((a,b)=>a[1]-b[1])[0]});
+    const dPt=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),segPt=(a,b,p)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1])};
+    const segBox=(a,b,B,m)=>{const x0=B.x0-m,x1=B.x1+m,y0=B.y0-m,y1=B.y1+m;let t0=0,t1=1;const dx=b[0]-a[0],dy=b[1]-a[1];
+      for(const [pp,qq] of [[-dx,a[0]-x0],[dx,x1-a[0]],[-dy,a[1]-y0],[dy,y1-a[1]]]){if(pp===0){if(qq<0)return false}else{const r=qq/pp;if(pp<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}return true};
+    const boxDisc=(B,d)=>Math.hypot(clamp(d.cx,B.x0,B.x1)-d.cx,clamp(d.cy,B.y0,B.y1)-d.cy);
+    const xm=(U[0][0]+U[1][0])/2,yHi=Math.min(U[0][1],U[1][1])-18-12-h/2;let out=null;
+    for(let cy=yHi;cy>=R.y0+h/2&&!out;cy-=2)for(let n=0;n<=160&&!out;n++){const cx=xm+(n%2?1:-1)*2*Math.ceil(n/2),b={x0:cx-w/2,x1:cx+w/2,y0:cy-h/2,y1:cy+h/2};
+      if(b.x0<R.x0+1||b.x1>R.x1-1||b.y0<R.y0+1||b.y1>capT-12)continue;if(O.boxes.some(o=>hitB(o,b,12))||O.discs.some(d=>boxDisc(b,d)<d.r+12)||O.zones.some(o=>hitB(o,b,12)))continue;
+      const bad=l=>O.boxes.some(o=>segBox(l.E,l.S,o,6))||O.discs.some(d=>segPt(l.E,l.S,[d.cx,d.cy])<d.r+4-.01);
+      const LD=U.map((D,i)=>{for(const kk of [.25,.35,.45,.15,.55]){const dy=D[1]-(b.y1+4),sx=clamp(i?D[0]-kk*dy:D[0]+kk*dy,b.x0+16,b.x1-16),S=[sx,b.y1+4],len=dPt(S,D),
+        l={S,E:[D[0]+(S[0]-D[0])/len*22,D[1]+(S[1]-D[1])/len*22],D};if(!bad(l))return l}return null});
+      if(LD.some(l=>!l)||!(LD[0].S[0]<LD[1].S[0]-12))continue;
+      out={box:b,cx,cy,leaders:LD}}
+    return SPC[key]=out}
+  /* the chip rows under each atom: [row 0 chips, row 1 chips], each chip [text, token] */
+  const CWa=(g,t)=>chipW(g,t,36,{pad:14});
+  function rowsOf(g,R,s,L){const grp=L.grp,q=s==='lose1'?'+':s==='gain1'?'−':null;
+    const rows=M=>{const z=M.z,r0=[[ACH.inner(z),'an']],r1=[];
+      if(s==='enLF2'||s==='enCI')r1.push([ACH.prot(z),'e'],[enS(z),'eng']);if(s==='lose1')r1.push([ien(z)+' kJ/mol','ien']);if(s==='gain1')r1.push([rad(z)+' pm','rad']);return [r0,r1]};
+    /* the rows start 6 px under the electrons on each atom's own circle (a zoom crop is a rectangle): the left atom's rows stay 34 px or more left of
+       the right atom's circle, moving left first and going to two lines when one chip is still too wide; the right atom's rows stay
+       16 px or more right of all the left atom's drawing */
+    const CW=t=>CWa(g,t),CH=t=>chipH(g,t,36,{pad:14}),rw=r=>r.reduce((a,[t])=>a+CW(t),0)+12*Math.max(0,r.length-1);
+    const lim0=L.M[1].cx-L.M[1].R-34-(R.x0+8),two=t=>[t.slice(0,t.lastIndexOf(' ')),t.slice(t.lastIndexOf(' ')+1)];
+    const RS=L.M.map((M,i)=>rows(M).map(r=>i===0&&r.length===1&&rw(r)>lim0&&r[0][0].includes(' ')?[[two(r[0][0]),r[0][1]]]:r));
+    const M0=L.M[0],T0=title(g,M0,q,grp!=='lose'&&eAngles(M0,grp).some(a=>Math.sin(a*DEG)<-.6)).box,PL=[];let right0=0;
+    L.M.forEach((M,i)=>{let y=M.cy+M.R+24;PL[i]=RS[i].map(r=>{if(!r.length)return null;const w=rw(r),h=Math.max(...r.map(([t])=>CH(t)));let x=clamp(M.cx-w/2,R.x0+8,R.x1-8-w);
+      if(i===0)x=Math.max(R.x0+8,Math.min(x,R.x0+8+lim0-w));else x=Math.min(R.x1-8-w,Math.max(x,right0+16));const o={x,y:y+h/2,w};y+=h+6;return o});
+      if(i===0)right0=Math.max(M.cx+M.R+22,T0.x1,...PL[0].filter(Boolean).map(o=>o.x+o.w))});
+    return {RS,PL}}
+  /* the en stages' "shared pair" chip: its obstacles are both titles, every chip of the rows, each outer circle and every electron, and
+     each atom's zoom box */
+  function spOf(g,R,s,spb){const L=lay(g,R,s,spb),{RS,PL}=rowsOf(g,R,s,L),O={boxes:[],discs:[],zones:[]};
+    L.M.forEach((M,i)=>{const A=eAngles(M,'en'),tb=title(g,M,null,A.some(a=>Math.sin(a*DEG)<-.6)).box,zb=[tb,{x0:M.cx-M.R-22,x1:M.cx+M.R+22,y0:M.cy-M.R-22,y1:M.cy+M.R+22}];O.boxes.push(tb);
+      RS[i].forEach((r,j)=>{const o=PL[i][j];if(!o)return;let x=o.x;r.forEach(([t])=>{const c=chipBox(g,t,x,o.y,{align:'left',pad:14});O.boxes.push(c);zb.push(c);x+=CWa(g,t)+12})});
+      const z=zb.reduce(uni2);O.zones.push({x0:z.x0-8,y0:z.y0-8,x1:z.x1+8,y1:z.y1+8});
+      O.discs.push({cx:M.cx,cy:M.cy,r:M.R+1.5});A.forEach(a=>{const e=at(M,a,M.R);O.discs.push({cx:e[0],cy:e[1],r:18})})});
+    return sharedPair(g,R,L,s,O,L.capT,spb)}
+  /* the band: 0, 4, 8 ... 96 px, the first with a place for the chip on every stage of the same two atoms (enLF and enLF2 share one, so
+     the reveal moves nothing); 0 if none (then the chip is missing and fits is false) */
+  const SPB={};
+  function spBand(g,R,s){const ss=ATS.filter(t=>AGRP[t]==='en'&&AZ[t].join()===AZ[s].join()),key=ss.join()+'|'+Math.round(R.W)+'|'+Math.round(R.H)+'|'+Math.round(chipW(g,SHT.pair,36));
+    if(key in SPB)return SPB[key];for(let b=0;b<=96;b+=4)if(ss.every(t=>spOf(g,R,t,b)))return SPB[key]=b;return SPB[key]=0}
+  function plan(g,s,R,p,I,st){const spb=AGRP[s]==='en'?spBand(g,R,s):0,L=lay(g,R,s,spb),grp=L.grp,parts=[],units=[],facts={models:[],scale:L.sc};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+    const play=(s==='lose1'||s==='gain1')&&I.playing,k=play?I.k:1,ek=ease(clamp(k/.75,0,1)),tail=play?clamp((k-.75)/.25,0,1):1;
+    const ion=s==='lose1'||s==='gain1',q=s==='lose1'?'+':s==='gain1'?'−':null,heavy=L.zs[enH(L.zs[0])>enH(L.zs[1])?0:1];
+    const CW=t=>CWa(g,t),{RS,PL}=rowsOf(g,R,s,L),SP=grp==='en'?spOf(g,R,s,spb):null;
+    L.M.forEach((M,i)=>{const A=eAngles(M,grp),T=title(g,M,q,grp!=='lose'&&A.some(a=>Math.sin(a*DEG)<-.6)),band=s==='enCI'&&M.z===53?2:1,mf={z:M.z,sym:SYM[M.z-1],cx:r2(M.cx),cy:r2(M.cy),R:r2(M.R),rn:M.rn,rings:Array.from({length:M.n-1},(_,j)=>r2(M.ring(j))),
+        levels:levels(M.z),inner:innerN(M.z),outer:outerN(M.z),outerLevel:M.n,pm:rad(M.z),scale:L.sc,band:r2(M.n>1?M.ring(M.n-2):0)};
+      const outerA=s==='lose1'?1-clamp(k/.6,0,1):1;mf.outerCircle=outerA>0;
+      P('t'+M.z+(q||''),()=>T.draw(ion?(play?clamp((k-.4)/.3,0,1):1):0),{play:true});
+      /* the moving electron: lose, from the circle out; gain, from outside in */
+      let mv=null;if(grp==='lose'){const r=s==='lose1'?M.R+OUT_L*ek:M.R;mv=at(M,M.outA,r)}if(grp==='gain'){const r=s==='gain1'?M.R+OUT_G*(1-ek):M.R+OUT_G;mv=at(M,M.outA,r)}
+      const marker=s==='gain1'&&tail>0?at(M,M.outA,M.R):null;
+      P('m'+M.z+band,()=>{model(g,M,{band,outer:outerA,marker,markerA:tail},st);
+        const E=(grp==='lose'?[]:A).map(a=>at(M,a,M.R));E.forEach(e=>elec(g,e[0],e[1]));if(mv)elec(g,mv[0],mv[1]);
+        mf.electrons=E.map(e=>[r2(e[0]),r2(e[1])]);mf.moved=mv?[r2(mv[0]),r2(mv[1])]:null;mf.pair=grp==='en'?E.slice(0,2).map(e=>[r2(e[0]),r2(e[1])]):null;
+        mf.marker=s==='gain1'?{from:[r2(M.cx),r2(M.cy)],to:at(M,M.outA,M.R).map(r2)}:null;facts.models.push(mf)},{play:true});
+      /* the pull arrows: en, from the nucleus edge to the pair; gain1, outside the new electron, pointing at it toward the nucleus */
+      if(s==='enLF2'||s==='enCI'){const lw=M.z===heavy?8:4,a=at(M,M.inA,M.rn+4),b=at(M,M.inA,M.R-22);P('pull'+M.z+s,()=>{arrow(g,a[0],a[1],b[0],b[1],g.c('eng'),lw,16)});facts.arrows=Object.assign(facts.arrows||{},{[SYM[M.z-1]]:lw});
+        facts.pulls=Object.assign(facts.pulls||{},{[SYM[M.z-1]]:{from:a.map(r2),to:b.map(r2),lw}})}
+      if(s==='gain1'){const lw=M.z===9?8:4,dir=M.outA===0?1:-1;P('gp'+M.z,()=>fade(g,tail,()=>{arrow(g,M.cx+dir*(M.R+18+60),M.cy,M.cx+dir*(M.R+18+6),M.cy,g.c('ink'),lw,16)}),{play:true});facts.pullOut=Object.assign(facts.pullOut||{},{[SYM[M.z-1]]:[r2(M.cx+dir*(M.R+78)),r2(M.cx+dir*(M.R+24))]});facts.arrows=Object.assign(facts.arrows||{},{[SYM[M.z-1]]:lw})}
+      if(s==='lose1'){const e=at(M,M.outA,M.R+OUT_L);P('eminus'+M.z,()=>fade(g,tail,()=>say(g,'e⁻',e[0],e[1]-46,40,{align:'center'})),{play:true})}
+      /* the chip rows */
+      const cb=[];RS[i].forEach((r,j)=>{const o=PL[i][j];if(!o)return;let x=o.x;r.forEach(([t,tok],n)=>{const xx=x,y=o.y,late=(s==='lose1'||s==='gain1')&&j===1;
+        P('c'+M.z+j+n+t,()=>fade(g,late?tail:1,()=>chip(g,t,xx,y,g.c(tok),{align:'left',pad:14})),{play:late});cb.push(chipBox(g,t,xx,y,{align:'left',pad:14}));x+=CW(t)+12})});
+      mf.chips=RS[i].map(r=>r.map(c=>Array.isArray(c[0])?c[0].join(' '):c[0]));
+      const ex=grp==='lose'?at(M,M.outA,M.R+OUT_L):grp==='gain'?at(M,M.outA,M.R+OUT_G):null;
+      let box=[T.box,{x0:M.cx-M.R-8,x1:M.cx+M.R+8,y0:M.cy-M.R-8,y1:M.cy+M.R+8}].concat(cb).reduce(uni2);
+      if(ex)box=uni2(box,{x0:ex[0]-24,x1:ex[0]+24,y0:ex[1]-(grp==='lose'?72:24),y1:ex[1]+24});units.push(ub(box,NAME[M.z]))});
+    if(SP){const b=SP.box;P('spair'+Math.round(b.x0)+'_'+Math.round(b.y0),()=>{SP.leaders.forEach(l=>g.line(l.S[0],l.S[1],l.E[0],l.E[1],g.c('ink'),2,[8,7]));schip(g,SHT.pair,SP.cx,SP.cy)});
+      facts.sharedPair={chip:SHT.pair,box:[b.x0,b.y0,b.x1,b.y1].map(r2),leaders:SP.leaders.map((l,i)=>({atom:SYM[L.M[i].z-1],from:l.S.map(r2),to:l.E.map(r2),disc:l.D.map(r2)}))}}
+    facts.pair=L.zs.map(z=>SYM[z-1]);facts.grp=grp;facts.ion=ion;
+    const ct=s==='lose1'?CAP.ion:CAP.model,capL=capLines(g,R,[ct]);caption(g,R,capL,P,'cap:'+ct);facts.caption=ct;const fits=L.fits&&(grp!=='en'||!!SP);facts.fits=fits;return {parts,units,facts,fits}}
+  return mkSim(host,{stages:ATS,play:ATPLAY,params:P0(ATS),dur:{lose1:900,gain1:900},plan,
+    meta:s=>{const zs=AZ[s];return {grp:AGRP[s],atoms:zs.map(z=>({z,sym:SYM[z-1],levels:levels(z),inner:innerN(z),outer:outerN(z),outerLevel:outerL(z),pm:rad(z),ie:ien(z),en:enS(z)})),
+      ion:s==='lose1'?'+':s==='gain1'?'−':null,outerCircle:s!=='lose1',values:s==='enLF2'||s==='enCI',energies:s==='lose1',distances:s==='gain1',caption:s==='lose1'?CAP.ion:CAP.model}}});
+});
+/* =====================================================================================================================================
+   7. ions: the reading's ion cost model (plan section 4), laid out for the 52/48 picture. Top: schematic atoms (not to scale; no
+      covalent radius drawn: every ring 2 px --muted), sodium at the left ("+11"; rings for levels 1, 2 and 3; count chips "2" and "8";
+      one outer electron) and magnesium at the right ("+12", "2", "8", two outer electrons), each with its symbol and the electrons it
+      loses beside it. Under them: horizontal bars on one scale for the whole animation, 0 to 5000 kJ/mol, ticks every 1000 (36 px
+      labels), the axis title "energy needed (kJ/mol)" in --ien; the rows "Na" (first, second) and "Mg" (first, second). A first bar is
+      --ien; a second bar --ien mixed .55 with --card, outlined 3 px in --ien; each value chip --ien. na1: sodium's outer electron moves
+      out (an arrow), Na⁺; "first: 496 kJ/mol". mg1: magnesium's first outer electron moves out, Mg⁺; "first: 738 kJ/mol". mg2: the second
+      level 3 electron leaves Mg⁺, Mg²⁺; "second: 1451 kJ/mol". sum: the two magnesium bars join end to end as one stacked bar, "Mg²⁺: 738
+      + 1451 = 2189 kJ/mol" (two lines, broken after "=", as eqline() would), beside sodium's "Na⁺: 496 kJ/mol". na2: sodium's next
+      electron, on the level 2 ring, ringed (--accent) with "level 2: close in"; the second sodium bar "second: 4562 kJ/mol", its chip
+      inside the bar. The equation, the sum and the ratio are the frames' lines, through eqline(). The caption on every stage.
+   stages: na1, mg1, mg2, sum, na2 */
+const IOS=['na1','mg1','mg2','sum','na2'];
+const IOT={l2a:'level 2:',l2b:'close in',axis:'energy needed (kJ/mol)'};
+D.sim('ions',function(host){
+  const Ra=96,ZN=166,ZM=151,RG=[58,76,96],RN=33,SLOT=60,SG=6;
+  function geo(g,R){const capT=R.y1-capH(capLines(g,R,[CAP.ions]).length),cy=R.y0+Ra,na={z:11,cx:R.x0+8+Ra,cy},mg={z:12,cx:R.x0+8+2*Ra+ZN+Ra,cy};
+    const rowsTop=R.y0+2*Ra+6,slotY=j=>rowsTop+j*(SLOT+SG),axisY=rowsTop+4*SLOT+3*SG+4,lw=Math.max(lineW(g,'Na'),lineW(g,'Mg'));
+    const x0=R.x0+8+lw+16,s=Math.min(.11,(R.x1-8-x0-10-chipW(g,'Mg²⁺: 738 + 1451 =',36,{pad:14}))/(ION2[12][0]+ION2[12][1])),L=5000*s;
+    return {capT,na,mg,rowsTop,slotY,axisY,x0,s,L,lw,fits:axisY+96<=capT+.5&&mg.cx+Ra+ZM<=R.x1-8+.5&&x0+L+lineW(g,'5000')/2<=R.x1-8}}
+  function cchip(g,n,x,y){const t=String(n),w=lineW(g,t)+20;g.rrect(x-w/2,y-22,w,44,12,g.c('card'),g.c('an'),2);if(g.mark)g.mark(x-w/2-1,y-23,x+w/2+1,y+23,'count');say(g,t,x,y,36,{align:'center',color:g.c('an')})}
+  const at=(A,a,r)=>[A.cx+Math.cos(a*DEG)*r,A.cy+Math.sin(a*DEG)*r];
+  /* a schematic atom: the rings, the nucleus, the count chips; its outer electrons at the angles given (null: gone) */
+  function atom(g,A,st){const c=g.ctx,mut=g.c('muted');RG.forEach(r=>{c.beginPath();c.arc(A.cx,A.cy,r,0,2*Math.PI);c.lineWidth=2;c.strokeStyle=mut;c.stroke()});
+    g.circle(A.cx,A.cy,RN,D.mix(g.c('e'),g.c('card'),.86),g.c('e'),3);say(g,'+'+A.z,A.cx,A.cy,36,{align:'center',color:g.c('e')});
+    const lv=levels(A.z),p0=at(A,180,RG[0]),p1=at(A,125,RG[1]);cchip(g,lv[0],p0[0],p0[1]);cchip(g,lv[1],p1[0],p1[1]);st.add(2*Ra)}
+  function plan(g,s,R,p,I,st){const G=geo(g,R),iS=IOS.indexOf(s),parts=[],units=[],facts={atoms:[],bars:[],scale:r2(G.s)};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+    const naOut=true,mgOut=iS>=1?(iS>=2?2:1):0,naQ='+',mgQ=mgOut===2?'2+':mgOut===1?'+':null;
+    /* the atoms, their electrons, the removed electrons with their arrows, the symbols */
+    [[G.na,naOut?1:0,naQ,ZN],[G.mg,mgOut,mgQ,ZM]].forEach(([A,gone,q,Z],ai)=>{const angs=A.z===11?[20]:[-20,20],zx1=A.cx+Ra+Z;
+      P('atom'+A.z,()=>atom(g,A,st));
+      const ein=angs.slice(gone),eout=angs.slice(0,gone);
+      P('e'+A.z+gone,()=>{ein.forEach(a=>{const e=at(A,a,Ra);elec(g,e[0],e[1])});eout.forEach(a=>{const e=at(A,a,Ra+56),b0=at(A,a,Ra+5),b1=at(A,a,Ra+33);arrow(g,b0[0],b0[1],b1[0],b1[1],g.c('ink'),4,14);elec(g,e[0],e[1])})});
+      const sym=SYM[A.z-1],tw_=q?tw(g,sym,52)+tw(g,q,36)+4:tw(g,sym,52),ty=A.z===11?A.cy+72:A.cy,tx=zx1-tw_;
+      P('sym'+A.z+(q||''),()=>{if(q)g.chem(sym+'^{'+q+'}',tx,ty,52,{align:'left',color:g.c('ink')});else say(g,sym,tx,ty,52,{align:'left'})});
+      const fa={z:A.z,sym,cx:r2(A.cx),cy:r2(A.cy),rings:RG.slice(),levels:levels(A.z),counts:levels(A.z).slice(0,2),
+        outer:ein.map(a=>({level:3,r:Ra,xy:at(A,a,Ra).map(r2)})),removed:eout.map(a=>({from:3,xy:at(A,a,Ra+56).map(r2)})),ion:q?sym+q:null};
+      if(A.z===11&&s==='na2'){const e=at(A,-35,RG[1]);fa.next={level:2,r:RG[1],xy:e.map(r2)}}
+      facts.atoms.push(fa);
+      units.push(ub({x0:A.cx-Ra-6,x1:zx1+4,y0:R.y0,y1:A.cy+Ra+6},sym==='Na'?'sodium':'magnesium',4))});
+    /* na2: sodium's next electron on the level 2 ring, ringed, and its chip, its right edge 7 px left of the Na⁺ symbol's (brief 03b:
+       in DM Sans it sits between the two atoms' outer rings, 9.7 px clear of the --accent ring) */
+    if(s==='na2'){const A=G.na,e=at(A,-35,RG[1]),L2=[IOT.l2a,IOT.l2b],cx1=A.cx+Ra+ZN-7,cb=chipBox(g,L2,cx1,A.cy-Ra+52,{align:'right',pad:14});
+      P('l2',()=>{elec(g,e[0],e[1]);g.circle(e[0],e[1],27,null,g.c('accent'),4);schip(g,L2,cx1,A.cy-Ra+52,{align:'right',pad:14})});facts.ringed={level:2,xy:e.map(r2)};facts.l2=L2.join(' ');units.push(ub(uni2(cb,{x0:e[0]-30,y0:e[1]-30,x1:e[0]+30,y1:e[1]+30}),'level 2'))}
+    /* the bars: one scale; each row a slot */
+    const X=v=>G.x0+v*G.s,bar=(y,v0,v1,light)=>{const col=g.c('ien');if(light)g.rrect(X(v0),y,(v1-v0)*G.s,SLOT,8,D.mix(col,g.c('card'),.55),col,3);else g.rrect(X(v0),y,(v1-v0)*G.s,SLOT,8,col,null)};
+    const vc=(lab,v)=>[[lab,'ink'],[v,'ien']];
+    const rowsB=[];const B=(key,y,v0,v1,light,txt,place,atomS,which)=>{P(key,()=>{bar(y,v0,v1,light);const cx=place==='in'?X(v0)+12:X(v1)+10,cy=y+SLOT/2;chip(g,txt,cx,cy,g.c('ien'),{align:'left',pad:14})});
+      const cb=chipBox(g,txt,place==='in'?X(v0)+12:X(v1)+10,y+SLOT/2,{align:'left',pad:14});rowsB.push(uni2(cb,{x0:X(v0),x1:X(v1),y0:y,y1:y+SLOT}));
+      facts.bars.push({atom:atomS,which,v0,v1,x0:r2(X(v0)),x1:r2(X(v1)),len:r2((v1-v0)*G.s),light,chip:[].concat(...txt.map(r=>r.map(q=>q[0]))).join(' ')})};
+    const [na1v,na2v]=ION2[11],[mg1v,mg2v]=ION2[12],y0=G.slotY(0),y1=G.slotY(1),y2=G.slotY(2),y3=G.slotY(3);
+    B(iS>=3?'naF2':'naF',y0,0,na1v,false,[vc(iS>=3?'Na⁺: ':'first: ',na1v+' kJ/mol')],'out','Na','first');
+    if(s==='na2')B('naS',y1,0,na2v,true,[vc('second: ',na2v+' kJ/mol')],'in','Na','second');
+    if(iS===1||iS===2)B('mgF',y2,0,mg1v,false,[vc('first: ',mg1v+' kJ/mol')],'out','Mg','first');
+    if(iS===2)B('mgS',y3,0,mg2v,true,[vc('second: ',mg2v+' kJ/mol')],'out','Mg','second');
+    if(iS>=3){const ym=(y2+y3+SLOT)/2-SLOT/2,txt=[[['Mg²⁺: ','ink'],[mg1v+' + '+mg2v+' =','ien']],[[(mg1v+mg2v)+' kJ/mol','ien']]];
+      P('mgT',()=>{bar(ym,0,mg1v,false);bar(ym,mg1v,mg1v+mg2v,true);chip(g,txt,X(mg1v+mg2v)+10,ym+SLOT/2,g.c('ien'),{align:'left',pad:14})});
+      const cb=chipBox(g,txt,X(mg1v+mg2v)+10,ym+SLOT/2,{align:'left',pad:14});rowsB.push(uni2(cb,{x0:X(0),x1:X(mg1v+mg2v),y0:ym,y1:ym+SLOT}));
+      facts.bars.push({atom:'Mg',which:'first',v0:0,v1:mg1v,x0:r2(X(0)),x1:r2(X(mg1v)),len:r2(mg1v*G.s),light:false,stacked:true},{atom:'Mg',which:'second',v0:mg1v,v1:mg1v+mg2v,x0:r2(X(mg1v)),x1:r2(X(mg1v+mg2v)),len:r2(mg2v*G.s),light:true,stacked:true});
+      facts.stacked={sum:mg1v+mg2v,len:r2((mg1v+mg2v)*G.s),x1:r2(X(mg1v+mg2v)),chip:'Mg²⁺: '+mg1v+' + '+mg2v+' = '+(mg1v+mg2v)+' kJ/mol'}}
+    /* the row labels and the axis */
+    P('axis',()=>{const c=g.ctx,ay=G.axisY;lab(g,'Na',R.x0+8,(y0+y1+SLOT)/2,{align:'left',color:g.c('ink')});lab(g,'Mg',R.x0+8,(y2+y3+SLOT)/2,{align:'left',color:g.c('ink')});
+      g.line(G.x0,ay,G.x0+G.L,ay,g.c('ink'),3);g.line(G.x0,G.rowsTop-2,G.x0,ay,g.c('ink'),3);
+      for(let v=0;v<=5000;v+=1000){const x=X(v);g.line(x,ay,x,ay+12,g.c('ink'),3);lab(g,String(v),x,ay+34,{align:'center'})}
+      lab(g,IOT.axis,G.x0+G.L,ay+76,{align:'right',color:g.c('ien')});st.add(Math.min(G.L,ay-G.rowsTop))});
+    const ax={x0:G.x0-12,x1:G.x0+G.L+lineW(g,'5000')/2,y0:G.axisY-4,y1:G.axisY+98};
+    units.push(ub([ax,{x0:R.x0+4,x1:G.x0,y0:G.rowsTop,y1:G.axisY}].concat(rowsB).reduce(uni2),'the bars',6));
+    facts.axis={x0:r2(G.x0),x1:r2(G.x0+G.L),max:5000,step:1000,title:IOT.axis};
+    caption(g,R,capLines(g,R,[CAP.ions]),P);facts.caption=CAP.ions;facts.fits=G.fits;return {parts,units,facts,fits:G.fits}}
+  return mkSim(host,{stages:IOS,play:{},params:P0(IOS),dur:700,plan,
+    meta:s=>{const iS=IOS.indexOf(s);return {na:ION2[11],mg:ION2[12],sum:ION2[12][0]+ION2[12][1],ratio:r1(ION2[12][0]+ION2[12][1],ION2[11][0]),secondBars:{Na:s==='na2',Mg:iS>=2},stacked:iS>=3,caption:CAP.ions}}});
+});
+/* =====================================================================================================================================
+   8. halo: the reading's displacement grid, as an illustration (plan section 4). A rack (per row a 3 px --muted base line under the tubes, and
+      round each tube a --card2 holder plate with a 2 px --muted edge) holding test tubes in a 3 × 3 grid: the rows the halogen
+      solution added ("chlorine water", "bromine water", "iodine solution", each with a swatch of its tint --clw, --brw, --iw), the
+      columns the salt solution ("potassium chloride", "potassium bromide", "potassium iodide"; the chip "colorless"). The diagonal
+      places hold no tube: the chip "same halogen". Each tube: upright, glass walls (--glass, 3 px) with a small lip, a round bottom,
+      liquid filled to 45% of its height, the same level in every tube, the liquid inside the walls. before: every tube holds only its
+      colorless salt solution (--h2o mixed .5 with --card). cl: row 1's tubes take their color (MIX): "yellow-orange" with "bromine
+      forms" ✓, "brown" with "iodine forms" ✓. br: row 2: "yellow-orange" (the bromine water's own color) with "no reaction" ✗; "brown"
+      with "iodine forms" ✓. i: row 3: "brown" (the iodine solution's color), "no reaction" ✗ twice. rank: the count chips "2", "1", "0"
+      at the row ends (counted from the grid) and the order "Cl > Br > I". A color word maps to a tint: "yellow-orange" --brw, "brown"
+      --iw. The caption on every stage.
+   stages: before, cl, br, i, rank */
+const HAS=['before','cl','br','i','rank'];
+const HAT={same:'same halogen',colorless:'colorless'};
+const TINT={'yellow-orange':'brw','brown':'iw'};
+D.sim('halo',function(host){
+  function geo(g,R){const capT=R.y1-capH(capLines(g,R,[CAP.halo]).length),SW=32,labW=Math.max(...HALN.map(t=>lineW(g,t))),LC=SW+8+labW+12,CC=50;
+    const HR=66,cellW=Math.floor((R.W-8-LC-CC)/3),rowH=Math.floor((capT-8-R.y0-HR-64)/3),x0=R.x0+4,gx0=x0+LC,top=R.y0+HR;
+    const th=Math.min(150,rowH-12),tw=44,need=8+tw+14+Math.max(...['yellow-orange','bromine forms','iodine forms','no reaction'].map(t=>chipW(g,t,36,{pad:14})))+20+16+4;
+    return {capT,SW,LC,CC,HR,cellW,rowH,x0,gx0,top,th,tw,need,cell:(r,c)=>({x:gx0+c*cellW,y:top+r*rowH}),fits:cellW>=need&&th>=120}}
+  /* a test tube in a cell: the walls with a small lip, the round bottom, the liquid to 45% of the height */
+  function tube(g,G,C,fill){const c=g.ctx,x0=C.x+8,x1=x0+G.tw,top=C.y+(G.rowH-G.th)/2,bot=top+G.th,r=G.tw/2,lq=bot-.45*G.th,gl=g.c('glass');
+    c.beginPath();c.moveTo(x0+1.5,lq);c.lineTo(x1-1.5,lq);c.lineTo(x1-1.5,bot-r);c.arc(x0+r,bot-r,r-1.5,0,Math.PI);c.closePath();c.fillStyle=fill;c.fill();
+    c.beginPath();c.moveTo(x0-6,top-4);c.lineTo(x0,top);c.lineTo(x0,bot-r);c.arc(x0+r,bot-r,r,Math.PI,0,true);c.lineTo(x1,top);c.lineTo(x1+6,top-4);c.lineWidth=3;c.lineJoin='round';c.lineCap='round';c.strokeStyle=gl;c.stroke();
+    return {x0:r2(x0),x1:r2(x1),top:r2(top),bottom:r2(bot),liquid:r2(lq),r}}
+  function plan(g,s,R,p,I,st){const G=geo(g,R),iS=HAS.indexOf(s),parts=[],units=[],facts={tubes:[],diag:[]};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+    const salt=D.mix(g.c('h2o'),g.c('card'),.5),done=r=>iS>=r+1;
+    /* the column heads and the colorless chip; the row labels with their swatches */
+    P('heads',()=>{SALTN.forEach((t,c)=>{const C=G.cell(0,c);lab(g,t,C.x+G.cellW/2,R.y0+G.HR/2,{align:'center',color:g.c('ink')})});
+      HALN.forEach((t,r)=>{const C=G.cell(r,0),y=C.y+G.rowH/2;g.rrect(G.x0,y-G.SW/2,G.SW,G.SW,8,g.c(HALT[r]),g.c('glass'),2);lab(g,t,G.x0+G.SW+10,y,{align:'left',color:g.c('ink')})})});
+    const cl=chipBox(g,HAT.colorless,G.x0,R.y0+G.HR/2,{align:'left',pad:14});
+    P('colorless',()=>schip(g,HAT.colorless,G.x0,R.y0+G.HR/2,{align:'left',pad:14}));units.push(ub(cl,'colorless'));
+    /* the rack and the tubes */
+    const rowB=[];
+    [0,1,2].forEach(r=>{const C0=G.cell(r,0),top=C0.y+(G.rowH-G.th)/2,bot=top+G.th;
+      P('rack'+r,()=>{g.line(G.gx0,bot+6,G.gx0+3*G.cellW-12,bot+6,g.c('muted'),3);[0,1,2].forEach(c=>{if(c!==r){const x0=G.cell(r,c).x+8;g.rrect(x0-10,top+26,G.tw+20,18,6,g.c('card2'),g.c('muted'),2)}});st.add(G.th)});
+      rowB[r]={x0:G.x0,x1:G.gx0+3*G.cellW,y0:C0.y,y1:C0.y+G.rowH};
+      [0,1,2].forEach(c=>{const C=G.cell(r,c);if(r===c){const cb=chipBox(g,HAT.same,C.x+G.cellW/2-6,C.y+G.rowH/2);P('same'+r,()=>schip(g,HAT.same,C.x+G.cellW/2-6,C.y+G.rowH/2));units.push(ub(cb,'same halogen '+(r+1)));facts.diag.push([r,c]);return}
+        const m=MIXW[r][c],show=done(r),tok=show?TINT[m[1]]:null,ty0=C.y+G.rowH/2;
+        P('tube'+r+c+(show?'m':'s'),()=>{const T=tube(g,G,C,show?g.c(tok):salt);facts.tubes.push(Object.assign(T,{row:r,col:c,added:HALN[r],salt:SALTN[c],color:show?m[1]:'colorless',tint:show?tok:'salt',reacts:show?m[0]===1:null,result:show?m[2]:null}))});
+        if(show){const xc=C.x+8+G.tw+14,w1=m[1],w2=m[2],b1=chipBox(g,w1,xc,ty0-32,{align:'left',pad:14}),b2=chipBox(g,w2,xc,ty0+32,{align:'left',pad:14}),tx=Math.max(b1.x1,b2.x1)+20;
+          P('res'+r+c,()=>{schip(g,w1,xc,ty0-32,{align:'left',pad:14});schip(g,w2,xc,ty0+32,{align:'left',pad:14});tick(g,tx,ty0+32,m[0]===1)});
+          units.push(ub(uni2(b1,{x0:b2.x0,x1:tx+18,y0:b2.y0,y1:b2.y1}),'result '+(r+1)+'.'+(c+1)))}})});
+    /* rank: the counts at the row ends, from the grid; the order */
+    if(s==='rank'){HCOUNT.forEach((n,r)=>{const C=G.cell(r,2),x=G.gx0+3*G.cellW+G.CC/2-4,y=C.y+G.rowH/2;P('n'+r,()=>schip(g,String(n),x,y,{}));rowB[r]=uni2(rowB[r],chipBox(g,String(n),x,y,{}))});
+      const ob=chipBox(g,COMP.order,R.x1-4,R.y0+G.HR+G.rowH*3+36,{align:'right'});P('order',()=>schip(g,COMP.order,R.x1-4,R.y0+G.HR+G.rowH*3+36,{align:'right'}));units.push(ub(ob,'the order'));
+      facts.counts=HCOUNT.slice();facts.order=COMP.order}
+    rowB.forEach((b,r)=>units.push(ub(b,'row '+(r+1),2)));
+    units.push(ub({x0:G.x0,x1:G.gx0+3*G.cellW+G.CC,y0:R.y0,y1:G.top+3*G.rowH},'the grid',2));
+    facts.level=r2(.55*G.th);facts.th=G.th;facts.shown=[0,1,2].filter(done);
+    caption(g,R,capLines(g,R,[CAP.halo]),P);facts.caption=CAP.halo;facts.fits=G.fits;return {parts,units,facts,fits:G.fits}}
+  return mkSim(host,{stages:HAS,play:{},params:P0(HAS),dur:700,plan,
+    meta:s=>{const iS=HAS.indexOf(s);return {rows:HALN,cols:SALTN,mix:MIXW,shown:[0,1,2].filter(r=>iS>=r+1),counts:s==='rank'?HCOUNT:null,order:s==='rank'?COMP.order:null,caption:CAP.halo}}});
+});
+})();
+</script>
