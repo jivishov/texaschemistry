@@ -1,6 +1,6 @@
 # Unit 10 deck 10.2: handoff (brief 01, the build step writes three sections; the rest of this file comes in the final step)
 
-**State (brief 01 and fix round 01a).** `unit10/slides-10-2.html`, md5 **d885fb96a6110df5fa9381747ae0a417** (327,052 bytes, 2,771 lines), built by `python3 build.py 10 2`
+**State (brief 01, fix rounds 01a and 01b).** `unit10/slides-10-2.html`, md5 **8e69388e9e06c055473cb65f32c3d673** (327,742 bytes, 2,775 lines), built by `python3 build.py 10 2`
 from `parts/shared/` and `parts/lessons/10-2/` (markers `01-head-102`, `css-102`, `02-runtime`, `02b-shared`, `sims-102`, `slides-102`;
 `gen_slides.py` writes `slides.html` and `budget.json`). Lesson 10.2 Specific heat (TEKS C.13(D)): 25 slides, 170 frames, two periods
 (slides 1 to 12, 41.5 min; slides 13 to 25, 43.5 min), 11 checks on 8 slides, 3 Predict-now questions, 8 animations with 46 stages on 14
@@ -192,7 +192,7 @@ The parts (names as the Blank key's units list them; u1 is the whole animation):
 
 **What the crop probe found** (`parts/lessons/10-2/cropprobe.js` and `cropprobe.py`, copied from 10.1 with their headers changed; from
 `tools/slides-kit`: `DECK=<repo>/unit10/slides-10-2.html OUT=<scratch>/zcL node parts/lessons/10-2/cropprobe.js light 520`, then
-`python3 parts/lessons/10-2/cropprobe.py <scratch>/zcL`). About 6.5 minutes. On this md5: **635 zoomed states, 217 clipped, 17 with ink in the 3 px band inside a clip edge, every one a
+`python3 parts/lessons/10-2/cropprobe.py <scratch>/zcL`). About 6.5 minutes. On d885fb96 (fix round 01b changed no canvas part, so the clips and drawings are the same on 8e69388e): **635 zoomed states, 217 clipped, 17 with ink in the 3 px band inside a clip edge, every one a
 joining object**: the sea breeze entering "desert ground" (u3) through its left edge at `factors` (18.6; fix round 01a), the dashed leader of the measured-value pin, which leaves "the pin and its chip" through its bottom edge on its way
 down to the number line (11.6 and 11.11 u4, 14.4 u4, 14.5 u3), and the six sunlight rays at `day/still` and `day` (18.0 to 18.3), which
 leave "the sun" (u4) through its bottom edge and enter "the Gulf" (u2) through its right edge and "desert ground" (u3) through its left
