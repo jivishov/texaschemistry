@@ -1,6 +1,6 @@
 # Unit 10 deck 10.2: handoff (brief 01, the build step writes three sections; the rest of this file comes in the final step)
 
-**State (brief 01).** `unit10/slides-10-2.html`, md5 **ca65889b13a4ed6f455ebd86886df9c5** (323,290 bytes, 2,740 lines), built by `python3 build.py 10 2`
+**State (brief 01 and fix round 01a).** `unit10/slides-10-2.html`, md5 **d885fb96a6110df5fa9381747ae0a417** (327,052 bytes, 2,771 lines), built by `python3 build.py 10 2`
 from `parts/shared/` and `parts/lessons/10-2/` (markers `01-head-102`, `css-102`, `02-runtime`, `02b-shared`, `sims-102`, `slides-102`;
 `gen_slides.py` writes `slides.html` and `budget.json`). Lesson 10.2 Specific heat (TEKS C.13(D)): 25 slides, 170 frames, two periods
 (slides 1 to 12, 41.5 min; slides 13 to 25, 43.5 min), 11 checks on 8 slides, 3 Predict-now questions, 8 animations with 46 stages on 14
@@ -30,8 +30,11 @@ five meanings:
 - **Light on its way is not heat**: on slide 18 sunlight is six thin (3 px) `--ink` rays labeled "sunlight" from an `--ink` sun outline;
   no heat arrow for sunlight. The night's losses to the sky are heat: `--heat` arrows, equal at `night`, the ground's wider and the
   Gulf's thinner at `factors`.
-- **Motion is `--ink`** (10.1's rule): the Gulf's mixing arrows ("waves mix it deep") and the sea breeze are `--ink` arrows with `--ink`
-  labels; the depth brackets are dashed `--ink`.
+- **Motion is `--ink`** (10.1's rule): the Gulf's mixing loop ("waves mix it deep": one loop spanning the deep layer, about 340 px of
+  6 px shaft, its 60 px head straight along the loop's end) and the sea breeze (at surface height, from the gap beside the Gulf over the
+  ground's near end) are `--ink` arrows with `--ink` labels. The brackets are solid 3 px `--ink` with 20 px end ticks: "a deep layer
+  warms" spans the layer the rays reach; the ground's spans a top band whose lower edge is a dashed 3 px `--ink` line, "only the top
+  few inches" inside the band (fix round 01a; brief 01 drew two short curved arrows, a dashed bracket and a short bracket).
 - **Water and air at Pier 21** (slide 17, `pier`) are both temperatures: the water's bars filled (35% `--temp`, 3 px `--temp` outline),
   the air's outline only (3 px `--temp`, `--card2` fill), each named in words by the summary chips ("water: 0.8 to 1.9 °C a day",
   "air: 3.1 to 6.0 °C a day") with a swatch of its bar; never told apart by hue.
@@ -42,7 +45,11 @@ five meanings:
   pans, the benches, the Gulf and the ground are told apart by chips and words only.
 - **Gridlines that students read** (the °F and °C axes of `cities`, the "temperature change, °C" axis of `sameheat`): 10.1's ladder
   gridline, 2 px, `--line` mixed 45% toward `--ink`; on `cities` they span only the data (50 to 80 °F at Galveston and El Paso, 40 to
-  80 °F with four cities), fading out past it.
+  80 °F with four cities), fading out past it. A gridline breaks around each chip, bar, column and tile it meets, ending 14 px clear
+  of it, and **no run shorter than 40 px is drawn** (`GRID_MIN`, `GRID_PAD` in `sims-102`; fix round 01a: a 10 px stub beside a chip
+  read as a minus sign). On `sameheat` one run per value crosses each zoom group (the pairs of six lanes, each lane of three), so a run
+  between two lanes of a pair does not stop at the lane's edge; the columns are 36% of a lane wide (at most 96 px), so the runs beside
+  them stay 40 px or longer. The bench asserts both rules on every `cities` and `sameheat` stage.
 
 **For 10.3 to 10.5** (plan section 3 of 10.1 and of 10.2): copy `css-102`'s (= `css-101`'s) four token lines, the dark `--e` and the
 legend's five swatches as they are; add no token without a reason the legend can print. Exothermic is a `--heat` arrow leaving the
@@ -52,7 +59,7 @@ every thermometer is `--temp`; a calorimeter is an object (`--card2`, `--ink` ou
 transit is an `--ink` ray; motion and work are `--ink` arrows. Two quantities of one meaning (water and air at Pier 21) are told apart by
 fill and outline and named in words, never by a second hue.
 
-**Contrast, measured on the built deck** (md5 ca65889b13a4ed6f455ebd86886df9c5; WCAG ratio; text 4.5 : 1, shapes and strokes 3 : 1 or an
+**Contrast, measured on the built deck** (md5 ca65889b13a4ed6f455ebd86886df9c5, brief 01; fix round 01a changed no color, opacity or token; WCAG ratio; text 4.5 : 1, shapes and strokes 3 : 1 or an
 `--ink` outline that does). Both columns read the tokens from the built deck's computed style in Chromium (light, and with
 `data-theme="dark"`), mix them with the runtime's `Deck.mix` as the painter does, and composite the painter's opacities (the faded
 textures). The light theme is the one the brief-01 suite ran; the dark column is computed from the dark tokens, not from a dark suite
@@ -163,13 +170,14 @@ The parts (names as the Blank key's units list them; u1 is the whole animation):
   `heat` and `later`.
 - **cities** (slides 3, 17): "the axis label"; "the °F scale" (the tick values); one lane per city ("Galveston", "El Paso", "Houston",
   "Amarillo") from 4 px above the plot top (so the highest chip, Houston's "80.4 °F", is whole) to its setting line, holding the bar,
-  both chips, the bracket and its range chip, the name and the setting; the gridlines cross the lanes' sides (ground lines). At `pier`:
+  both chips, the bracket and its range chip, the name and the setting, and its gridline runs (each ends 10 px inside the lane's
+  clip). At `pier`:
   "the axis label", "the °C scale", "the week of water and air" (the 14 bars and the seven days), "the water and air summaries" and
   "the station".
 - **sameheat** (slides 6, 12, 15): "the heat and the start" (the arrows, their label and "all start at 20.0 °C", before the columns),
   "the heat into each" after; "the axis label" and "the scale" (with the columns); one part per pair of lanes ("water and ethanol",
   "aluminum and iron", "copper and gold"), one per lane with three tiles ("water", "aluminum", "copper"), from the arrows' tails or the
-  tallest chip to below the tiles; "the specific heats" (the label line and the c chips).
+  tallest chip to below the tiles, each holding its gridline runs whole; "the specific heats" (the label line and the c chips).
 - **benches** (slide 7): "the metal bench" and "the wooden bench", each from its "air temperature" chip (or the seat's top face) down to
   10 px below the ground line, across to the seat's oblique right end; the ground line and the shade band cross the sides.
 - **bench** (slides 8, 9, 10) and **solve** (slide 16): "the sample, its stand and its thermometer" (the sample, the stand or the
@@ -178,26 +186,31 @@ The parts (names as the Blank key's units list them; u1 is the whole animation):
   leader, the pin when shown); "the sample and its numbers" (the block, its heat arrow and its chips) or "the measured value" (the chip
   alone, slide 14); "the pin and its chip" (the pin, its chip and its dashed leader).
 - **sun** (slide 18): "the Gulf" and "desert ground" (each section from the panel's top to 10 px below its bottom, with its rays,
-  arrows, brackets and chips); "the sun" (with its "sunlight" label) or "the moon".
+  arrows, brackets, band line and chips); "the sun" (with its "sunlight" label) or "the moon". At `factors` the sea breeze starts in
+  the gap between the sections, outside both parts, and enters "desert ground" through its left edge (a joining arrow, declared in the
+  bench's `ZJOIN`); its head and its label are whole in the ground's part.
 
 **What the crop probe found** (`parts/lessons/10-2/cropprobe.js` and `cropprobe.py`, copied from 10.1 with their headers changed; from
 `tools/slides-kit`: `DECK=<repo>/unit10/slides-10-2.html OUT=<scratch>/zcL node parts/lessons/10-2/cropprobe.js light 520`, then
-`python3 parts/lessons/10-2/cropprobe.py <scratch>/zcL`). About 6.5 minutes. On this md5: **635 zoomed states, 217 clipped, 16 with ink in the 3 px band inside a clip edge, every one a
-joining object**: the dashed leader of the measured-value pin, which leaves "the pin and its chip" through its bottom edge on its way
+`python3 parts/lessons/10-2/cropprobe.py <scratch>/zcL`). About 6.5 minutes. On this md5: **635 zoomed states, 217 clipped, 17 with ink in the 3 px band inside a clip edge, every one a
+joining object**: the sea breeze entering "desert ground" (u3) through its left edge at `factors` (18.6; fix round 01a), the dashed leader of the measured-value pin, which leaves "the pin and its chip" through its bottom edge on its way
 down to the number line (11.6 and 11.11 u4, 14.4 u4, 14.5 u3), and the six sunlight rays at `day/still` and `day` (18.0 to 18.3), which
 leave "the sun" (u4) through its bottom edge and enter "the Gulf" (u2) through its right edge and "desert ground" (u3) through its left
 edge. No box can hold them whole without taking in the neighbouring part (the pin's leader would take in the number line's values, the
-rays the other section); each crosses only the edge it travels through, the pin and its chip are whole, and the rays' one label, "sunlight", beside the sun, is
-whole in the sun's part and in the Gulf's.
-The first probe run (deck cd62a5af, before the last fixes) found 18: the same 16 and Houston's "80.4 °F" chip touching the top edge of
+rays the other section, the breeze's tail the gap under the moon); each crosses only the edge it travels through, the pin and its chip
+are whole, the breeze's head and label are whole in the ground's part, and the rays' one label, "sunlight", beside the sun, is whole in
+the sun's part and in the Gulf's.
+Brief 01's deck (ca65889b) gave 16: the same without the sea breeze, which then stood wholly inside the ground's part, too close to the
+"cools quickly" chip. Brief 01's first probe run (deck cd62a5af) found 18: those 16 and Houston's "80.4 °F" chip touching the top edge of
 the Houston lane on 17.1 and 17.4 (u5; the lanes' clips began 6 px below the plot's top, and Houston's high is the tallest chip): the
 lanes now begin 4 px above the plot's top (`cities` `zparts`, `L.top-4`), and the probe no longer finds it. Its
 montage also showed, by eye, the last wave of two rows in the Gulf crossing the section's right border on slide 18 (not a clip edge):
 the wave rows now end inside the border (their step is `(gx1 - gx0 - 164) / 5`).
 The clips' coordinates, in the bench's host px, are listed with the bench's 144 zoom-clip assertions in
-`workshop/artifacts/01/bench/scratch-check.txt`.
+`workshop/artifacts/01/bench/scratch-check.txt` (brief 01) and `workshop/artifacts/01a/bench/scratch-check.txt` (fix round 01a).
 
-**The bench** (`scratch-check.js`, 458 assertions, of which the zoom group checks, for each part on each scratch stage, that the clip as
+**The bench** (`scratch-check.js`, 474 assertions since fix round 01a (458 in brief 01; 01a added the gridline, mixing-loop, bracket
+and sea-breeze checks), of which the zoom group checks, for each part on each scratch stage, that the clip as
 the runtime computes it holds whole the objects it names from the painter's record and keeps the others wholly outside) and the
 deck's `zoomchecks.js` (73 host frames, their parts' names and order) pass on this md5.
 
