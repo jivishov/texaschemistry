@@ -54,7 +54,7 @@ function direction(sim,st,c){const want=F.DIR[sim]&&F.DIR[sim][st];if(!SAMPLE[si
    Each part is a fixed clip (pad 0); the clip is the part's box, with the runtime's 16 px round corners. An item is whole inside it
    (its outline within the clip and its corners within the round corners) or wholly outside it (no overlap); a crossing is allowed only for
    a ground line, or for a joining object declared here, through its one edge. Each part holds at least the objects it names. */
-const ZJOIN=[['sun','the sun',/^ray$/,'bottom'],['sun','the Gulf',/^ray$/,'right'],['sun','desert ground',/^ray$/,'left'],['cline','the pin and its chip',/^pin leader$/,'bottom']];
+const ZJOIN=[['sun','the sun',/^ray$/,'bottom'],['sun','the Gulf',/^ray$/,'right'],['sun','desert ground',/^ray$/,'left'],['cline','the pin and its chip',/^pin leader$/,'bottom'],['sun','desert ground',/^sea breeze$/,'left']];
 const ZHOLD={pans:{'the water, its pan and burner':['water pan','water sample','water flame','thermometer in the water'],'the iron nails, their pan and burner':['nails pan','nails sample','nails flame','thermometer in the nails'],'the same heat':['the same heat']},
   cities:{'the axis label':['axis label'],'the °F scale':['tick'],'the °C scale':['tick'],Galveston:['Galveston high','city'],Houston:['Houston high'],'El Paso':['El Paso high'],Amarillo:['Amarillo high'],
     'the water and air summaries':['water summary','air summary'],'the week of water and air':['day'],'the station':[]},
@@ -121,6 +121,41 @@ function zcheck(sim,u,items){const c=u.c,bad=[],nm=t=>`${t.k} "${N0(t.name||t.te
   for(const r of list){const z=await zparts(r);for(const u of z.units){const bad=u.pad===0?zcheck(r.sim,u,z.items):['not a fixed clip (pad '+u.pad+')'];
     zlog.push({slide:r.title,part:u.label,clip:u.c.map(v=>Math.round(v*10)/10),bad});
     ok(`zoom clip, ${r.title}, "${u.label}" (fixed, ${u.c.map(v=>Math.round(v)).join(',')}): every item whole inside or wholly outside; only ground lines and declared joining objects cross, each its one edge; it holds what it names`,!bad.length,bad)}}
+  /* fix round 01a (review 01, finding 1): the gridlines of sameheat and cities; no visible run shorter than 40 px (a stub beside a chip
+     reads as a minus sign), and no run ending within 12 px of a chip's edge in its row, nor passing under a chip */
+  for(const r of list.filter(x=>x.sim==='sameheat'||x.sim==='cities')){const z=await zparts(r),bad=[];
+    const gl=z.items.filter(t=>t.k==='line'&&t.name==='gridline'),ch=z.items.filter(t=>t.k==='chip');
+    for(const t of gl){const x0=t.box[0]+1,x1=t.box[2]-1,y=(t.box[1]+t.box[3])/2,len=x1-x0;
+      if(len<40-1e-6)bad.push(`run ${Math.round(x0)} to ${Math.round(x1)} at y ${Math.round(y)}: ${len.toFixed(1)} px`);
+      for(const c of ch){const [cx0,cy0,cx1,cy1]=c.box;if(y<cy0-6||y>cy1+6)continue;const gap=x1<=cx0?cx0-x1:x0>=cx1?x0-cx1:-1;
+        if(gap<12)bad.push(`run ${Math.round(x0)} to ${Math.round(x1)} at y ${Math.round(y)}: ${gap<0?'under':gap.toFixed(1)+' px from'} chip "${N0(c.text)}"`)}}
+    ok(`gridlines, ${r.title}: ${gl.length} run(s), each 40 px or more, none ending within 12 px of a chip in its row (the shortest ${gl.length?Math.min(...gl.map(t=>t.box[2]-t.box[0]-2)).toFixed(1)+' px':'none'})`,!bad.length,bad)}
+  /* fix round 01a (review 01, findings 3 and 4): slide 18. day: one --ink mixing loop with 150 px or more of shaft, spanning the deep
+     layer, its head 10 px or more clear of its own shaft (the last 30 px of shaft, where the head joins it, aside); the brackets 3 px with
+     end ticks of 16 px or more, the deep one spanning the layer, the ground's over a top band with its dashed lower edge. factors: the sea
+     breeze (arrow and label) 16 px or more clear of the ground's chip, the ground's section and the ground's heat arrow */
+  {const gap=(a,b)=>Math.max(a[0]-b[2],b[0]-a[2],a[1]-b[3],b[1]-a[3]);
+    const inTri=(p,T)=>{const s=(a,b,c)=>(a[0]-c[0])*(b[1]-c[1])-(b[0]-c[0])*(a[1]-c[1]);const d1=s(p,T[0],T[1]),d2=s(p,T[1],T[2]),d3=s(p,T[2],T[0]);return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))};
+    const dSeg=(p,a,b)=>{const vx=b[0]-a[0],vy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*vx+(p[1]-a[1])*vy)/(vx*vx+vy*vy||1)));return Math.hypot(p[0]-a[0]-t*vx,p[1]-a[1]-t*vy)};
+    const dTri=(p,T)=>inTri(p,T)?0:Math.min(dSeg(p,T[0],T[1]),dSeg(p,T[1],T[2]),dSeg(p,T[2],T[0]));
+    const day=list.find(x=>x.sim==='sun'&&x.stage==='day'),fac=list.find(x=>x.sim==='sun'&&x.stage==='factors');
+    {const z=await zparts(day),it=z.items,S=(it.find(t=>t.name==='water surface')||{pts:[[0,0]]}).pts[0][1],wr=it.filter(t=>t.name==='ray in the water'),deepY=wr.length?wr[0].pts[1][1]:NaN;
+      const lp=it.filter(t=>t.k==='arrow'&&t.curved),L0=lp[0]||{},cv=L0.curve||[],cum=[0];for(let i=1;i<cv.length;i++)cum.push(cum[i-1]+Math.hypot(cv[i][0]-cv[i-1][0],cv[i][1]-cv[i-1][1]));
+      const far=cv.filter((p,i)=>cum[i]<=cum[cum.length-1]-30),clr=far.length&&L0.hd?Math.min(...far.map(p=>dTri(p,L0.hd)))-(L0.w||0)/2:-1;
+      const span=L0.box?[L0.box[1],L0.box[3]]:[0,0];
+      ok(`sun day: one --ink mixing loop (${lp.length} curved arrow(s); role ${L0.r||L0.role}), shaft ${L0.path} px (150 or more), head ${(L0.head||[]).join(' × ')} px, ${clr.toFixed(1)} px clear of its own shaft (10 or more), spanning the deep layer (the loop ${Math.round(span[0]-S)} to ${Math.round(span[1]-S)} px below the surface; the layer to ${Math.round(deepY-S)})`,
+        lp.length===1&&(L0.r||L0.role)==='ink'&&L0.path>=150&&(L0.head||[])[0]>=60&&clr>=10&&span[0]-S<=30&&deepY-span[1]<=20&&span[1]<=deepY+4,{path:L0.path,clr,span,S,deepY});
+      const bk=n=>it.find(t=>t.k==='bracket'&&t.name===n)||{},bd=bk('a deep layer'),bt=bk('the top few inches'),band=it.find(t=>t.name==='top band');
+      ok(`sun day: the deep-layer bracket ${bd.lw} px, ticks ${bd.tick} px, solid ${!bd.dash}, spanning ${bd.span&&bd.span.map(v=>Math.round(v-S)).join(' to ')} px below the surface (the layer to ${Math.round(deepY-S)})`,
+        bd.lw>=3&&bd.tick>=16&&bd.span&&bd.span[0]-S<=12&&Math.abs(bd.span[1]-deepY)<=2,bd);
+      ok(`sun day: the ground's bracket ${bt.lw} px, ticks ${bt.tick} px, over a top band ${bt.span&&bt.span.map(v=>Math.round(v-S)).join(' to ')} px below the surface, the band's lower edge a dashed line (${band?'at '+Math.round(band.pts[0][1]-S)+' px, dashed '+band.dash:'none'})`,
+        bt.lw>=3&&bt.tick>=16&&bt.span&&bt.span[0]-S<=10&&bt.span[1]-bt.span[0]>=40&&band&&band.dash&&Math.abs(band.pts[0][1]-bt.span[1])<=8,{bt,band})}
+    {const z=await zparts(fac),it=z.items,ba=it.find(t=>t.k==='arrow'&&t.name==='sea breeze'),bl=it.find(t=>t.name==='breeze'),ch=it.find(t=>t.k==='chip'&&t.name==='the ground cools'),
+      sec=it.find(t=>t.name==='desert ground'&&t.k!=='label'),ha=it.find(t=>t.k==='arrow'&&t.name==='heat from the ground'),nb=[];
+      for(const [a,an] of [[ba,'the breeze arrow'],[bl,'its label']])for(const [b,bn] of [[ch,'the chip "cools quickly"'],[sec,"the ground's section"],[ha,"the ground's heat arrow"]]){
+        if(!a||!b){nb.push(`${an} or ${bn} missing`);continue}const d=gap(a.box,b.box);if(d<16)nb.push(`${an} ${d.toFixed(1)} px from ${bn}`)}
+      const ds=[ba,bl].filter(Boolean).flatMap(a=>[ch,sec,ha].filter(Boolean).map(b=>gap(a.box,b.box)));
+      ok(`sun factors: the sea breeze (arrow and label) 16 px or more clear of the ground's chip, section and heat arrow (the least ${ds.length?Math.min(...ds).toFixed(1):'?'} px)`,!nb.length,nb)}}
   /* the per-stage facts of plan section 4 */
   const metas={};
   for(const [sim,st,fn] of F.STAGES){const x=first(sim,st);if(!x){ok(`${sim} ${st}: a scratch slide`,false);continue}const m=(await visit(x)).meta;metas[sim+':'+st]=m;const [n,p,i]=fn(m);ok(n,p,i)}

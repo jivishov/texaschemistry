@@ -1290,7 +1290,20 @@ function line(g,r,x0,y0,x1,y1,lw,dash,name,c){role(r,()=>g.line(x0,y0,x1,y1,c||c
 /* a bracket: a vertical line with two end ticks (toward the side s = -1 left, +1 right), in a role's color, dashed if asked */
 function bracket(g,r,x,y0,y1,s,o){o=o||{};const ctx=g.ctx,c=col(g,r),t=o.tick||16,lw=o.lw||3;
   role(r,()=>{ctx.save();ctx.beginPath();if(o.dash)ctx.setLineDash([10,8]);ctx.moveTo(x+s*t,y0);ctx.lineTo(x,y0);ctx.lineTo(x,y1);ctx.lineTo(x+s*t,y1);ctx.lineWidth=lw;ctx.lineJoin='round';ctx.strokeStyle=c;ctx.stroke();ctx.restore()});
-  return item('bracket',r,{x0:Math.min(x,x+s*t)-lw/2,y0:y0-lw/2,x1:Math.max(x,x+s*t)+lw/2,y1:y1+lw/2},{name:o.name||'',dash:!!o.dash})}
+  return item('bracket',r,{x0:Math.min(x,x+s*t)-lw/2,y0:y0-lw/2,x1:Math.max(x,x+s*t)+lw/2,y1:y1+lw/2},{name:o.name||'',dash:!!o.dash,lw,tick:t,span:[R1(y0),R1(y1)]})}
+/* a loop arrow (fix round 01a, review 01 finding 3): an elliptical arc (centre cx, cy, radii rx, ry) from angle t0 to t1 in degrees (the
+   screen's y down), drawn as a lw px shaft, then a 60 × 60 px head straight along the arc's tangent at its end, so the head continues
+   the curve and stays clear of it; the record keeps the shaft's points, its length and the head */
+function larrow(g,r,cx,cy,rx,ry,t0,t1,lw,o){o=o||{};const ctx=g.ctx,c=col(g,r),HL=60,HW=60,N=150,P=[];
+  for(let i=0;i<=N;i++){const t=(t0+(t1-t0)*i/N)*Math.PI/180;P.push([cx+rx*Math.cos(t),cy+ry*Math.sin(t)])}
+  let len=0;for(let i=1;i<=N;i++)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const te=t1*Math.PI/180,sg=Math.sign(t1-t0),vx=-rx*Math.sin(te)*sg,vy=ry*Math.cos(te)*sg,vl=Math.hypot(vx,vy),ux=vx/vl,uy=vy/vl,nx=-uy,ny=ux;
+  const [bx,by]=P[N],x1=bx+ux*HL,y1=by+uy*HL,head=[[x1,y1],[bx+nx*HW/2,by+ny*HW/2],[bx-nx*HW/2,by-ny*HW/2]];
+  role(r,()=>{ctx.save();ctx.beginPath();P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineTo(bx+ux*4,by+uy*4);ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=c;ctx.stroke();
+    ctx.beginPath();head.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.restore()});
+  const B=bbox(P.concat(head));if(o.st)o.st.add(HL);
+  return item('arrow',r,{x0:B.x0-lw/2,y0:B.y0-lw/2,x1:B.x1+lw/2,y1:B.y1+lw/2},{curved:true,loop:true,hd:head.map(p=>p.map(R1)),curve:P.filter((p,i)=>i%3===0||i===N).map(p=>p.map(R1)),
+    path:R1(len),w:lw,head:[HL,HW],name:o.name||'',tail:P[0].map(R1),tip:[R1(x1),R1(y1)]})}
 /* a thermometer: its tube (--card2 inside, a 3 px --temp edge), the liquid column and the 64 px bulb in --temp; the column's height is
    the reading as a fraction of the tube (no scale and no number: plan section 4) */
 function thermo(g,x,yTop,h,frac,st,name){const tw2=30,R=30,c=g.c('temp'),by=yTop+h+R-8;
@@ -1366,11 +1379,14 @@ const around=(m,...bs)=>{const u=uni(...bs);m=m==null?10:m;return box4(u.x0-m,u.
 function keep(host,g,I,R,st,extra){if(g.ctx.canvas.parentNode!==host||I.dry)return null;const rec=REC||{items:[],ops:[]};
   return Object.assign({stage:I.stage,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],k:I.k,minShape:st.min,shapes:st.n,
     texts:rec.items.filter(x=>x.text!=null).map(x=>x.text),items:rec.items,ops:rec.ops},extra||{})}
-/* gridlines that skip what they would cross: a horizontal line from xa to xb at y, broken 12 px around each box of avoid (chips and
-   labels) that it meets; each run its own 'line' record (named 'gridline'); 2 px, --line mixed 45% toward --ink (10.1's ladder) */
-const GRIDC=g=>D.mix(g.c('line'),g.c('ink'),.45);
-function gridline(g,xa,xb,y,avoid,name){const cut=avoid.filter(b=>b.y0-6<y&&b.y1+6>y).map(b=>[b.x0-12,b.x1+12]).sort((a,b)=>a[0]-b[0]);let x=xa;const out=[];
-  for(const [a,b] of cut){if(b<=x)continue;if(a>x+8)out.push([x,Math.min(a,xb)]);x=Math.max(x,b);if(x>=xb)break}if(x<xb-8)out.push([x,xb]);
+/* gridlines that skip what they would cross: a horizontal line from xa to xb at y, broken GRID_PAD px around each box of avoid (chips,
+   labels, bars) that it meets; each run its own 'line' record (named 'gridline'); 2 px, --line mixed 45% toward --ink (10.1's ladder).
+   Fix round 01a (review 01, finding 1): a run shorter than GRID_MIN px is not drawn (a short stub beside a chip read as a minus sign),
+   and every run ends GRID_PAD px clear of the box it meets (the bench asserts both: no run under 40 px, no run end within 12 px of a
+   chip's edge) */
+const GRIDC=g=>D.mix(g.c('line'),g.c('ink'),.45),GRID_MIN=40,GRID_PAD=14;
+function gridline(g,xa,xb,y,avoid,name){const cut=avoid.filter(b=>b.y0-6<y&&b.y1+6>y).map(b=>[b.x0-GRID_PAD,b.x1+GRID_PAD]).sort((a,b)=>a[0]-b[0]);let x=xa;const out=[];
+  for(const [a,b] of cut){if(b<=x)continue;if(a>=xb)break;if(a-x>=GRID_MIN)out.push([x,a]);x=Math.max(x,b);if(x>=xb)break}if(x<=xb-GRID_MIN)out.push([x,xb]);
   out.forEach(([a,b])=>line(g,'line',a,y,b,y,2,null,name||'gridline',GRIDC(g)));return out}
 
 /* ---------- pans: the hook (slide 2), 100 g of water and 100 g of iron nails in two identical pans on two burners set the same way;
@@ -1547,16 +1563,20 @@ D.sim('sameheat',function(host){
   function plan(R,s){const six=!!SM_P[s].six,list=six?SH_SIX:SH_THREE,n=list.length,summ=R.mode==='full'&&R.W<900,axW=summ?84:96,x0=R.x0+axW,x1=R.x1;
     const y=R.y0,ccY=R.y1-32,clY=ccY-30-12-18,tileB=clY-18-24,tileT=tileB-SM_TILE.h,colTop=y+32+31.5+10+CHIPH+8,vmax=six?80:30,step=six?20:10;
     const lw=(x1-x0)/n,lanes=list.map((k,i)=>({k,x0:x0+lw*i,x1:x0+lw*(i+1),cx:x0+lw*(i+.5)}));
-    return {six,list,n,summ,axW,x0,x1,labY:y+32,lanes,tileT,tileB,clY,ccY,colTop,vmax,step,Y:v=>tileT-v/vmax*(tileT-colTop),cw:Math.min(96,lw*.42),arrTop:y+120,
+    return {six,list,n,summ,axW,x0,x1,labY:y+32,lanes,tileT,tileB,clY,ccY,colTop,vmax,step,Y:v=>tileT-v/vmax*(tileT-colTop),cw:Math.min(96,lw*.36),arrTop:y+120,groups:six?[[0,1],[2,3],[4,5]]:[[0],[1],[2]],
       fits:lw>=SM_TILE.w+20&&tileT-colTop>=200&&R.H>=560}}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R,s),g2=g0(),cols=[],ccs=[];
     const top=lab(g,SM_L.into,L.x1,L.labY,{align:'right',name:'into each'});
     if(p.col>.01)fade(g,p.col,()=>lab(g,SM_L.ax,R.x0,L.labY,{align:'left',name:'axis label'}));
     if(p.arr>.01)fade(g,p.arr,()=>chip(g,SM_L.start,top.x0-24,L.labY+(L.six?0:0),'temp',{align:'right',name:'start'}));
-    /* the gridlines and their values (from rise on), each lane's runs 12 px inside it, broken around the chips */
-    if(p.col>.01)fade(g,p.col,()=>{for(let v=0;v<=L.vmax+1e-9;v+=L.step){const y=L.Y(v);lab(g,fmt(v,0),L.x0-20,y,{align:'right',name:'tick'});
-      L.lanes.forEach(ln=>{const S=SH.find(x=>x.k===ln.k),yc=L.Y(S.dT),cw=chipW(g2,S.txt);
-        gridline(g,ln.x0+12,ln.x1-12,y,[box4(ln.cx-cw/2-1.5,yc-8-CHIPH-1.5,ln.cx+cw/2+1.5,yc-8+1.5),box4(ln.cx-L.cw/2-2,yc-2,ln.cx+L.cw/2+2,L.tileT+2)])})}});
+    /* the gridlines and their values (from rise on): one run per value across each zoom group of lanes (the pairs of six, each lane of
+       three), 10 px inside the group's clip, broken around every chip, column and tile; a run crosses no clip edge (fix round 01a, review
+       01 finding 1: a run between two lanes of a pair no longer stops at the lane's edge, and no run shorter than 40 px is drawn, so no
+       stub stands beside a chip like a minus sign) */
+    if(p.col>.01)fade(g,p.col,()=>{const av=[];L.lanes.forEach(ln=>{const S=SH.find(x=>x.k===ln.k),yc=L.Y(S.dT),cw=chipW(g2,S.txt);
+        av.push(box4(ln.cx-cw/2-1.5,yc-8-CHIPH-1.5,ln.cx+cw/2+1.5,yc-8+1.5),box4(ln.cx-L.cw/2-2,yc-2,ln.cx+L.cw/2+2,L.tileT+2),box4(ln.cx-SM_TILE.w/2-2,L.tileT-2,ln.cx+SM_TILE.w/2+2,L.tileB+2))});
+      for(let v=0;v<=L.vmax+1e-9;v+=L.step){const y=L.Y(v);lab(g,fmt(v,0),L.x0-20,y,{align:'right',name:'tick'});
+        L.groups.forEach(gr=>gridline(g,L.lanes[gr[0]].x0+12,L.lanes[gr[gr.length-1]].x1-12,y,av))}});
     const Pr=prog(I,SM_ST),cg=Pr.from&&SM_P[Pr.from].col!==SM_P[s].col?(SM_P[s].col?Pr.u:1-Pr.u):SM_P[s].col;
     L.lanes.forEach(ln=>{const S=SH.find(x=>x.k===ln.k),liquid=ln.k==='water'||ln.k==='ethanol',tx=ln.cx-SM_TILE.w/2;
       /* the column (grows from the tile's top), its chip */
@@ -1578,8 +1598,7 @@ D.sim('sameheat',function(host){
     const topX0=P.arr?L.x1-w-24-chipW(g,SM_L.start)-1.5:L.x1-w;
     out.push([box4(topX0-10,L.labY-31.5-10,L.x1+10,L.labY+31.5+10),P.arr?'the heat and the start':'the heat into each',0,FIX]);
     if(P.col){out.push([box4(R.x0-10,L.labY-28,R.x0+tw(g,SM_L.ax,36)+10,L.labY+28),'the axis label',0,FIX]);out.push([box4(R.x0-6,L.colTop-30,L.x0-8,L.tileT+28),'the scale',0,FIX])}
-    const groups=L.six?[[0,1],[2,3],[4,5]]:[[0],[1],[2]];
-    groups.forEach(gr=>{const a=L.lanes[gr[0]],b=L.lanes[gr[gr.length-1]];out.push([box4(a.x0+2,P.arr?L.arrTop-10:L.colTop-CHIPH-18,b.x1-2,L.tileB+12),gr.map(i=>L.lanes[i].k).join(' and '),0,FIX])});
+    L.groups.forEach(gr=>{const a=L.lanes[gr[0]],b=L.lanes[gr[gr.length-1]];out.push([box4(a.x0+2,P.arr?L.arrTop-10:L.colTop-CHIPH-18,b.x1-2,L.tileB+12),gr.map(i=>L.lanes[i].k).join(' and '),0,FIX])});
     if(P.cc)out.push([box4(R.x0-6,L.clY-28,R.x1+6,L.ccY+41.5),'the specific heats',0,FIX]);
     return out}
   return D.canvasSim(host,{stages:SM_ST,params,draw,dur:{still:700,rise:900,rank:700,'three/still':700,three:900},
@@ -1869,12 +1888,17 @@ D.sim('cline',function(host){
    Two cross-sections side by side, "the Gulf" (the water --card2 with thin --ink wave lines) and "desert ground" (--card2 with a fixed
    table of --ink soil dots), each surface a 3 px --ink line. day/still: an --ink sun outline top centre; six thin --ink rays labeled
    "sunlight", three to each side, ending at both surfaces; no chips. day: in the Gulf the rays run on well below the surface (bent
-   toward the vertical) and two curved --ink arrows show mixing, "waves mix it deep", with a dashed --ink bracket "a deep layer warms"; in
-   the ground a short bracket "only the top few inches"; the --temp chips "warms far less" (the Gulf) and "warms far more" (the ground).
+   toward the vertical) and one --ink mixing loop (about 330 px of shaft, spanning the deep layer, its 60 px head straight along the
+   loop's end) shows mixing, "waves mix it deep", with a solid 3 px --ink bracket (20 px end ticks) "a deep layer warms"; in the ground a
+   3 px bracket over a top band whose lower edge is a dashed line, "only the top few inches" inside the band; the --temp chips "warms
+   far less" (the Gulf) and "warms far more" (the ground).
    night: the sun and rays gone, a --muted moon outline; equal --heat arrows up from both surfaces; the --temp chips "cools slowly" and
-   "cools quickly"; the caption "not to scale" in the bottom-left corner, under the sections. factors: the ground's arrow widens under the label "dry, clear air", the Gulf's thins
-   under an --ink cloud outline labeled "humid air, clouds"; "over 1,000 m high" on the ground's side; an --ink arrow inland from the
-   Gulf, "sea breeze (by day)"; "not to scale". No numbers (the page gives none for depths or amounts). */
+   "cools quickly" (the ground's a little higher, so the sea breeze has room under it at factors); the caption "not to scale" in the
+   bottom-left corner, under the sections. factors: the ground's arrow widens under the label "dry, clear air", the Gulf's thins under an
+   --ink cloud outline labeled "humid air, clouds"; "over 1,000 m high" inside the ground's section, above "desert ground"; an --ink
+   arrow at surface height from the gap beside the Gulf inland over the ground's near end, "sea breeze (by day)" after its head; "not to
+   scale". No numbers (the page gives none for depths or amounts). Fix round 01a (review 01, findings 3 and 4) changed the loop, the
+   brackets, the band, the ground's chip height, "over 1,000 m high" and the sea breeze. */
 const SU_ST=['day/still','day','night','factors'];
 const SU_P={'day/still':{sun:1,deep:0,day:0,night:0,fac:0},day:{sun:1,deep:1,day:1,night:0,fac:0},night:{sun:0,deep:0,day:0,night:1,fac:0},factors:{sun:0,deep:0,day:0,night:1,fac:1}};
 const SU_L={gulf:'the Gulf',ground:'desert ground',sun:'sunlight',mix:'waves mix it deep',deep:'a deep layer warms',top:'only the top few inches',less:'warms far less',more:'warms far more',
@@ -1888,17 +1912,22 @@ D.sim('sun',function(host){
      of them; the ground's night arrow at its far right, with its chip, its labels and the sea breeze to its left */
   function plan(R){const y=R.y0,S=R.y0+244,B=R.y1-50,gx0=R.x0+4,gx1=R.x0+R.W/2-70,dx0=R.x0+R.W/2+70,dx1=R.x1-4,sx=R.x0+R.W/2,sy=y+48;
     const rays=[[gx1-282,'g'],[gx1-182,'g'],[gx1-82,'g'],[dx0+82,'d'],[dx0+182,'d'],[dx0+282,'d']];
-    return {S,B,gx0,gx1,dx0,dx1,sx,sy,sr:40,rays,deepY:S+140,gA:gx0+214,dA:dx1-46,chipY:y+150,nChipY:y+150,top:y+114,row1:S+170,row2:S+210,capY:R.y1-22,fits:R.H>=520&&R.W>=1400}}
+    return {S,B,gx0,gx1,dx0,dx1,sx,sy,sr:40,rays,deepY:S+140,bandY:S+66,gA:gx0+214,dA:dx1-46,chipY:y+150,nChipY:y+150,nChipD:y+100,top:y+114,row1:S+170,row2:S+210,capY:R.y1-22,fits:R.H>=520&&R.W>=1400}}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink'),ctx=g.ctx;
     /* the two sections: the water and the ground, their names above them */
     const W=obj(g,L.gx0,L.S,L.gx1-L.gx0,L.B-L.S,12,'water',{lw:3,st,name:'the Gulf'}),Gd=obj(g,L.dx0,L.S,L.dx1-L.dx0,L.B-L.S,12,'card2',{lw:3,st,name:'desert ground'});
     const avoidW=[lab(g,SU_L.gulf,L.gx1-20,L.row2,{align:'right',name:'section'})],avoidD=[lab(g,SU_L.ground,L.dx1-20,L.row2,{align:'right',name:'section'})];
-    /* day: the dashed bracket and the mixing loop in the water, their labels on two rows under them; the short bracket in the ground */
-    if(p.day>.01)fade(g,p.day,()=>{avoidW.push(bracket(g,'ink',L.gx0+34,L.S+10,L.deepY,1,{dash:true,name:'a deep layer'}));
-      avoidW.push(carrow(g,'ink',L.gx0+150,L.S+24,L.gx0+70,L.S+80,L.gx0+136,L.S+136,6,{st,name:'mixing down'}));
-      avoidW.push(carrow(g,'ink',L.gx0+226,L.S+136,L.gx0+306,L.S+84,L.gx0+240,L.S+24,6,{st,name:'mixing up'}));
+    /* day: the bracket and the mixing loop in the water, their labels on two rows under them; in the ground a bracket over a top band,
+       the band's lower edge a dashed line, the label inside the band (fix round 01a, review 01 finding 3: one mixing loop, about 330 px
+       of shaft, spanning the deep layer, its 60 px head straight along the loop's end; the brackets 3 px, solid, with 20 px end ticks) */
+    if(p.day>.01)fade(g,p.day,()=>{avoidW.push(bracket(g,'ink',L.gx0+34,L.S+10,L.deepY,1,{tick:20,name:'a deep layer'}));
+      avoidW.push(larrow(g,'ink',L.gx0+190,L.S+74,95,56,260,5,6,{st,name:'mixing loop'}));
       avoidW.push(lab(g,SU_L.mix,L.gx0+30,L.row1,{align:'left',name:'mix'}));avoidW.push(lab(g,SU_L.deep,L.gx0+30,L.row2,{align:'left',name:'deep'}));
-      avoidD.push(bracket(g,'ink',L.dx0+30,L.S+8,L.S+40,1,{name:'the top few inches'}));avoidD.push(lab(g,SU_L.top,L.dx0+60,L.S+28,{align:'left',name:'top'}))});
+      avoidD.push(bracket(g,'ink',L.dx0+30,L.S+6,L.bandY-4,1,{tick:20,name:'the top few inches'}));
+      avoidD.push(line(g,'ink',L.dx0+30,L.bandY,L.dx1-30,L.bandY,3,[12,8],'top band'));avoidD.push(lab(g,SU_L.top,L.dx0+64,L.S+34,{align:'left',name:'top'}))});
+    /* factors: "over 1,000 m high" names the ground, inside its section above "desert ground" (fix round 01a, finding 4: the sky over the
+       ground keeps room for the sea breeze); the soil dots keep clear of it from the stage's start */
+    if(SU_P[s].fac)avoidD.push(box4(L.dx1-20-tw(g0(),SU_L.high,36),L.row1-18,L.dx1-20,L.row1+18));
     if(p.deep>.01)L.rays.filter(r=>r[1]==='g').forEach(([x])=>{const dx=x-L.sx,dy=L.S-L.sy,d=Math.hypot(dx,dy),x2=x+dx/d*34;avoidW.push(box4(Math.min(x,x2)-2,L.S,Math.max(x,x2)+2,L.deepY))});
     /* the textures (the wave lines, the soil dots) leave 14 px around every label, bracket and arrow in their section */
     const clear=(x,y,A)=>A.every(b=>!(x>b.x0-14&&x<b.x1+14&&y>b.y0-14&&y<b.y1+14));
@@ -1924,12 +1953,14 @@ D.sim('sun',function(host){
     const arrows=[];
     if(p.night>.01)fade(g,p.night,()=>{const wg=lerp(24,8,p.fac),wd=lerp(24,52,p.fac);
       arrows.push(arrow(g,'heat',L.gA,L.S-4,L.gA,L.top,wg,{st,name:'heat from the Gulf'}));arrows.push(arrow(g,'heat',L.dA,L.S-4,L.dA,L.top,wd,{st,name:'heat from the ground'}));
-      chip(g,SU_L.slow,L.gA+56,L.nChipY,'temp',{align:'left',name:'the Gulf cools'});chip(g,SU_L.quick,L.dA-56,L.nChipY,'temp',{align:'right',name:'the ground cools'})});
+      chip(g,SU_L.slow,L.gA+56,L.nChipY,'temp',{align:'left',name:'the Gulf cools'});chip(g,SU_L.quick,L.dA-56,L.nChipD,'temp',{align:'right',name:'the ground cools'})});
     if(p.fac>.01)fade(g,p.fac,()=>{const cxg=L.gA,cy=R.y0+64;
       const C=[];[[cxg-66,cy+4,34,200,340],[cxg-18,cy-14,42,190,345],[cxg+40,cy-6,38,200,340],[cxg+80,cy+10,26,230,380]].forEach(([x,y,r,a0,a1])=>{for(let a=a0;a<=a1;a+=10)C.push([x+r*Math.cos(a*Math.PI/180),y+r*Math.sin(a*Math.PI/180)])});C.push([cxg+100,cy+32],[cxg-100,cy+32]);
       objPath(g,C,'card',{lw:4,st,name:'cloud'});
-      lab(g,SU_L.humid,cxg+128,cy,{align:'left',name:'humid'});lab(g,SU_L.dry,L.dx1-6,R.y0+30,{align:'right',name:'dry'});lab(g,SU_L.high,L.dx1-6,R.y0+74,{align:'right',name:'high'});
-      const by=L.S-38;arrows.push(arrow(g,'ink',L.dx0+10,by,L.dx0+200,by,14,{st,name:'sea breeze'}));lab(g,SU_L.breeze,L.dx0+216,by,{align:'left',name:'breeze'})});
+      lab(g,SU_L.humid,cxg+128,cy,{align:'left',name:'humid'});lab(g,SU_L.dry,L.dx1-6,R.y0+30,{align:'right',name:'dry'});lab(g,SU_L.high,L.dx1-20,L.row1,{align:'right',name:'high'});
+      /* the sea breeze at surface height: from the gap beside the Gulf inland over the ground's near end, its label after its head; 16 px
+         or more clear of the ground's chip (raised to nChipD), the ground's section and the ground's heat arrow (fix round 01a, finding 4) */
+      const by=L.S-48;arrows.push(arrow(g,'ink',L.gx1+24,by,L.dx0+80,by,14,{st,name:'sea breeze'}));lab(g,SU_L.breeze,L.dx0+96,by,{align:'left',name:'breeze'})});
     const c=p.night>=.5?SU_L.scale:null;if(c)cap(g,c,R.x0+8,L.capY,{align:'left'});
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,rays:rays.length,arrows:arrows.filter(Boolean).map(a=>a.rec),chips:(REC?REC.items:[]).filter(x=>x.k==='chip').map(x=>x.text),
       sections:[W.rec&&W.rec.box,Gd.rec&&Gd.rec.box]});if(K)last=K;finish()}
@@ -2236,19 +2267,19 @@ D.l102={fmt,sig3,SPEC,SH,Q8,BN8,C_WE4,C_R6,C_WE5,DT_WE8,M_WE9,CT_R,PR,PR_W,PR_A,
         <li><span class="k">3.</span><span>Check the sign: warming +, cooling −.</span></li></ol></div>
       <div class="card ido" id="s10-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
         <li id="s10-i1" data-label="I do: question">800&nbsp;g of water warms from 21&nbsp;°C to 85&nbsp;°C. How much heat does it absorb?</li>
-        <li id="s10-i2" data-label="I do: step 1"><span class="nw">ΔT =</span> <span class="nw">85&nbsp;−&nbsp;21 =</span> <span class="nw">64&nbsp;°C</span></li>
+        <li id="s10-i2" data-label="I do: step 1"><span class="nw">ΔT&nbsp;=&nbsp;85&nbsp;−&nbsp;21</span> <span class="nw">= 64&nbsp;°C</span></li>
         <li id="s10-i3" data-label="I do: step 2"><span class="nw">q =</span> <span class="nw">800&nbsp;g&nbsp;×&nbsp;4.184&nbsp;J/(g·°C)&nbsp;×&nbsp;64&nbsp;°C</span></li>
         <li id="s10-i4" data-label="I do: step 3"><span class="nw">= +214,221&nbsp;J,</span> about 214&nbsp;kJ</li>
         <li id="s10-i5" data-label="I do: check">Check: the water warmed, so q is positive.</li></ol></div>
       <div class="card ido" id="s10-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
         <li id="s10-w1" data-label="we do: question">250.0&nbsp;g of coffee (mostly water) cools from 85.0&nbsp;°C to 45.0&nbsp;°C. Find q for the coffee, in kJ.</li>
-        <li id="s10-w2" data-label="we do: step 1"><span class="nw">ΔT =</span> <span class="nw">45.0&nbsp;−&nbsp;85.0 =</span> <span class="nw">−40.0&nbsp;°C</span></li>
-        <li id="s10-w3" data-label="we do: step 2"><span class="nw">q =</span> <span class="nw">250.0&nbsp;×&nbsp;4.184&nbsp;×&nbsp;(−40.0) =</span> <span class="nw">−41,840&nbsp;J</span><br><span class="nw">= −41.8&nbsp;kJ:</span> the coffee released heat.</li></ol></div>
+        <li id="s10-w2" data-label="we do: step 1"><span class="nw">ΔT&nbsp;=&nbsp;45.0&nbsp;−&nbsp;85.0</span> <span class="nw">= −40.0&nbsp;°C</span></li>
+        <li id="s10-w3" data-label="we do: step 2"><span class="nw">q&nbsp;=&nbsp;250.0&nbsp;×&nbsp;4.184&nbsp;×&nbsp;(−40.0)</span> <br><span class="nw">= −41,840&nbsp;J&nbsp;=&nbsp;−41.8&nbsp;kJ:</span> <br>the coffee released heat.</li></ol></div>
       <div class="ydo" id="s10-yd" data-label="you do">
         <div class="card ido" id="s10-y" data-label="you do"><p class="tag">You do</p><ol class="isteps">
           <li id="s10-y1" data-label="you do: question">A 502&nbsp;g iron skillet is heated from 25.0&nbsp;°C to 250.0&nbsp;°C. How much heat does it absorb, in kJ?</li></ol></div>
         <div class="qrow" id="s10-yq" data-label="you do, 3 min"><div class="card" data-zoom="none"><ol class="frames"><li><span class="nw">ΔT =</span> <span class="nw"><span class="gap"></span> − <span class="gap"></span> =</span> <span class="nw"><span class="gap"></span> °C</span></li><li><span class="nw">q =</span> <span class="nw">502&nbsp;g × <span class="gap"></span> J/(g·°C) × <span class="gap"></span> °C</span></li><li><span class="nw">q =</span> <span class="nw"><span class="gap"></span> J =</span> <span class="nw"><span class="gap"></span> kJ</span></li></ol></div><div class="timer"></div></div>
-        <div class="card reg" id="s10-ya" data-label="you do: answer"><p class="tag">Answer</p><p><span class="nw">ΔT =</span> <span class="nw">250.0&nbsp;−&nbsp;25.0 =</span> <span class="nw">225.0&nbsp;°C</span></p><p><span class="nw">q =</span> <span class="nw">502&nbsp;×&nbsp;0.449&nbsp;×&nbsp;225.0 =</span> <span class="nw">50,715&nbsp;J =</span> <span class="nw">50.7&nbsp;kJ</span></p></div>
+        <div class="card reg" id="s10-ya" data-label="you do: answer"><p class="tag">Answer</p><p><span class="nw">ΔT&nbsp;=&nbsp;250.0&nbsp;−&nbsp;25.0</span> <span class="nw">= 225.0&nbsp;°C</span></p><p><span class="nw">q&nbsp;=&nbsp;502&nbsp;×&nbsp;0.449&nbsp;×&nbsp;225.0</span> <br><span class="nw">= 50,715&nbsp;J&nbsp;=&nbsp;50.7&nbsp;kJ</span></p></div>
       </div>
     </div>
   </div>
@@ -2441,18 +2472,18 @@ D.l102={fmt,sig3,SPEC,SH,Q8,BN8,C_WE4,C_R6,C_WE5,DT_WE8,M_WE9,CT_R,PR,PR_W,PR_A,
         <li><span class="k">3.</span><span>Put in the numbers, with q in joules.</span></li></ol></div>
       <div class="card ido" id="s16-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
         <li id="s16-i1" data-label="I do: question">A 217&nbsp;g piece of metal absorbs 1.43&nbsp;kJ. It warms from 24.5&nbsp;°C to 39.1&nbsp;°C. Find c.</li>
-        <li id="s16-i2" data-label="I do: step 1"><span class="nw">q =</span> <span class="nw">1,430&nbsp;J;</span> <span class="nw">ΔT =</span> <span class="nw">39.1&nbsp;−&nbsp;24.5 =</span> <span class="nw">14.6&nbsp;°C</span></li>
+        <li id="s16-i2" data-label="I do: step 1"><span class="nw">q&nbsp;=&nbsp;1,430&nbsp;J;</span> <br><span class="nw">ΔT&nbsp;=&nbsp;39.1&nbsp;−&nbsp;24.5</span> <span class="nw">= 14.6&nbsp;°C</span></li>
         <li id="s16-i3" data-label="I do: step 2"><span class="nw">c =</span> <span class="nw">1,430&nbsp;J&nbsp;÷&nbsp;(217&nbsp;g&nbsp;×&nbsp;14.6&nbsp;°C)</span></li>
         <li id="s16-i4" data-label="I do: step 3"><span class="nw">c =</span> <span class="nw">0.451&nbsp;J/(g·°C):</span> closest to iron, 0.449</li></ol></div>
       <div class="card ido" id="s16-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
         <li id="s16-w1" data-label="we do: question">A 50.0&nbsp;g gold bar absorbs 250.0&nbsp;J. By how much does its temperature rise?</li>
         <li id="s16-w2" data-label="we do: step 1"><span class="nw">ΔT =</span> <span class="nw">250.0&nbsp;J&nbsp;÷&nbsp;(50.0&nbsp;g&nbsp;×&nbsp;0.129&nbsp;J/(g·°C))</span></li>
-        <li id="s16-w3" data-label="we do: step 2"><span class="nw">ΔT =</span> <span class="nw">250.0&nbsp;÷&nbsp;6.45 =</span> <span class="nw">38.8&nbsp;°C</span></li></ol></div>
+        <li id="s16-w3" data-label="we do: step 2"><span class="nw">ΔT&nbsp;=&nbsp;250.0&nbsp;÷&nbsp;6.45</span> <span class="nw">= 38.8&nbsp;°C</span></li></ol></div>
       <div class="ydo" id="s16-yd" data-label="you do">
         <div class="card ido" id="s16-y" data-label="you do"><p class="tag">You do</p><ol class="isteps">
           <li id="s16-y1" data-label="you do: question">What mass of water does 10.0&nbsp;kJ warm by 5.0&nbsp;°C?</li></ol></div>
         <div class="qrow" id="s16-yq" data-label="you do, 3 min"><div class="card" data-zoom="none"><ol class="frames"><li><span class="nw">m =</span> <span class="nw">q&nbsp;÷&nbsp;(c × ΔT)</span></li><li><span class="nw">m =</span> <span class="nw"><span class="gap"></span> J&nbsp;÷&nbsp;(<span class="gap"></span> J/(g·°C) × <span class="gap"></span> °C)</span></li><li><span class="nw">m =</span> <span class="nw"><span class="gap"></span> g</span></li></ol></div><div class="timer"></div></div>
-        <div class="card reg" id="s16-ya" data-label="you do: answer"><p class="tag">Answer</p><p><span class="nw">m =</span> <span class="nw">10,000&nbsp;÷&nbsp;(4.184&nbsp;×&nbsp;5.0) =</span> <span class="nw">478&nbsp;g</span></p><p>About half a liter of water.</p></div>
+        <div class="card reg" id="s16-ya" data-label="you do: answer"><p class="tag">Answer</p><p><span class="nw">m&nbsp;=&nbsp;10,000&nbsp;÷&nbsp;(4.184&nbsp;×&nbsp;5.0)</span> <br><span class="nw">= 478&nbsp;g</span></p><p>About half a liter of water.</p></div>
       </div>
     </div>
   </div>

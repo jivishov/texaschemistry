@@ -73,6 +73,14 @@ def gapkeep(h):
 def eqline(s):
     parts = s.split(' = ')
     return ' '.join(f'<span class="nw">{p}{" =" if k < len(parts) - 1 else ""}</span>' for k, p in enumerate(parts))
+# fix round 01a (review 01, finding 2): a worked equation with more than one "=" breaks only before an "=", and the next line starts
+# with "=": the first piece keeps its left side with its first right side, each later piece is "= ..." (nowrap each)
+def eqlead(s):
+    parts = s.split(' = ')
+    if len(parts) < 3:
+        return eqline(s)
+    spans = [parts[0] + ' = ' + parts[1]] + ['= ' + p for p in parts[2:]]
+    return ' '.join(f'<span class="nw">{x}</span>' for x in spans)
 def slide(sid, cls, title, sec, ref, body, notes, fr):
     per = '1' if int(sid[1:]) <= 12 else '2'
     body = gapkeep(nb_html(body))
@@ -433,19 +441,19 @@ S.append(slide('s10','t-example w58','q = mcΔT: I do, we do, you do','Practice'
 ''' + '\n'.join(f'        <li><span class="k">{k+1}.</span><span>{b}</span></li>' for k, b in enumerate(STEPS10)) + f'''</ol></div>
       <div class="card ido" id="s10-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
         <li id="s10-i1" data-label="I do: question">800 g of water warms from 21 °C to 85 °C. How much heat does it absorb?</li>
-        <li id="s10-i2" data-label="I do: step 1">{eqline('ΔT = 85 − 21 = 64 °C')}</li>
+        <li id="s10-i2" data-label="I do: step 1">{eqlead('ΔT = 85 − 21 = 64 °C')}</li>
         <li id="s10-i3" data-label="I do: step 2">{eqline('q = 800 g × 4.184 J/(g·°C) × 64 °C')}</li>
         <li id="s10-i4" data-label="I do: step 3"><span class="nw">= +214,221 J,</span> about 214 kJ</li>
         <li id="s10-i5" data-label="I do: check">Check: the water warmed, so q is positive.</li></ol></div>
       <div class="card ido" id="s10-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
         <li id="s10-w1" data-label="we do: question">250.0 g of coffee (mostly water) cools from 85.0 °C to 45.0 °C. Find q for the coffee, in kJ.</li>
-        <li id="s10-w2" data-label="we do: step 1">{eqline('ΔT = 45.0 − 85.0 = −40.0 °C')}</li>
-        <li id="s10-w3" data-label="we do: step 2">{eqline('q = 250.0 × 4.184 × (−40.0) = −41,840 J')}<br><span class="nw">= −41.8 kJ:</span> the coffee released heat.</li></ol></div>
+        <li id="s10-w2" data-label="we do: step 1">{eqlead('ΔT = 45.0 − 85.0 = −40.0 °C')}</li>
+        <li id="s10-w3" data-label="we do: step 2"><span class="nw">q = 250.0 × 4.184 × (−40.0)</span> <br><span class="nw">= −41,840 J = −41.8 kJ:</span> <br>the coffee released heat.</li></ol></div>
       <div class="ydo" id="s10-yd" data-label="you do">
         <div class="card ido" id="s10-y" data-label="you do"><p class="tag">You do</p><ol class="isteps">
           <li id="s10-y1" data-label="you do: question">A 502 g iron skillet is heated from 25.0 °C to 250.0 °C. How much heat does it absorb, in kJ?</li></ol></div>
         <div class="qrow" id="s10-yq" data-label="you do, 3 min"><div class="card" data-zoom="none"><ol class="frames"><li>{eqline(f'ΔT = {GAP} − {GAP} = {GAP} °C')}</li><li>{eqline(f'q = 502 g × {GAP} J/(g·°C) × {GAP} °C')}</li><li>{eqline(f'q = {GAP} J = {GAP} kJ')}</li></ol></div><div class="timer"></div></div>
-        <div class="card reg" id="s10-ya" data-label="you do: answer"><p class="tag">Answer</p><p>{eqline('ΔT = 250.0 − 25.0 = 225.0 °C')}</p><p>{eqline('q = 502 × 0.449 × 225.0 = 50,715 J = 50.7 kJ')}</p></div>
+        <div class="card reg" id="s10-ya" data-label="you do: answer"><p class="tag">Answer</p><p>{eqlead('ΔT = 250.0 − 25.0 = 225.0 °C')}</p><p><span class="nw">q = 502 × 0.449 × 225.0</span> <br><span class="nw">= 50,715 J = 50.7 kJ</span></p></div>
       </div>
     </div>''',
  'The steps card is the reading\'s method (§10.2.2): find ΔT, final − initial, with its sign; q = m × c × ΔT, carrying the units; check the sign: warming +, cooling −. It steps back when the I-do question appears. '
@@ -582,18 +590,18 @@ S.append(slide('s16','t-example w58','Solving for c, ΔT or m: I do, we do, you 
 ''' + '\n'.join(f'        <li><span class="k">{k+1}.</span><span>{b}</span></li>' for k, b in enumerate(STEPS16)) + f'''</ol></div>
       <div class="card ido" id="s16-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
         <li id="s16-i1" data-label="I do: question">A 217 g piece of metal absorbs 1.43 kJ. It warms from 24.5 °C to 39.1 °C. Find c.</li>
-        <li id="s16-i2" data-label="I do: step 1">{eqline('q = 1,430 J;')} {eqline('ΔT = 39.1 − 24.5 = 14.6 °C')}</li>
+        <li id="s16-i2" data-label="I do: step 1"><span class="nw">q = 1,430 J;</span> <br>{eqlead('ΔT = 39.1 − 24.5 = 14.6 °C')}</li>
         <li id="s16-i3" data-label="I do: step 2">{eqline('c = 1,430 J ÷ (217 g × 14.6 °C)')}</li>
         <li id="s16-i4" data-label="I do: step 3">{eqline('c = 0.451 J/(g·°C):')} closest to iron, 0.449</li></ol></div>
       <div class="card ido" id="s16-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
         <li id="s16-w1" data-label="we do: question">A 50.0 g gold bar absorbs 250.0 J. By how much does its temperature rise?</li>
         <li id="s16-w2" data-label="we do: step 1">{eqline('ΔT = 250.0 J ÷ (50.0 g × 0.129 J/(g·°C))')}</li>
-        <li id="s16-w3" data-label="we do: step 2">{eqline('ΔT = 250.0 ÷ 6.45 = 38.8 °C')}</li></ol></div>
+        <li id="s16-w3" data-label="we do: step 2">{eqlead('ΔT = 250.0 ÷ 6.45 = 38.8 °C')}</li></ol></div>
       <div class="ydo" id="s16-yd" data-label="you do">
         <div class="card ido" id="s16-y" data-label="you do"><p class="tag">You do</p><ol class="isteps">
           <li id="s16-y1" data-label="you do: question">What mass of water does 10.0 kJ warm by 5.0 °C?</li></ol></div>
         <div class="qrow" id="s16-yq" data-label="you do, 3 min"><div class="card" data-zoom="none"><ol class="frames"><li>{eqline('m = q ÷ (c × ΔT)')}</li><li>{eqline(f'm = {GAP} J ÷ ({GAP} J/(g·°C) × {GAP} °C)')}</li><li>{eqline(f'm = {GAP} g')}</li></ol></div><div class="timer"></div></div>
-        <div class="card reg" id="s16-ya" data-label="you do: answer"><p class="tag">Answer</p><p>{eqline('m = 10,000 ÷ (4.184 × 5.0) = 478 g')}</p><p>About half a liter of water.</p></div>
+        <div class="card reg" id="s16-ya" data-label="you do: answer"><p class="tag">Answer</p><p><span class="nw">m = 10,000 ÷ (4.184 × 5.0)</span> <br><span class="nw">= 478 g</span></p><p>About half a liter of water.</p></div>
       </div>
     </div>''',
  'The steps card is the reading\'s method (§10.2.3): write what is given and what is asked; solve q = mcΔT for the unknown; put in the numbers, with q in joules. One unknown of each kind: c (I do), ΔT (we do), m (you do). '
