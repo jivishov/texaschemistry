@@ -162,6 +162,19 @@ Contrast on the canvas (measured on the bench by `scratch-check.js`):
   | exempt, listed: the chart's neutral cells `--card2` on the panel (their 1 px edge carries them) | 1.09 | 1.01 | |
   | reported: the body's divider `--line` (3 px), a separator between the two scenes, as the panel's own border | 1.54 | 1.78 | |
 
+## Fix round 01b (review 01a, brief 01b)
+
+- **G1.** The word banks of slides 20 to 22 take F3's rule (chips as no-wrap inline blocks whose rows balance, each row a chip and its
+  2 px margins); zoomed, "Word bank:" stands on its own line over the chips (`#s2x .zflow .bank>b`), since beside the label balance left
+  one chip with it. Slide 12's write-row bank keeps its flex rows: in its 462 px column any two of "mass number", "atomic number" and "new
+  element" are wider than the row, so one of them stands alone whatever the rule (left for the review).
+- **G2 and G3.** A number stays with its label and its noun (`nb_text` in `gen_slides.py`: "Charge +2", "A 238", "mass number 4",
+  "Pu (94)", "about 4 u", "4.47 billion years", "14 steps", "2 fewer"; not with a joining word: "by 4 and", "11.3 asks"); slide 14's
+  "(−1). Balanced." holds together. Table cells (slide 12's review rows, slide 13), the word cards' meanings, the routine's step texts and
+  the hands-up line balance their lines. The sweep (every frame at rest and every re-flowed zoom state, by the rendered lines): 21
+  distinct faults before (11 one-word last lines, 2 numbers torn from a label, 6 from a noun, 2 single chips), 1 after (slide 12's bank,
+  above).
+
 ## The bench (part A)
 
 `parts/lessons/11-2/gen_scratch.py` → `scratch.html`; `python3 build.py 11 2 --scratch --out <scratchpad>/scratch112.html` (never in a
