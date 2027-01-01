@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 01a (brief 01a: four by-eye fixes after review 01; the same implementer, resumed)
-waiting_for: report 01a (workshop/reports/01a-fix-10-2.md)
+step: 01b (brief 01b: the zoomed one-row checks and answer lines, found in the zoom sweep before the gate; the same implementer, resumed)
+waiting_for: report 01b (workshop/reports/01b-fix-10-2.md)
 
 ## Handoff to a new orchestrator session
 
@@ -12,7 +12,9 @@ waiting_for: report 01a (workshop/reports/01a-fix-10-2.md)
 
 **2027-01-01:** the weekly limit (Dec 27 00:20 to Dec 31 09:00 UTC) stopped the session in part B; on resume the work was committed as found (9af5c201) and the implementer resumed. Report 01 (46822393): deck ca65889b, suite 16 of 17 (xcheck crashes as expected on today's blueprint; 99 of 99 on the scratch copy), crop probe 16 joining crossings. Review 01 (a1e541d1): sound; four faults the audits miss (sameheat gridline stubs that read as minus signs; workings breaks on slides 10 and 16; slide 18's head-heavy mixing arrows and weak brackets; slide 18 factors crowding) go to brief 01a; registry checks 8 accepted.
 
-Next: report 01a, review 01a, merge main, GATE MESSAGE.
+Report 01a (ea99960d, deck d885fb96) fixed the four findings; review 01a accepted them. My own light suite then passed 16 of 17 (xcheck crash expected), but the zoom sweep found the one-row four-option checks overflowing their boxes when zoomed (9.7, 9.8, 15.5 to 15.8) and two zoomed answer-line breaks: brief 01b. The 5-hour limit stopped the session 09:31 to 17:05 UTC; checkpoint 153f48e6.
+
+Next: report 01b, review 01b (zoomed shots by eye), fetch main, GATE MESSAGE (draft in the scratch folder: gate.md).
 
 ### Reference md5s (must stay; 36 decks on main f919d9a)
 
