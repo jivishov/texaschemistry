@@ -363,7 +363,7 @@ D.sim('cities',function(host){
     const n=P.four?4:2,lanes=L.lanes(n),names=P.four?['Galveston','Houston','El Paso','Amarillo']:['Galveston','El Paso'];
     out.push([box4(R.x0-10,L.labY-18-10,R.x0+tw(g,CT_L.axF,36)+10,L.labY+18+10),'the axis label',0,FIX]);
     out.push([box4(R.x0-6,L.top+6,L.x0-8,L.nameY-12),'the °F scale',0,FIX]);
-    lanes.forEach((ln,i)=>out.push([box4(ln.x0+2,L.top+6,ln.x1-2,L.setY+28),names[i],0,FIX]));return out}
+    lanes.forEach((ln,i)=>out.push([box4(ln.x0+2,L.top-4,ln.x1-2,L.setY+28),names[i],0,FIX]));return out}
   return D.canvasSim(host,{stages:CT_ST,params,draw,dur:{highs:700,ranges:700,four:700,pier:900},
     bounds:(p,I)=>mkBounds(zparts(room(host,I),I.stage)),
     units:(p,I)=>mkUnits(host,draw,p,I,zparts(room(host,I),I.stage)),
@@ -746,7 +746,7 @@ D.sim('sun',function(host){
     if(p.deep>.01)L.rays.filter(r=>r[1]==='g').forEach(([x])=>{const dx=x-L.sx,dy=L.S-L.sy,d=Math.hypot(dx,dy),x2=x+dx/d*34;avoidW.push(box4(Math.min(x,x2)-2,L.S,Math.max(x,x2)+2,L.deepY))});
     /* the textures (the wave lines, the soil dots) leave 14 px around every label, bracket and arrow in their section */
     const clear=(x,y,A)=>A.every(b=>!(x>b.x0-14&&x<b.x1+14&&y>b.y0-14&&y<b.y1+14));
-    const waves=[];for(let r=0;r<4;r++)for(let i=0;i<6;i++){const y=L.S+32+r*48,x=L.gx0+44+i*((L.gx1-L.gx0-150)/5)+(r%2)*40;if(clear(x,y,avoidW)&&clear(x+64,y,avoidW)&&clear(x+32,y,avoidW))waves.push([x,y])}
+    const waves=[];for(let r=0;r<4;r++)for(let i=0;i<6;i++){const y=L.S+32+r*48,x=L.gx0+44+i*((L.gx1-L.gx0-164)/5)+(r%2)*40;if(clear(x,y,avoidW)&&clear(x+64,y,avoidW)&&clear(x+32,y,avoidW))waves.push([x,y])}
     role('object',()=>{ctx.save();ctx.globalAlpha*=.62;waves.forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+16,y-10,x+32,y);ctx.quadraticCurveTo(x+48,y+10,x+64,y);ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke()});ctx.restore()});
     item('texture','object',box4(L.gx0,L.S,L.gx1,L.B),{name:'waves',n:waves.length});
     const dots=SU_DOTS.map(([fx,fy])=>[L.dx0+24+fx*(L.dx1-L.dx0-48),L.S+18+fy*(L.B-L.S-36)]).filter(([x,y])=>clear(x,y,avoidD));

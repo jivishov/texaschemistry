@@ -50,6 +50,7 @@ def frames(sid, fr):
 # number after it (7.4's nb_text, the units this lesson prints; J/(g·°C) added)
 UNITS = r'kJ|J|°C|°F|g|kg|m|s|min'
 def nb_text(t):
+    t = t.replace('final − initial', 'final&nbsp;−&nbsp;initial')
     t = re.sub(r'(\d\.?) (J/\(g·°C\))', r'\1&nbsp;\2', t)
     t = re.sub(rf'(\d\.?) ({UNITS})(?![\w/²³])', r'\1&nbsp;\2', t)
     t = re.sub(r'(\S) ([÷×−=+≈→]) ([\d(−+])', r'\1&nbsp;\2&nbsp;\3', t)

@@ -1519,7 +1519,7 @@ D.sim('cities',function(host){
     const n=P.four?4:2,lanes=L.lanes(n),names=P.four?['Galveston','Houston','El Paso','Amarillo']:['Galveston','El Paso'];
     out.push([box4(R.x0-10,L.labY-18-10,R.x0+tw(g,CT_L.axF,36)+10,L.labY+18+10),'the axis label',0,FIX]);
     out.push([box4(R.x0-6,L.top+6,L.x0-8,L.nameY-12),'the °F scale',0,FIX]);
-    lanes.forEach((ln,i)=>out.push([box4(ln.x0+2,L.top+6,ln.x1-2,L.setY+28),names[i],0,FIX]));return out}
+    lanes.forEach((ln,i)=>out.push([box4(ln.x0+2,L.top-4,ln.x1-2,L.setY+28),names[i],0,FIX]));return out}
   return D.canvasSim(host,{stages:CT_ST,params,draw,dur:{highs:700,ranges:700,four:700,pier:900},
     bounds:(p,I)=>mkBounds(zparts(room(host,I),I.stage)),
     units:(p,I)=>mkUnits(host,draw,p,I,zparts(room(host,I),I.stage)),
@@ -1902,7 +1902,7 @@ D.sim('sun',function(host){
     if(p.deep>.01)L.rays.filter(r=>r[1]==='g').forEach(([x])=>{const dx=x-L.sx,dy=L.S-L.sy,d=Math.hypot(dx,dy),x2=x+dx/d*34;avoidW.push(box4(Math.min(x,x2)-2,L.S,Math.max(x,x2)+2,L.deepY))});
     /* the textures (the wave lines, the soil dots) leave 14 px around every label, bracket and arrow in their section */
     const clear=(x,y,A)=>A.every(b=>!(x>b.x0-14&&x<b.x1+14&&y>b.y0-14&&y<b.y1+14));
-    const waves=[];for(let r=0;r<4;r++)for(let i=0;i<6;i++){const y=L.S+32+r*48,x=L.gx0+44+i*((L.gx1-L.gx0-150)/5)+(r%2)*40;if(clear(x,y,avoidW)&&clear(x+64,y,avoidW)&&clear(x+32,y,avoidW))waves.push([x,y])}
+    const waves=[];for(let r=0;r<4;r++)for(let i=0;i<6;i++){const y=L.S+32+r*48,x=L.gx0+44+i*((L.gx1-L.gx0-164)/5)+(r%2)*40;if(clear(x,y,avoidW)&&clear(x+64,y,avoidW)&&clear(x+32,y,avoidW))waves.push([x,y])}
     role('object',()=>{ctx.save();ctx.globalAlpha*=.62;waves.forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+16,y-10,x+32,y);ctx.quadraticCurveTo(x+48,y+10,x+64,y);ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke()});ctx.restore()});
     item('texture','object',box4(L.gx0,L.S,L.gx1,L.B),{name:'waves',n:waves.length});
     const dots=SU_DOTS.map(([fx,fy])=>[L.dx0+24+fx*(L.dx1-L.dx0-48),L.S+18+fy*(L.B-L.S-36)]).filter(([x,y])=>clear(x,y,avoidD));
@@ -2072,7 +2072,7 @@ D.l102={fmt,sig3,SPEC,SH,Q8,BN8,C_WE4,C_R6,C_WE5,DT_WE8,M_WE9,CT_R,PR,PR_W,PR_A,
       </div>
       <div class="words w2" id="s05-wb" data-label="words 5 and 6">
         <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the letter c in a box"><use href="#ic-c"/></svg><p class="t">c</p><p class="m">specific heat, in J/(g·°C)</p></div>
-        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a thermometer with a bracket and a delta"><use href="#ic-dt"/></svg><p class="t">ΔT</p><p class="m">temperature change: final − initial, in °C</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a thermometer with a bracket and a delta"><use href="#ic-dt"/></svg><p class="t">ΔT</p><p class="m">temperature change: final&nbsp;−&nbsp;initial, in °C</p></div>
       </div>
     </div>
     <div class="legend" id="s05-leg" data-label="color code"><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><path d="M4 15h60V3l28 20-28 20V31H4Z" class="f-heat"/></svg>heat (q): energy on the move</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><rect x="2" y="3" width="92" height="40" rx="12" class="f-card2 k-temp" stroke-width="3"/><rect x="40" y="9" width="12" height="24" rx="6" class="f-card k-ink" stroke-width="2"/><circle cx="46" cy="34" r="7" class="f-temp k-ink" stroke-width="2"/><rect x="43.5" y="18" width="5" height="12" class="f-temp"/></svg>temperature (T)</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><circle cx="18" cy="11" r="8" class="f-e"/><circle cx="48" cy="9" r="8" class="f-e"/><circle cx="78" cy="12" r="8" class="f-e"/><rect x="2" y="26" width="92" height="18" rx="4" class="f-e"/></svg>thermal energy (particle motion)</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><path d="M4 15h60V3l28 20-28 20V31H4Z" class="f-elec"/></svg>electrical energy</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><rect x="2" y="9" width="92" height="28" rx="4" class="f-chem"/></svg>chemical energy (fuel, food)</span></div>
@@ -2159,7 +2159,7 @@ D.l102={fmt,sig3,SPEC,SH,Q8,BN8,C_WE4,C_R6,C_WE5,DT_WE8,M_WE9,CT_R,PR,PR_W,PR_A,
       <p class="caprow" id="s08-p4" data-label="twice the mass">Twice the mass takes twice the heat: 33,472&nbsp;J.</p>
       <p class="caprow" id="s08-p5" data-label="the answer picture">Aluminum absorbs 3,588&nbsp;J: about a fifth as much.</p>
     </div></div>
-    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Heat and temperature change</p><p class="big">Heat depends on the mass, the substance and the temperature change.</p><p class="big">q = m × c × ΔT, with ΔT = final − initial.</p><p class="big">q in J, m in g, c in J/(g·°C), ΔT in °C.</p></div></div>
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Heat and temperature change</p><p class="big">Heat depends on the mass, the substance and the temperature change.</p><p class="big">q = m × c × ΔT, with ΔT = final&nbsp;−&nbsp;initial.</p><p class="big">q in J, m in g, c in J/(g·°C), ΔT in °C.</p></div></div>
     <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q" id="s08-q">200&nbsp;g of water warms from 20&nbsp;°C to 40&nbsp;°C. What happens to q if 200&nbsp;g of aluminum does the same?</p>
@@ -2200,7 +2200,7 @@ D.l102={fmt,sig3,SPEC,SH,Q8,BN8,C_WE4,C_R6,C_WE5,DT_WE8,M_WE9,CT_R,PR,PR_W,PR_A,
         <div class="af"><p class="ans" id="s09a-ans" data-label="answer">A. ΔT&nbsp;=&nbsp;30&nbsp;−&nbsp;90&nbsp;=&nbsp;−60&nbsp;°C, so q is negative.</p><p class="fb" aria-live="polite"></p></div>
       </div></div>
     <div class="pcover" id="s09-cv" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">The sign of q</p><p class="big">Warming: ΔT is positive, so q is positive. Heat is absorbed.</p><p class="big">Cooling: ΔT is negative, so q is negative. Heat is released.</p></div></div>
-    <div class="pcover" id="s09-cv2" data-label="card">      <div class="card reg" id="s09-c1" data-label="two habits"><p class="tag">Two habits</p><p>Find ΔT first: final − initial. Keep its sign.</p><p>A final temperature is not a temperature change.</p><p>Carry units: grams cancel grams, degrees cancel degrees.</p></div></div>
+    <div class="pcover" id="s09-cv2" data-label="card">      <div class="card reg" id="s09-c1" data-label="two habits"><p class="tag">Two habits</p><p>Find ΔT first: final&nbsp;−&nbsp;initial. Keep its sign.</p><p>A final temperature is not a temperature change.</p><p>Carry units: grams cancel grams, degrees cancel degrees.</p></div></div>
     <div class="pcover pchk" id="s09-cq2" data-label="check">      <div class="card check" id="s09b-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q" id="s09b-q">How much heat does 50.0&nbsp;g of water absorb? It warms from 20.0&nbsp;°C to 30.0&nbsp;°C.</p>
@@ -2231,7 +2231,7 @@ D.l102={fmt,sig3,SPEC,SH,Q8,BN8,C_WE4,C_R6,C_WE5,DT_WE8,M_WE9,CT_R,PR,PR_W,PR_A,
     </div></div>
     <div class="col acc" id="s10-col">
       <div class="card stepscard" id="s10-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
-        <li><span class="k">1.</span><span>Find ΔT: final − initial, with its sign.</span></li>
+        <li><span class="k">1.</span><span>Find ΔT: final&nbsp;−&nbsp;initial, with its sign.</span></li>
         <li><span class="k">2.</span><span><span class="nw">q =</span> <span class="nw">m × c × ΔT,</span> carrying the units.</span></li>
         <li><span class="k">3.</span><span>Check the sign: warming +, cooling −.</span></li></ol></div>
       <div class="card ido" id="s10-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
@@ -2318,7 +2318,7 @@ D.l102={fmt,sig3,SPEC,SH,Q8,BN8,C_WE4,C_R6,C_WE5,DT_WE8,M_WE9,CT_R,PR,PR_W,PR_A,
         <tbody>
           <tr><td><span class="rv" id="s12-r1" data-label="row 1"><span class="ro">Specific heat</span><span class="rx">The heat per gram per degree. Water's 4.184 is large.</span></span></td></tr>
           <tr><td><span class="rv" id="s12-r2" data-label="row 2"><span class="ro">Same heat</span><span class="rx">The smaller c, the larger the temperature change.</span></span></td></tr>
-          <tr><td><span class="rv" id="s12-r3" data-label="row 3"><span class="ro">Heat, q</span><span class="rx">q = m × c × ΔT, with ΔT = final − initial.</span></span></td></tr>
+          <tr><td><span class="rv" id="s12-r3" data-label="row 3"><span class="ro">Heat, q</span><span class="rx">q = m × c × ΔT, with ΔT = final&nbsp;−&nbsp;initial.</span></span></td></tr>
           <tr><td><span class="rv" id="s12-r4" data-label="row 4"><span class="ro">Sign of q</span><span class="rx">Positive: heat absorbed. Negative: heat released.</span></span></td></tr>
           <tr><td><span class="rv" id="s12-r5" data-label="row 5"><span class="ro">Finding c</span><span class="rx">c = q&nbsp;÷&nbsp;(m × ΔT). The closest c names the metal.</span></span></td></tr>
         </tbody>
@@ -2572,9 +2572,9 @@ D.l102={fmt,sig3,SPEC,SH,Q8,BN8,C_WE4,C_R6,C_WE5,DT_WE8,M_WE9,CT_R,PR,PR_W,PR_A,
         <div class="card phase" id="s20-read" data-label="read"><p class="big">Read the question. How do you find ΔT?</p></div>
         <div class="card phase" id="s20-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s20-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
-        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li><span class="nw">ΔT =</span> <span class="nw">final − initial =</span> <span class="nw">35.0&nbsp;−&nbsp;60.0 =</span> <span class="nw"><span class="gap"></span> °C.</span></li><li>A negative ΔT makes q <span class="gapk"><span class="gap"></span>.</span></li><li>The water <span class="gap"></span> heat into the bed.</li></ol><p class="bank"><b>Word bank:</b> <span>−25.0</span> <span>negative</span> <span>released</span></p><p class="bank bank2"><span>absorbed</span> <span>+25.0</span></p></div>
-        <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>ΔT = final − initial&nbsp;=&nbsp;−25.0&nbsp;°C?</li><li>a negative ΔT gives a negative q?</li><li>the water released heat into the bed?</li></ul></div>
-        <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>ΔT = final − initial&nbsp;=&nbsp;35.0&nbsp;−&nbsp;60.0&nbsp;=&nbsp;−25.0&nbsp;°C. A negative ΔT makes q negative. The water released heat into the bed.</p></div>
+        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li><span class="nw">ΔT =</span> <span class="nw">final&nbsp;−&nbsp;initial =</span> <span class="nw">35.0&nbsp;−&nbsp;60.0 =</span> <span class="nw"><span class="gap"></span> °C.</span></li><li>A negative ΔT makes q <span class="gapk"><span class="gap"></span>.</span></li><li>The water <span class="gap"></span> heat into the bed.</li></ol><p class="bank"><b>Word bank:</b> <span>−25.0</span> <span>negative</span> <span>released</span></p><p class="bank bank2"><span>absorbed</span> <span>+25.0</span></p></div>
+        <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>ΔT = final&nbsp;−&nbsp;initial&nbsp;=&nbsp;−25.0&nbsp;°C?</li><li>a negative ΔT gives a negative q?</li><li>the water released heat into the bed?</li></ul></div>
+        <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>ΔT = final&nbsp;−&nbsp;initial&nbsp;=&nbsp;35.0&nbsp;−&nbsp;60.0&nbsp;=&nbsp;−25.0&nbsp;°C. A negative ΔT makes q negative. The water released heat into the bed.</p></div>
       </div>
       <div class="timer"></div>
     </div>
