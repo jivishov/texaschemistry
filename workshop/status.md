@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 01a (2.4): resumed 1 Jan 23:30 UTC on the teacher's word; merging main f919d9a9, then finishing and verifying the fix round (WIP aa669858)
-waiting_for: the orchestrator's 01a check; then the teacher gate
+step: 01a (2.4): resumed 1 Jan 23:30 UTC on the teacher's word; main f919d9a9 merged (362c9c2c, 36 other decks byte-identical); a new implementer finishes and verifies the fix round (WIP aa669858, brief `briefs/01a-resume-2-4.md`)
+waiting_for: the implementer's 01a report; then the orchestrator's check and the teacher gate
 
 ## Workshop 2.4 (Light and the quantized atom)
 
