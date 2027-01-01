@@ -214,6 +214,29 @@ and sea-breeze checks), of which the zoom group checks, for each part on each sc
 the runtime computes it holds whole the objects it names from the painter's record and keeps the others wholly outside) and the
 deck's `zoomchecks.js` (73 host frames, their parts' names and order) pass on this md5.
 
+**Zoomed text: the rule and its check (fix round 01b).** The Blank key re-flows every text unit (every unit but an animation and its
+parts): the runtime clones the unit, with its ancestors' classes, into a `.zflow` layer and scales it up until it fills the screen less
+60 px margins (`02-runtime`, `zoomReflow`). The kit's zoom audit measures the clone against the slide and the unit's box, not the
+pieces inside it, so a piece can outgrow its own box unseen. Two faults did: the one-row, four-option checks (9.7, 9.8, 15.5 to 15.8),
+whose options are grid columns that may shrink to nothing (`minmax(0, 1fr)`), so each option's number and unit ran under the next one;
+and answer lines that broke after an "=" or left the answer letter alone (13.3, 13.4, 15.6; also 8.3's caption). The rule now:
+- **A zoomed check keeps every option whole in its own box.** `css-102` lays a one-row check of four out 2 × 2 when zoomed
+  (`.zflow .pchk .check .opts.r4`: two columns, each at least as wide as its longest option, gaps of 30 and 34 px that leave room for
+  the answer's corner mark); at rest the row of four stays. A new lesson that puts options in a grid should do the same, or let each
+  option wrap inside its box without splitting a number from its unit.
+- **An answer line keeps its letter with the words after it, and an equation breaks only before an "="**, the next line starting with
+  "=" (`gen_slides.py`: `ansline` for the check answers, `eqlead` for worked lines, rows and captions with two "=" or more, `eqtext`
+  for a sample sentence that is a chain of equations). A line that is only a symbol and its "=" over a long expression (10.3, 16.6) is
+  the layout brief 01a kept; a fill-in frame may break after an "=" before its blank.
+- **The check:** `zoomchecks.js` runs `parts/lessons/10-2/zoomfit.js` (it opens the deck in its own browser with the audit's DECK and
+  theme, zooms every unit of every frame as the audit does, and measures each re-flowed clone) and adds three checks to the zoom audit:
+  in every zoomed check each option's text inside its own box and no two option boxes overlapping; in every re-flowed state no text line
+  past the box it sits in (its nearest element with a border or a background); no zoomed line ending in "=" after a right-hand side and
+  no answer letter alone on a line (fill-in frames and word banks aside). On d885fb96 all three failed (22 option overflows, 22 text
+  lines past their boxes, 4 bad breaks); on this md5 all three pass (28 zoomed check states, 333 re-flowed states of 635). It adds about
+  five minutes to the zoom audit. The zoomed feedback lines (shown after a click, not on a frame) were checked once by hand with a
+  scratch script: every option of every check, no bad break.
+
 ## Screens: the teacher's rule
 
 "A teacher's rule for every deck: the decks are used on a laptop and projected on a wall. Design and judge for laptop and projector screens at the browser zooms a teacher uses. Phone-size screens do not matter, and tablet sizes matter little. Run the suites unchanged (do not edit the shared audits or the zoom matrix); if a fail occurs only in a phone-size or tablet-size cell, do not fix it: list it in the report and the gate message as "small screen, waived by the teacher's rule" and go on. Fails at laptop or projector sizes are fixed as before. Do not make the projected slide worse (smaller type, cramped pictures) to satisfy a small screen."
