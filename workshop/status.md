@@ -1,6 +1,103 @@
-turn: orchestrator
-step: 01b (brief 01b: the zoomed one-row checks and answer lines, found in the zoom sweep before the gate; the same implementer, resumed)
-waiting_for: report 01b (workshop/reports/01b-fix-10-2.md)
+turn: teacher
+step: gate (deck 10.2 built; reviews 01, 01a and 01b accept it; deck 8e69388e9e06c055473cb65f32c3d673)
+waiting_for: the teacher's reply to the GATE MESSAGE below
+
+## GATE MESSAGE
+
+**Deck 10.2 is built and accepted by my own review. I am waiting for the teacher's reply. Nothing is merged or pushed to main.**
+
+- **Branch:** `claude/workshop-unit10-10-2` (pushed).
+  - The deck as accepted is commit 0951e707 (fix round 01b). My reviews: `workshop/reviews/01-deck-10-2.md`, `01a-fix-10-2.md` and `01b-fix-10-2.md` (b36875e9).
+  - Main is still f919d9a9, the branch's base, and already in the branch, so the pre-gate merge is a no-op.
+  - This message is the commit after b36875e9.
+- **Deck:** `unit10/slides-10-2.html`, md5 **8e69388e9e06c055473cb65f32c3d673** (327,742 bytes).
+  - 25 slides, 170 frames, two periods: slides 1 to 12 (41.5 min) and slides 13 to 25 (43.5 min).
+  - 11 checks on 8 slides: 6 B, 7 C, 8 B, 9 A and C, 11 A, 14 B, 15 C and B, 17 A and C. Predict now: C, A, B.
+  - 8 animations with 46 stages on 14 hosts.
+- **Suite** (my own run, light, matrix off, `--strict-gaps --small-screens-warn`; `workshop/artifacts/gate/suite-gate-light.txt`): **16 of 17 pass.**
+  - walk: 170 of 170 frames at rest.
+  - zoom: 635 states, min fill 64%, 0 bare text out, plus the lesson's three zoom-fit checks.
+  - layout: 0 overlaps, 0 clipped. chem: 218 checks. click: 11 checks and 3 Predict-now questions.
+  - The one fail is xcheck. It crashes (`xcheck.js:32`, `range`) because today's blueprint has no 10.2 Slides cells. The final step writes the three additive lines. On a scratch copy with them (`workshop/artifacts/00/blueprint-scratch.html`), xcheck passes 99 of 99.
+  - No phone or tablet cell ran, so nothing is waived under the teacher's screen rule. There is no laptop or projector fail.
+- **Crop probe** (my own run on d885fb96; 01b changed no canvas part): 635 zoomed states, 217 clipped. The 17 with ink at an edge are all joining objects: the pin's leader, the sunlight rays, and the sea breeze entering the ground.
+- **Other decks:** `build.py --all` builds 37 decks. The 36 others are byte-identical to main (table below), and the tree is clean.
+- **Contact sheets** (light, deck 8e69388e): `workshop/artifacts/gate/contact-light-1.jpg` and `-2.jpg`; zoom sheet `workshop/artifacts/gate/zoomsheet-light-1.jpg`.
+- **The fix rounds' frames:**
+  - `workshop/artifacts/01b/zoomshots/before-after-01.jpg` to `-03.jpg`: zoomed, before and after;
+  - `workshop/artifacts/01a/fixed-frames-01.jpg`: 01a's fixes in both themes;
+  - `workshop/artifacts/gate/zoom-faults/`: the zoom faults found before 01b.
+- **Bench sheets:** `workshop/artifacts/01/bench/bench-light-01.jpg` to `-05.jpg`. These show the bench before 01a, which later changed `sameheat`'s gridlines and columns and `sun`'s `day` and `factors`.
+
+**What the reviews changed** (the audits passed each time; each is a fault seen by eye)
+- 01a:
+  - chart gridline stubs that read as minus signs before "+" values (slides 6, 12, 15);
+  - worked lines that broke after an "=" or left one word ("heat.") on a line (slides 10, 16);
+  - slide 18's head-heavy mixing arrows and faint brackets, now one mixing loop and solid brackets;
+  - slide 18's crowded sea breeze.
+- 01b: zoomed (Blank key), the one-row, four-option checks on slides 9 and 15 ran under each other and hid units and digits. Zoomed, they now stand 2 × 2, while the slide at rest keeps its row. Answer lines keep the letter with the answer and break only before an "=". A lesson-local zoom-fit check guards all of this.
+
+**Fixes outside the deck (teacher notes 1 and 2)**
+- Blueprint `l102` was checked against `unit10/lesson-10-2.html`, by script and by eye. The objectives, vocabulary, anticipation guide, all twelve checks, missions, matrix rows, models and data notes agree, so nothing changed.
+- All of 10.2's printed arithmetic was recomputed (worked examples, checks, the 13 mission cases, the Honors box). No plain error was found beyond the two that workshop 10.1 fixed (d590986), so there is no lesson-page commit.
+- No `unit10/slides-10-2.html` existed at setup, so nothing moved to `unit10/old-slides/`.
+
+**Unit 10 color code** (`tools/slides-kit/docs/handoff-10-2.md`, "The Unit 10 color code: what 10.2 adds")
+- 10.1's five meanings are unchanged, and no token is new.
+- ΔT chips, range bars and the Pier 21 bars are temperature. m, c and q chips carry no color.
+- Heat arrows point in when q is positive and out when it is negative.
+- Sunlight on its way is a thin ink ray (light is not heat). The waves' mixing and the sea breeze are ink motion.
+- The handoff tables contrast for both themes.
+
+**Judgment calls (say if any is wrong)**
+1. **Two periods, split inside §10.2.3** at the reading's own break. "Finding c, and naming the metal" ends period 1; "Finding a temperature change or a mass" opens period 2.
+2. **Checks from the reading's item bank.**
+   - Conceptual checks are cut to three options. Numeric ones keep four, each wrong answer naming a slip.
+   - Item `u102-r11` became Predict-now question 3, so it is not asked twice.
+   - Prose was cut to the 35-word budget (slides 5, 7, 8, 21). Slide 17's second stem is split for the 14-word rule.
+3. **Registry `checks` = 8** (slides with a check), not 11 (cards). The kit's README defines it that way, xcheck asserts it, and deck 2.3 did the same. The final step's README line says "8 slides with a check (11 checks)".
+4. **Two worked-example slides**, one per period:
+   - slide 10: q;
+   - slide 16: c, ΔT and m, one of each.
+   - You-do timers are 3 min.
+5. **The rate slide and the Slides cells include the worked-example slides:** 10.2.2 "slides 8 to 10", 10.2.3 "slides 11 and 14 to 16".
+6. **The page's model readouts appear as data:**
+   - the bench's 16,736 J, 33,472 J and 3,588 J;
+   - the 4.21 and 22.3 °C columns;
+   - worked example we1 as "+214,221 J, about 214 kJ" (2.1 × 10⁵ J is in the notes).
+7. **No number where the page gives none:** word chips, and "not to scale" on the benches and the night scene. The same-heat columns are drawn to scale (water is 3% of gold).
+8. **Slide 17's rule card** says "of the liquids and solids we compared", not "Table 5.1" (air is a gas). The sea breeze is labeled "(by day)" on the night scene.
+9. **Slide 18 has no check.** 10.2.4's checks are on slide 17; checkpoint 3 and Predict-now question 3 assess it.
+10. **Slide 23's 54-word sample shows over two presses:** claim and evidence first, then the reasoning in their place. The driving question stays visible throughout.
+11. **Smaller layout calls:**
+    - Slide 12's review table has no header row (it ran past the slide); each row names its own line.
+    - Slide 11's Watch card repeats the question as its head.
+12. **Zoomed checks stand 2 × 2.** The slide at rest keeps one row of four.
+    - The lesson's zoom-fit check (`parts/lessons/10-2/zoomfit.js`) opens its own browser, because the zoom audit gives `zoomchecks.js` no page.
+    - It adds about 3.5 min to the zoom audit. No audit file changed.
+13. **Setup calls** (`ASSIGNMENT.md`):
+    - the blueprint's misconception wording stays;
+    - the section `teks` C.13(D) line (it omits 10.2.1) is reported, not edited;
+    - nothing under `workshop/` is deleted;
+    - the 10.2 Slides links (unit tile, lesson top bar, `unit.json`) are switched on only at the merge, on your word.
+14. **Molar heat capacity** (Honors) stays in the notes. Thermal conductivity is named once on slide 7 as "a different property". No 3D.
+
+**Open items**
+1. **For the kit's owner** (no audit changed):
+   - xcheck crashes, instead of failing a line, on a blueprint without the deck's Slides cells;
+   - xcheck's rate-slide pattern expects one-digit unit numbers. For Unit 10 it checks only the last review line; `chem.js` checks all four. Both are carried over from 10.1;
+   - new: the zoom audit does not measure text inside option boxes, which is how the 01b fault passed it, and it gives `zoomchecks.js` no page.
+   - The final step lists all three in `handoff-10-2.md` under a heading for the kit's owner.
+2. **A lesson-local timing flake:** the bench's covered-card glide test for `benches still → hands` failed once and passed on every rerun, including mine (474 of 474).
+3. **Process slips** (each a no-op that changed no file):
+   - the implementer ran empty heredocs and `python3 - < /dev/null` in step 01 and once in 01a;
+   - I ran one empty heredoc while writing this message.
+4. **The final step after your reply:**
+   - the blueprint's three additive lines: the Slides cells 10.2.1 "6, 7", 10.2.2 "8 to 10", 10.2.3 "11, 14 to 16", 10.2.4 "17, 18"; the deck line "Deck: 25 slides. Checkpoint 19 to 22, predictions revisited 23, CER exit ticket 23, self-rating 24."; the matrix Slides column;
+   - the rest of the handoff and the README lines;
+   - the final suite in both themes with the zoom matrix (`--theme both --matrix --strict-gaps --small-screens-warn`), which measures the dark theme;
+   - the Slides links;
+   - one more merge of main, and a rebuild of every deck.
 
 ## Handoff to a new orchestrator session
 
@@ -14,7 +111,9 @@ waiting_for: report 01b (workshop/reports/01b-fix-10-2.md)
 
 Report 01a (ea99960d, deck d885fb96) fixed the four findings; review 01a accepted them. My own light suite then passed 16 of 17 (xcheck crash expected), but the zoom sweep found the one-row four-option checks overflowing their boxes when zoomed (9.7, 9.8, 15.5 to 15.8) and two zoomed answer-line breaks: brief 01b. The 5-hour limit stopped the session 09:31 to 17:05 UTC; checkpoint 153f48e6.
 
-Next: report 01b, review 01b (zoomed shots by eye), fetch main, GATE MESSAGE (draft in the scratch folder: gate.md).
+**Gate, 2027-01-01:** report 01b (0951e707, deck 8e69388e) accepted by review 01b (b36875e9): zoomed checks 2 × 2, answer lines break before "=", zoom-fit check lesson-local; my light suite 16 of 17 (xcheck crash expected). Main f919d9a9 is in the branch. GATE MESSAGE above.
+
+Next: the teacher's reply, then step 02 (final step) as the reply allows. Deck 10.2's md5 at the gate: 8e69388e9e06c055473cb65f32c3d673.
 
 ### Reference md5s (must stay; 36 decks on main f919d9a)
 
