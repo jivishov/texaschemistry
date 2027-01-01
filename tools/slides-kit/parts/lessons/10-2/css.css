@@ -52,8 +52,13 @@
 .pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
 /* the ✓ / ✗ badge of a row option sits 24 px above the option (css-101) */
 .check .opts:not(.col1){margin-top:28px}
-/* new: four numeric options in one row (slides 9, 11, 15): the option text at 48 px, the four sharing the row */
+/* new: four numeric options in one row (slides 9 and 15): the option text at 48 px, the four sharing the row; four longer ones 2 x 2
+   (slide 11: a metal and its c) */
 .pchk .check .opts.r4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.pchk .check .opts.r4 .opt{font-size:48px}
+.pchk .check .opts.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;margin-top:28px}.pchk .check .opts.g2 .opt{font-size:48px}
+/* new: slide 15's Watch in the side column, one line per press at 44 px (aluminum and copper on their own lines, one press) */
+.sidecol>.card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:20px 28px;margin:0}
+.sidecol .steps4 .wsteps li{font-size:44px;line-height:1.2}.steps4 .wl{display:block}
 /* Predict now (slide 4, pick mode; css-101) */
 .check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
 .check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
@@ -108,6 +113,9 @@
 #s10 #s10-yq,#s16 #s16-yq{flex:1 0 auto;grid-template-columns:minmax(0,1fr);justify-items:stretch;align-content:center;gap:16px}#s10 #s10-yq .timer,#s16 #s16-yq .timer{justify-self:center}
 #s10 #s10-yq .card,#s16 #s16-yq .card{padding:8px 20px}#s10 #s10-yq .frames li,#s16 #s16-yq .frames li{font-size:38px;line-height:1.2}#s10 #s10-yq .gap,#s16 #s16-yq .gap{width:2.6em}
 #s10-ya p:not(.tag),#s16-ya p:not(.tag){font-size:40px;line-height:1.2;margin:0}
+/* new: the longest workings fit the 42% column whole (a working breaks only after its "="): slide 16's lines at 36 px, the you-do
+   frames' blanks narrower */
+#s16 .ido .isteps li{font-size:36px}#s16 #s16-yq .frames li{font-size:36px}#s16 #s16-yq .gap{width:1.6em}#s10 #s10-yq .gap{width:2.2em}
 /* slide 19: five rows (css-101's slide 20) */
 #s19 .steprows{gap:8px}
 /* the checkpoints (slides 20 to 22): a frame's blanks and its words on one line; the bank's chips at 34 px (css-101) */

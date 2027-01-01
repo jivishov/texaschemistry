@@ -155,9 +155,10 @@ function fade(g,a,fn){alpha(g,half(a),fn)}
 /* the press's progress (every tween opens at rest: nothing moves in its first quarter, so 150 ms after a press nothing has moved more
    than 3 px): e for fades (the runtime's eased time), u for motion; from: the stage pressed from (null at rest, under reduced motion
    and on a jump). A content change (a chip's text, a sample) cross-fades in two halves with e: what leaves is gone by the middle,
-   what arrives shows over the second half */
+   what arrives shows over the second half. A frame that names the stage already shown (the I do slides name it on every step,
+   so a zoom on the animation stays) changes nothing: I.t, the time since the last real stage change, is past 1.2 s, so no change replays */
 const EASE=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-function prog(I,ST){const k=I.k==null?1:clamp(I.k,0,1),moving=!I.dry&&!!I.from&&I.from!==I.stage&&k<1&&(!ST||ST.includes(I.from));
+function prog(I,ST){const k=I.k==null?1:clamp(I.k,0,1),moving=!I.dry&&!!I.from&&I.from!==I.stage&&k<1&&(!ST||ST.includes(I.from))&&!(I.t>1.2);
   return {moving,k,e:moving?EASE(k):1,u:moving?(k<=.25?0:EASE((k-.25)/.75)):1,from:moving?I.from:null}}
 const bbox=P=>({x0:Math.min(...P.map(p=>p[0])),y0:Math.min(...P.map(p=>p[1])),x1:Math.max(...P.map(p=>p[0])),y1:Math.max(...P.map(p=>p[1]))});
 const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};

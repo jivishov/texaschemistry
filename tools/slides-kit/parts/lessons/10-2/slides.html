@@ -1,0 +1,784 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-sh" viewBox="0 0 160 120"><path d="M4 50h34V38l22 20-22 20V66H4Z" class="f-heat"/><rect x="66" y="30" width="56" height="56" rx="6" class="f-card2 k-ink" stroke-width="3"/><text x="94" y="66" text-anchor="middle" font-size="24" font-weight="700" class="f-ink">1 g</text><rect x="132" y="12" width="16" height="70" rx="8" class="f-card2 k-ink" stroke-width="3"/><rect x="137" y="40" width="6" height="44" class="f-temp"/><circle cx="140" cy="92" r="13" class="f-temp k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-hc" viewBox="0 0 160 120"><path d="M22 34h96l-10 46H32Z" class="f-card2 k-ink" stroke-width="3" stroke-linejoin="round"/><rect x="118" y="38" width="38" height="12" rx="6" class="f-card2 k-ink" stroke-width="3"/><path d="M58 118V100H46l24-18 24 18H82v18Z" class="f-heat"/><rect x="40" y="6" width="14" height="52" rx="7" class="f-card2 k-ink" stroke-width="3"/><rect x="44" y="26" width="6" height="30" class="f-temp"/></symbol>
+<symbol id="ic-q" viewBox="0 0 160 120"><rect x="6" y="30" width="44" height="60" rx="6" class="f-card2 k-ink" stroke-width="3"/><rect x="110" y="30" width="44" height="60" rx="6" class="f-card2 k-ink" stroke-width="3"/><path d="M54 50h30V36l22 24-22 24V70H54Z" class="f-heat"/></symbol>
+<symbol id="ic-m" viewBox="0 0 160 120"><path d="M80 18v74M36 30h88" class="k-ink" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M20 62l16-32 16 32Z M108 62l16-32 16 32Z" class="f-card2 k-ink" stroke-width="3" stroke-linejoin="round"/><rect x="48" y="92" width="64" height="14" rx="6" class="f-card2 k-ink" stroke-width="3"/><text x="124" y="58" text-anchor="middle" font-size="22" font-weight="700" class="f-ink">g</text></symbol>
+<symbol id="ic-c" viewBox="0 0 160 120"><rect x="34" y="10" width="92" height="100" rx="18" class="f-card2 k-ink" stroke-width="3"/><text x="80" y="84" text-anchor="middle" font-size="70" font-weight="700" font-style="italic" class="f-ink">c</text></symbol>
+<symbol id="ic-dt" viewBox="0 0 160 120"><rect x="40" y="6" width="28" height="84" rx="14" class="f-card2 k-ink" stroke-width="3"/><rect x="48" y="30" width="12" height="68" class="f-temp"/><circle cx="54" cy="98" r="17" class="f-temp k-ink" stroke-width="3"/><path d="M84 30h10v44H84" fill="none" class="k-temp" stroke-width="5"/><text x="126" y="64" text-anchor="middle" font-size="40" font-weight="700" class="f-temp">Δ</text></symbol>
+<symbol id="ic-m1" viewBox="0 0 160 120"><path d="M30 20h100l-10 50H40Z" class="f-card2 k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M70 118V98H56l24-22 24 22H90v20Z" class="f-heat"/><rect x="118" y="2" width="16" height="56" rx="8" class="f-card2 k-ink" stroke-width="3"/><rect x="123" y="20" width="6" height="36" class="f-temp"/></symbol>
+<symbol id="ic-m2" viewBox="0 0 160 120"><rect x="28" y="22" width="104" height="80" rx="10" class="f-card2 k-ink" stroke-width="3"/><text x="80" y="86" text-anchor="middle" font-size="64" font-weight="700" class="f-ink">?</text></symbol>
+<symbol id="ic-m3" viewBox="0 0 160 120"><circle cx="80" cy="22" r="14" fill="none" class="k-ink" stroke-width="4"/><rect x="6" y="62" width="68" height="50" rx="6" class="f-card2 k-ink" stroke-width="3"/><path d="M14 80q8-8 16 0t16 0t16 0" fill="none" class="k-ink" stroke-width="3"/><rect x="86" y="62" width="68" height="50" rx="6" class="f-card2 k-ink" stroke-width="3"/><circle cx="102" cy="80" r="3" class="f-ink"/><circle cx="122" cy="92" r="3" class="f-ink"/><circle cx="140" cy="78" r="3" class="f-ink"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Specific heat" data-sec="Lesson 10.2" data-ref="Reading §10.2">
+  <h2>Specific heat</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>Galveston and El Paso have almost the same average afternoon high.</p><p>Why does the coast cool off so much less at night?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question</b> (the page's and the blueprint's, two sentences): "Galveston and El Paso have almost the same average afternoon high. Why does the coast cool off so much less at night?" Slide 3 shows the data; slides 17 and 18 answer it; the exit ticket (slide 23) argues it. The thread, "Each degree costs water more energy.", closes slide 12 and is slide 17's rule card. <b>Periods.</b> Two periods. Period 1 is slides 1 to 12 (about 41.5 minutes by the frame minutes): the hook and the launch, what specific heat measures and what it is not, q = mcΔT, the sign of q, I do, we do, you do, finding c and naming the metal, and the one-picture summary; then the mission set Heat it up. Period 2 is slides 13 to 25 (about 43.5 minutes): the warm-up, a close match, finding ΔT or m, I do, we do, you do, coast and desert, day and night, the checkpoints, the predictions and the exit ticket, the rating and Next; then the missions Find the unknown and Coast and desert. <b>Order.</b> Unit 10: 10.1 heat and the four laws; 10.2 specific heat; 10.3 calorimetry; 10.4 exothermic and endothermic; 10.5 thermochemical equations. <b>Left out on purpose.</b> The calorimeter is Lesson 10.3; changes of state (heat that boils instead of warms) are Lesson 10.4; molar heat capacity is Honors (notes of slides 5 and 6 only). Thermal conductivity is named once (slide 7), not taught. <b>No lab in 10.2</b>, so no safety card. <b>Color code</b> (10.1's, on slide 5): heat is a red-orange arrow, into a sample when q is positive and out of it when q is negative; temperature is teal (every temperature and ΔT chip, the thermometers, the columns and range bars). Mass, specific heat and the amount of heat are dark chips with no color. Sunlight is a thin dark ray: light on its way is not heat. Hot and cold are words and numbers, never a fill color. <b>Numbers.</b> Every number is the page's or computed from its data: the specific heats (OpenStax Chemistry 2e, Table 5.1), the bench's q values and the same-heat columns (the page's models' readouts), NOAA's 1991–2020 normals for Galveston, Houston, El Paso and Amarillo, and NOAA station 8771450 at Galveston Pier 21 for August 5 to 11, 2024. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, the picture first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="Two pans on the stove" data-sec="Hook" data-ref="Reading §10.2.1">
+  <h2>Two pans on the stove</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="pans" aria-label="A drawing of two identical pans on two identical burners: on the left 100 grams of water, on the right 100 grams of iron nails, a small thermometer in each, both reading low; then two equal heat arrows rise from the flames into the pans, labeled the same heat; then the thermometer in the nails reads high, with the chip hot first, and the one in the water a little higher, with the chip warming slowly."></div>
+    <div class="stack card band hb" id="s02-band">
+      <p class="line" id="s02-l0" data-label="the two pans">100&nbsp;g of water and 100&nbsp;g of iron nails. Same pans, same burners.</p>
+      <p class="line" id="s02-l1" data-label="predict">Both burners are set the same way. Which pan gets hot first?</p>
+      <p class="line" id="s02-l2" data-label="the same heat">Each pan gets the same heat.</p>
+      <p class="line" id="s02-l3" data-label="later">The iron gets hot first.</p>
+      <div class="anl" id="s02-an" data-label="a kitchen puzzle"><p class="tag">A kitchen puzzle</p><p class="anlt">The same heat went into each pan. Why did the iron warm so much faster?</p></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene, §10.2.1 (L1078): "Put 100 g of water in one pan and 100 g of iron nails in an identical pan, on two burners set the same way, and the iron gets hot first. The same heat does not raise every substance's temperature by the same amount." No numbers but the masses: the page gives no temperatures or times for this scene (plan call 8), so the chips are words ("hot first", "warming slowly"). The predictions are easy on purpose: an entry for every student. Slide 6 answers the puzzle. Listen for "metal is always hotter" and "water has to boil first"; keep both for slide 6 (Misconception 1 (the lesson sheet): "The same heat raises every substance's temperature by the same amount." Its correction: "1,000 J warms 100 g of water by 2.39 °C but 100 g of copper by 26.0 °C (§10.2.1).")</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:still",focus:"s02-sim",t:0.25,note:"100 g of water and 100 g of iron nails, in two identical pans on two identical burners. Each pan has a small thermometer, no numbers."},
+    {show:"s02-l1",hide:"s02-l0",t:0.5,note:"Prediction: both burners are set the same way. Which pan gets hot first? Hands up for the water, then the nails. Collect two reasons; do not judge."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:heat",t:0.25,note:"Each pan gets the same heat: two equal red-orange arrows. Heat is always this arrow in Unit 10."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:later",t:0.25,note:"The iron gets hot first: its thermometer reads high. The water is warming slowly. The prediction's answer."},
+    {show:"s02-an",hide:"s02-l3",t:0.5,note:"A kitchen puzzle: the same heat went into each pan. Why did the iron warm so much faster? Leave it open; slide 6 answers it. Listen for \"metal is always hotter\" (misconception 1)."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Galveston and El Paso" data-sec="Launch" data-ref="Reading §10.2 opener">
+  <h2>Galveston and El Paso</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="cities" aria-label="A chart of average daily temperatures, NOAA 1991 to 2020 normals: Galveston, on the Gulf, and El Paso, a dry, high desert. First only the average highs, 78.8 and 78.6 degrees Fahrenheit, as marks with chips; then the lows join, 65.8 and 53.8, with a bar from each low to each high and the ranges, 13.0 and 24.8 degrees."></div>
+    <div class="card band fband hb" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0" data-label="the highs">Average afternoon highs: Galveston 78.8&nbsp;°F, El Paso 78.6&nbsp;°F.</p>
+      <p class="line" id="s03-l1" data-label="predict">Almost the same afternoons. Are their nights the same too?</p>
+      <p class="line" id="s03-l2" data-label="the ranges">El Paso's day swings 24.8&nbsp;°F. Galveston's swings only 13.0&nbsp;°F.</p>
+    </div></div>
+    <div class="card reg" id="s03-card" data-label="one reason"><p>One reason is the Gulf.</p><p>Water takes a great deal of energy to warm.</p><p>The Gulf spreads the Sun's energy through a deep layer.</p></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>Galveston and El Paso have almost the same average afternoon high.</p><p>Why does the coast cool off so much less at night?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><div><ol class="frames"><li>I think the coast cools off less at night because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>water</span> <span>Gulf</span> <span>energy</span> <span>warm</span> <span>cool</span></p></div><div class="timer"></div></div>
+    <div class="card" id="s03-hold" data-label="keep your idea"><p class="big">Keep your idea: we test it on slides 17 and 18.</p></div>
+  </div>
+  <aside class="notes">The page's opener (L1069): "Galveston and El Paso have almost the same average daily high, 78.8 °F and 78.6 °F. Yet El Paso's nights are far cooler. On an average day its temperature swings 24.8 °F between afternoon and dawn, while Galveston's swings only 13.0 °F. One reason is the Gulf of America (formerly Gulf of Mexico). Water takes a great deal of energy to warm, and the Gulf spreads the Sun's energy through a deep layer of water, so it warms and cools slowly. This chapter puts a number on that difference." Its illustration's caption: "Average daily high and low, NOAA 1991–2020 normals. Almost the same afternoon; very different nights." Say the Gulf's name once: the Gulf of America (formerly Gulf of Mexico); on screen it is "the Gulf". The bars are temperature spans, teal (the color code's temperature). The card carries the opener's two reasons, so slide 17's check on mixing is met here first. The starter and the bank hint without answering; do not resolve the question here. Collect the ideas: slides 17, 18 and 23 revisit them.</aside>
+  <script>Deck.frames('s03',[
+    {show:["s03-l0", "s03-sim", "s03-band"],stage:"s03-sim:highs",focus:"s03-sim",t:0.25,note:"Average afternoon highs, NOAA 1991–2020 normals: Galveston 78.8 °F, El Paso 78.6 °F. Almost the same. The teal chips are temperatures."},
+    {show:"s03-l1",hide:"s03-l0",t:0.5,note:"Prediction: almost the same afternoons. Are their nights the same too? Hands up for yes, then no. Collect a reason."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:ranges",t:0.25,note:"The lows: Galveston 65.8 °F, El Paso 53.8 °F. El Paso's day swings 24.8 °F between afternoon and dawn; Galveston's only 13.0 °F. The prediction's answer: very different nights."},
+    {show:"s03-card",hide:["s03-sim", "s03-band"],t:0.5,note:"One reason is the Gulf. Water takes a great deal of energy to warm, and the Gulf spreads the Sun's energy through a deep layer of water, so it warms and cools slowly. Say it once: the Gulf of America (formerly Gulf of Mexico)."},
+    {show:"s03-dq",hide:"s03-card",t:0.25,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.0,note:"Sixty seconds with the starter and the word bank. Collect two answers; do not correct. Listen for \"water is cold\" and \"the desert is far from the ocean\" (misconception 5)."},
+    {show:"s03-hold",t:0.25,note:"The timer's end. Keep your idea: we test it on slides 17 and 18. The exit ticket on slide 23 returns to it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §10.2 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl"><span>A&nbsp;=&nbsp;1 finger</span><span>B&nbsp;=&nbsp;2 fingers</span><span>C&nbsp;=&nbsp;3 fingers</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">The same heat goes into 100&nbsp;g of water and 100&nbsp;g of copper.</p><p class="q">Which warms more?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Both warm the same.</span></li><li class="opt"><b>B</b><span>The water.</span></li><li class="opt"><b>C</b><span>The copper.</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">An object cools down.</p><p class="q">What is true of q, the heat, for the object?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>It is negative: the object released heat.</span></li><li class="opt"><b>B</b><span>It is positive: its temperature changed.</span></li><li class="opt"><b>C</b><span>It is zero: nothing was added.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Why do coastal nights stay warmer than desert nights?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Water's specific heat alone.</span></li><li class="opt"><b>B</b><span>Water's specific heat, plus dry air, clear skies and height.</span></li><li class="opt"><b>C</b><span>Desert ground has a larger specific heat.</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 23 returns all three answers (C, A, B). The questions are the anticipation guide's ag1 ("The same heat raises every substance's temperature by the same amount."), ag4 ("When an object cools, q for the object is negative.") and ag5 ("Water's specific heat alone explains why coastal nights are warmer than desert nights.") as A, B or C, one per big idea; the options are the deck's own (the guide has statements only). Question 3's option C is the bank's u102-r11 wrong option. ag2 ("A substance with a high specific heat is hotter.") is slide 7's rule card; ag3 ("A metal bench feels colder than a wooden one because the metal really is colder.") is slide 7's check.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"both warm the same\" (misconception 1)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands. Listen for \"positive, because it changed\" (misconception 4: a change taken as a size, not a sign)."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"only because of the ocean\" (misconception 5). Keep the three counts for slide 23."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §10.2 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>10.2.1</b><span>define specific heat; compare substances from a table.</span></li>
+        <li><b>10.2.2</b><span>calculate q = mcΔT and read its sign.</span></li>
+        <li><b>10.2.3</b><span>solve for m, c or ΔT; name a metal from c.</span></li>
+        <li><b>10.2.4</b><span>explain Texas data: water's specific heat and other factors.</span></li></ul></div>
+      <div class="words w4" id="s05-wa" data-label="words 1 to 4">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a heat arrow into a 1 gram cube beside a thermometer"><use href="#ic-sh"/></svg><p class="t">specific heat</p><p class="es">calor específico</p><p class="m">The heat needed to warm 1&nbsp;g of a substance by 1&nbsp;°C.</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a whole pan with a thermometer and a heat arrow under it"><use href="#ic-hc"/></svg><p class="t">heat capacity</p><p class="es">capacidad calorífica</p><p class="m">The heat needed to warm a whole object by 1&nbsp;°C.</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two blocks with a heat arrow from one to the other"><use href="#ic-q"/></svg><p class="t">q</p><p class="m">heat, in joules (J)</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a balance"><use href="#ic-m"/></svg><p class="t">m</p><p class="m">mass, in grams (g)</p></div>
+      </div>
+      <div class="words w2" id="s05-wb" data-label="words 5 and 6">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the letter c in a box"><use href="#ic-c"/></svg><p class="t">c</p><p class="m">specific heat, in J/(g·°C)</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a thermometer with a bracket and a delta"><use href="#ic-dt"/></svg><p class="t">ΔT</p><p class="m">temperature change: final − initial, in °C</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><path d="M4 15h60V3l28 20-28 20V31H4Z" class="f-heat"/></svg>heat (q): energy on the move</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><rect x="2" y="3" width="92" height="40" rx="12" class="f-card2 k-temp" stroke-width="3"/><rect x="40" y="9" width="12" height="24" rx="6" class="f-card k-ink" stroke-width="2"/><circle cx="46" cy="34" r="7" class="f-temp k-ink" stroke-width="2"/><rect x="43.5" y="18" width="5" height="12" class="f-temp"/></svg>temperature (T)</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><circle cx="18" cy="11" r="8" class="f-e"/><circle cx="48" cy="9" r="8" class="f-e"/><circle cx="78" cy="12" r="8" class="f-e"/><rect x="2" y="26" width="92" height="18" rx="4" class="f-e"/></svg>thermal energy (particle motion)</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><path d="M4 15h60V3l28 20-28 20V31H4Z" class="f-elec"/></svg>electrical energy</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><rect x="2" y="9" width="92" height="28" rx="4" class="f-chem"/></svg>chemical energy (fuel, food)</span></div>
+  </div>
+  <aside class="notes">The four targets are the objectives 10.2.1 to 10.2.4, cut to the 35-word budget (the report lists the cuts). The words are the glossary's specific heat (calor específico) and heat capacity (capacidad calorífica), each meaning cut to 14 words or fewer, and the four symbols of q = mcΔT with their units (the reading's key box: "q in J, m in g, c in J/(g·°C), ΔT in °C (or K: the same number)"). The Unit 10 color code, set by Lesson 10.1, the five legend entries word for word: heat (q), energy on the move, is always a red-orange arrow; temperature (T) is teal, the thermometer and every temperature chip; thermal energy, electrical energy and chemical energy are not drawn in 10.2 but the legend keeps them. 10.2 adds no color: mass, specific heat and the amount of heat are dark chips, and sunlight is a thin dark ray. <b>Honors (notes only; never on a slide or assessed):</b> molar heat capacity (capacidad calorífica molar), the heat needed to raise the temperature of 1 mol of a substance by 1 °C, in J/(mol·°C): its specific heat times its molar mass. Thermal conductivity is named on slide 7, not taught.</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the four targets. Students copy 10.2.1 to 10.2.4. They rate themselves on slide 24."},
+    {show:"s05-wa",hide:"s05-ican",t:1.0,note:"Choral reading: English term, then the Spanish cognate. Specific heat, calor específico: the heat needed to warm 1 g of a substance by 1 °C. Heat capacity, capacidad calorífica: the heat needed to warm a whole object by 1 °C. q is heat, in joules; m is mass, in grams."},
+    {show:["s05-wb", "s05-leg"],hide:"s05-wa",t:0.75,note:"c is specific heat, in joules per gram per degree Celsius. ΔT, \"delta T\", is the temperature change: final minus initial, in °C. Then the color code: heat a red-orange arrow, temperature teal. Hot and cold are never a color."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Same heat, different substances" data-sec="Specific heat" data-ref="Reading §10.2.1">
+  <h2>Same heat, different substances</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="sameheat" aria-label="A column chart over six sample tiles of 100.0 grams each: water, ethanol, aluminum, iron, copper and gold, all starting at 20.0 degrees Celsius, with six equal heat arrows labeled 1,000 joules into each; then each tile's temperature change grows as a teal column on one axis: water 2.39, ethanol 4.21, aluminum 11.1, iron 22.3, copper 26.0 and gold 77.5 degrees; then the specific heats appear under the tiles, 4.184, 2.376, 0.897, 0.449, 0.385 and 0.129, with the caption smaller c, larger rise."></div>
+    <div class="ptrow rows b10" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="the six samples">1,000&nbsp;J goes into 100.0&nbsp;g of each substance.</p>
+      <p class="caprow" id="s06-p1" data-label="the rise">Water rises 2.39&nbsp;°C. Gold rises 77.5&nbsp;°C.</p>
+      <p class="caprow" id="s06-p2" data-label="the specific heats">The smaller the specific heat, the larger the temperature change.</p>
+    </div></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">Same heat goes into 100&nbsp;g each of water, iron and gold. Which warms the most?</p>
+        <ol class="opts col1" id="s06-opts" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="A large specific heat makes each degree cost more. Water warms least."><b>A</b><span>Water: its specific heat is largest.</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Correct. Gold&#x27;s 0.129&nbsp;J/(g·°C) is smallest, so each degree costs it least."><b>B</b><span>Gold: its specific heat is smallest.</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="Conducting heat is a different property. The smaller c gives the larger ΔT."><b>C</b><span>Iron: it conducts heat well.</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. Each degree costs gold the least energy.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s06-cv" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Specific heat</p><p class="big">Specific heat (c): heat that warms 1&nbsp;g of a substance by 1&nbsp;°C.</p><p class="big">Water's is 4.184&nbsp;J/(g·°C). Most metals' are below 1.</p></div></div>
+    <div class="pcover" id="s06-cv2" data-label="card">      <div class="card" id="s06-c1" data-label="the pans"><p class="tag">Back to the pans</p><p>Each degree costs iron far less energy than water.</p></div></div>
+    <div class="pcover" id="s06-cv3" data-label="card">      <div class="card" id="s06-c2" data-label="the substance"><p class="tag">The substance</p><p>Specific heat belongs to the substance, not the sample.</p><p>A nail and an iron bridge share one value.</p></div></div>
+    <div class="pcover" id="s06-cv4" data-label="card">      <div class="card" id="s06-c3" data-label="heat capacity"><p class="tag">Heat capacity</p><p>Heat capacity: the heat a whole object needs per degree.</p><p>It is the object's mass times its specific heat.</p></div></div>
+  </div>
+  <aside class="notes">§10.2.1, What specific heat measures. The reading: "The specific heat of a substance, symbol c, is the heat needed to raise the temperature of 1 g of it by 1 °C. Its unit is J/(g·°C). Liquid water's is 4.184 J/(g·°C), the number in the definition of the calorie from Lesson 10.1. Copper's is 0.385 J/(g·°C): a gram of copper warms by a degree on less than a tenth of the energy a gram of water needs. Specific heat belongs to the substance, not to the sample, so a nail and an iron bridge share one value." "A whole object has a heat capacity, the heat it needs per degree: its mass times its specific heat. A large iron pan has a larger heat capacity than a small one, though both have the specific heat of iron." The picture is the page's model (U2.u10SameHeat at 1,000 J): 100.0 g each from 20.0 °C, ΔT = 1,000 J ÷ (100.0 g × c). The columns are drawn to one scale: water's is 3% of gold's (plan call 9). The page prints 2.39, 11.1, 26.0 and 77.5; 4.21 and 22.3 are the model's readouts. The check is the bank's u102-r1, cut to three options and to the 35-word budget; the bank's full stem: "The same heat goes into 100 g of water, 100 g of iron and 100 g of gold. Which warms the most?"; its options: "The gold, because its specific heat is the smallest" (right) / "The water, because its specific heat is the largest" / "The iron, because it is a good conductor" / "All three warm the same, because the masses match" (left out; its feedback: "Equal masses do not mean equal temperature changes. Each substance has its own specific heat."). <b>Honors (notes only; never on a slide or assessed):</b> molar heat capacity, specific heat × molar mass, the heat per mole per degree; for many solid metals near 25 J/(mol·°C): aluminum 0.897 × 26.98 = 24.2, iron 0.449 × 55.85 = 25.1, copper 0.385 × 63.55 = 24.5, gold 0.129 × 196.97 = 25.4; water 4.184 × 18.02 = 75.4 J/(mol·°C). Misconception 1 (the lesson sheet): "The same heat raises every substance's temperature by the same amount." Its correction: "1,000 J warms 100 g of water by 2.39 °C but 100 g of copper by 26.0 °C (§10.2.1)."</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:still",focus:"s06-sim",t:0.25,note:"§10.2.1, What specific heat measures. 1,000 J goes into 100.0 g of each substance, all starting at 20.0 °C. The six red-orange arrows are equal: the same heat."},
+    {show:["s06-check", "s06-cq"],hide:["s06-sim", "s06-row"],t:1.0,note:"The check is the prediction: same heat into 100 g each of water, iron and gold. Which warms the most? Hands up for A, B or C. Listen for \"they all warm the same\" (misconception 1)."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"B is right: gold, because its specific heat is the smallest. Gold's 0.129 J/(g·°C) is the smallest of the three, so each degree costs it the least energy. A (water, its specific heat is largest): a large specific heat means each degree costs more energy, so water warms the least. C (iron, it conducts heat well): conducting heat well is a different property. For the same heat and mass, the smaller c gives the larger ΔT."},
+    {show:["s06-rule", "s06-cv"],hide:"s06-cq",t:1.0,note:"Students copy the rule card. Specific heat, c: the heat that warms 1 g of a substance by 1 °C. Water's is 4.184 J/(g·°C), the calorie's number from Lesson 10.1. Most metals' are below 1. Calor específico."},
+    {show:["s06-p1", "s06-sim", "s06-row"],hide:["s06-cv", "s06-p0"],stage:"s06-sim:rise",focus:"s06-sim",t:0.25,note:"The columns grow, one scale for all six: water rises 2.39 °C, gold 77.5 °C. The teal columns are temperature changes."},
+    {show:"s06-p2",hide:["s06-p1"],stage:"s06-sim:rank",t:0.25,note:"The specific heats appear under the tiles. The smaller the specific heat, the larger the temperature change: gold's 0.129 gives the tallest column, water's 4.184 the shortest."},
+    {show:["s06-c1", "s06-cv2"],hide:["s06-sim", "s06-row"],t:0.5,note:"Back to the pans (slide 2): iron's specific heat is 0.449, water's 4.184. Each degree costs iron far less energy than water, so the same heat warms the nails far more."},
+    {show:["s06-c2", "s06-cv3"],hide:"s06-cv2",t:0.5,note:"Specific heat belongs to the substance, not the sample. A nail and an iron bridge share one value: 0.449 J/(g·°C)."},
+    {show:["s06-c3", "s06-cv4"],hide:"s06-cv3",t:0.5,note:"Heat capacity (capacidad calorífica): the heat a whole object needs per degree, its mass times its specific heat. A large iron pan has a larger heat capacity than a small one; both have iron's specific heat."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="A metal bench and a wooden bench" data-sec="Specific heat" data-ref="Reading §10.2.1">
+  <h2>A metal bench and a wooden bench</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="benches" aria-label="A drawing of a metal bench and a wooden bench side by side in the shade on a cool morning; then a hand lies flat on each seat, each bench carries the chip air temperature, and a heat arrow runs from each hand down into its bench, the metal one wider, labeled fast and slow, with the captions metal carries heat from your hand faster and not to scale."></div>
+    <div class="ptrow rows b20" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="the benches">A cool morning. A metal bench and a wooden bench sit in the shade.</p>
+      <p class="caprow" id="s07-p1" data-label="the answer picture">Metal carries heat away from your hand faster.</p>
+    </div></div>
+    <div class="pcover pchk" id="s07-cq" data-label="check">      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">In the shade, a metal bench feels colder than a wooden one. Why?</p>
+        <ol class="opts col1" id="s07-opts" data-lay="col"><li class="opt" id="s07-a" data-ok="0" data-fb="Specific heat tells how much energy a degree costs, not how hot."><b>A</b><span>Metal is colder: small specific heat.</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="Cold is not a substance that can be held. Both match the air."><b>B</b><span>Metal is colder: it holds cold better.</span></li><li class="opt" id="s07-c" data-ok="1" data-fb="Correct. Both sat in the same air. Metal draws heat from your skin faster."><b>C</b><span>Both match the air; metal draws heat faster.</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">C. Both match the air. Metal takes heat from your hand faster.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s07-cv" data-label="rule"><div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Specific heat says how much energy a degree costs.</p><p class="big">It does not say how hot a thing is.</p></div></div>
+    <div class="pcover" id="s07-cv2" data-label="card">      <div class="card" id="s07-c1" data-label="thermal conductivity"><p class="tag">A different property</p><p>That is a different property: thermal conductivity.</p></div></div>
+  </div>
+  <aside class="notes">§10.2.1, What specific heat measures. The reading: "Specific heat says how much energy a degree costs, not how hot a thing is. A metal bench in the shade feels colder than a wooden one beside it, yet both are at the air's temperature. The metal feels colder because it carries heat away from your hand faster, a different property called thermal conductivity." The picture gives no temperature until the answer (plan revision 2, item 1): the chips "air temperature" come with the hands. The arrows' widths are qualitative, captioned "not to scale" (the page gives no amounts). The check is the bank's u102-r2, cut to three options and to the 35-word budget; the bank's full stem: "On a cool morning, a metal bench in the shade feels colder than a wooden one beside it. Which statement is correct?"; its options: "Both match the air; metal draws heat from your hand faster" (right) / "The metal is colder, because metals have small specific heats" / "The metal is colder, because it holds cold better than wood" (a wrong idea, quoted) / "The wood is warmer, because it absorbs heat from the air faster" (left out; its feedback: "Both have long since reached the air temperature. The difference is in how fast each takes heat from your hand."). The anticipation guide's ag2 ("A substance with a high specific heat is hotter.") is the rule card; ag3 ("A metal bench feels colder than a wooden one because the metal really is colder.") is the check. Misconception 2 (the lesson sheet): "A substance with a high specific heat is hotter." Its correction: "Specific heat says how much energy each degree costs, not how hot a thing is (§10.2.1)." Misconception 3 (the lesson sheet): "A metal bench feels colder than a wooden one because it is colder." Its correction: "Both are at the air's temperature. The metal carries heat away from your hand faster (§10.2.1; u102-r2)."</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-p0", "s07-sim", "s07-row"],stage:"s07-sim:still",focus:"s07-sim",t:0.25,note:"§10.2.1. A cool morning. A metal bench and a wooden bench sit in the shade, side by side. No temperatures yet."},
+    {show:["s07-check", "s07-cq"],hide:["s07-sim", "s07-row"],t:1.0,note:"The check is the prediction: in the shade, a metal bench feels colder than a wooden one. Why? Hands up for A, B or C. Listen for \"the metal is colder\" (misconception 3) and \"it holds cold\" (a wrong idea: cold is not a substance)."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-c": "right", "s07-check": "done"},t:0.5,note:"C is right: both match the air; metal draws heat faster. Both have been sitting in the same air. Metal conducts heat away from your skin faster, so it feels colder. A (the metal is colder: small specific heat): specific heat tells how much energy a degree costs, not how hot something is. Both benches are at the air temperature. B (the metal is colder: it holds cold better): cold is not a substance that can be held. Both benches are at the same temperature."},
+    {show:["s07-rule", "s07-cv"],hide:"s07-cq",t:1.0,note:"Students copy the rule card. Specific heat says how much energy a degree costs. It does not say how hot a thing is (misconception 2; the anticipation guide's ag2)."},
+    {show:["s07-p1", "s07-sim", "s07-row"],hide:["s07-cv", "s07-p0"],stage:"s07-sim:hands",focus:"s07-sim",t:0.25,note:"The answer's picture: both benches are at the air temperature (the teal chips). A hand on each: heat flows from the hand into the bench, faster into the metal (the wider arrow). Not to scale."},
+    {show:["s07-c1", "s07-cv2"],hide:["s07-sim", "s07-row"],t:0.5,note:"That is a different property: thermal conductivity. Name it; it is not taught in this lesson. A metal's large conductivity, not its specific heat, makes it feel cold."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Heat, mass and temperature change" data-sec="q = mcΔT" data-ref="Reading §10.2.2">
+  <h2>Heat, mass and temperature change</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="bench" aria-label="A heat bench: a beaker of 200 grams of water at 20 degrees Celsius on a hot plate, a thermometer in it, and a column of chips: 200 grams of water, c equals 4.184 joules per gram per degree Celsius, 20 to a final temperature still unknown; then it warms to 40 degrees, a heat arrow rises from the hot plate into the water, and the chips read delta T plus 20 degrees and q plus 16,736 joules; then 400 grams, twice as deep, q plus 33,472 joules and an arrow twice as wide; then 200 grams of aluminum, a block, c 0.897, q plus 3,588 joules, about a fifth."></div>
+    <div class="ptrow rows b10" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="the beaker">200&nbsp;g of water sits on a hot plate at 20&nbsp;°C.</p>
+      <p class="caprow" id="s08-p1" data-label="predict">It warms to 40&nbsp;°C. What sets how much heat it absorbs?</p>
+      <p class="caprow" id="s08-p2" data-label="warming"><span class="nw">q =</span> <span class="nw">200&nbsp;g&nbsp;×&nbsp;4.184&nbsp;J/(g·°C)&nbsp;×&nbsp;20&nbsp;°C =</span> <span class="nw">16,736&nbsp;J</span></p>
+      <p class="caprow" id="s08-p3" data-label="predict">Double the mass to 400&nbsp;g. What happens to q?</p>
+      <p class="caprow" id="s08-p4" data-label="twice the mass">Twice the mass takes twice the heat: 33,472&nbsp;J.</p>
+      <p class="caprow" id="s08-p5" data-label="the answer picture">Aluminum absorbs 3,588&nbsp;J: about a fifth as much.</p>
+    </div></div>
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Heat and temperature change</p><p class="big">Heat depends on the mass, the substance and the temperature change.</p><p class="big">q = m × c × ΔT, with ΔT = final − initial.</p><p class="big">q in J, m in g, c in J/(g·°C), ΔT in °C.</p></div></div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">200&nbsp;g of water warms from 20&nbsp;°C to 40&nbsp;°C. What happens to q if 200&nbsp;g of aluminum does the same?</p>
+        <ol class="opts col1" id="s08-opts" data-lay="col"><li class="opt" id="s08-a" data-ok="0" data-fb="q depends on the substance too. Aluminum&#x27;s c is about a fifth of water&#x27;s."><b>A</b><span>It stays the same.</span></li><li class="opt" id="s08-b" data-ok="1" data-fb="Correct. q is proportional to c, and 0.897&nbsp;÷&nbsp;4.184 is about 0.21."><b>B</b><span>About a fifth as large.</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="That has the ratio upside down. Aluminum&#x27;s c is smaller, so q is smaller."><b>C</b><span>About five times as large.</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">B. 0.897&nbsp;÷&nbsp;4.184 is about 0.21: about a fifth.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s08-cv2" data-label="card">      <div class="card" id="s08-c1" data-label="twice"><p class="tag">Twice</p><p>Twice the mass takes twice the heat.</p><p>Twice the temperature change takes twice the heat.</p></div></div>
+  </div>
+  <aside class="notes">§10.2.2, Heat, mass and temperature change. The reading: "The heat a sample absorbs or releases depends on three things: how much there is, what it is and how far its temperature changes. Twice the mass takes twice the heat; twice the temperature change takes twice the heat." Its key box: "q = m × c × ΔT, with ΔT = T_final − T_initial; q in J, m in g, c in J/(g·°C), ΔT in °C (or K: the same number)." The bench is the page's model (U2.u10Bench) at its defaults, u102-r5's stem: 200 g water, 20 → 40 °C: 200 × 4.184 × 20 = 16,736 J; 400 g: 33,472 J; 200 g aluminum: 200 × 0.897 × 20 = 3,588 J (0.214 of water's, "about a fifth"; plan call 6: the page shows these only as model readouts). The arrows' widths are in proportion to q on this slide: 16,736 : 33,472 : 3,588. "§10.2.2 Warming and cooling on the bench": "Change one quantity at a time on the bench and watch q respond: doubling the mass doubles q; switching from water to aluminum, at the same mass and temperatures, cuts q to about a fifth; reversing the temperatures flips its sign." The check is the bank's u102-r5, cut to three options; the bank's full stem: "On the bench, 200 g of water warms from 20 °C to 40 °C. What happens to q if 200 g of aluminum makes the same change instead?"; its options: "It becomes about a fifth as large" (right) / "It stays the same, since the mass and ΔT are the same" / "It becomes about five times as large" / "It becomes negative, since a metal releases heat" (left out; its feedback: "The aluminum warms, so it absorbs heat and q is positive.").</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-p0", "s08-sim", "s08-row"],stage:"s08-sim:still",focus:"s08-sim",t:0.25,note:"§10.2.2, Heat, mass and temperature change. 200 g of water sits on a hot plate at 20 °C. The chips: the mass, water's specific heat, the temperatures; the final temperature is dashed, not given yet."},
+    {show:"s08-p1",hide:["s08-p0"],t:0.5,note:"Prediction: it warms to 40 °C. What sets how much heat it absorbs? Students list as many things as they can in 30 seconds. Collect: the amount of water, what it is, how far it warms."},
+    {show:["s08-rule", "s08-cv"],hide:["s08-sim", "s08-row"],t:1.0,note:"Students copy the rule card. Heat depends on the mass, the substance and the temperature change: q = m × c × ΔT, with ΔT = final − initial. q in J, m in g, c in J/(g·°C), ΔT in °C, or K: the same number."},
+    {show:["s08-p2", "s08-sim", "s08-row"],hide:["s08-cv", "s08-p1"],stage:"s08-sim:warm",focus:"s08-sim",t:0.25,note:"q = 200 g × 4.184 J/(g·°C) × 20 °C = 16,736 J, about 16.7 kJ. Grams cancel grams, degrees cancel degrees: joules are left. The red-orange arrow goes into the water: heat absorbed."},
+    {show:"s08-p3",hide:["s08-p2"],t:0.5,note:"Prediction: double the mass to 400 g. What happens to q? Students write a number."},
+    {show:"s08-p4",hide:["s08-p3"],stage:"s08-sim:mass",t:0.25,note:"Twice the mass takes twice the heat: 33,472 J. The water is twice as deep, and the arrow twice as wide."},
+    {show:["s08-check", "s08-cq"],hide:["s08-sim", "s08-row"],t:1.0,note:"The check is the prediction: the same change with 200 g of aluminum. Hands up for A, B or C. Listen for \"the same, the mass and ΔT match\" and \"a metal releases heat\"."},
+    {show:"s08-ans",hide:"s08-q",cls:{"s08-b": "right", "s08-check": "done"},t:0.5,note:"B is right: about a fifth as large. q is proportional to c, and 0.897 ÷ 4.184 is about 0.21. A (it stays the same): q depends on the substance too. Aluminum's c is about a fifth of water's. C (about five times as large): that has the ratio upside down. Aluminum's c is smaller than water's, so q is smaller."},
+    {show:["s08-p5", "s08-sim", "s08-row"],hide:["s08-cq", "s08-p4"],stage:"s08-sim:al",focus:"s08-sim",t:0.25,note:"The answer's picture: 200 g of aluminum from 20 °C to 40 °C absorbs 200 × 0.897 × 20 = 3,588 J, about a fifth as much. The arrow is about a fifth as wide."},
+    {show:["s08-c1", "s08-cv2"],hide:["s08-sim", "s08-row"],t:0.5,note:"Twice the mass takes twice the heat. Twice the temperature change takes twice the heat. ΔT in °C or K is the same number: a change of 1 °C is a change of 1 K."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="The sign of q" data-sec="Sign of q" data-ref="Reading §10.2.2">
+  <h2>The sign of q</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="bench" aria-label="The heat bench: a pot of soup on a trivet, its thermometer, the chip 90 to 30 degrees Celsius, no arrow; then three heat arrows rise from the soup into the air, and the chips read delta T equals 30 minus 90 equals minus 60 degrees and q is negative: heat released; then 50.0 grams of water on the hot plate, c 4.184, 20.0 to 30.0 degrees, q unknown; then a heat arrow into the water, delta T plus 10.0 degrees, q plus 2,092 joules."></div>
+    <div class="ptrow rows b10" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="the soup">A pot of soup cools from 90&nbsp;°C to 30&nbsp;°C.</p>
+      <p class="caprow" id="s09-p1" data-label="the answer picture">Heat leaves the soup. ΔT is −60&nbsp;°C, so q is negative.</p>
+      <p class="caprow" id="s09-p2" data-label="the water">50.0&nbsp;g of water warms from 20.0&nbsp;°C to 30.0&nbsp;°C.</p>
+      <p class="caprow" id="s09-p3" data-label="the answer picture">ΔT&nbsp;=&nbsp;+10.0&nbsp;°C, so q&nbsp;=&nbsp;+2,092&nbsp;J: heat absorbed.</p>
+    </div></div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09a-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09a-q">A pot of soup cools from 90&nbsp;°C to 30&nbsp;°C. What is true of q for the soup?</p>
+        <ol class="opts col1" id="s09a-opts" data-lay="col"><li class="opt" id="s09a-a" data-ok="1" data-fb="Correct. ΔT&nbsp;=&nbsp;30&nbsp;−&nbsp;90&nbsp;=&nbsp;−60&nbsp;°C. So q is negative: heat left the soup."><b>A</b><span>Negative: the soup released heat.</span></li><li class="opt" id="s09a-b" data-ok="0" data-fb="ΔT is final minus initial, −60&nbsp;°C here. Falling temperature gives negative q."><b>B</b><span>Positive: it changed by 60 degrees.</span></li><li class="opt" id="s09a-c" data-ok="0" data-fb="The temperature changed, so heat flowed. q is zero only if ΔT is zero."><b>C</b><span>Zero: the soup is still liquid.</span></li></ol>
+        <div class="af"><p class="ans" id="s09a-ans" data-label="answer">A. ΔT&nbsp;=&nbsp;30&nbsp;−&nbsp;90&nbsp;=&nbsp;−60&nbsp;°C, so q is negative.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s09-cv" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">The sign of q</p><p class="big">Warming: ΔT is positive, so q is positive. Heat is absorbed.</p><p class="big">Cooling: ΔT is negative, so q is negative. Heat is released.</p></div></div>
+    <div class="pcover" id="s09-cv2" data-label="card">      <div class="card reg" id="s09-c1" data-label="two habits"><p class="tag">Two habits</p><p>Find ΔT first: final − initial. Keep its sign.</p><p>A final temperature is not a temperature change.</p><p>Carry units: grams cancel grams, degrees cancel degrees.</p></div></div>
+    <div class="pcover pchk" id="s09-cq2" data-label="check">      <div class="card check" id="s09b-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09b-q">How much heat does 50.0&nbsp;g of water absorb? It warms from 20.0&nbsp;°C to 30.0&nbsp;°C.</p>
+        <ol class="opts r4" id="s09b-opts" data-lay="row"><li class="opt" id="s09b-a" data-ok="0" data-fb="That uses the final temperature, 30.0&nbsp;°C, as ΔT. ΔT&nbsp;=&nbsp;10.0&nbsp;°C."><b>A</b><span>6,276&nbsp;J</span></li><li class="opt" id="s09b-b" data-ok="0" data-fb="The water warmed, so it absorbed heat and q is positive."><b>B</b><span>−2,092&nbsp;J</span></li><li class="opt" id="s09b-c" data-ok="1" data-fb="Correct. 50.0&nbsp;×&nbsp;4.184&nbsp;×&nbsp;10.0&nbsp;=&nbsp;2,092&nbsp;J, or 2.09&nbsp;kJ."><b>C</b><span>2,092&nbsp;J</span></li><li class="opt" id="s09b-d" data-ok="0" data-fb="That divides by the specific heat. q = m × c × ΔT: multiply."><b>D</b><span>119.5&nbsp;J</span></li></ol>
+        <div class="af"><p class="ans" id="s09b-ans" data-label="answer">C. 50.0&nbsp;×&nbsp;4.184&nbsp;×&nbsp;10.0&nbsp;=&nbsp;2,092&nbsp;J.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">§10.2.2, Heat, mass and temperature change. The reading: "The sign of q tells the direction. When an object warms, ΔT is positive, so q is positive: the object absorbed heat. When it cools, ΔT is negative and so is q: the object released heat. A cup of coffee that cools from 85 °C to 45 °C has a negative q, and the air and the mug around it gain that same amount." The habits are the reading's (§10.2.2 Warming and cooling on the bench): "Two habits prevent most mistakes. First, find ΔT before anything else, as final minus initial, and keep its sign. A final temperature is not a temperature change. Second, carry units through the setup: grams cancel grams and degrees cancel degrees, leaving joules." The soup has no mass or specific heat on screen: u102-r3 gives none. The bench draws heat out as three short arrows rising from the soup into the air; heat in is one arrow from the hot plate. Each stage has its own arrow scale. The first check is the bank's u102-r3, cut to three options; the bank's full stem as on screen; its options: "It is negative, because the soup released heat" (right) / "It is positive, because the soup changed by 60 degrees" / "It is zero, because the soup is still liquid" / "It is negative, because soup has a negative specific heat" (left out; its feedback: "Specific heats are always positive. The sign of q comes from the sign of ΔT."). The second check is the bank's u102-r4 with all four options (each wrong number names a slip): the bank's stem "How much heat does 50.0 g of water absorb as it warms from 20.0 °C to 30.0 °C?". Misconception 4 (the lesson sheet): "The final temperature is the temperature change." Its correction: "Find ΔT first, as final minus initial, and keep its sign (§10.2.2)."</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-p0", "s09-sim", "s09-row"],stage:"s09-sim:soup/still",focus:"s09-sim",t:0.25,note:"§10.2.2. A pot of soup cools from 90 °C to 30 °C. No mass or specific heat is given: the sign does not need them."},
+    {show:["s09a-check", "s09-cq"],hide:["s09-sim", "s09-row"],t:1.0,note:"The check is the prediction: what is true of q for the soup? Hands up for A, B or C. Listen for \"positive, it changed by 60\" (misconception 4)."},
+    {show:"s09a-ans",hide:"s09a-q",cls:{"s09a-a": "right", "s09a-check": "done"},t:0.5,note:"A is right: negative: the soup released heat. ΔT = 30 − 90 = −60 °C, so q = mcΔT is negative: heat left the soup. B (positive: it changed by 60 degrees): ΔT is final minus initial, −60 °C here. A falling temperature gives a negative q. C (zero: the soup is still liquid): the soup's temperature changed, so heat flowed. q is zero only if ΔT is zero."},
+    {show:["s09-rule", "s09-cv"],hide:"s09-cq",t:1.0,note:"Students copy the rule card. Warming: ΔT is positive, so q is positive; heat is absorbed. Cooling: ΔT is negative, so q is negative; heat is released. The anticipation guide's ag4."},
+    {show:["s09-p1", "s09-sim", "s09-row"],hide:["s09-cv", "s09-p0"],stage:"s09-sim:soup",focus:"s09-sim",t:0.25,note:"The answer's picture: heat leaves the soup, three arrows rising into the air. ΔT = 30 − 90 = −60 °C, so q is negative. The air around it gains that same amount."},
+    {show:["s09-c1", "s09-cv2"],hide:["s09-sim", "s09-row"],t:0.5,note:"Two habits. Find ΔT first, final − initial, and keep its sign. A final temperature is not a temperature change (misconception 4). Carry units: grams cancel grams, degrees cancel degrees, leaving joules."},
+    {show:["s09-p2", "s09-sim", "s09-row"],hide:["s09-cv2", "s09-p1"],stage:"s09-sim:r4",focus:"s09-sim",t:0.25,note:"50.0 g of water warms from 20.0 °C to 30.0 °C. q is dashed: the unknown. No arrow yet: its size and direction are the answer."},
+    {show:["s09b-check", "s09-cq2"],hide:["s09-sim", "s09-row"],t:1.0,note:"Hands up for A, B, C or D. Listen for 6,276 J (the final temperature used as ΔT), −2,092 J (the sign) and 119.5 J (divided)."},
+    {show:"s09b-ans",hide:"s09b-q",cls:{"s09b-c": "right", "s09b-check": "done"},t:0.5,note:"C is right: 2,092 J. ΔT = 30.0 − 20.0 = 10.0 °C; 50.0 × 4.184 × 10.0 = 2,092 J, or 2.09 kJ. A (6,276 J): that uses the final temperature, 30.0 °C, as ΔT. ΔT = 30.0 − 20.0 = 10.0 °C. B (−2,092 J): the water warmed, so it absorbed heat and q is positive. D (119.5 J): that divides by the specific heat. q = m × c × ΔT: multiply."},
+    {show:["s09-p3", "s09-sim", "s09-row"],hide:["s09-cq2", "s09-p2"],stage:"s09-sim:r4/ans",focus:"s09-sim",t:0.25,note:"The answer's picture: ΔT = +10.0 °C, so q = +2,092 J. The arrow goes into the water: heat absorbed."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s10" data-period="1" data-title="q = mcΔT: I do, we do, you do" data-sec="Practice" data-ref="Reading §10.2.2">
+  <h2>q = mcΔT: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol" id="s10-lc"><div class="stack">
+      <div class="sim" id="s10-sim" data-sim="bench" aria-label="The heat bench for three problems: a beaker of 800 grams of water, 21 to 85 degrees Celsius, q unknown, then a heat arrow into it and q plus 214,221 joules; then a mug of 250.0 grams of coffee, 85.0 to 45.0 degrees, then three arrows out of it and q minus 41.8 kilojoules; then a 502 gram iron skillet on a burner, 25.0 to 250.0 degrees, then a heat arrow into it and q plus 50.7 kilojoules."></div>
+    </div></div>
+    <div class="col acc" id="s10-col">
+      <div class="card stepscard" id="s10-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Find ΔT: final − initial, with its sign.</span></li>
+        <li><span class="k">2.</span><span><span class="nw">q =</span> <span class="nw">m × c × ΔT,</span> carrying the units.</span></li>
+        <li><span class="k">3.</span><span>Check the sign: warming +, cooling −.</span></li></ol></div>
+      <div class="card ido" id="s10-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
+        <li id="s10-i1" data-label="I do: question">800&nbsp;g of water warms from 21&nbsp;°C to 85&nbsp;°C. How much heat does it absorb?</li>
+        <li id="s10-i2" data-label="I do: step 1"><span class="nw">ΔT =</span> <span class="nw">85&nbsp;−&nbsp;21 =</span> <span class="nw">64&nbsp;°C</span></li>
+        <li id="s10-i3" data-label="I do: step 2"><span class="nw">q =</span> <span class="nw">800&nbsp;g&nbsp;×&nbsp;4.184&nbsp;J/(g·°C)&nbsp;×&nbsp;64&nbsp;°C</span></li>
+        <li id="s10-i4" data-label="I do: step 3"><span class="nw">= +214,221&nbsp;J,</span> about 214&nbsp;kJ</li>
+        <li id="s10-i5" data-label="I do: check">Check: the water warmed, so q is positive.</li></ol></div>
+      <div class="card ido" id="s10-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
+        <li id="s10-w1" data-label="we do: question">250.0&nbsp;g of coffee (mostly water) cools from 85.0&nbsp;°C to 45.0&nbsp;°C. Find q for the coffee, in kJ.</li>
+        <li id="s10-w2" data-label="we do: step 1"><span class="nw">ΔT =</span> <span class="nw">45.0&nbsp;−&nbsp;85.0 =</span> <span class="nw">−40.0&nbsp;°C</span></li>
+        <li id="s10-w3" data-label="we do: step 2"><span class="nw">q =</span> <span class="nw">250.0&nbsp;×&nbsp;4.184&nbsp;×&nbsp;(−40.0) =</span> <span class="nw">−41,840&nbsp;J</span><br><span class="nw">= −41.8&nbsp;kJ:</span> the coffee released heat.</li></ol></div>
+      <div class="ydo" id="s10-yd" data-label="you do">
+        <div class="card ido" id="s10-y" data-label="you do"><p class="tag">You do</p><ol class="isteps">
+          <li id="s10-y1" data-label="you do: question">A 502&nbsp;g iron skillet is heated from 25.0&nbsp;°C to 250.0&nbsp;°C. How much heat does it absorb, in kJ?</li></ol></div>
+        <div class="qrow" id="s10-yq" data-label="you do, 3 min"><div class="card" data-zoom="none"><ol class="frames"><li><span class="nw">ΔT =</span> <span class="nw"><span class="gap"></span> − <span class="gap"></span> =</span> <span class="nw"><span class="gap"></span> °C</span></li><li><span class="nw">q =</span> <span class="nw">502&nbsp;g × <span class="gap"></span> J/(g·°C) × <span class="gap"></span> °C</span></li><li><span class="nw">q =</span> <span class="nw"><span class="gap"></span> J =</span> <span class="nw"><span class="gap"></span> kJ</span></li></ol></div><div class="timer"></div></div>
+        <div class="card reg" id="s10-ya" data-label="you do: answer"><p class="tag">Answer</p><p><span class="nw">ΔT =</span> <span class="nw">250.0&nbsp;−&nbsp;25.0 =</span> <span class="nw">225.0&nbsp;°C</span></p><p><span class="nw">q =</span> <span class="nw">502&nbsp;×&nbsp;0.449&nbsp;×&nbsp;225.0 =</span> <span class="nw">50,715&nbsp;J =</span> <span class="nw">50.7&nbsp;kJ</span></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the reading's method (§10.2.2): find ΔT, final − initial, with its sign; q = m × c × ΔT, carrying the units; check the sign: warming +, cooling −. It steps back when the I-do question appears. I do: the reading's we1 (Watch): "How much heat does 8.0 × 10² g of water absorb as it warms from 21 °C to 85 °C?" ΔT = 85 − 21 = 64 °C; q = 800 g × 4.184 J/(g·°C) × 64 °C = 214,220.8 J, shown as "+214,221 J, about 214 kJ" (both the page's words). The page's rounded result is +2.1 × 10⁵ J, to the 2 significant figures of 8.0 × 10² g (plan call 7: significant figures are not this lesson's objective). OpenStax works this example in 5.1. We do: the reading's we2 (Finish it): 250.0 × 4.184 × (−40.0) = −41,840 J = −41.8 kJ: the coffee released 41.8 kJ to the mug and the air. Its stored slips: 41.84 ("sign"), −41,840 ("kJ": left in joules), 47.07 ("dTfinal": the final temperature used as ΔT); its hint: "Keep the minus sign of ΔT, then divide joules by 1,000." You do: the reading's we3 (On your own): ΔT = 250.0 − 25.0 = 225.0 °C; 502 × 0.449 × 225.0 = 50,715 J = 50.7 kJ (5.07 × 10⁴ J; OpenStax 5.1). Its stored slips: 50,715 ("kJ"), 56.35 ("dTfinal"), 472.6 ("waterC": water's specific heat used), −50.71 ("sign"); its message: "Use iron's specific heat, 0.449 J/(g·°C), and ΔT = final − initial." The bench draws each problem: the heat arrow and the ΔT chip appear only when q is found (their direction and size are the answer); the dashed "?" chip is the unknown.</aside>
+  <script>Deck.frames('s10',[
+    {show:"s10-steps",stage:"s10-sim:ido",focus:"s10-steps",t:0.25,note:"The steps of every q problem today: find ΔT, final − initial, with its sign; q = m × c × ΔT, carrying the units; check the sign: warming +, cooling −."},
+    {show:["s10-i", "s10-i1"],hide:"s10-steps",stage:"s10-sim:ido",focus:"s10-sim",t:0.25,note:"I do (the reading's we1): 800 g of water warms from 21 °C to 85 °C. How much heat does it absorb? The q chip is dashed: the unknown."},
+    {show:"s10-i2",stage:"s10-sim:ido",focus:"s10-sim",t:0.25,note:"Step 1, ΔT first: 85 − 21 = 64 °C. Think aloud: final minus initial, and it is positive because the water warms."},
+    {show:"s10-i3",stage:"s10-sim:ido",focus:"s10-sim",t:0.25,note:"Step 2: q = 800 g × 4.184 J/(g·°C) × 64 °C. Grams cancel grams, degrees cancel degrees."},
+    {show:"s10-i4",stage:"s10-sim:ido/ans",t:0.25,note:"= +214,221 J, about 214 kJ. The heat arrow appears, into the water, with ΔT = +64 °C. (The page rounds to +2.1 × 10⁵ J, two significant figures.)"},
+    {show:"s10-i5",t:0.25,note:"Check: the water warmed, so q is positive: it absorbed heat."},
+    {show:["s10-w", "s10-w1"],hide:"s10-i",stage:"s10-sim:wedo",t:0.25,note:"We do (the reading's we2): 250.0 g of coffee, mostly water, cools from 85.0 °C to 45.0 °C. Find q for the coffee, in kJ. Students say the first step before the press."},
+    {show:"s10-w2",t:0.5,note:"ΔT = 45.0 − 85.0 = −40.0 °C: the class says it first. Keep the minus sign. Listen for +40.0 (misconception 4) and 45.0 (the final temperature as ΔT)."},
+    {show:"s10-w3",stage:"s10-sim:wedo/ans",t:0.5,note:"q = 250.0 × 4.184 × (−40.0) = −41,840 J = −41.8 kJ: the coffee released heat. The arrows go out of the mug into the air. Listen for 41.84 (the sign) and −41,840 kJ (not divided by 1,000)."},
+    {show:["s10-yd", "s10-y", "s10-y1"],hide:"s10-w",stage:"s10-sim:youdo",t:0.25,note:"You do (the reading's we3): a 502 g iron skillet is heated from 25.0 °C to 250.0 °C. How much heat does it absorb, in kJ? Iron's specific heat is 0.449 J/(g·°C)."},
+    {show:"s10-yq",timer:180,label:"you do, 3 min",t:3.0,note:"Three minutes of silent work with the three frames. Circulate. Listen for 472.6 kJ (water's specific heat), 56.35 (the final temperature as ΔT) and 50,715 kJ (joules not divided)."},
+    {show:"s10-ya",hide:"s10-yq",stage:"s10-sim:youdo/ans",t:0.5,note:"ΔT = 250.0 − 25.0 = 225.0 °C; q = 502 × 0.449 × 225.0 = 50,715 J = 50.7 kJ. The arrow goes into the skillet: heat absorbed, q positive."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Finding c, and naming the metal" data-sec="Finding c" data-ref="Reading §10.2.3">
+  <h2>Finding c, and naming the metal</h2>
+  <div class="body">
+    <div class="pcover" id="s11-cv" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Finding c</p><p class="big">Solve q = mcΔT for c: c = q&nbsp;÷&nbsp;(m × ΔT).</p><p class="big">Each pure metal has its own c, so c points to the metal.</p></div></div>
+    <div class="sim" id="s11-sim" data-sim="cline" aria-label="A number line of specific heat from 0.1 to 1.0 joules per gram per degree Celsius, the four metals marked under it: gold 0.129, copper 0.385, iron 0.449 and aluminum 0.897; then a 348 gram metal block absorbs 6.64 kilojoules and warms from 22.4 to 43.6 degrees, c unknown; then delta T plus 21.2 degrees, a pin at 0.900 beside aluminum, closest: aluminum, 0.897; then a 100.0 gram sample absorbs 897 joules and warms by 10.0 degrees; then a pin on aluminum's mark, c equals 0.897."></div>
+    <div class="ptrow rows b20" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="the metal">A 348&nbsp;g piece of metal absorbs 6.64&nbsp;kJ. It warms from 22.4&nbsp;°C to 43.6&nbsp;°C.</p>
+      <p class="caprow" id="s11-p1" data-label="closest">0.900 lies closest to aluminum, 0.897.</p>
+      <p class="caprow" id="s11-p2" data-label="the sample">A 100.0&nbsp;g sample absorbs 897&nbsp;J and warms by 10.0&nbsp;°C.</p>
+      <p class="caprow" id="s11-p3" data-label="the answer picture">0.897 is aluminum's value.</p>
+    </div></div>
+    <div class="pcover" id="s11-cv2" data-label="watch"><div class="card steps4 reg" id="s11-w" data-label="watch"><p class="tag">Watch</p><p class="wq" id="s11-w-q" data-label="the question">A 348&nbsp;g piece of metal absorbs 6.64&nbsp;kJ. It warms from 22.4&nbsp;°C to 43.6&nbsp;°C.</p><ol class="wsteps"><li id="s11-w1" data-label="step 1"><span class="nw">q =</span> <span class="nw">6.64&nbsp;kJ =</span> <span class="nw">6,640&nbsp;J</span></li><li id="s11-w2" data-label="step 2"><span class="nw">ΔT =</span> <span class="nw">43.6&nbsp;−&nbsp;22.4 =</span> <span class="nw">21.2&nbsp;°C</span></li><li id="s11-w3" data-label="step 3"><span class="nw">c =</span> <span class="nw">6,640&nbsp;J&nbsp;÷&nbsp;(348&nbsp;g&nbsp;×&nbsp;21.2&nbsp;°C)</span></li><li id="s11-w4" data-label="step 4"><span class="nw">c =</span> <span class="nw">0.900&nbsp;J/(g·°C)</span></li></ol></div></div>
+    <div class="pcover" id="s11-cv3" data-label="card">      <div class="card" id="s11-c1" data-label="the check"><p class="tag">Check</p><p>Change kJ to J first, or c is a thousand times too small.</p></div></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">A 100.0&nbsp;g metal sample absorbs 897&nbsp;J as it warms by 10.0&nbsp;°C. Which metal is it most likely to be?</p>
+        <ol class="opts g2" id="s11-opts" data-lay="2x2"><li class="opt" id="s11-a" data-ok="1" data-fb="Correct. c&nbsp;=&nbsp;897&nbsp;÷&nbsp;(100.0&nbsp;×&nbsp;10.0)&nbsp;=&nbsp;0.897&nbsp;J/(g·°C), aluminum&#x27;s value."><b>A</b><span>Aluminum (0.897)</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="Iron&#x27;s c is 0.449. This sample&#x27;s c is 897&nbsp;÷&nbsp;1,000&nbsp;=&nbsp;0.897."><b>B</b><span>Iron (0.449)</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="Copper&#x27;s c is 0.385. This sample&#x27;s c is 0.897."><b>C</b><span>Copper (0.385)</span></li><li class="opt" id="s11-d" data-ok="0" data-fb="Gold&#x27;s c is 0.129. This sample&#x27;s c is 0.897."><b>D</b><span>Gold (0.129)</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. c&nbsp;=&nbsp;897&nbsp;÷&nbsp;(100.0&nbsp;×&nbsp;10.0)&nbsp;=&nbsp;0.897&nbsp;J/(g·°C).</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">§10.2.3, Finding c, and naming the metal. The reading: "The same equation, solved for c, identifies a substance. Measure the heat a sample absorbs, its mass and its temperature change; then c = q ÷ (m × ΔT). Because each pure metal has its own specific heat, the value points to the metal, much as a density does in Unit 1." The Watch is the reading's we4: "A 348 g piece of metal absorbs 6.64 kJ as it warms from 22.4 °C to 43.6 °C. Find its specific heat and name the metal." q = 6.64 kJ = 6,640 J; ΔT = 43.6 − 22.4 = 21.2 °C; c = 6,640 J ÷ (348 g × 21.2 °C) = 0.900 J/(g·°C) (0.90002), closest to aluminum, 0.897; its check: "Change kJ to J first, or the answer is a thousand times too small." OpenStax works this example in 5.1. The number line holds the four metals of the find-the-unknown table, marked below the line; the measured value is the dark pin above it. The check is the bank's u102-r6 with all four options (each wrong metal names its own c); the bank's stem as on screen. Slide 14 asks what a near match means.</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-rule", "s11-cv"],stage:"s11-sim:table",t:1.0,note:"§10.2.3, Finding c, and naming the metal. Students copy the rule card: solve q = mcΔT for c, c = q ÷ (m × ΔT). Each pure metal has its own c, so c points to the metal, as a density does in Unit 1."},
+    {show:["s11-p0", "s11-sim", "s11-row"],hide:"s11-cv",stage:"s11-sim:we4/still",focus:"s11-sim",t:0.25,note:"The reading's we4: a 348 g piece of metal absorbs 6.64 kJ and warms from 22.4 °C to 43.6 °C. The number line shows the four metals; c is dashed: the unknown."},
+    {show:["s11-w", "s11-w-q", "s11-w1", "s11-cv2"],hide:["s11-sim", "s11-row"],t:0.25,note:"Watch. Step 1: change kJ to J first. q = 6.64 kJ = 6,640 J."},
+    {show:"s11-w2",t:0.25,note:"Step 2, ΔT: 43.6 − 22.4 = 21.2 °C."},
+    {show:"s11-w3",t:0.25,note:"Step 3: c = 6,640 J ÷ (348 g × 21.2 °C). Solve for c before putting in numbers."},
+    {show:"s11-w4",t:0.25,note:"Step 4: c = 0.900 J/(g·°C). The units: joules per gram per degree, as a specific heat should be."},
+    {show:["s11-p1", "s11-sim", "s11-row"],hide:["s11-cv2", "s11-p0"],stage:"s11-sim:we4",focus:"s11-sim",t:0.25,note:"The pin lands at 0.900, beside aluminum's 0.897: the closest metal. A strong match."},
+    {show:["s11-c1", "s11-cv3"],hide:["s11-sim", "s11-row"],t:0.25,note:"The reading's check: change kJ to J first, or c is a thousand times too small. 0.000900 would match no metal."},
+    {show:["s11-p2", "s11-sim", "s11-row"],hide:["s11-cv3", "s11-p1"],stage:"s11-sim:r6",focus:"s11-sim",t:0.25,note:"A 100.0 g sample absorbs 897 J and warms by 10.0 °C. No pin yet: the measured c is the answer."},
+    {show:["s11-check", "s11-cq"],hide:["s11-sim", "s11-row"],t:1.0,note:"Hands up for A, B, C or D. Listen for a metal named without computing c."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-a": "right", "s11-check": "done"},t:0.5,note:"A is right: aluminum (0.897). c = 897 ÷ (100.0 × 10.0) = 0.897 J/(g·°C), aluminum's value. B (iron (0.449)): iron's c is 0.449. This sample's c is 897 ÷ 1,000 = 0.897. C (copper (0.385)): copper's c is 0.385. This sample's c is 0.897. D (gold (0.129)): gold's c is 0.129. This sample's c is 0.897."},
+    {show:["s11-p3", "s11-sim", "s11-row"],hide:["s11-cq", "s11-p2"],stage:"s11-sim:r6/ans",focus:"s11-sim",t:0.25,note:"The answer's picture: the pin lands on aluminum's mark, 0.897."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s12" data-period="1" data-title="One picture: specific heat and q = mcΔT" data-sec="Summary" data-ref="Reading §10.2 Review">
+  <h2>One picture: specific heat and q = mcΔT</h2>
+  <div class="body">
+    <div class="s12l">
+      <div class="pcol" id="s12-pc"><div class="sim" id="s12-sim" data-sim="sameheat" aria-label="The summary picture: 1,000 joules into 100.0 grams each of water, aluminum and copper; their temperature changes as teal columns, 2.39, 11.1 and 26.0 degrees Celsius, and their specific heats under them, 4.184, 0.897 and 0.385."></div></div>
+      <div class="card" id="s12-th" data-label="the thread"><p>Each degree costs water more energy.</p></div>
+    </div>
+    <div class="s12r">
+      <table class="tbl rvt" id="s12-tbl" data-label="the review table">
+        <tbody>
+          <tr><td><span class="rv" id="s12-r1" data-label="row 1"><span class="ro">Specific heat</span><span class="rx">The heat per gram per degree. Water's 4.184 is large.</span></span></td></tr>
+          <tr><td><span class="rv" id="s12-r2" data-label="row 2"><span class="ro">Same heat</span><span class="rx">The smaller c, the larger the temperature change.</span></span></td></tr>
+          <tr><td><span class="rv" id="s12-r3" data-label="row 3"><span class="ro">Heat, q</span><span class="rx">q = m × c × ΔT, with ΔT = final − initial.</span></span></td></tr>
+          <tr><td><span class="rv" id="s12-r4" data-label="row 4"><span class="ro">Sign of q</span><span class="rx">Positive: heat absorbed. Negative: heat released.</span></span></td></tr>
+          <tr><td><span class="rv" id="s12-r5" data-label="row 5"><span class="ro">Finding c</span><span class="rx">c = q&nbsp;÷&nbsp;(m × ΔT). The closest c names the metal.</span></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: the same heat into water, aluminum and copper (the reading's we7, from slide 6's model). The summary shows three samples, never the six tiles (plan revision 2, item 21). The review table is the reading's "Review by objective" for 10.2.1 to 10.2.3's first half, cut, one row per press: "10.2.1 Specific heat is the heat per gram per degree. Water's, 4.184 J/(g·°C), is large; most metals' are below 1. 10.2.2 q = mcΔT. Positive q: heat absorbed. Negative q: heat released. 10.2.3 Solve for the unknown first. A measured c points to the metal with the closest value." The thread: "Each degree costs water more energy." <b>Period 1 ends here.</b> The rest of the period goes to the mission set Heat it up (q = mcΔT, five cases: water for pasta, a car hood, a cast-iron skillet, an aluminum pan, ethanol on your hands; objective 10.2.2). The next period opens with the warm-up.</aside>
+  <script>Deck.frames('s12',[
+    {show:"s12-tbl",stage:"s12-sim:three",focus:"s12-sim",t:0.25,note:"1,000 J into 100.0 g each of water, aluminum and copper: water rises 2.39 °C, aluminum 11.1 °C, copper 26.0 °C. The review table's five rows fill one per press."},
+    {show:"s12-r1",t:0.25,note:"Row 1, specific heat: the heat per gram per degree. Water's 4.184 J/(g·°C) is large (slide 6)."},
+    {show:"s12-r2",t:0.25,note:"Row 2, same heat: the smaller c, the larger the temperature change (slide 6)."},
+    {show:"s12-r3",t:0.25,note:"Row 3, heat: q = m × c × ΔT, with ΔT = final − initial (slides 8 and 10)."},
+    {show:"s12-r4",t:0.25,note:"Row 4, the sign of q: positive, heat absorbed; negative, heat released (slide 9)."},
+    {show:"s12-r5",t:0.25,note:"Row 5, finding c: c = q ÷ (m × ΔT). The closest c names the metal (slide 11)."},
+    {show:"s12-th",hide:"s12-pc",t:0.5,note:"The thread line, said together: each degree costs water more energy. End of period 1; then the mission set Heat it up."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s13" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §10.2.1 to §10.2.3">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s13-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>Specific heat is the heat that warms 1&nbsp;g by 1 <span class="gapk"><span class="gap"></span>.</span></li><li>ΔT = final − <span class="gapk"><span class="gap"></span>.</span></li><li>A measured c points to the metal with the <span class="gap"></span> value.</li></ol><p class="bank"><b>Word bank:</b> <span>°C</span> <span>initial</span> <span>closest</span> <span>largest</span> <span>joule</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s13-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>What does a specific heat tell you?</td><td class="slot"><span data-b="s13-a1" data-label="answer 1">The heat that warms 1&nbsp;g of a substance by 1&nbsp;°C.</span></td></tr>
+        <tr><td>Soup cools from 90&nbsp;°C to 30&nbsp;°C. What is ΔT?</td><td class="slot"><span data-b="s13-a2" data-label="answer 2"><span class="nw">ΔT =</span> <span class="nw">30&nbsp;−&nbsp;90 =</span> <span class="nw">−60&nbsp;°C,</span> so q is negative.</span></td></tr>
+        <tr><td>A metal's measured c is 0.900. Which metal is it?</td><td class="slot"><span data-b="s13-a3" data-label="answer 3">Aluminum, 0.897: the closest value.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: what a specific heat measures (slide 6), ΔT as final minus initial with its sign (slide 9; misconception 4), and naming a metal from its c (slide 11). Question 3 leads to slide 14. The frames and the bank are the support for the written answers.</aside>
+  <script>Deck.frames('s13',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s13-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s13-a1",t:0.25,note:"The heat that warms 1 g of a substance by 1 °C (slide 6). Listen for \"how hot it is\" (misconception 2)."},
+    {show:"s13-a2",t:0.25,note:"ΔT = 30 − 90 = −60 °C, so q is negative: the soup released heat (slide 9). Listen for +60 (misconception 4)."},
+    {show:"s13-a3",t:0.25,note:"Aluminum, 0.897: the closest value (slide 11). Slide 14 asks what to do when the match is not so close."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s14" data-period="2" data-title="A close match" data-sec="Finding c" data-ref="Reading §10.2.3">
+  <h2>A close match</h2>
+  <div class="body">
+    <div class="sim" id="s14-sim" data-sim="cline" aria-label="The number line of specific heat from 0.1 to 1.0, the four metals marked under it, and the chip measured: c equals 0.44; then a pin at 0.44, just below iron's 0.449, with the chip probably iron; then the pin moves midway between copper and iron, with the chip halfway: no strong match."></div>
+    <div class="ptrow rows b10" id="s14-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s14-p0" data-label="the measurement">A student measures c&nbsp;=&nbsp;0.44&nbsp;J/(g·°C) for a metal.</p>
+      <p class="caprow" id="s14-p1" data-label="the answer picture">0.44 lands just below iron's 0.449.</p>
+      <p class="caprow" id="s14-p2" data-label="halfway">A value halfway between two metals is no strong match.</p>
+    </div></div>
+    <div class="pcover pchk" id="s14-cq" data-label="check">      <div class="card check" id="s14-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s14-q">A student measures c&nbsp;=&nbsp;0.44&nbsp;J/(g·°C) for a metal. What is the best conclusion?</p>
+        <ol class="opts col1" id="s14-opts" data-lay="col"><li class="opt" id="s14-a" data-ok="0" data-fb="Measured values rarely match a table exactly. Name the closest metal."><b>A</b><span>A new metal: no value matches.</span></li><li class="opt" id="s14-b" data-ok="1" data-fb="Correct. 0.44 is nearest iron&#x27;s 0.449. Lost heat or an alloy can explain the gap."><b>B</b><span>Probably iron, with some heat lost or an alloy.</span></li><li class="opt" id="s14-c" data-ok="0" data-fb="0.44 is much closer to iron&#x27;s 0.449 than to copper&#x27;s 0.385."><b>C</b><span>Copper: 0.44 rounds to 0.4, like 0.385.</span></li></ol>
+        <div class="af"><p class="ans" id="s14-ans" data-label="answer">B. 0.44 is nearest iron's 0.449.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s14-cv" data-label="rule"><div class="card rule reg" id="s14-rule" data-label="rule"><p class="tag">A close match</p><p class="big">A measured value rarely matches the table exactly.</p><p class="big">The sample may be an alloy. Some heat always escapes.</p><p class="big">Name the closest metal, and say how close.</p></div></div>
+  </div>
+  <aside class="notes">§10.2.3, Finding c, and naming the metal. The reading: "A measured value rarely matches the table exactly. The sample may be an alloy, and some heat always escapes to the air. So name the metal whose value is closest, and say how close: 0.900 against aluminum's 0.897 is a strong match; a value halfway between two metals is not." The check is the bank's u102-r7, cut to three options and to the 35-word budget; the bank's full stem as on screen; its options: "Probably iron (0.449), with some heat lost or an alloy" (right) / "It must be a new metal, since no value in the table matches" / "It is copper, because 0.44 rounds to 0.4, like 0.385" / "It cannot be identified until c is measured exactly" (left out; its feedback: "Every measurement has some error. The closest value points to the metal."). The halfway pin sits at (0.385 + 0.449) ÷ 2 = 0.417, with no number on screen.</aside>
+  <script>Deck.frames('s14',[
+    {show:["s14-p0", "s14-sim", "s14-row"],stage:"s14-sim:r7",focus:"s14-sim",t:0.25,note:"§10.2.3. A student measures c = 0.44 J/(g·°C) for a metal. The four metals are marked on the line. No pin yet."},
+    {show:["s14-check", "s14-cq"],hide:["s14-sim", "s14-row"],t:1.0,note:"The check is the prediction: what is the best conclusion? Hands up for A, B or C. Listen for \"it must be a new metal\"."},
+    {show:"s14-ans",hide:"s14-q",cls:{"s14-b": "right", "s14-check": "done"},t:0.5,note:"B is right: probably iron, with some heat lost or an alloy. 0.44 is nearest iron's 0.449; heat escaping to the air or a mix of metals can explain the gap. A (a new metal: no value matches): measured values rarely match a table exactly. Name the closest metal and say how close. C (copper: 0.44 rounds to 0.4): 0.44 is much closer to iron's 0.449 than to copper's 0.385."},
+    {show:["s14-rule", "s14-cv"],hide:"s14-cq",t:1.0,note:"Students copy the rule card. A measured value rarely matches the table exactly. The sample may be an alloy; some heat always escapes. Name the closest metal, and say how close."},
+    {show:["s14-p1", "s14-sim", "s14-row"],hide:["s14-cv", "s14-p0"],stage:"s14-sim:r7/ans",focus:"s14-sim",t:0.25,note:"The answer's picture: the pin at 0.44 lands just below iron's 0.449. Probably iron: a close match."},
+    {show:"s14-p2",hide:["s14-p1"],stage:"s14-sim:half",t:0.25,note:"A value halfway between two metals, here between copper and iron, is no strong match: say so, and measure again."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Finding a temperature change or a mass" data-sec="Finding ΔT or m" data-ref="Reading §10.2.3">
+  <h2>Finding a temperature change or a mass</h2>
+  <div class="body">
+    <div class="pcover" id="s15-cv" data-label="rule"><div class="card rule reg" id="s15-rule" data-label="rule"><p class="tag">Finding ΔT or m</p><p class="big">Solved for ΔT: ΔT = q&nbsp;÷&nbsp;(m × c).</p><p class="big">Solved for m: m = q&nbsp;÷&nbsp;(c × ΔT).</p><p class="big">Solve for the unknown before putting in numbers.</p></div></div>
+    <div class="sim" id="s15-sim" data-sim="sameheat" aria-label="Three sample tiles of 100.0 grams each, water, aluminum and copper, with three equal heat arrows labeled 1,000 joules into each; then their temperature changes grow as teal columns, 2.39, 11.1 and 26.0 degrees Celsius, with their specific heats under them, 4.184, 0.897 and 0.385."></div>
+    <div class="ptrow rows b10" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0" data-label="the three samples">1,000&nbsp;J goes into 100.0&nbsp;g each of water, aluminum and copper.</p>
+      <p class="caprow" id="s15-p1" data-label="the answer picture">The smaller the specific heat, the larger the temperature change.</p>
+    </div></div>
+    <div class="sidecol col acc up10" id="s15-side" data-label="watch"><div class="card steps4 reg" id="s15-w" data-label="watch"><p class="tag">Watch</p><ol class="wsteps"><li id="s15-w1" data-label="step 1"><span class="nw">ΔT =</span> <span class="nw">1,000&nbsp;J&nbsp;÷&nbsp;(100.0&nbsp;g × c)</span></li><li id="s15-w2" data-label="water">water: <span class="nw">1,000&nbsp;÷&nbsp;418.4 =</span> <span class="nw">2.39&nbsp;°C</span></li><li id="s15-w3" data-label="aluminum and copper"><span class="wl">aluminum: <span class="nw">1,000&nbsp;÷&nbsp;89.7 =</span> <span class="nw">11.1&nbsp;°C</span></span><span class="wl">copper: <span class="nw">1,000&nbsp;÷&nbsp;38.5 =</span> <span class="nw">26.0&nbsp;°C</span></span></li></ol></div></div>
+    <div class="pcover pchk" id="s15-cq" data-label="check">      <div class="card check" id="s15a-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s15a-q">A 20.0&nbsp;g aluminum spoon at 25.0&nbsp;°C absorbs 359&nbsp;J. What is its final temperature?</p>
+        <ol class="opts r4" id="s15a-opts" data-lay="row"><li class="opt" id="s15a-a" data-ok="0" data-fb="That is the temperature change. Add it to the starting 25.0&nbsp;°C."><b>A</b><span>20.0&nbsp;°C</span></li><li class="opt" id="s15a-b" data-ok="0" data-fb="That uses water&#x27;s specific heat. Use aluminum&#x27;s, 0.897&nbsp;J/(g·°C)."><b>B</b><span>29.3&nbsp;°C</span></li><li class="opt" id="s15a-c" data-ok="1" data-fb="Correct. ΔT&nbsp;=&nbsp;359&nbsp;÷&nbsp;(20.0&nbsp;×&nbsp;0.897)&nbsp;=&nbsp;20.0&nbsp;°C. 25.0&nbsp;+&nbsp;20.0&nbsp;=&nbsp;45.0&nbsp;°C."><b>C</b><span>45.0&nbsp;°C</span></li><li class="opt" id="s15a-d" data-ok="0" data-fb="That subtracts the change. The spoon absorbed heat, so it warmed."><b>D</b><span>5.0&nbsp;°C</span></li></ol>
+        <div class="af"><p class="ans" id="s15a-ans" data-label="answer">C. ΔT&nbsp;=&nbsp;359&nbsp;÷&nbsp;(20.0&nbsp;×&nbsp;0.897)&nbsp;=&nbsp;20.0&nbsp;°C. Final: 45.0&nbsp;°C.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover pchk" id="s15-cq2" data-label="check">      <div class="card check" id="s15b-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s15b-q">What mass of copper warms by 10.0&nbsp;°C when it absorbs 770&nbsp;J?</p>
+        <ol class="opts r4" id="s15b-opts" data-lay="row"><li class="opt" id="s15b-a" data-ok="0" data-fb="That multiplies. m = q&nbsp;÷&nbsp;(c × ΔT): divide."><b>A</b><span>2,965&nbsp;g</span></li><li class="opt" id="s15b-b" data-ok="1" data-fb="Correct. m&nbsp;=&nbsp;770&nbsp;÷&nbsp;(0.385&nbsp;×&nbsp;10.0)&nbsp;=&nbsp;200&nbsp;g."><b>B</b><span>200&nbsp;g</span></li><li class="opt" id="s15b-c" data-ok="0" data-fb="That uses water&#x27;s specific heat. Use copper&#x27;s, 0.385&nbsp;J/(g·°C)."><b>C</b><span>18.4&nbsp;g</span></li><li class="opt" id="s15b-d" data-ok="0" data-fb="That is a thousand times too small. With q in joules, m is in grams."><b>D</b><span>0.200&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s15b-ans" data-label="answer">B. m&nbsp;=&nbsp;770&nbsp;÷&nbsp;(0.385&nbsp;×&nbsp;10.0)&nbsp;=&nbsp;200&nbsp;g.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">§10.2.3, Finding a temperature change or a mass. The reading: "Solved for ΔT, the equation predicts how far a temperature will move: ΔT = q ÷ (m × c). Solved for m, it tells how much of a substance a given heat can warm: m = q ÷ (c × ΔT). In each case, solve for the unknown before putting in numbers." The Watch is the reading's we7: "1,000 J goes into 100.0 g each of water, aluminum and copper. How much does each warm?" ΔT = 1,000 J ÷ (100.0 g × c): water 1,000 ÷ 418.4 = 2.39 °C; aluminum 1,000 ÷ 89.7 = 11.1 °C; copper 1,000 ÷ 38.5 = 26.0 °C; its check: "The smaller the specific heat, the larger the temperature change for the same heat." The Watch stands in the side column, so its last step and the columns come on the same press. The first check is the bank's u102-r12 with all four options; the bank's stem as on screen. The second is the bank's u102-r8 with all four options (objective 10.2.3's "find a mass"; plan revision 2, item 9); its D feedback in full: "That is a thousand times too small: it divides by 1,000 somewhere. With q in joules, m comes out in grams." Misconception 4 (the lesson sheet): "The final temperature is the temperature change." Its correction: "Find ΔT first, as final minus initial, and keep its sign (§10.2.2)."</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-rule", "s15-cv"],stage:"s15-sim:three/still",t:1.0,note:"§10.2.3, Finding a temperature change or a mass. Students copy the rule card: solved for ΔT, ΔT = q ÷ (m × c); solved for m, m = q ÷ (c × ΔT). Solve for the unknown before putting in numbers."},
+    {show:["s15-p0", "s15-sim", "s15-row"],hide:"s15-cv",focus:"s15-sim",t:0.25,note:"The reading's we7: 1,000 J goes into 100.0 g each of water, aluminum and copper. How much does each warm? Three equal arrows: the same heat."},
+    {show:["s15-w", "s15-w1", "s15-side"],focus:"s15-sim",t:0.25,note:"Watch. ΔT = 1,000 J ÷ (100.0 g × c): the heat divided by the heat per degree of each sample."},
+    {show:"s15-w2",t:0.25,note:"Water: 100.0 g × 4.184 = 418.4 J per degree, so 1,000 ÷ 418.4 = 2.39 °C."},
+    {show:["s15-w3", "s15-p1"],hide:["s15-p0"],stage:"s15-sim:three",t:0.25,note:"Aluminum: 1,000 ÷ 89.7 = 11.1 °C. Copper: 1,000 ÷ 38.5 = 26.0 °C. The columns grow on one scale: the smaller the specific heat, the larger the temperature change."},
+    {show:["s15a-check", "s15-cq"],hide:["s15-sim", "s15-row", "s15-side"],t:1.0,note:"Hands up for A, B, C or D. Listen for 20.0 °C (the change given as the final temperature), 29.3 °C (water's c) and 5.0 °C (the change subtracted)."},
+    {show:"s15a-ans",hide:"s15a-q",cls:{"s15a-c": "right", "s15a-check": "done"},t:0.5,note:"C is right: 45.0 °C. ΔT = 359 ÷ (20.0 × 0.897) = 20.0 °C, so the final temperature is 25.0 + 20.0 = 45.0 °C. A (20.0 °C): that is the temperature change. Add it to the starting temperature, 25.0 °C. B (29.3 °C): that uses water's specific heat. Use aluminum's, 0.897 J/(g·°C). D (5.0 °C): that subtracts the change from the starting temperature. The spoon absorbed heat, so it warmed."},
+    {show:["s15b-check", "s15-cq2"],hide:"s15-cq",t:1.0,note:"Hands up for A, B, C or D. Listen for 2,965 g (multiplied), 18.4 g (water's c) and 0.200 g (a factor of 1,000)."},
+    {show:"s15b-ans",hide:"s15b-q",cls:{"s15b-b": "right", "s15b-check": "done"},t:0.5,note:"B is right: 200 g. m = q ÷ (c × ΔT) = 770 ÷ (0.385 × 10.0) = 200 g. A (2,965 g): that multiplies. m = q ÷ (c × ΔT): divide. C (18.4 g): that uses water's specific heat. Use copper's, 0.385 J/(g·°C). D (0.200 g): that is a thousand times too small: it divides by 1,000 somewhere. With q in joules, m comes out in grams."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s16" data-period="2" data-title="Solving for c, ΔT or m: I do, we do, you do" data-sec="Practice" data-ref="Reading §10.2.3">
+  <h2>Solving for c, ΔT or m: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol" id="s16-lc"><div class="stack">
+      <div class="sim" id="s16-sim" data-sim="solve" aria-label="The heat bench for three problems, the heat given in each: a 217 gram metal block absorbs 1.43 kilojoules and warms from 24.5 to 39.1 degrees Celsius, c unknown, then delta T plus 14.6 and c 0.451, closest to iron; then a 50.0 gram gold bar absorbs 250.0 joules, delta T unknown, then plus 38.8 degrees; then water in a beaker absorbs 10.0 kilojoules and warms by 5.0 degrees, the mass unknown, then 478 grams."></div>
+    </div></div>
+    <div class="col acc" id="s16-col">
+      <div class="card stepscard" id="s16-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Write what is given and what is asked.</span></li>
+        <li><span class="k">2.</span><span>Solve q = mcΔT for the unknown.</span></li>
+        <li><span class="k">3.</span><span>Put in the numbers, with q in joules.</span></li></ol></div>
+      <div class="card ido" id="s16-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
+        <li id="s16-i1" data-label="I do: question">A 217&nbsp;g piece of metal absorbs 1.43&nbsp;kJ. It warms from 24.5&nbsp;°C to 39.1&nbsp;°C. Find c.</li>
+        <li id="s16-i2" data-label="I do: step 1"><span class="nw">q =</span> <span class="nw">1,430&nbsp;J;</span> <span class="nw">ΔT =</span> <span class="nw">39.1&nbsp;−&nbsp;24.5 =</span> <span class="nw">14.6&nbsp;°C</span></li>
+        <li id="s16-i3" data-label="I do: step 2"><span class="nw">c =</span> <span class="nw">1,430&nbsp;J&nbsp;÷&nbsp;(217&nbsp;g&nbsp;×&nbsp;14.6&nbsp;°C)</span></li>
+        <li id="s16-i4" data-label="I do: step 3"><span class="nw">c =</span> <span class="nw">0.451&nbsp;J/(g·°C):</span> closest to iron, 0.449</li></ol></div>
+      <div class="card ido" id="s16-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
+        <li id="s16-w1" data-label="we do: question">A 50.0&nbsp;g gold bar absorbs 250.0&nbsp;J. By how much does its temperature rise?</li>
+        <li id="s16-w2" data-label="we do: step 1"><span class="nw">ΔT =</span> <span class="nw">250.0&nbsp;J&nbsp;÷&nbsp;(50.0&nbsp;g&nbsp;×&nbsp;0.129&nbsp;J/(g·°C))</span></li>
+        <li id="s16-w3" data-label="we do: step 2"><span class="nw">ΔT =</span> <span class="nw">250.0&nbsp;÷&nbsp;6.45 =</span> <span class="nw">38.8&nbsp;°C</span></li></ol></div>
+      <div class="ydo" id="s16-yd" data-label="you do">
+        <div class="card ido" id="s16-y" data-label="you do"><p class="tag">You do</p><ol class="isteps">
+          <li id="s16-y1" data-label="you do: question">What mass of water does 10.0&nbsp;kJ warm by 5.0&nbsp;°C?</li></ol></div>
+        <div class="qrow" id="s16-yq" data-label="you do, 3 min"><div class="card" data-zoom="none"><ol class="frames"><li><span class="nw">m =</span> <span class="nw">q&nbsp;÷&nbsp;(c × ΔT)</span></li><li><span class="nw">m =</span> <span class="nw"><span class="gap"></span> J&nbsp;÷&nbsp;(<span class="gap"></span> J/(g·°C) × <span class="gap"></span> °C)</span></li><li><span class="nw">m =</span> <span class="nw"><span class="gap"></span> g</span></li></ol></div><div class="timer"></div></div>
+        <div class="card reg" id="s16-ya" data-label="you do: answer"><p class="tag">Answer</p><p><span class="nw">m =</span> <span class="nw">10,000&nbsp;÷&nbsp;(4.184&nbsp;×&nbsp;5.0) =</span> <span class="nw">478&nbsp;g</span></p><p>About half a liter of water.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the reading's method (§10.2.3): write what is given and what is asked; solve q = mcΔT for the unknown; put in the numbers, with q in joules. One unknown of each kind: c (I do), ΔT (we do), m (you do). I do: the reading's we5 (Finish it): "A 217 g piece of metal absorbs 1.43 kJ as it warms from 24.5 °C to 39.1 °C. Find c." ΔT = 14.6 °C; c = 1,430 J ÷ (217 g × 14.6 °C) = 1,430 ÷ 3,168.2 = 0.451 J/(g·°C), closest to iron, 0.449. Its stored slips: 0.0004514 ("kJ": q left in kJ), 2.215 ("ratio": upside down), 0.1685 ("dTfinal": the final temperature used as ΔT); its hint: "q goes on top: c = q ÷ (m × ΔT)." We do: the reading's we8 (Finish it): ΔT = 250.0 J ÷ (50.0 g × 0.129 J/(g·°C)) = 250.0 ÷ 6.45 = 38.8 °C (38.76). "Gold's small specific heat makes a little heat go a long way." Its stored slips: 1,612.5 ("multiply"), 1.195 ("wrongC": water's specific heat used); its hint: "Divide the heat by the heat capacity, m × c." You do: the reading's we9 (On your own): m = 10,000 ÷ (4.184 × 5.0) = 478 g (478.01), or 4.8 × 10² g to two significant figures: about half a liter. Its stored slips: 0.478 ("kJ"), 209,200 ("multiply"); its message: "m = q ÷ (c × ΔT), with q in joules." For students who finish early: the reading's we6 (On your own): "A 125 g metal block absorbs 1.20 kJ as it warms from 20.0 °C to 45.0 °C. Find c. Which metal in the table is it?" 1,200 ÷ (125 × 25.0) = 0.384 J/(g·°C), closest to copper, 0.385. The heat is given in each problem, so the bench's arrow shows from the start.</aside>
+  <script>Deck.frames('s16',[
+    {show:"s16-steps",stage:"s16-sim:ido",focus:"s16-steps",t:0.25,note:"The steps for any unknown: write what is given and what is asked; solve q = mcΔT for the unknown; put in the numbers, with q in joules."},
+    {show:["s16-i", "s16-i1"],hide:"s16-steps",stage:"s16-sim:ido",focus:"s16-sim",t:0.25,note:"I do (the reading's we5): a 217 g piece of metal absorbs 1.43 kJ and warms from 24.5 °C to 39.1 °C. Find c. The heat is given, so the arrow shows; c is dashed."},
+    {show:"s16-i2",stage:"s16-sim:ido",focus:"s16-sim",t:0.25,note:"Step 1: q = 1.43 kJ = 1,430 J; ΔT = 39.1 − 24.5 = 14.6 °C. Joules first."},
+    {show:"s16-i3",stage:"s16-sim:ido",focus:"s16-sim",t:0.25,note:"Step 2: c = q ÷ (m × ΔT) = 1,430 J ÷ (217 g × 14.6 °C). q goes on top."},
+    {show:"s16-i4",stage:"s16-sim:ido/ans",t:0.25,note:"c = 0.451 J/(g·°C), closest to iron, 0.449. The chips fill in: ΔT = +14.6 °C and c."},
+    {show:["s16-w", "s16-w1"],hide:"s16-i",stage:"s16-sim:wedo",t:0.25,note:"We do (the reading's we8): a 50.0 g gold bar absorbs 250.0 J. By how much does its temperature rise? Students say the setup before the press."},
+    {show:"s16-w2",t:0.5,note:"ΔT = q ÷ (m × c) = 250.0 J ÷ (50.0 g × 0.129 J/(g·°C)): the class says it first. Listen for 1,612.5 (multiplied) and 1.195 (water's specific heat)."},
+    {show:"s16-w3",stage:"s16-sim:wedo/ans",t:0.25,note:"ΔT = 250.0 ÷ 6.45 = 38.8 °C. Gold's small specific heat makes a little heat go a long way."},
+    {show:["s16-yd", "s16-y", "s16-y1"],hide:"s16-w",stage:"s16-sim:youdo",t:0.25,note:"You do (the reading's we9): what mass of water does 10.0 kJ warm by 5.0 °C? This time m is the dashed chip."},
+    {show:"s16-yq",timer:180,label:"you do, 3 min",t:3.0,note:"Three minutes of silent work with the three frames. Circulate. Listen for 0.478 (q left in kJ) and 209,200 (multiplied). Early finishers: the reading's we6 (in the notes)."},
+    {show:"s16-ya",hide:"s16-yq",stage:"s16-sim:youdo/ans",t:0.5,note:"m = 10,000 ÷ (4.184 × 5.0) = 478 g, about half a liter of water. (The page rounds to 4.8 × 10² g, two significant figures.)"}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Coast and desert: the data" data-sec="Coast and desert" data-ref="Reading §10.2.4">
+  <h2>Coast and desert: the data</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="cities" aria-label="A chart of average daily temperatures, NOAA 1991 to 2020 normals, as bars from each low to each high: Galveston 65.8 to 78.8 degrees Fahrenheit, a range of 13.0, and El Paso 53.8 to 78.6, 24.8; then Houston, inland, 60.5 to 80.4, 19.9, and Amarillo, high plains, 44.9 to 72.5, 27.6, join in the page's order; then the scale turns to degrees Celsius for Galveston Pier 21, August 5 to 11, 2024: each day a filled water bar beside an outlined air bar, the water changing 0.8 to 1.9 degrees a day and the air 3.1 to 6.0."></div>
+    <div class="ptrow rows b20" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="predict">Houston is inland. Amarillo is high and dry. Bigger swings or smaller?</p>
+      <p class="caprow" id="s17-p1" data-label="four cities">Average daily ranges, NOAA 1991–2020 normals, for four Texas cities.</p>
+      <p class="caprow" id="s17-p2" data-label="predict">At Pier 21, which changes more in a day: the water or the air?</p>
+      <p class="caprow" id="s17-p3" data-label="Pier 21">August 5 to 11, 2024: the water changed far less than the air.</p>
+    </div></div>
+    <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17a-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17a-q">Which data best show that the Gulf steadies Galveston's temperature?</p>
+        <ol class="opts col1" id="s17a-opts" data-lay="col"><li class="opt" id="s17a-a" data-ok="1" data-fb="Correct. Its high nearly equals El Paso&#x27;s, yet it swings far less."><b>A</b><span>Galveston's daily range, 13.0&nbsp;°F, is the smallest.</span></li><li class="opt" id="s17a-b" data-ok="0" data-fb="Equal highs say nothing about steadiness. The nights differ, so the ranges do."><b>B</b><span>Galveston's high, 78.8&nbsp;°F, almost equals El Paso's.</span></li><li class="opt" id="s17a-c" data-ok="0" data-fb="That compares highs, not ranges. Amarillo&#x27;s range, 27.6&nbsp;°F, is the largest."><b>C</b><span>Amarillo's high, 72.5&nbsp;°F, is the lowest.</span></li></ol>
+        <div class="af"><p class="ans" id="s17a-ans" data-label="answer">A. Galveston swings far less from day to night.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover pchk" id="s17-cq2" data-label="check">      <div class="card check" id="s17b-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17b-q">At Pier 21, the water changed 0.8 to 1.9&nbsp;°C a day. The air changed 3.1 to 6.0&nbsp;°C. Why the difference?</p>
+        <ol class="opts col1" id="s17b-opts" data-lay="col"><li class="opt" id="s17b-a" data-ok="0" data-fb="Sunlight passes through the air and is mostly absorbed by the water."><b>A</b><span>Water gets less sunlight.</span></li><li class="opt" id="s17b-b" data-ok="0" data-fb="Water&#x27;s 4.184&nbsp;J/(g·°C) is about four times air&#x27;s 1.007."><b>B</b><span>Water's specific heat is smaller than air's.</span></li><li class="opt" id="s17b-c" data-ok="1" data-fb="Correct. Each degree costs water more energy, and moving water spreads it deep."><b>C</b><span>Water's large specific heat, and mixing.</span></li></ol>
+        <div class="af"><p class="ans" id="s17b-ans" data-label="answer">C. Each degree costs water more energy, and the water mixes.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s17-cv" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Water's specific heat</p><p class="big">Water has the largest specific heat of the liquids and solids we compared.</p><p class="big">It is more than four times air's, 1.007&nbsp;J/(g·°C).</p><p class="big">Each degree costs water more energy.</p></div></div>
+  </div>
+  <aside class="notes">§10.2.4, Coast and desert. The reading: "The data show the pattern. NOAA's 1991–2020 normals give Galveston, on the Gulf, an average daily range of 13.0 °F. Houston's main airport, well inland, has 19.9 °F; El Paso, 24.8 °F; Amarillo, 27.6 °F. In one August week of 2024, the water at Galveston's Pier 21 changed by only 0.8 to 1.9 °C a day, while the air above it changed by 3.1 to 6.0 °C." The bars are NOAA's normals (average daily low to high): Galveston 65.8 to 78.8 °F (on the Gulf, 1.5 m up); Houston (airport) 60.5 to 80.4 °F (inland, 29 m up); El Paso 53.8 to 78.6 °F (dry, high desert, 1,194 m up); Amarillo 44.9 to 72.5 °F (high plains, 1,093 m up). Pier 21 (NOAA station 8771450), August 5 to 11, 2024, the lowest and highest hourly reading each day: the water's bars are filled, the air's outlined, each labeled in words. The rule card says "of the liquids and solids we compared" (slide 6's six), not the page's table name (plan call 13: air is a gas), and prints air's 1.007 J/(g·°C): 4.184 ÷ 1.007 = 4.15, "more than four times". The first check is the bank's u102-r9, cut to three options; its full options: "Galveston's daily range, 13.0 °F, is the smallest of the four" (right) / "Galveston's average high, 78.8 °F, is almost the same as El Paso's" / "Amarillo's average high, 72.5 °F, is the lowest of the four cities" / "Houston's average high, 80.4 °F, is the highest of the four" (left out; its feedback: "That compares highs. Houston's range, 19.9 °F, is between Galveston's and El Paso's."). The second check is the bank's u102-r10, cut to three options; the bank's full stem: "In one August week at Pier 21, the water changed by 0.8 to 1.9 °C a day, the air above it by 3.1 to 6.0 °C. What explains most of the difference?"; its options: "Water's large specific heat, and mixing in the water" (right) / "Water receives far less sunlight than the air above it" / "Water's specific heat is smaller than air's" / "The air is measured in °F and the water in °C" (left out; its feedback: "Both ranges are in °C here. The water really does change less."). The plan's one-sentence stem is two sentences on screen (14 words a sentence, numbers counted).</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:ranges",focus:"s17-sim",t:0.5,note:"§10.2.4, Coast and desert. Slide 3's Galveston and El Paso again. Prediction: Houston is inland; Amarillo is high and dry. Bigger swings or smaller? Hands up for each city."},
+    {show:"s17-p1",hide:["s17-p0"],stage:"s17-sim:four",t:0.25,note:"Average daily ranges, NOAA 1991–2020 normals, in the page's order: Galveston 13.0 °F, Houston 19.9 °F, El Paso 24.8 °F, Amarillo 27.6 °F. The prediction's answer: the ranges grow inland."},
+    {show:["s17a-check", "s17-cq"],hide:["s17-sim", "s17-row"],t:1.0,note:"Hands up for A, B or C. Listen for \"the highs are equal, so the Gulf steadies it\"."},
+    {show:"s17a-ans",hide:"s17a-q",cls:{"s17a-a": "right", "s17a-check": "done"},t:0.5,note:"A is right: Galveston's daily range, 13.0 °F, is the smallest. With almost the same average high as El Paso, Galveston swings far less from day to night. B (Galveston's high almost equals El Paso's): equal highs alone say nothing about steadiness. The difference is in the nights, and so in the daily range. C (Amarillo's high is the lowest): that compares highs, not ranges. Amarillo's range, 27.6 °F, is the largest."},
+    {show:["s17-p2", "s17-sim", "s17-row"],hide:["s17-cq", "s17-p1"],focus:"s17-sim",t:0.5,note:"Prediction: at Galveston's Pier 21, which changes more in a day, the water or the air? Students write one word."},
+    {show:"s17-p3",hide:["s17-p2"],stage:"s17-sim:pier",t:0.25,note:"August 5 to 11, 2024, NOAA station 8771450: the water (filled bars) changed 0.8 to 1.9 °C a day; the air (outlined bars) 3.1 to 6.0 °C. The scale is now °C. The prediction's answer: the water changed far less."},
+    {show:["s17b-check", "s17-cq2"],hide:["s17-sim", "s17-row"],t:1.0,note:"Hands up for A, B or C. Listen for \"the water gets less sun\" and \"water's specific heat is small\"."},
+    {show:"s17b-ans",hide:"s17b-q",cls:{"s17b-c": "right", "s17b-check": "done"},t:0.5,note:"C is right: water's large specific heat, and mixing. Each degree costs water much more energy than air, and the moving water spreads the day's energy through a deep layer. A (water gets less sunlight): sunlight passes through the air and is mostly absorbed by the water. The water simply needs more energy per degree. B (water's specific heat is smaller than air's): water's, 4.184 J/(g·°C), is about four times air's, 1.007. A larger c means a smaller ΔT."},
+    {show:["s17-rule", "s17-cv"],hide:"s17-cq2",t:1.0,note:"Students copy the rule card. Water has the largest specific heat of the liquids and solids we compared (slide 6). It is more than four times air's, 1.007 J/(g·°C). The thread: each degree costs water more energy."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="Day and night at the coast" data-sec="Coast and desert" data-ref="Reading §10.2.4">
+  <h2>Day and night at the coast</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="sun" aria-label="Two cross-sections side by side, the Gulf and desert ground, under the sun, with six thin rays labeled sunlight; then in the Gulf the rays run on below the surface and curved arrows show waves mixing a deep layer, while in the ground only the top few inches warm, with the chips warms far less and warms far more; then night: the sun gone, a moon, equal heat arrows rising from both, with the chips cools slowly and cools quickly; then the ground's arrow widens under dry, clear air and over 1,000 meters high, the Gulf's thins under a cloud labeled humid air, clouds, and an arrow inland labeled sea breeze, by day; not to scale."></div>
+    <div class="ptrow rows b20" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="the sunlight">The same sunlight falls on the Gulf and on desert ground.</p>
+      <p class="caprow" id="s18-p1" data-label="predict">Which one warms more by afternoon?</p>
+      <p class="caprow" id="s18-p2" data-label="by day">Sunlight reaches deep into the Gulf, and waves mix it.<br>In dry ground, it heats only the top few inches.</p>
+      <p class="caprow" id="s18-p3" data-label="predict">After sunset, which one cools faster?</p>
+      <p class="caprow" id="s18-p4" data-label="at night">The ground cools quickly. The Gulf cools slowly.</p>
+      <p class="caprow" id="s18-p5" data-label="the other factors">Dry, clear air speeds the ground's heat loss. Clouds slow the coast's.</p>
+    </div></div>
+    <div class="pcover" id="s18-cv" data-label="rule"><div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Day and night</p><p class="big">At night, the Gulf has more energy to give back for each degree.</p><p class="big">So a large body of water keeps the day-night swing small.</p></div></div>
+    <div class="pcover" id="s18-cv2" data-label="card">      <div class="card reg" id="s18-c1" data-label="more than one reason"><p class="tag">More than one reason</p><p>Specific heat is one reason, not the only one.</p><p>The normals alone cannot say how much each one contributes.</p></div></div>
+  </div>
+  <aside class="notes">§10.2.4, Coast and desert. The reading: "A second difference adds to it. Sunlight reaches well below the surface of water, and wind and waves mix that energy through a deep layer, while in dry ground it heats only the top few inches (NOAA, National Weather Service). So on a sunny afternoon the Gulf warms far less than desert ground, and at night it has more energy to give back for each degree it cools. A large body of water therefore damps the swing between day and night." "Specific heat is one reason, not the only one. El Paso and Amarillo are dry, and dry, clear air lets the ground lose heat quickly to the night sky; humid air and clouds slow that loss. They are also over 1,000 m high, where the air is thinner. The Gulf also mixes, spreading the day's energy through meters of water, while desert ground warms only near its surface. Sea breezes carry the Gulf's air inland. These factors all point the same way, so the normals alone cannot say how much each one contributes." The drawing: sunlight on its way is a thin dark ray, not a heat arrow (light is not heat until it is absorbed); the night's losses to the sky are heat, red-orange arrows, equal at night (the Gulf has more energy to give back for each degree), the ground's wider only under dry, clear air. The sea breeze blows onshore by day, so its arrow is labeled "(by day)" (plan call 14). No depths or amounts: the page gives none, so "not to scale". No check on this slide (plan call 12): it explains slide 17's checks; checkpoint 3 and Predict-now question 3 assess it. Misconception 5 (the lesson sheet): "El Paso's nights are cool only because it is far from the ocean." Its correction: "Dry, clear air, elevation and the mixing of the Gulf matter too, and the data alone cannot say how much each contributes (§10.2.4; u102-r11)."</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-p0", "s18-sim", "s18-row"],stage:"s18-sim:day/still",focus:"s18-sim",t:0.25,note:"§10.2.4. The same sunlight falls on the Gulf and on desert ground. The rays are thin and dark: light on its way, not yet heat."},
+    {show:"s18-p1",hide:["s18-p0"],t:0.5,note:"Prediction: which one warms more by afternoon, the Gulf or the ground? Hands up for each."},
+    {show:"s18-p2",hide:["s18-p1"],stage:"s18-sim:day",t:0.25,note:"Sunlight reaches deep into the Gulf, and waves mix that energy through a deep layer. In dry ground it heats only the top few inches. So the ground warms far more. The prediction's answer."},
+    {show:"s18-p3",hide:["s18-p2"],t:0.5,note:"Prediction: after sunset, which one cools faster? Students write one word and a reason."},
+    {show:"s18-p4",hide:["s18-p3"],stage:"s18-sim:night",t:0.25,note:"The ground cools quickly; the Gulf cools slowly. The heat arrows to the night sky are drawn equal: the difference is in how much energy each has to give per degree."},
+    {show:["s18-rule", "s18-cv"],hide:["s18-sim", "s18-row"],t:1.0,note:"Students copy the rule card. At night, the Gulf has more energy to give back for each degree. So a large body of water keeps the day-night swing small."},
+    {show:["s18-p5", "s18-sim", "s18-row"],hide:["s18-cv", "s18-p4"],stage:"s18-sim:factors",focus:"s18-sim",t:0.25,note:"Other factors: dry, clear air speeds the ground's heat loss (the wider arrow); humid air and clouds slow the coast's (the thinner one). El Paso and Amarillo are over 1,000 m high, where the air is thinner. Sea breezes carry the Gulf's air inland, by day."},
+    {show:["s18-c1", "s18-cv2"],hide:["s18-sim", "s18-row"],t:0.5,note:"Specific heat is one reason, not the only one. The factors all point the same way, so the normals alone cannot say how much each one contributes (misconception 5)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s19" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 10.2.2 to 10.2.4">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s19-r1">Think</li><li id="s19-r2">Talk</li><li id="s19-r3">Write</li><li id="s19-r4">Self-check</li><li id="s19-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s19-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s19-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s19-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s19-s4"><b class="lbl">Self-check</b><span>Did you use the numbers, with their units and signs?</span></li>
+        <li id="s19-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 20 to 22: think 30 s, talk 60 s, write 90 s, self-check, compare, as 10.1. The self-check line fits all three checkpoints: "Did you use the numbers, with their units and signs?" The lead-in, "tick each criterion", is said.</aside>
+  <script>Deck.frames('s19',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s19-r1": "now", "s19-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s19-r1": "done", "s19-s1": "", "s19-r2": "now", "s19-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s19-r1": "done", "s19-r2": "done", "s19-s1": "", "s19-s2": "", "s19-r3": "now", "s19-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s19-r1": "done", "s19-r2": "done", "s19-r3": "done", "s19-s1": "", "s19-s2": "", "s19-s3": "", "s19-r4": "now", "s19-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you use the numbers, with their units and signs?"},
+    {cls:{"s19-r1": "done", "s19-r2": "done", "s19-r3": "done", "s19-r4": "done", "s19-s1": "", "s19-s2": "", "s19-s3": "", "s19-s4": "", "s19-r5": "now", "s19-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 10.2.2">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s20-pr"><p>A hot-water bottle's water cools from 60.0&nbsp;°C to 35.0&nbsp;°C. A student writes ΔT&nbsp;=&nbsp;+25.0&nbsp;°C. Explain the error.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s20-read" data-label="read"><p class="big">Read the question. How do you find ΔT?</p></div>
+        <div class="card phase" id="s20-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s20-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li><span class="nw">ΔT =</span> <span class="nw">final − initial =</span> <span class="nw">35.0&nbsp;−&nbsp;60.0 =</span> <span class="nw"><span class="gap"></span> °C.</span></li><li>A negative ΔT makes q <span class="gapk"><span class="gap"></span>.</span></li><li>The water <span class="gap"></span> heat into the bed.</li></ol><p class="bank"><b>Word bank:</b> <span>−25.0</span> <span>negative</span> <span>released</span></p><p class="bank bank2"><span>absorbed</span> <span>+25.0</span></p></div>
+        <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>ΔT = final − initial&nbsp;=&nbsp;−25.0&nbsp;°C?</li><li>a negative ΔT gives a negative q?</li><li>the water released heat into the bed?</li></ul></div>
+        <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>ΔT = final − initial&nbsp;=&nbsp;35.0&nbsp;−&nbsp;60.0&nbsp;=&nbsp;−25.0&nbsp;°C. A negative ΔT makes q negative. The water released heat into the bed.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s20',[
+    {show:"s20-read",t:0.2,note:"Read the prompt aloud (the case fu-4's bottle). Ask: on slide 9, how did we find the soup's ΔT?"},
+    {show:"s20-think",hide:"s20-read",cls:{"s20-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s20-talk",hide:"s20-think",cls:{"s20-r1": "done", "s20-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"ΔT is always the bigger minus the smaller\" (Misconception 4 (the lesson sheet): \"The final temperature is the temperature change.\" Its correction: \"Find ΔT first, as final minus initial, and keep its sign (§10.2.2).\") and \"a temperature change is the final temperature\"."},
+    {show:"s20-write",hide:"s20-talk",cls:{"s20-r2": "done", "s20-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s20-check",cls:{"s20-r3": "done", "s20-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they use the numbers, with their units and signs? The criteria in full: ΔT is final minus initial, 35.0 − 60.0 = −25.0 °C; a negative ΔT gives a negative q; the water released heat into the bed (q = −125 kJ on the page)."},
+    {show:"s20-sample",hide:"s20-pr",cls:{"s20-r4": "done", "s20-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. On the page (case fu-4) the bottle releases 125 kJ: for the water, q = −125 kJ."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 10.2.3">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s21-pr"><p>A 1.20&nbsp;kg pan absorbs 64.6&nbsp;kJ as it warms by 60.0&nbsp;°C. A student finds c&nbsp;=&nbsp;0.000897 and calls it a new metal. Explain the error.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. What units must q and m have?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student left q in <span class="gapk"><span class="gap"></span>,</span> not joules.</li><li>With q&nbsp;=&nbsp;64,600&nbsp;J and m&nbsp;=&nbsp;1,200&nbsp;g, c = <span class="gap"></span> J/(g·°C).</li><li>That matches <span class="gapk"><span class="gap"></span>,</span> 0.897.</li></ol><p class="bank"><b>Word bank:</b> <span>kJ</span> <span>0.897</span> <span>aluminum</span> <span>iron</span> <span>grams</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>q in joules and m in grams?</li><li><span class="nw">c =</span> <span class="nw">64,600&nbsp;J&nbsp;÷&nbsp;(1,200&nbsp;g&nbsp;×&nbsp;60.0&nbsp;°C) =</span> <span class="nw">0.897?</span></li><li>a units slip, not a new metal: aluminum?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The student left q in kJ, not joules. With q&nbsp;=&nbsp;64,600&nbsp;J and m&nbsp;=&nbsp;1,200&nbsp;g, c&nbsp;=&nbsp;0.897&nbsp;J/(g·°C). That matches aluminum, 0.897.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud (the case fu-2). Ask: on slide 11, what did we do with the 6.64 kJ first?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"it is a new metal\" (the bank's u102-r7 wrong option) and \"kJ and J cancel\" (the case fu-2's wrong option)."},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they use the numbers, with their units and signs? The criteria in full: q must be in joules (and m in grams); c = 64,600 J ÷ (1,200 g × 60.0 °C) = 0.897 J/(g·°C); a value a thousand times too small is a units slip, not a new metal; it matches aluminum."},
+    {show:"s21-sample",hide:"s21-pr",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The case fu-2's follow-up: \"A value a thousand times too small is a units slip, not a new metal.\""}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 10.2.4">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>A student says water's specific heat alone keeps Galveston's nights warm. Explain the error.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What else steadies Galveston's nights?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Water's large specific heat and the Gulf's <span class="gap"></span> steady Galveston.</li><li>El Paso's dry, clear air and its <span class="gap"></span> let it cool fast.</li><li>The normals alone cannot say how much each one <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>mixing</span> <span>elevation</span> <span>contributes</span> <span>salt</span> <span>sunlight</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>water's specific heat is one reason?</li><li>mixing, dry clear air and elevation act too?</li><li>the normals cannot separate them?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Water's large specific heat and the Gulf's mixing steady Galveston. El Paso's dry, clear air and its elevation let it cool fast. The normals alone cannot say how much each one contributes.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: on slide 18, which factors did the picture add at night?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the desert is just far from the ocean\" (Misconception 5 (the lesson sheet): \"El Paso's nights are cool only because it is far from the ocean.\" Its correction: \"Dry, clear air, elevation and the mixing of the Gulf matter too, and the data alone cannot say how much each contributes (§10.2.4; u102-r11).\")"},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they use the numbers, with their units and signs? The criteria in full: water's specific heat is one reason; the Gulf's mixing, dry clear air, elevation and sea breezes act too; they all point the same way, so the normals cannot separate them."},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The reading: \"These factors all point the same way, so the normals alone cannot say how much each one contributes.\" (slides 17 and 18)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s23" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 10.2.1 to 10.2.4">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s23-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s23-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>The copper.</span></li></ol><p class="reason">1,000&nbsp;J warms 100&nbsp;g of water by 2.39&nbsp;°C, copper by 26.0&nbsp;°C.</p></div>
+      <div class="card check done" id="s23-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>It is negative: the object released heat.</span></li></ol><p class="reason">ΔT is negative when the temperature falls, so q is negative.</p></div>
+      <div class="card check done" id="s23-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Water's specific heat, plus dry air, clear skies and height.</span></li></ol><p class="reason">It is one reason. The normals cannot separate the reasons.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s23-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>Galveston and El Paso have almost the same average afternoon high.</p><p>Why does the coast cool off so much less at night?</p></div>
+        <ol class="rail"><li id="s23-r1">Read the starters</li><li id="s23-r2">Write · 3&nbsp;min</li><li id="s23-r3">Compare with the sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s23-fr" data-label="the starters"><p class="tag">Write: claim, evidence, reasoning</p><ol class="frames">
+              <li>Water's specific heat is <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>For the same sunlight, the Gulf warms less than desert ground because <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>At night, the water <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>Other reasons El Paso cools more at night are <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s23-bank"><b>Word bank:</b> <span>specific heat</span> <span>heat</span> <span>temperature change</span> <span>absorb</span> <span>release</span></p>
+            <p class="bank bank2" id="s23-bank2"><span>4.184&nbsp;J/(g·°C)</span> <span>humidity</span> <span>elevation</span> <span>daily range</span></p></div>
+            <div class="card reg" id="s23-sm" data-label="sample"><p class="tag">Sample</p><div class="stack"><div id="s23-s1" data-label="sample: claim and evidence"><p>Water's specific heat is large: 4.184&nbsp;J/(g·°C).</p><p>For the same sunlight, the Gulf warms less, because each degree costs more energy.</p></div><div id="s23-s2" data-label="sample: reasoning"><p>Its waves also mix the energy through a deep layer.</p><p>At night, the water releases that energy and cools slowly.</p><p>Other reasons El Paso cools more are dry, clear air and its elevation.</p></div></div></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The slide-4 stems are said, not shown (the 35-word budget). Each reason is the anticipation guide's own feedback, cut: ag1 "Disagree. 1,000 J warms 100 g of water by 2.39 °C but 100 g of copper by 26.0 °C. Each substance has its own specific heat."; ag4 "Agree. ΔT is negative when the temperature falls, so q = mcΔT is negative: the object released heat."; ag5 "Disagree. It is one reason. Dry air, clear skies, elevation and mixing in the Gulf matter too, and the normals cannot separate them." Then the CER exit ticket on the driving question, which stays on screen throughout. The four starters and the word bank are the reading's ("Summarize in your notebook"; SEP 3(A)), each starter ending in a blank. The sample (the plan's five sentences) is one card in two presses, claim and evidence, then reasoning, the second half replacing the first (the 35-word budget, as 10.1's); the question stays visible. The criteria: claim, water's specific heat is large (4.184 J/(g·°C)); evidence, the ranges and Pier 21 (slide 17); reasoning, each degree costs water more energy, the waves mix it deep, and at night the water releases that energy slowly; other reasons, dry, clear air and elevation (slide 18). Collect the exit tickets.</aside>
+  <script>Deck.frames('s23',[
+    {show:["s23-A", "s23-p1"],t:0.5,note:"Question 1 again (said): the same heat goes into 100 g of water and 100 g of copper; which warms more? Answer: C, the copper. 1,000 J warms 100 g of water by 2.39 °C, copper by 26.0 °C (slides 6 and 15). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s23-p2",hide:"s23-p1",t:0.5,note:"Question 2 again (said): an object cools down; what is true of q for the object? Answer: A, it is negative: the object released heat. ΔT is negative when the temperature falls (slide 9)."},
+    {show:"s23-p3",hide:"s23-p2",t:0.5,note:"Question 3 again (said): why do coastal nights stay warmer than desert nights? Answer: B, water's specific heat, plus dry air, clear skies and height. It is one reason; the normals cannot separate the reasons (slides 17 and 18)."},
+    {show:["s23-B", "s23-fr"],hide:"s23-A",cls:{"s23-r1": "now"},label:"the starters",t:0.5,note:"Exit ticket on the driving question. Read the four starters aloud and the word bank. Ask: which slide gives the evidence? (Slide 17.)"},
+    {cls:{"s23-r1": "done", "s23-r2": "now"},timer:180,label:"exit ticket, 3 min",t:3.0,note:"Three minutes of writing; the word bank stays up. Circulate: a number in the claim, the mixing in the reasoning, the other factors in the last line."},
+    {show:["s23-s1", "s23-sm"],cls:{"s23-r2": "done", "s23-r3": "now"},t:0.25,note:"Compare with the sample, two sentences at a time. Claim and evidence: water's specific heat is large, 4.184 J/(g·°C). For the same sunlight, the Gulf warms less, because each degree costs more energy."},
+    {show:"s23-s2",hide:"s23-s1",t:0.25,note:"Reasoning: its waves also mix the energy through a deep layer. At night, the water releases that energy and cools slowly. Other reasons El Paso cools more are dry, clear air and its elevation. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s24" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s24-t1"><span><b class="mono lbl">10.2.1</b> define specific heat; compare substances from a table.</span><span class="rev small">Review: slides 6 and 7</span></li>
+        <li id="s24-t2"><span><b class="mono lbl">10.2.2</b> calculate q = mcΔT and read its sign.</span><span class="rev small">Review: slides 8 to 10</span></li>
+        <li id="s24-t3"><span><b class="mono lbl">10.2.3</b> solve for m, c or ΔT; name a metal from c.</span><span class="rev small">Review: slides 11 and 14 to 16</span></li>
+        <li id="s24-t4"><span><b class="mono lbl">10.2.4</b> explain Texas data: water's specific heat and other factors.</span><span class="rev small">Review: slides 17 and 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions. The worked-example slides are on the list (plan call 5).</aside>
+  <script>Deck.frames('s24',[
+    {t:0.2,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s24-t1": "now"},label:"target 1",t:0.2,note:"Fingers for target 10.2.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s24-t1": "", "s24-t2": "now"},label:"target 2",t:0.2,note:"Fingers for target 10.2.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s24-t1": "", "s24-t2": "", "s24-t3": "now"},label:"target 3",t:0.2,note:"Fingers for target 10.2.3. Note who shows 1 and point to the review slides."},
+    {cls:{"s24-t1": "", "s24-t2": "", "s24-t3": "", "s24-t4": "now"},label:"target 4",t:0.2,note:"Fingers for target 10.2.4. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s25" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 10.2">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a pot with a heat arrow under it and a thermometer"><use href="#ic-m1"/></svg><b>Heat it up</b><span>5 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a block with a question mark"><use href="#ic-m2"/></svg><b>Find the unknown</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: water with waves and dry ground under the sun"><use href="#ic-m3"/></svg><b>Coast and desert</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 10.3 measures heat in a foam cup, a calorimeter.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 10.2 (the page): Heat it up (5 cases: q = mcΔT with its sign; begun at the end of period 1), Find the unknown (4 cases: solve for c, ΔT or m and name the metal), Coast and desert (4 cases: NOAA normals and Pier 21). Find the unknown and Coast and desert fill the rest of period 2 and the homework the teacher sets. The page's Next: "Missions for Lesson 10.2: Heat it up, Find the unknown and Coast and desert. Lesson 10.3 then measures heat in a calorimeter." The line adds the blueprint's "foam cup" (plan section 5).</aside>
+  <script>Deck.frames('s25',[
+    {t:0.5,note:"Point to the three missions. Next: Lesson 10.3 measures heat in a foam cup, a calorimeter."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
