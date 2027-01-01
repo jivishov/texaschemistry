@@ -224,7 +224,7 @@ S.append(slide('s01','t-cover','Specific heat','Lesson 10.2','Reading §10.2',f'
  '<b>Left out on purpose.</b> The calorimeter is Lesson 10.3; changes of state (heat that boils instead of warms) are Lesson 10.4; molar heat capacity is Honors (notes of slides 5 and 6 only). Thermal conductivity is named once (slide 7), not taught. '
  '<b>No lab in 10.2</b>, so no safety card. '
  '<b>Color code</b> (10.1\'s, on slide 5): heat is a red-orange arrow, into a sample when q is positive and out of it when q is negative; temperature is teal (every temperature and ΔT chip, the thermometers, the columns and range bars). Mass, specific heat and the amount of heat are dark chips with no color. Sunlight is a thin dark ray: light on its way is not heat. Hot and cold are words and numbers, never a fill color. '
- '<b>Numbers.</b> Every number is the page\'s or computed from its data: the specific heats (OpenStax Chemistry 2e, Table 5.1), the bench\'s q values and the same-heat columns (the page\'s models\' readouts), NOAA\'s 1991–2020 normals for Galveston, Houston, El Paso and Amarillo, and NOAA station 8771450 at Galveston Pier 21 for August 5 to 11, 2024. '
+ '<b>Numbers.</b> Every number is the page\'s or computed from its data: the specific heats (OpenStax Chemistry 2e, section 5.1), the bench\'s q values and the same-heat columns (the page\'s models\' readouts), NOAA\'s 1991–2020 normals for Galveston, Houston, El Paso and Amarillo, and NOAA station 8771450 at Galveston Pier 21 for August 5 to 11, 2024. '
  '<b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, the picture first; '
  'the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. '
  'Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.',
@@ -705,7 +705,7 @@ S.append(checkpoint('s21','Checkpoint 2','Objective 10.2.3',
   'Read the question. What units must q and m have?',
   [f'The student left q in {GAP}, not joules.',f'With q = 64,600 J and m = 1,200 g, c = {GAP} J/(g·°C).',f'That matches {GAP}, 0.897.'],
   ['kJ','0.897','aluminum','iron','grams'],
-  ['q in joules and m in grams?',eqline('c = 64,600 J ÷ (1,200 g × 60.0 °C) = 0.897?'),'a units slip, not a new metal: aluminum?'],
+  ['joules and grams?','c = 0.897 J/(g·°C)?','a units slip, not a new metal?'],
   'The student left q in kJ, not joules. With q = 64,600 J and m = 1,200 g, c = 0.897 J/(g·°C). That matches aluminum, 0.897.',
   ['Read the prompt aloud (the case fu-2). Ask: on slide 11, what did we do with the 6.64 kJ first?','Compare with the sample. The case fu-2\'s follow-up: "A value a thousand times too small is a units slip, not a new metal."',
    'The criteria in full: q must be in joules (and m in grams); c = 64,600 J ÷ (1,200 g × 60.0 °C) = 0.897 J/(g·°C); a value a thousand times too small is a units slip, not a new metal; it matches aluminum.'],

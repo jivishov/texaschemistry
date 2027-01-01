@@ -747,7 +747,7 @@ D.sim('sun',function(host){
     /* the textures (the wave lines, the soil dots) leave 14 px around every label, bracket and arrow in their section */
     const clear=(x,y,A)=>A.every(b=>!(x>b.x0-14&&x<b.x1+14&&y>b.y0-14&&y<b.y1+14));
     const waves=[];for(let r=0;r<4;r++)for(let i=0;i<6;i++){const y=L.S+32+r*48,x=L.gx0+44+i*((L.gx1-L.gx0-150)/5)+(r%2)*40;if(clear(x,y,avoidW)&&clear(x+64,y,avoidW)&&clear(x+32,y,avoidW))waves.push([x,y])}
-    role('object',()=>{ctx.save();ctx.globalAlpha*=.5;waves.forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+16,y-10,x+32,y);ctx.quadraticCurveTo(x+48,y+10,x+64,y);ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke()});ctx.restore()});
+    role('object',()=>{ctx.save();ctx.globalAlpha*=.62;waves.forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+16,y-10,x+32,y);ctx.quadraticCurveTo(x+48,y+10,x+64,y);ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke()});ctx.restore()});
     item('texture','object',box4(L.gx0,L.S,L.gx1,L.B),{name:'waves',n:waves.length});
     const dots=SU_DOTS.map(([fx,fy])=>[L.dx0+24+fx*(L.dx1-L.dx0-48),L.S+18+fy*(L.B-L.S-36)]).filter(([x,y])=>clear(x,y,avoidD));
     role('object',()=>{ctx.save();ctx.globalAlpha*=.55;dots.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=ink;ctx.fill()});ctx.restore()});
