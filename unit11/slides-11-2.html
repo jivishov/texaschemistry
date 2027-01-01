@@ -576,11 +576,13 @@ html.flow #foot,html.flow #prog{display:none}
 #s23 .bank>b{display:inline-block;margin:4px 6px 4px 0;line-height:1.15;vertical-align:top}
 /* (01a, F4) slide 24 zoomed: a rating row's review reference goes under its text, so the text has the row's width */
 .zflow .rate li{grid-template-columns:minmax(0,1fr);gap:2px}.zflow .rate li>.rev{justify-self:start}.zflow .rate li>span:first-child{font-size:.82em}
-/* (01b, G1) the word banks of slide 12's write row and of slides 20 to 22: F3's rule (chips as no-wrap inline blocks whose rows balance,
-   each row a chip and its 2 px margins), so no row holds a single chip at rest or zoomed; their own margins and chip sizes stay */
-#s12-wr .bank,#s20 .bank,#s21 .bank,#s22 .bank{display:block;text-wrap:balance;line-height:1}
-#s12-wr .bank>span,#s20 .bank>span,#s21 .bank>span,#s22 .bank>span{display:inline-block;white-space:nowrap;margin:2px 1px;line-height:1.15;vertical-align:top}
-#s12-wr .bank>b,#s20 .bank>b,#s21 .bank>b,#s22 .bank>b{display:inline-block;margin:4px 6px 4px 0;line-height:1.15;vertical-align:top}
+/* (01b, G1) the word banks of slides 20 to 22: F3's rule (chips as no-wrap inline blocks whose rows balance, each row a chip and its 2 px
+   margins), so no row holds a single chip; zoomed, "Word bank:" stands on its own line over the chips (beside it, balance left one chip
+   with it); their own margins and chip sizes stay */
+#s20 .bank,#s21 .bank,#s22 .bank{display:block;text-wrap:balance;line-height:1}
+#s20 .bank>span,#s21 .bank>span,#s22 .bank>span{display:inline-block;white-space:nowrap;margin:2px 1px;line-height:1.15;vertical-align:top}
+#s20 .bank>b,#s21 .bank>b,#s22 .bank>b{display:inline-block;margin:4px 6px 4px 0;line-height:1.15;vertical-align:top}
+#s20 .zflow .bank>b,#s21 .zflow .bank>b,#s22 .zflow .bank>b{display:block;margin:0 0 2px}
 /* (01b, G2 and G3) no one-word last line: the table cells (slide 12's review rows, slide 13's questions and answers), the word cards'
    meanings (slide 5, zoomed), the routine's step texts (slide 19), the hands-up line (slide 23, zoomed) balance their lines */
 .tbl td,.tbl.rvt .rx,.wcard .m,.steprows li>span,.handsup{text-wrap:balance}
