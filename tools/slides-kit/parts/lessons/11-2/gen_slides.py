@@ -48,9 +48,17 @@ def frames(sid, fr):
 # number after it; then the exponents as <sup> (7.4's nb_text and sup_text)
 SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'
 UNITS = r'kJ|MeV|fm|m|days|years|hours|minutes|billion|times|protons|neutrons|nucleons|pairs|stable|of'
+# (01b, G2 and G3) a number stays with its label and its noun: "Charge +2", "A 238", "mass number 4", "Pu (94)", "about 4 u", "4.47 billion
+# years", "14 steps", "2 fewer" (not with a joining word: "by 4 and", "11.3 asks", "6 to 9")
+NUM_STOP = r'and|or|so|but|to|the|a|an|is|are|was|asks|of|in|on|at|by|for|from|with|then'
 def nb_text(t):
-    t = re.sub(rf'([\d{SUPD}]\.?) ({UNITS})(?![\w/²³-])', r'\1&nbsp;\2', t)
+    t = re.sub(rf'([\d{SUPD}]\.?) ({UNITS}|u)(?![\w/²³-])', r'\1&nbsp;\2', t)
     t = re.sub(r'(\S) ([÷×−=+→]) ([\d(√∛−A-Z])', r'\1&nbsp;\2&nbsp;\3', t)
+    t = re.sub(r'\b([Cc]harge|number) ([+−]?\d)', r'\1&nbsp;\2', t)
+    t = re.sub(r'(?<![\w-])([AZN]) (\d)', r'\1&nbsp;\2', t)
+    t = re.sub(r'\b([A-Z][a-z]?) \((\d+)\)', r'\1&nbsp;(\2)', t)
+    t = re.sub(r'\b(billion|million) (years|days)\b', r'\1&nbsp;\2', t)
+    t = re.sub(rf'(?<![\w.,/−-])(\d+(?:\.\d+)?) (?!(?:{NUM_STOP})\b)([a-z]+)', r'\1&nbsp;\2', t)
     return t
 def sup_text(t):
     return re.sub(f'[{SUPD}]+', lambda m: '<sup>' + m.group(0).translate(str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹⁻', '0123456789−')) + '</sup>', t)
@@ -571,7 +579,7 @@ S.append(slide('s14','t-concept wide','Beta decay','Beta and gamma','Reading §1
   ['Right. The electron is made at the moment of decay and leaves at high speed.','Beta particles come from the nucleus. Knocking an atom\'s own electron loose is ionization.','A nucleus holds no electrons. The electron is made as a neutron becomes a proton.'],'u112-r6'),'check','pcover pchk')}
 {cover('s14-cv',rulecard('s14-rule',['Beta decay: one neutron becomes a proton.','An electron is made and sent out.','A stays the same. Z goes up by 1.']),'rule')}
 {cover('s14-cv1',card('s14-c1','Writing the beta particle',ps([f'It is written {EL}.','Top 0: an electron is not a nucleon. Bottom −1: its charge.']),'the beta particle'),'card')}
-{cover('s14-cv2',stepcard('s14-e','The equation',[(eqn([I131],[XE131,EL]),'the equation'),('Top: 131 = 131 + 0','the top'),('Bottom: 53 = 54 + (−1). Balanced.','the bottom')],'the equation strip'),'equation')}''',
+{cover('s14-cv2',stepcard('s14-e','The equation',[(eqn([I131],[XE131,EL]),'the equation'),('Top: 131 = 131 + 0','the top'),('Bottom: 53 = 54 + (−1).&nbsp;Balanced.','the bottom')],'the equation strip'),'equation')}''',
  'The page\'s §11.2.3: "A nucleus with too many neutrons is above the band. It tends to undergo beta decay. One neutron becomes a proton. An electron is made and sent out. That electron is the beta particle. The number of nucleons stays the same. So the mass number does not change. The atomic number goes up by 1." '
  '"The beta particle is written ⁰₋₁e. Its mass number is 0, because an electron is not a nucleon. Its bottom number is −1, its charge." Lesson 11.1 (slide 7) showed this decay as a picture; now it is an equation. The sketch has no ring before the check (a ringed neutron would point at the answer). '
  'The check is u112-r6, cut (plan call 5). Its fourth option, said: "A proton in the nucleus splits into two electrons." Feedback: "Charge would not balance. A neutron becomes a proton and one electron." ' + mis(3) + ' '
