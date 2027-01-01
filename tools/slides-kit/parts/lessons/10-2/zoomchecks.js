@@ -20,6 +20,20 @@ const PARTS=(s,f)=>({2:['the water, its pan and burner','the iron nails, their p
   7:['the metal bench','the wooden bench'],8:BENCH,9:BENCH,10:BENCH,16:BENCH,11:[NL,'the sample and its numbers'].concat(f===6||f===11?[PIN]:[]),12:SH3,
   14:f===0?[NL,'the measured value']:f===4?[NL,'the measured value',PIN]:[NL,PIN],15:f<4?['the heat and the start','water','aluminum','copper']:SH3,
   17:f===0?CT2:f===5?PIER:CT4,18:['the Gulf','desert ground'].concat(f<4?['the sun']:['the moon'])})[s];
+/* fix round 01b (brief 01b, item 3): the zoom-fit checks. zoomfit.js (beside this file) zooms every unit of every frame in its own
+   browser, as the audit does, and measures each re-flowed clone: (1) in a zoomed check every option's text inside its own option box
+   and no two option boxes overlapping; (2) every text line inside the box it sits in; (3) no line ending in "=" after a right-hand
+   side and no answer letter alone on a line, outside the fill-in frames and word banks. The audit gives this file no page, so it runs
+   zoomfit.js with the audit's environment (DECK) and theme (the audit's first argument) and reads its JSON. A failing check names
+   its first states. */
+const zfit=()=>{const cp=require('child_process'),path=require('path');let r;
+  try{r=JSON.parse(cp.execFileSync('node',[path.join(__dirname,'zoomfit.js')],{env:Object.assign({},process.env,{ZF_THEME:process.argv[2]||'light'}),maxBuffer:64e6,timeout:1200000}).toString())}
+  catch(e){r={error:String(e.message||e)}}
+  if(r.error)return [['zoom fit: zoomfit.js ran ('+r.error.slice(0,200)+')',false]];
+  const f=a=>a.length?': '+a.slice(0,4).join(' | ')+(a.length>4?' | and '+(a.length-4)+' more':''):'';
+  return [['zoom fit: in every zoomed check every option\'s text stands inside its own box and no two option boxes overlap ('+r.checks+' zoomed check states'+f(r.opt)+')',r.checks>0&&!r.opt.length],
+    ['zoom fit: in every re-flowed zoomed state no text line runs past the box it sits in ('+r.reflow+' of '+r.states+' zoomed states re-flowed'+f(r.text)+')',r.reflow>0&&!r.text.length],
+    ['zoom fit: no zoomed line ends with "=" after a right-hand side, and no answer letter stands alone on a line (fill-in frames and banks aside'+f(r.brk)+')',!r.brk.length]]};
 module.exports=(rec,{has,cnt})=>{
   const part=(s,f,l,id)=>has(s,f,r=>r.kind==='part'&&r.label===l&&(!id||r.id===id)&&r.fill>=.6);
   const kind=(s,f,k,id)=>has(s,f,r=>r.kind===k&&(!id||r.id===id)&&r.fill>=.6),anim=(s,f,id)=>has(s,f,r=>r.kind==='animation'&&r.id===id&&r.fill>=.6);
@@ -75,4 +89,4 @@ module.exports=(rec,{has,cnt})=>{
     &&[20,21,22].every(s=>rg(0,4).every(f=>kind(s,f,'prompt','s'+s+'-pr'))&&rg(0,5).every(f=>kind(s,f,'rail'))&&['read','think','talk','write'].every((p,f)=>kind(s,f,'card','s'+s+'-'+p))
       &&[4,5].every(f=>kind(s,f,'card','s'+s+'-check'))&&kind(s,5,'card','s'+s+'-sample'))
     &&rg(3,6).every(f=>kind(23,f,'prompt')&&kind(23,f,'rail')&&kind(23,f,'card','s23-fr'))&&[5,6].every(f=>kind(23,f,'card','s23-sm'))
-    &&rg(0,4).every(f=>kind(24,f,'scale')&&cnt(24,f,r=>r.kind==='li'&&r.fill>=.6)===4)&&cnt(25,0,r=>r.kind==='card'&&r.fill>=.6)===4]];};
+    &&rg(0,4).every(f=>kind(24,f,'scale')&&cnt(24,f,r=>r.kind==='li'&&r.fill>=.6)===4)&&cnt(25,0,r=>r.kind==='card'&&r.fill>=.6)===4]].concat(zfit());};

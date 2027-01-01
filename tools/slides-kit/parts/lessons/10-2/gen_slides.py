@@ -81,6 +81,26 @@ def eqlead(s):
         return eqline(s)
     spans = [parts[0] + ' = ' + parts[1]] + ['= ' + p for p in parts[2:]]
     return ' '.join(f'<span class="nw">{x}</span>' for x in spans)
+# fix round 01b (Z2): an answer line keeps its letter with the words after it, and an answer that opens with an equation breaks only
+# before an "=" (01a's eqlead rule): the letter, the left side and (with two "=") the first right side stay together, each later "= ..."
+# piece keeps its value and unit, the rest of the sentence wraps freely
+def ansline(right, ans):
+    m = re.match(r'(.*?\.)(?:\s+(.*))?$', ans)
+    first, rest = (m.group(1), m.group(2) or '') if m and ' = ' in m.group(1) else (ans, '')
+    if ' = ' not in first:
+        return f'{right}.&nbsp;{ans}'
+    parts = first.split(' = ')
+    head, tail = (parts[0] + ' = ' + parts[1], parts[2:]) if len(parts) >= 3 else (parts[0], parts[1:])
+    toks = tail[-1].split(' ')
+    spans = [f'{right}. {head}'] + ['= ' + p for p in tail[:-1]] + ['= ' + ' '.join(toks[:2])]
+    more = ' '.join(toks[2:])
+    return ' '.join(f'<span class="nw">{x}</span>' for x in spans) + (' ' + more if more else '') + (' ' + rest if rest else '')
+# a sentence that is a chain of equations (it opens with a symbol and an "=", and has two "=" or more) breaks only before an "="
+def eqtext(t):
+    out = []
+    for x in re.split(r'(?<=\.)\s+', t):
+        out.append(eqlead(x) if re.match(r'^[A-Za-zΔ]{1,3} = ', x) and x.count(' = ') >= 2 else x)
+    return ' '.join(out)
 def slide(sid, cls, title, sec, ref, body, notes, fr):
     per = '1' if int(sid[1:]) <= 12 else '2'
     body = gapkeep(nb_html(body))
@@ -143,7 +163,7 @@ def check(p, q, opts, lay, ans, right, fb):
         <p class="tag">Check</p>
         <p class="q" id="{p}-q">{qs}</p>
         <ol class="opts{c}" id="{p}-opts" data-lay="{L}">{optli(p, opts, right, fb)}</ol>
-        <div class="af"><p class="ans" id="{p}-ans" data-label="answer">{right}. {ans}</p><p class="fb" aria-live="polite"></p></div>
+        <div class="af"><p class="ans" id="{p}-ans" data-label="answer">{ansline(right, ans)}</p><p class="fb" aria-live="polite"></p></div>
       </div>'''
 def ansframe(p, right, note):
     # the answer frame (7.1's): the question steps back, the marked option and the reason line stay
@@ -385,7 +405,7 @@ S.append(slide('s07','t-concept wide','A metal bench and a wooden bench','Specif
 # al; the card)
 S.append(slide('s08','t-concept wide','Heat, mass and temperature change','q = mcΔT','Reading §10.2.2',f'''    {sim('s08-sim','bench','A heat bench: a beaker of 200 grams of water at 20 degrees Celsius on a hot plate, a thermometer in it, and a column of chips: 200 grams of water, c equals 4.184 joules per gram per degree Celsius, 20 to a final temperature still unknown; then it warms to 40 degrees, a heat arrow rises from the hot plate into the water, and the chips read delta T plus 20 degrees and q plus 16,736 joules; then 400 grams, twice as deep, q plus 33,472 joules and an arrow twice as wide; then 200 grams of aluminum, a block, c 0.897, q plus 3,588 joules, about a fifth.')}
 {band('s08-row','b10',caps('s08',[('200 g of water sits on a hot plate at 20 °C.','the beaker'),('It warms to 40 °C. What sets how much heat it absorbs?','predict'),
-  (eqline('q = 200 g × 4.184 J/(g·°C) × 20 °C = 16,736 J'),'warming'),('Double the mass to 400 g. What happens to q?','predict'),
+  (eqlead('q = 200 g × 4.184 J/(g·°C) × 20 °C = 16,736 J'),'warming'),('Double the mass to 400 g. What happens to q?','predict'),
   ('Twice the mass takes twice the heat: 33,472 J.','twice the mass'),('Aluminum absorbs 3,588 J: about a fifth as much.','the answer picture')],['still',None,'warm',None,'mass','al']))}
 {cover('s08-cv',rulecard('s08-rule',['Heat depends on the mass, the substance and the temperature change.','q = m × c × ΔT, with ΔT = final − initial.','q in J, m in g, c in J/(g·°C), ΔT in °C.'],tag='Heat and temperature change'),'rule')}
 {cover('s08-cq',check('s08',['200 g of water warms from 20 °C to 40 °C.','What happens to q if 200 g of aluminum does the same?'],['It stays the same.','About a fifth as large.','About five times as large.'],'col',
@@ -480,7 +500,7 @@ S.append(slide('s11','t-concept wide','Finding c, and naming the metal','Finding
     {sim('s11-sim','cline','A number line of specific heat from 0.1 to 1.0 joules per gram per degree Celsius, the four metals marked under it: gold 0.129, copper 0.385, iron 0.449 and aluminum 0.897; then a 348 gram metal block absorbs 6.64 kilojoules and warms from 22.4 to 43.6 degrees, c unknown; then delta T plus 21.2 degrees, a pin at 0.900 beside aluminum, closest: aluminum, 0.897; then a 100.0 gram sample absorbs 897 joules and warms by 10.0 degrees; then a pin on aluminum\'s mark, c equals 0.897.')}
 {band('s11-row','b20',caps('s11',[(W11,'the metal'),('0.900 lies closest to aluminum, 0.897.','closest'),('A 100.0 g sample absorbs 897 J and warms by 10.0 °C.','the sample'),
   ("0.897 is aluminum's value.",'the answer picture')],['we4/still','we4','r6','r6/ans']))}
-{cover('s11-cv2',stepcard('s11-w','Watch',[(eqline('q = 6.64 kJ = 6,640 J'),'step 1'),(eqline('ΔT = 43.6 − 22.4 = 21.2 °C'),'step 2'),(eqline('c = 6,640 J ÷ (348 g × 21.2 °C)'),'step 3'),(eqline('c = 0.900 J/(g·°C)'),'step 4')],'watch',head=(W11,'the question')),'watch')}
+{cover('s11-cv2',stepcard('s11-w','Watch',[(eqlead('q = 6.64 kJ = 6,640 J'),'step 1'),(eqlead('ΔT = 43.6 − 22.4 = 21.2 °C'),'step 2'),(eqline('c = 6,640 J ÷ (348 g × 21.2 °C)'),'step 3'),(eqline('c = 0.900 J/(g·°C)'),'step 4')],'watch',head=(W11,'the question')),'watch')}
 {cover('s11-cv3',card('s11-c1','Check','Change kJ to J first, or c is a thousand times too small.','the check'),'card')}
 {cover('s11-cq',check('s11',['A 100.0 g metal sample absorbs 897 J as it warms by 10.0 °C.','Which metal is it most likely to be?'],['Aluminum (0.897)','Iron (0.449)','Copper (0.385)','Gold (0.129)'],'g2',
   'c = 897 ÷ (100.0 × 10.0) = 0.897 J/(g·°C).','A',["Correct. c = 897 ÷ (100.0 × 10.0) = 0.897 J/(g·°C), aluminum's value.","Iron's c is 0.449. This sample's c is 897 ÷ 1,000 = 0.897.","Copper's c is 0.385. This sample's c is 0.897.","Gold's c is 0.129. This sample's c is 0.897."]),'check','pcover pchk')}''',
@@ -534,7 +554,7 @@ S.append(slide('s13','t-turn two','Warm-up','Warm-up','Reading §10.2.1 to §10.
       <thead><tr><th>Question</th><th>Answer</th></tr></thead>
       <tbody>
         <tr><td>What does a specific heat tell you?</td><td class="slot"><span data-b="s13-a1" data-label="answer 1">The heat that warms 1 g of a substance by 1 °C.</span></td></tr>
-        <tr><td>Soup cools from 90 °C to 30 °C. What is ΔT?</td><td class="slot"><span data-b="s13-a2" data-label="answer 2">{eqline('ΔT = 30 − 90 = −60 °C,')} so q is negative.</span></td></tr>
+        <tr><td>Soup cools from 90 °C to 30 °C. What is ΔT?</td><td class="slot"><span data-b="s13-a2" data-label="answer 2">{eqlead('ΔT = 30 − 90 = −60 °C,')} so q is negative.</span></td></tr>
         <tr><td>A metal's measured c is 0.900. Which metal is it?</td><td class="slot"><span data-b="s13-a3" data-label="answer 3">Aluminum, 0.897: the closest value.</span></td></tr>
       </tbody>
     </table>''',
@@ -688,7 +708,7 @@ def checkpoint(sid, title, ref, prompt, read, fr_lines, bank_w, crit, sample, no
         <div class="card phase" id="{p}-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
         <div class="card phase" id="{p}-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames">{fl}</ol>{bank(bank_w, split=bank_split)}</div>
         <div class="card phase" id="{p}-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit">{cr}</ul></div>
-        <div class="card phase reg" id="{p}-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>{sample}</p></div>
+        <div class="card phase reg" id="{p}-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>{eqtext(sample)}</p></div>
       </div>
       <div class="timer"></div>
     </div>'''

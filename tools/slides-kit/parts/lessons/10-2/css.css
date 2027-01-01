@@ -58,6 +58,10 @@
    (slide 11: a metal and its c) */
 .pchk .check .opts.r4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.pchk .check .opts.r4 .opt{font-size:48px}
 .pchk .check .opts.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;margin-top:28px}.pchk .check .opts.g2 .opt{font-size:48px}
+/* fix round 01b (Z1): a one-row check of four options, zoomed (the runtime re-flows a zoomed unit as a clone inside .zflow), lays its
+   options out 2 x 2, each column at least as wide as its longest option, so every number keeps its unit inside its own box; the
+   row gap leaves room for the answer's corner mark. At rest the row of four stays. */
+.zflow .pchk .check .opts.r4,.zflow .check .opts.r4{grid-template-columns:repeat(2,minmax(max-content,1fr));gap:30px 34px}
 /* new: slide 15's Watch in the side column, one line per press at 44 px (aluminum and copper on their own lines, one press) */
 .sidecol>.card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:20px 28px;margin:0}
 .sidecol .steps4 .wsteps li{font-size:44px;line-height:1.2}.steps4 .wl{display:block}
