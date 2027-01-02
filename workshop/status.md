@@ -1,7 +1,7 @@
 turn: orchestrator
-step: 02 (2.4): the teacher accepted the gate (2027-01-02 01:52 UTC); final step running (brief `briefs/02-final-2-4.md`)
-waiting_for: the implementer's 02 report; then review 02, and the merge into main (allowed by the teacher's reply once the final suite passes and review 02 accepts)
-resume: if stopped, read `workshop/artifacts/02/progress.md` and the branch; resume the implementer from brief 02
+step: merge (2.4): step 02 done and accepted (review `reviews/02-final-2-4.md`); final suite 23 of 23; deck 14287729dc7c2e90bd70fa172a34b346; FINAL.md written; merging into main as the teacher's reply allows
+waiting_for: nothing (the merge into main is in progress)
+resume: if stopped, fetch main; if main moved, merge it into the branch (registry entries once each, log both sides, status and ASSIGNMENT ours), rebuild every deck, then `git merge --no-ff` into main and record the merge here and in FINAL.md
 
 ## Workshop 2.4 (Light and the quantized atom)
 
@@ -23,6 +23,7 @@ resume: if stopped, read `workshop/artifacts/02/progress.md` and the branch; res
 - **01a, 2027-01-02:** review `reviews/01a-fix-2-4.md`: the three fixes accepted; two more found (slides 8 and 12's bar, visible band and marker zoom parts cut the region names; the dark lamp icon's filament at 1.02:1). Fix round 01b started (`briefs/01b-fix-2-4.md`).
 - **01b, 2027-01-02:** the implementer's round (bf6f05df, cbc4a0e3, 922442bd, 9e0b1b3c): deck a6f5d064be487f596aa0c47b09d76058; bench 1097 of 1097; light suite 17 of 17; dark run 4 of 4; 36 other decks equal to main. Review `reviews/01b-fix-2-4.md` (5122af70): both fixes accepted, nothing found for another round. Teacher gate.
 - **Gate, 2027-01-02 01:52 UTC:** the teacher's reply through the managing session: accept; the numbers and drawings checked; judgment calls 1 to 5 and 7 stand; call 6 yes (drop slide 6 f2's repeated visible band zoom part); run step 02 (final suite both themes with the matrix, README, handoff-2-4.md with a heading for the kit's owner, unit.json and the Slides links, the blueprint's numbers if any changed; slide 2 f3's widow stays); merge into main after step 02 without a further gate if the final suite passes and review 02 accepts. Brief `briefs/02-final-2-4.md`.
+- **02, 2027-01-02:** the implementer's step (1786ff93 to ad8667c6): slide 6 f2's band part dropped (10 zoom units); the crop probe found the pot cut across its body on slide 2 f0 and f1, fixed with a clear path (no pixel changed); Slides links on and "2.4" in unit.json; README lines; handoff-2-4.md; blueprint unchanged (25 slides). Deck 14287729dc7c2e90bd70fa172a34b346; bench 1103 of 1103; final suite `--theme both --matrix --strict-gaps --small-screens-warn` 23 of 23 (2,675.4 s; matrix 12 cells a theme, 0 fails, 0 warnings; small screen, waived by the teacher's rule: none). Review `reviews/02-final-2-4.md`: accepted; my rebuild 14287729, 36 other decks equal to main f919d9a9, at rest dark 139 of 139 and light 138 of 139 (s13f1's row) equal to 01b; the handoff's two contrast figures corrected in round 02a (d8fc1ad0). FINAL.md written.
 
 ## GATE MESSAGE
 
