@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 01a (2.4): resumed 1 Jan 23:30 UTC on the teacher's word; main f919d9a9 merged (362c9c2c, 36 other decks byte-identical); a new implementer finishes and verifies the fix round (WIP aa669858, brief `briefs/01a-resume-2-4.md`)
-waiting_for: the implementer's 01a report; then the orchestrator's check and the teacher gate
+step: 01b (2.4): fix round 01a accepted (`reviews/01a-fix-2-4.md`); fix round 01b running (brief `briefs/01b-fix-2-4.md`: the bar, visible band and marker zoom parts keep the region names whole; the dark lamp icon's filament)
+waiting_for: the implementer's 01b report; then the orchestrator's check and the teacher gate
 
 ## Workshop 2.4 (Light and the quantized atom)
 
@@ -17,3 +17,6 @@ waiting_for: the implementer's 01a report; then the orchestrator's check and the
 - **01, 2026-12-26:** implementer started (extra-high) on brief 01; P1 the bench, then a stop for the orchestrator's look.
 - **01, 2026-12-26:** P1 bench checkpoint e2fcaec3 (45 stages; scratch-check 1068 of 1068, bench suite 6 of 6); orchestrator bench review `reviews/01-bench-2-4.md`: accepted, both open questions accepted, two optional nits; implementer resumed for P2 and P3.
 - **01, 2026-12-26:** P2 and P3 checkpoint f4ac046e, deck md5 4767d1eb3d67f8f1bf4d72179d37b56d (25 slides, 139 frames); suite 17 of 17 PASS (light, strict gaps, small screens warn), other 33 decks unchanged. Orchestrator deck review `reviews/01-deck-2-4.md`: numbers, drawings and checks accepted; deviations 15 to 30 accepted; three fixes (slide 17's drop-from-n-6 zoom shows "n = 5" at its start; slide 8's dental X-ray zoom takes in "UV lamp"; slide 18's notes on the 587.6 nm line). Fix round 01a started (`briefs/01a-fix-2-4.md`).
+- **01a, 2026-12-26 06:35 UTC:** paused by the teacher; the stopped implementer's work committed as WIP aa669858.
+- **01a, 2027-01-01 23:30 UTC:** resumed on the teacher's word. Main f919d9a9 (decks 1.2, 3.3, 10.1, the 3.2 change, the 8.1 title fix) merged in at 362c9c2c: registry 37 entries once each, log both sides, status and ASSIGNMENT this workshop's; `build.py --all` 36 other decks byte-identical to main (`artifacts/00/md5-main-f919d9a9.txt`). A new implementer verified the round (`briefs/01a-resume-2-4.md`): no part changed; deck 6fb654a66b892cd72e3755740d83239c; bench 1082 of 1082; light suite 17 of 17; dark run 4 of 4 (fadd3b25). The self-reminder (send_later) the managing session asked for was refused by auto mode; none is set.
+- **01a, 2027-01-02:** review `reviews/01a-fix-2-4.md`: the three fixes accepted; two more found (slides 8 and 12's bar, visible band and marker zoom parts cut the region names; the dark lamp icon's filament at 1.02:1). Fix round 01b started (`briefs/01b-fix-2-4.md`).
