@@ -162,3 +162,5 @@ own; the grate arms' paths then cut it to y 227. Now the part is 484 34 938 354 
 
 ## Open questions
 1. Slide 11's shared dye card frame, cut where the two lamp parts meet: accept as by design?
+
+Round 02a (after review 02): two contrast figures corrected in `handoff-2-4.md`, "For the kit's owner" (a) and (b), in the commit "[implementer] 02a: handoff-2-4.md, two contrast figures corrected"; no deck or part changed.

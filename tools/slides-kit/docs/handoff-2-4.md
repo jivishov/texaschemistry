@@ -227,10 +227,13 @@ Nothing here was changed in a shared part or an audit; each item is for whoever 
 - **(a) Stepped-back wrong options in the dark theme.** After an answer the shared runtime sets the wrong options to opacity 0.40. In
   2.4's dark theme their text measures **2.44 : 1** (s17f9, "2.30 × 10⁶ m"), **2.47 : 1** (the letter badges, s6f4) and **3.41 : 1**
   (s6f4, "Microwaves in an oven"); in light 1.85, 2.27 and 3.49. They are meant to read as set aside, and the right option and the
-  feedback stay at full contrast, but a kit-wide opacity of about 0.6 would keep them legible at 4.5 : 1 in both themes.
+  feedback stay at full contrast. Re-blended from their full-strength colours, at opacity 0.60 the six pairs measure 2.66, 3.82 and
+  5.92 in light and 3.82, 4.45 and 5.96 in dark; 4.5 : 1 for every pair takes about 0.86 (the weakest is the `--muted` option text
+  `#4b5c57` on `#f1f5f2` in light; dark alone needs 0.68), so meeting the text target needs the fade near full strength, or another
+  cue for a set-aside option; a call for the kit's owner.
 - **(b) The Unit 2 legend's white "O".** The legend (2.1's, copied word for word into every Unit 2 deck) draws "O" in white on
   `#e3332a`: **4.40 : 1** in both themes, under the 4.5 : 1 text target. A slightly darker red would clear it (`#d42f27`: 4.96 : 1 with white;
-  a dark ink is no help, `#10201c` on `#e3332a` is 3.83); changing it means changing the legend in 2.1 to 2.5 together.
+  the kit's dark ink `#10201c` gives only 3.83; black gives 4.77); changing it means changing the legend in 2.1 to 2.5 together.
 - **(c) The slide 13 f1 pixel difference.** One anti-aliased row of the light walk shot of s13f1 (y 709, x 100 to 254, at the top
   edge of the second question row) reads blue 243 in some runs and 242 in others, one level: 243 in step 01's P3 run, 242 in round
   01a's, 243 in round 01b's and in step 02's run after item 1, 242 in step 02's final suite. The frame is DOM only, with the live timer;
