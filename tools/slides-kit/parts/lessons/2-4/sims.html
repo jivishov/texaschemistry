@@ -549,7 +549,9 @@ D.sim('emSpectrum',(host)=>mkSim(host,{stages:EM_ST,dur:DUR(EM_ST,{},700),
     const nmAll=uniN(NB),nmV=NB[3]||null,PU=[],pend=(r,own,label)=>{PU.push({i:X.U.length,r,own,label});X.unit(r,label,0)};
     if(aNew>.5){REG.forEach((r,i)=>f.regions.push({name:r.n,x0:r1(xb(i)),x1:r1(xb(i+1)),c:r1(cx(i))}));
       pend({x0:x0,y0:Math.min(yBar,nmAll?nmAll.y0:yBar),x1:x0+Wb,y1:yBar+BH},NB.slice(),'the bar');
-      pend({x0:Math.min(vis0,nmV?nmV.x0:vis0),y0:Math.min(yBar,nmV?nmV.y0:yBar),x1:Math.max(vis1,nmV?nmV.x1:vis1),y1:yBar+BH},[nmV],'the visible band');
+      /* with the names on one row (slide 6) the band's part, widened to the bar, gives the bar's picture again: no band part there
+         (the teacher's judgment call 6, brief 02); with the names on two or more rows it holds the lower rows only, so it stays */
+      if(Lo.o.nr>1)pend({x0:Math.min(vis0,nmV?nmV.x0:vis0),y0:Math.min(yBar,nmV?nmV.y0:yBar),x1:Math.max(vis1,nmV?nmV.x1:vis1),y1:yBar+BH},[nmV],'the visible band');
       f.layout={names:Lo.o.nr,nameLines:Lo.o.n2?2:1,sources:Lo.o.sr,sourceLines:Lo.o.s2?2:1,H:r1(Lo.H)}}
     /* the marker: an --ink pointer up to the bar's lower edge, its stem 6 px, its label under it */
     if(Lo.marker){const M=EM_MK[s],xm=M.src?cx(M.reg):visX(M.nm);let mb=null;

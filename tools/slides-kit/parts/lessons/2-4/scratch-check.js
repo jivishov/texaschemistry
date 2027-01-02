@@ -11,7 +11,7 @@
 // cone inside, the loop in the flame above the cone, the grip outside, the air hole below); the spectroscope (one axis, the slit toward
 // the source, the cell between); the ladder (to scale, the gaps shrinking, arrows level to level and as long as their gaps, the
 // electron on its level); the fingerprints (every line at its wavelength, pairs as one mark, the mystery on mercury, the inset's 0.6 nm,
-// no 587.6 nm in the Sun); the zoom parts (brief 01b: the bar's, the visible band's and the marker's parts hold their names whole, no crop of them cutting a name, value label or caption; brief 01a: the sources' parts apart, none taking in another source, 12 px from a first-row
+// no 587.6 nm in the Sun); the zoom parts (brief 02: no visible band part with the names on one row; brief 01b: the bar's, the visible band's and the marker's parts hold their names whole, no crop of them cutting a name, value label or caption; brief 01a: the sources' parts apart, none taking in another source, 12 px from a first-row
 // label to the second-row icon under it; no drop's part with another level's label within 30 px of its start). Per stage: the painter's smallest label (36 px) and shape (60 px); a zoom sub-unit; the 12 px panel margin; no
 // canvas text cut at an edge; the layout fitting its room; no status badge in the DOM; 4 px from every disc to every label; no two
 // discs overlapping; no ellipsis, raw power of ten or ASCII arithmetic; the badge "Simulation only." only on flame; the captions per

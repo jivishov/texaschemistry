@@ -205,7 +205,8 @@ function dropPartsGeo(m,U,SW,SH){const D=U.filter(u=>/^the drop from n = \d$/.te
 /* brief 01b: the bar's, the visible band's and the marker's zoom parts (emSpectrum, slides 6, 8 and 12). The bar's part holds every
    region name box (a two-line name is one box); the visible band's holds the "visible light" box; the marker's holds the pointer, its
    value label and the name box of the region it points into; and no crop of the three (rect and clip pad) meets a name, value-label or
-   caption box without holding it whole (the region names, the sources' labels, the arrows' labels, the marker's label, the caption) */
+   caption box without holding it whole (the region names, the sources' labels, the arrows' labels, the marker's label, the caption);
+   brief 02: the visible band's part absent with the names on one row, present with two or more */
 function barPartsGeo(m,U,SW,SH){if(!(m.regions||[]).length)return [];/* the stages that draw the bar (not "visible", whose band part is the nm scale's) */
   const P=['the bar','the visible band','the marker'].map(n=>({n,u:U.find(u=>u.label===n)})).filter(p=>p.u);if(!P.length)return [];
   const RN=new Set(REGIONS),names=(m.labels||[]).filter(l=>RN.has(l.t)).map(l=>({t:l.t,b:zBox(l.box)}));
@@ -219,6 +220,10 @@ function barPartsGeo(m,U,SW,SH){if(!(m.regions||[]).length)return [];/* the stag
     need.forEach(x=>{if(!zIn(x.b,r))bad.push(`"${x.t}" not inside the part`)});
     T.forEach(x=>{if(zMeet(x.b,c,.5)&&!zIn(x.b,c))bad.push(`the crop cuts "${x.t}"`)});
     out.push([`${n}'s zoom part holds ${n==='the bar'?'the seven region names':n==='the visible band'?'"visible light"':'the pointer, "'+(m.marker?m.marker.label:'')+'" and "'+(m.marker?REGIONS[m.marker.region]:'')+'"'} whole, and its crop (${[c.x0,c.y0,c.x1,c.y1].map(Math.round).join(' ')}) cuts no name, value label or caption`,!bad.length,bad])});
+  /* brief 02, the teacher's judgment call 6: with the names on one row (slide 6) no visible band part (it would repeat the bar's);
+     with the names on two or more rows (slides 8 and 12) the band part is there */
+  const one=!!m.layout&&m.layout.names===1,band=U.filter(u=>u.label==='the visible band').length;
+  out.push([one?`names on one row: no "the visible band" zoom part (it would give the bar's picture again; ${band} found)`:`names on ${m.layout?m.layout.names:'?'} rows: one "the visible band" zoom part (${band} found)`,one?band===0:band===1,{names:m.layout&&m.layout.names,band}]);
   return out}
 const emPartsGeo=(m,U,SW,SH)=>srcPartsGeo(m,U,SW,SH).concat(barPartsGeo(m,U,SW,SH));
 
