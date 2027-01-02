@@ -128,7 +128,7 @@ color for UV.
 - **The registry:** one new entry, 2.4: form `unit2`, section `l25`, next `case`, `checks` 11, periods `[[1,12],[13,25]]`. It has
   37 entries, each once.
 - **The blueprint, `unit2/blueprint.html`:** unchanged. The 2.4 block already said "Deck: 25 slides".
-- **`unit2/old-slides/README.md`:** one line for the moved deck.
+- **`unit2/old-slides/README.md`:** a line for the moved deck, and 2.4 added to the list of rebuilt decks.
 - **`tools/slides-kit/README.md`:** additions only, 2.4's lines beside 2.3's (8 lines).
 - **`tools/slides-kit/docs/handoff-2-4.md`:** new. It covers:
   - the deck facts, the checks and the clicker map;
