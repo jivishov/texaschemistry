@@ -65,7 +65,7 @@ After the gate the step also changed:
 - this file.
 The blueprint needed no change.
 
-Before and after shots are in history at the merge prep's parent, in `workshop/artifacts/02/item7/` and `crop/`.
+Before and after shots are in history at `314419c1`, in `workshop/artifacts/02/item7/` and `crop/`.
 
 ## What is on the branch
 
@@ -144,7 +144,7 @@ color for UV.
   - `"2.4": "slides-2-4.html"` in `mockups/ui2/units/2/unit.json`.
 - **`workshop/`:** this workshop's ASSIGNMENT, status, log, lesson sheet, plan, briefs, reports and reviews.
   - Its `artifacts/` folder is removed in the merge prep.
-  - Its files stay in history at the merge prep's parent: the bench, contact and zoom sheets, the md5 tables, the contrast tables,
+  - Its files stay in history at `314419c1`: the bench, contact and zoom sheets, the md5 tables, the contrast tables,
     the crop probe's montages and triage, and the suite logs.
 
 ## Verification (step 02, before the merge)
