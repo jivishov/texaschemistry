@@ -1,7 +1,7 @@
-turn: teacher
-step: gate (11.2): deck 11.2 built and accepted by the orchestrator's review; the final step (02) waits for the teacher's reply
-waiting_for: the teacher's reply to the GATE MESSAGE below
-workshop: unit 11, lesson 11.2 (Alpha, beta and gamma decay), in-session, lean; branch `claude/workshop-unit11-11-2` from main 233f5ea; main c8ce4fc and f919d9a merged
+turn: implementer
+step: 02 (11.2): final step (dark theme, zoom matrix, strict final suite, README, handoff), brief 02-final-11-2.md
+waiting_for: the implementer's report 02, then review 02, FINAL.md, the merge into main (the teacher's merge steps)
+workshop: unit 11, lesson 11.2 (Alpha, beta and gamma decay), in-session, lean; branch `claude/workshop-unit11-11-2` from main 233f5ea; main c8ce4fc, f919d9a and 1afa0de merged
 
 ## Workshop 11.2 (Alpha, beta and gamma decay)
 
@@ -17,7 +17,9 @@ workshop: unit 11, lesson 11.2 (Alpha, beta and gamma decay), in-session, lean; 
 - **01, 2026-12-26:** bench (`reviews/01-bench-11-2.md`, accepted with P1, P2) and deck 7a16b1d2 (`reviews/01-deck-11-2.md`, accepted with fix round 01a). Three 5-hour limit pauses; work committed as found each time (6b08541, 8d4d571).
 - **01a, 2026-12-26 and 27:** F1 to F4 (layout), F5 (crop probe sweep, 10.1's clip rule), F6 (thin-line contrast, both themes); deck 0f4cc46f; `reviews/01a-fix-11-2.md` accepted, with fix round 01b (G1 to G3). One 5-hour pause (489fedf, de19324).
 - **01b, 2026-12-27 to 2027-01-01:** the weekly limit paused the implementer (8e0ddbd); G1 to G3 done (0d49910, b9bd5c7, 750a634); deck 763d8a38; `reviews/01b-fix-11-2.md` accepted.
-- **Gate, 2027-01-01:** the GATE MESSAGE below.
+- **Gate, 2027-01-01:** the GATE MESSAGE below (79373079).
+- **Teacher's reply, 2027-01-02 (relayed by the parent session at 05:43 UTC):** accept, no deck changes (763d8a38); judgment calls 1 to 13 stand; the Th-234 fix accepted, staging source left as it is and noted in the handoff; gamma keeps the page's teal; slide 12.6's bank stays, recorded in FINAL.md; the xcheck crash a note only in the handoff; the shell rules hold with no exceptions; Slides links on and "11.2" in unit.json; merge into main after the final step without another gate if the final suite passes and the review accepts, one merge at a time (tell the parent "11.2 ready to merge", wait up to 30 minutes for its go-ahead).
+- **02, 2027-01-02:** main 1afa0de (deck 2.4) merged (36b6decd; registry 38 entries once each; the 37 other decks byte-identical to main, `workshop/artifacts/00/md5-merged-1afa0de.txt`). Orchestrator, as 11.1's 1504f180 did: the blueprint's 11.2 lines (xcheck 98 of 98 on the real blueprint), the Slides links and unit.json. Brief 02 to the implementer.
 
 To resume after another pause: read ASSIGNMENT.md, this file, the teacher's reply (when pasted), the last review and report; the final step 02 is listed under "Open items" 1.
 
