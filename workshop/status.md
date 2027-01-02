@@ -125,7 +125,7 @@ Report 01a (ea99960d, deck d885fb96) fixed the four findings; review 01a accepte
 
 Next: the teacher's reply, then step 02 (final step) as the reply allows. Deck 10.2's md5 at the gate: 8e69388e9e06c055473cb65f32c3d673.
 
-### Reference md5s (must stay; 36 decks on main f919d9a)
+### Reference md5s (must stay; 37 decks on main 1afa0de9, merged into the branch at da360fd5)
 
 | deck | md5 |
 |---|---|
@@ -134,6 +134,7 @@ Next: the teacher's reply, then step 02 (final step) as the reply allows. Deck 1
 | 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
 | 2.2 | aecc460e5d5383ed31a5e8ee85fe8108 |
 | 2.3 | a79b1c777fd90221c2c0d9db35c74053 |
+| 2.4 | 14287729dc7c2e90bd70fa172a34b346 |
 | 3.1 | fc71d7c28273a4482df585531946a64c |
 | 3.2 | 3261d87c9b5ed29af976cc8ff689c1e9 |
 | 3.3 | 64841afce448bf52a89e70287960ae89 |
