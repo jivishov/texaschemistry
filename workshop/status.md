@@ -1,6 +1,16 @@
-turn: teacher
-step: gate (deck 10.2 built; reviews 01, 01a and 01b accept it; deck 8e69388e9e06c055473cb65f32c3d673)
-waiting_for: the teacher's reply to the GATE MESSAGE below
+turn: orchestrator
+step: 02 (final step; the teacher accepted deck 10.2 at the gate)
+waiting_for: orchestrator (merge main into the branch, brief 02, the implementer's final step, review 02, merge prep, merge)
+
+**The teacher's reply to the gate (2027-01-02, relayed by the managing session):**
+- Accept, with no changes to the deck (8e69388e9e06c055473cb65f32c3d673). Judgment calls 1 to 14 stand.
+- 1: note only. The three audit faults go in `handoff-10-2.md` under a heading for the kit's owner; no audit or test file changes.
+- 2: note the glide-test flake in the handoff. If it fails in the final suite, rerun once and record both runs in FINAL.md.
+- 3: turn on the Slides links (`unit10/index.html`, `unit10/lesson-10-2.html`) and add "10.2": "slides-10-2.html" to `mockups/ui2/units/10/unit.json`.
+- 4: merge into main after the final step without another gate, if the final suite passes and my review accepts the step.
+- Final step: the blueprint's 10.2 lines; the dark theme and the full zoom matrix; the final suite with `--theme both --matrix --strict-gaps --small-screens-warn`. Small-screen-only findings are waived under the teacher's rule; a laptop or projector finding is fixed and recorded in FINAL.md. Then README, handoff and FINAL.md.
+- Merge: fetch main and merge it into the branch (main is 1afa0de, deck 2.4; 9.2 and 11.2 merge later), keeping every registry entry once and every README, blueprint, log, workshop and unit.json line. Rebuild every deck and check its md5, then merge `--no-ff` and push.
+- One merge at a time: send "10.2 ready to merge" to the parent and wait up to 30 min for its go-ahead. After the merge, record it here and in FINAL.md, push, and send the merge commit and deck md5.
 
 ## GATE MESSAGE
 
