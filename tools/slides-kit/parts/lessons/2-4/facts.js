@@ -206,7 +206,8 @@ function dropPartsGeo(m,U,SW,SH){const D=U.filter(u=>/^the drop from n = \d$/.te
    region name box (a two-line name is one box); the visible band's holds the "visible light" box; the marker's holds the pointer, its
    value label and the name box of the region it points into; and no crop of the three (rect and clip pad) meets a name, value-label or
    caption box without holding it whole (the region names, the sources' labels, the arrows' labels, the marker's label, the caption) */
-function barPartsGeo(m,U,SW,SH){const P=['the bar','the visible band','the marker'].map(n=>({n,u:U.find(u=>u.label===n)})).filter(p=>p.u);if(!P.length)return [];
+function barPartsGeo(m,U,SW,SH){if(!(m.regions||[]).length)return [];/* the stages that draw the bar (not "visible", whose band part is the nm scale's) */
+  const P=['the bar','the visible band','the marker'].map(n=>({n,u:U.find(u=>u.label===n)})).filter(p=>p.u);if(!P.length)return [];
   const RN=new Set(REGIONS),names=(m.labels||[]).filter(l=>RN.has(l.t)).map(l=>({t:l.t,b:zBox(l.box)}));
   const T=names.concat((m.labels||[]).filter(l=>!RN.has(l.t)).map(l=>({t:l.t,b:zBox(l.box)})),(m.sources||[]).map(s=>({t:s.name,b:zBox(s.label)})),
     m.marker&&m.marker.box?[{t:m.marker.label,b:zBox(m.marker.box)}]:[],m.captionBox?[{t:m.caption,b:zBox(m.captionBox)}]:[]);
