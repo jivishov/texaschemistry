@@ -1,0 +1,15 @@
+diff --git a/unit2/slides-2-4.html b/unit2/slides-2-4.html
+index eb16b219..c4957052 100644
+--- a/unit2/slides-2-4.html
++++ b/unit2/slides-2-4.html
+@@ -1581,6 +1581,10 @@ D.sim('stove',(host)=>mkSim(host,{stages:SV_ST,play:SV_PLAY,dur:DUR(SV_ST,{spill
+     [-1,1].forEach(sg=>{c.beginPath();c.roundRect(sg<0?cx-RX-30:cx+RX-2,yR+14,32,16,6);c.fillStyle=ink;c.fill()});
+     c.beginPath();c.ellipse(cx,yR,RX,RY,0,0,TAU);c.fillStyle=D.mix(card2,ink,.2);c.fill();c.save();c.clip();c.beginPath();c.ellipse(cx,yW,RX-4,RY-1,0,0,TAU);c.fillStyle=D.mix(mu,card2,.45);c.fill();c.restore();
+     c.beginPath();c.ellipse(cx,yR,RX,RY,0,0,TAU);c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();st.add(2*RX);
++    /* the pot's outline, rim to bottom and handle to handle, as one path for the zoom crop, filled clear (nothing drawn): fitCrops keeps a
++       unit's own paths whole, and the body's own path is recorded too tall to be the pot part's (an ellipse counts as max(rx, ry) each
++       way); without it "the pot" stopped above the grate arms on the start stage and cut the pot across its body (step 02's crop probe) */
++    c.save();c.beginPath();c.rect(cx-RX-30,yR-RY-2,2*RX+60,yB-yR+2*RY+4);c.fillStyle='rgba(0,0,0,0)';c.fill();c.restore();
+     /* the foam over the rim (spill) */
+     /* the foam: overlapping bubbles along the rim, drawn as one mass (every outline first, then every fill over them) */
+     const foamB=[];if(foam>.01){for(let a=0;a<360;a+=10){const [x,y]=P(SV.PR-8,a,hR+2),r=(11+4*Math.sin(a*2.7*RAD))*foam;foamB.push([x,y-5*foam,r])}

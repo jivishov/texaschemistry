@@ -1,10 +1,10 @@
 # Unit 2 deck 2.4: handoff
 
-**Deck.** `unit2/slides-2-4.html`, Lesson 2.4 Light and the quantized atom (TEKS C.6(C)): md5 `@@MD5@@`, @@BYTES@@ bytes,
-@@LINES@@ lines, 25 slides, 139 frames, two periods: slides 1 to 12 (36.75 minutes) and 13 to 25 (43.75 minutes), the lesson map's "2"
+**Deck.** `unit2/slides-2-4.html`, Lesson 2.4 Light and the quantized atom (TEKS C.6(C)): md5 `14287729dc7c2e90bd70fa172a34b346`, 349,083 bytes,
+2,970 lines, 25 slides, 139 frames, two periods: slides 1 to 12 (36.75 minutes) and 13 to 25 (43.75 minutes), the lesson map's "2"
 (per-slide minutes in `parts/lessons/2-4/budget.json`). Built by `python3 build.py 2 4` from `parts/shared/` and `parts/lessons/2-4/`
 (markers `01-head-24`, `css-24`, `02-runtime`, `02b-shared`, `sims-24`, `slides-24`); audited by `python3 suite.py 2 4 --theme both
---strict-gaps --small-screens-warn` (add `--matrix` once per workshop). Step 02's final run with the matrix: @@SUITE@@. The rejected older
+--strict-gaps --small-screens-warn` (add `--matrix` once per workshop). Step 02's final run with the matrix: **23 of 23 pass** in both themes (2,675.4 s; walk 139 of 139 at rest in each theme, 0 at the ceiling; zoom 662 states a theme, bare text 0 out in 1,757 re-flowed states; layout overlap 0 over 3,094 boxes; xcheck 107 of 107; `chem.js` 94, and 94 run alone in dark); the zoom matrix, 12 cells a theme (tablet 3, laptop 6, projector 3), 3,372 zoomed states a theme, **0 fails, 0 warnings** in each theme (`workshop/artifacts/02/`). The rejected older
 deck is `unit2/old-slides/slides-2-4.html`, moved there unread by step 00. 2.4 is the fourth rebuilt Unit 2 deck: it keeps 2.1's color
 code and legend, 2.2's play controller and 2.3's crop rule (`fitCrops`) and form, and adds light: the spectrum, photons, flame tests and
 line spectra (below, "What 2.5 reuses").
@@ -53,8 +53,8 @@ blank-screen tests, slide 7's frame 1 (the timer tests) and slide 7's notes; `ex
 block `s16-p3`).
 
 **Animations** (`parts/lessons/2-4/sims.html`, marker `sims-24`; the bench is `gen_scratch.py`, 45 scratch slides of 50 frames, each
-stage in the room its slide gives it, checked by `scratch-check.js`: @@BENCH@@ assertions in light and dark, reduced motion and motion
-on; the bench suite walk, back, fonts, layout, zoom and render3d; extras by hand with the bench's ids). `chem.js` (@@CHEM@@ checks;
+stage in the room its slide gives it, checked by `scratch-check.js`: 1,103 assertions in light and dark, reduced motion and motion
+on; the bench suite walk, back, fonts, layout, zoom and render3d; extras by hand with the bench's ids). `chem.js` (94 checks;
 `suite.py` runs it once, in light; run alone in dark at step 02 on the final deck) checks every placed stage against the independent
 recomputation in `facts.js`, which reads the reading's own data from `unit2/reading-2-4.html` (C, H, `SPEC`, `SALTS`, `En`, `wl2rgb`,
 the table "Light across the spectrum", the drop table, the item bank, the anticipation guide, `GLOSS`, `OBJ`, the worked examples) and
@@ -231,10 +231,11 @@ Nothing here was changed in a shared part or an audit; each item is for whoever 
 - **(b) The Unit 2 legend's white "O".** The legend (2.1's, copied word for word into every Unit 2 deck) draws "O" in white on
   `#e3332a`: **4.40 : 1** in both themes, under the 4.5 : 1 text target. A slightly darker red would clear it (`#d42f27`: 4.96 : 1 with white;
   a dark ink is no help, `#10201c` on `#e3332a` is 3.83); changing it means changing the legend in 2.1 to 2.5 together.
-- **(c) The slide 13 f1 pixel difference.** Between rounds 01a and 01b one anti-aliased row of the light walk shot of s13f1 (y 709, x
-  100 to 254, at the top edge of the second question row) changed by one level (blue 243 → 242). The frame is DOM only, with the live
-  timer; no canvas, no text or style of it changed; the difference is stable across runs of one build. The cause was not found. It cannot
-  be seen. In step 02 the dark walk's s3f2 differed in 6 px at the end of the live countdown bar (timing, not the deck).
+- **(c) The slide 13 f1 pixel difference.** One anti-aliased row of the light walk shot of s13f1 (y 709, x 100 to 254, at the top
+  edge of the second question row) reads blue 243 in some runs and 242 in others, one level: 243 in step 01's P3 run, 242 in round
+  01a's, 243 in round 01b's and in step 02's run after item 1, 242 in step 02's final suite. The frame is DOM only, with the live timer;
+  no canvas, and no text or style of it changed between those runs, so it changes between runs, not between builds. The cause was not
+  found; it cannot be seen. In step 02 the dark walk's s3f2 also differed once, in 6 px at the end of the live countdown bar (timing).
 - **(d) The crop code** (`fitCrops`, `enclose` and `apart`, 2.3's, copied unchanged into `sims-24`):
   - `enclose` widens a part to any non-path box whose centre lies inside it. The bar's outline is a box whose centre is the bar's
     middle, where the visible band is, so the band's part grew to the bar's full width: on slide 6 f2 it gave the bar's picture again
