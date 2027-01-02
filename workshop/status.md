@@ -1,7 +1,7 @@
-turn: teacher
-step: teacher gate (2.4): deck built and accepted by the orchestrator's review (`reviews/01b-fix-2-4.md`); GATE MESSAGE below
-waiting_for: the managing session's reply (the teacher's word on the final step, then on the merge into main)
-resume: on the reply, run step 02 as the GATE MESSAGE's open items say; merge into main only when a reply says so
+turn: orchestrator
+step: 02 (2.4): the teacher accepted the gate (2027-01-02 01:52 UTC); final step running (brief `briefs/02-final-2-4.md`)
+waiting_for: the implementer's 02 report; then review 02, and the merge into main (allowed by the teacher's reply once the final suite passes and review 02 accepts)
+resume: if stopped, read `workshop/artifacts/02/progress.md` and the branch; resume the implementer from brief 02
 
 ## Workshop 2.4 (Light and the quantized atom)
 
@@ -22,6 +22,7 @@ resume: on the reply, run step 02 as the GATE MESSAGE's open items say; merge in
 - **01a, 2027-01-01 23:30 UTC:** resumed on the teacher's word. Main f919d9a9 (decks 1.2, 3.3, 10.1, the 3.2 change, the 8.1 title fix) merged in at 362c9c2c: registry 37 entries once each, log both sides, status and ASSIGNMENT this workshop's; `build.py --all` 36 other decks byte-identical to main (`artifacts/00/md5-main-f919d9a9.txt`). A new implementer verified the round (`briefs/01a-resume-2-4.md`): no part changed; deck 6fb654a66b892cd72e3755740d83239c; bench 1082 of 1082; light suite 17 of 17; dark run 4 of 4 (fadd3b25). The self-reminder (send_later) the managing session asked for was refused by auto mode; none is set.
 - **01a, 2027-01-02:** review `reviews/01a-fix-2-4.md`: the three fixes accepted; two more found (slides 8 and 12's bar, visible band and marker zoom parts cut the region names; the dark lamp icon's filament at 1.02:1). Fix round 01b started (`briefs/01b-fix-2-4.md`).
 - **01b, 2027-01-02:** the implementer's round (bf6f05df, cbc4a0e3, 922442bd, 9e0b1b3c): deck a6f5d064be487f596aa0c47b09d76058; bench 1097 of 1097; light suite 17 of 17; dark run 4 of 4; 36 other decks equal to main. Review `reviews/01b-fix-2-4.md` (5122af70): both fixes accepted, nothing found for another round. Teacher gate.
+- **Gate, 2027-01-02 01:52 UTC:** the teacher's reply through the managing session: accept; the numbers and drawings checked; judgment calls 1 to 5 and 7 stand; call 6 yes (drop slide 6 f2's repeated visible band zoom part); run step 02 (final suite both themes with the matrix, README, handoff-2-4.md with a heading for the kit's owner, unit.json and the Slides links, the blueprint's numbers if any changed; slide 2 f3's widow stays); merge into main after step 02 without a further gate if the final suite passes and review 02 accepts. Brief `briefs/02-final-2-4.md`.
 
 ## GATE MESSAGE
 
