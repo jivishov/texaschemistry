@@ -1,0 +1,42 @@
+Deck 2.4, step 02 item 6: deck 1.2's crop probe (git show ee5a2d3f:workshop/artifacts/02a/ref/cropprobe.js and cropprobe.py), run on
+the final deck, light theme, 1920 x 1080, reduced motion, 520 ms after each zoom press. No path needed fixing: cropprobe.js already
+requires /home/user/texaschemistry/tools/slides-kit/audits/lib by its absolute path, and cropprobe.py takes the output folder.
+
+Counts
+| Deck | zoomed states | clipped (a sub-unit) | ink at an edge | real cuts |
+|---|---|---|---|---|
+| f97b23a9 (after item 1) | 662 | 222 | 65 | 2: s02f0u2, s02f1u2 |
+| 14287729 (after the fix) | 662 | 222 | 65 (the same ids) | 0 |
+Fixed: 2 states (one cause). The two states still show ink at an edge after the fix: the whole pot now reaches the handles' ends
+(about 1 px inside) and the flames and grate arms below it cross the bottom edge, as on frame 2 ("spill"), which was already so.
+
+The real cut (fixed)
+- s02f0u2 and s02f1u2, "the pot" on the start stage: the part stopped at y 227 (canvas px), above the grate arms' tops, and cut the pot
+  across its body (the rim and the upper wall shown, the lower wall and the bottom not). Cause: fitCrops shrinks a unit away from any
+  path that crosses it unless the unit's own paths would be cut, and the pot's body path is recorded as max(rx, ry) each way (an
+  ellipse), so it was not the part's own. Fix: sims.html, the stove, one clear-filled rect path over the pot (rim top to bottom, handle to
+  handle); nothing drawn. The part is now 484 34 938 354 and holds the pot 484 72 928 343. Guard: facts.js potPartsGeo, run by
+  scratch-check.js and chem.js on every stove stage ("the pot's zoom part holds the whole pot").
+  Before and after: ../item7/before-s2f0u2.jpg, ../item7/after-s2f0u2.jpg (and s2f1u2).
+
+The other 63 states: objects whole, ink at the edge by design
+- Ladder level lines crossing the part's sides (s16f3u3; s17 f0 to f9 u2 to u5): 17 states.
+- The bar's outline and its region dividers crossing the marker part (s08 f0 to f10 u11): 11 states. The "visible light" and value
+  labels whole.
+- Waves and the dashed "a point" line crossing the parts of slide 7 (s07 f0 to f2 u2 to u4): 9 states. The wave trains run the panel's
+  width; the labels "one wavelength", "light A/B", the chips and "a point" whole.
+- The photon's dashed path crossing both sides (s10f6u3): 1.
+- The flame test's bench line crossing the left edge (s14 f0 to f5 u2): 6. The burner, loop and handle whole.
+- The magnifier's two leader lines from the street lamp strip crossing the top (s18f3u7, s18f4u7): 2.
+- Tight but whole (the probe's band is 2 to 4 px inside the clip; the object 1 to 3 px inside): s18f2u5 (the mercury strip's bottom
+  keyline), s18f2u6 (the mystery strip's top keyline): 2.
+- The stove's flame ring parts (s02 f0 to f2 u3): the pot's bottom above, the drip pan and the grate legs at the sides and bottom:
+  joining objects; the flames whole: 3. The pot part on spill (s02f2u2): the flames' tips below the pot, the "salty pasta water"
+  arrow's shaft at the left (its head whole): 1.
+- Slide 11, the two lamp rows (s11 f1 to f5 u2 and u3, and s11f5u4): 11 states. The dye card is one card with two patches, one per
+  row; each row's part holds its lamp, its photons, its own patch and (f3 to f5) its "no change" or "faded" whole, and cuts the shared
+  card's frame where the rows meet, as the bar's outline is cut by the bar's parts. The chip part s11f5u4 holds its chip whole; the ink at
+  its top is the card's bottom edge above it. Judged by design, not changed (reported in the step's report for the reviewer).
+
+Files: probe-before-f97b23a9.txt, probe-after-14287729.txt (one line per state with ink at an edge: id, kind, ink pixels per edge),
+before-montage-01..03.jpg and after-montage-01..03.jpg (the marked thumbnails: clip rect blue, ink at the edge red).

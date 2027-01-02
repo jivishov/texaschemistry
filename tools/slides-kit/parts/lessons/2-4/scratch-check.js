@@ -11,7 +11,7 @@
 // cone inside, the loop in the flame above the cone, the grip outside, the air hole below); the spectroscope (one axis, the slit toward
 // the source, the cell between); the ladder (to scale, the gaps shrinking, arrows level to level and as long as their gaps, the
 // electron on its level); the fingerprints (every line at its wavelength, pairs as one mark, the mystery on mercury, the inset's 0.6 nm,
-// no 587.6 nm in the Sun); the zoom parts (brief 02: no visible band part with the names on one row; brief 01b: the bar's, the visible band's and the marker's parts hold their names whole, no crop of them cutting a name, value label or caption; brief 01a: the sources' parts apart, none taking in another source, 12 px from a first-row
+// no 587.6 nm in the Sun); the zoom parts (step 02: the pot's part the whole pot, rim to bottom and handle to handle; brief 02: no visible band part with the names on one row; brief 01b: the bar's, the visible band's and the marker's parts hold their names whole, no crop of them cutting a name, value label or caption; brief 01a: the sources' parts apart, none taking in another source, 12 px from a first-row
 // label to the second-row icon under it; no drop's part with another level's label within 30 px of its start). Per stage: the painter's smallest label (36 px) and shape (60 px); a zoom sub-unit; the 12 px panel margin; no
 // canvas text cut at an edge; the layout fitting its room; no status badge in the DOM; 4 px from every disc to every label; no two
 // discs overlapping; no ellipsis, raw power of ten or ASCII arithmetic; the badge "Simulation only." only on flame; the captions per
@@ -46,7 +46,7 @@ const GEO={stove:(m,st)=>F.stoveGeo(m,st),fireworks:m=>F.fireGeo(m),
   emSpectrum:(m,st)=>st==='visible'?[]:F.emGeo(m).concat(st==='h656'?F.markerGeo(m,656.3):st==='na589'?F.markerGeo(m,589.0):st==='mw'?F.markerGeo(m,null):[]),
   waves:(m,st)=>F.wavesGeo(m,st),photons:(m,st)=>['lamps','fade','each'].includes(st)?F.lampsGeo(m):[],flame:m=>F.flameGeo(m),scope:(m,st)=>st==='same'?[]:F.scopeGeo(m,st),
   levels:(m,st)=>F.ladderGeo(m,st),prints:(m,st)=>F.printsGeo(m,st)};
-const PARTS={emSpectrum:F.emPartsGeo,levels:F.dropPartsGeo};
+const PARTS={emSpectrum:F.emPartsGeo,levels:F.dropPartsGeo,stove:F.potPartsGeo};
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
   const {browser,page,errors}=await L.open({reduced:true,init:INIT});await page.evaluate(F.PANEL24);

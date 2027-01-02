@@ -226,6 +226,11 @@ function barPartsGeo(m,U,SW,SH){if(!(m.regions||[]).length)return [];/* the stag
   out.push([one?`names on one row: no "the visible band" zoom part (it would give the bar's picture again; ${band} found)`:`names on ${m.layout?m.layout.names:'?'} rows: one "the visible band" zoom part (${band} found)`,one?band===0:band===1,{names:m.layout&&m.layout.names,band}]);
   return out}
 const emPartsGeo=(m,U,SW,SH)=>srcPartsGeo(m,U,SW,SH).concat(barPartsGeo(m,U,SW,SH));
+/* step 02's crop probe: the stove's "the pot" part holds the whole pot, the rim's top to the bottom's lowest point and handle to handle
+   (the handles reach 30 px past the wall) */
+function potPartsGeo(m,U,SW,SH){const P=m.pot,u=U.find(u=>u.label==='the pot');if(!P)return [];
+  const b={x0:P.cx-P.rx-30,y0:P.rimY-P.ry,x1:P.cx+P.rx+30,y1:P.bottomY+P.ry},r=u?zRect(u):null;
+  return [[`the pot's zoom part holds the whole pot, rim to bottom and handle to handle (the pot ${[b.x0,b.y0,b.x1,b.y1].map(Math.round).join(' ')}, the part ${r?[r.x0,r.y0,r.x1,r.y1].map(Math.round).join(' '):'none'})`,!!r&&zIn(b,r),{pot:b,part:r}]]}
 
 /* ---------- per-stage facts (plan section 4 and brief A2) ---------- */
 const STAGES=[];
@@ -382,5 +387,5 @@ const CHECKS=[['s06','s-r1','B'],['s06s','s-s1','C'],['s07','s-r3','A'],['s08','
 const PN=[['s04-q1',1,'B'],['s04-q2',0,'C'],['s04-q3',3,'A']];
 module.exports={tableWork,dropWork,C,H,SPEC,SPECR,SALTS,saltOf,E1,En,wl,TABLE,DROPT,FIRE,SKY,UVC,FALSE,BURNER,CORE,STRIP,STRIP_INK,STRIP_KEY,fOf,EofNm,dE,sci3,sup,runs,E_RED,E_BG,E_VIO,E_UV,RED,BG,VIO,UV,NA,tab,
   BADGE,ILL,NOSCALE,WAVECAP,SIMPL,SUNCAP,REGIONS,SOURCES,PK_RED,r1,r2,eq,has,hasRe,hits,lumH,contrast,PANEL24,inPoly,sepA,marksOf,stripLines,
-  stoveGeo,fireGeo,emGeo,markerGeo,wavesGeo,lampsGeo,flameGeo,scopeGeo,ladderGeo,printsGeo,srcPartsGeo,dropPartsGeo,barPartsGeo,emPartsGeo,STAGES,NO_ANSWER,WORDS,LAYOUT,
+  stoveGeo,fireGeo,emGeo,markerGeo,wavesGeo,lampsGeo,flameGeo,scopeGeo,ladderGeo,printsGeo,srcPartsGeo,dropPartsGeo,barPartsGeo,emPartsGeo,potPartsGeo,STAGES,NO_ANSWER,WORDS,LAYOUT,
   GLOSS,OBJ,ITEMS,AG,item,WE,WEQ,fig3,deckNums,CHECKS,PN};
