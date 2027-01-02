@@ -69,7 +69,7 @@ const GEO={stove:(m,st)=>F.stoveGeo(m,st),fireworks:m=>F.fireGeo(m),
   emSpectrum:(m,st)=>st==='visible'?[]:F.emGeo(m).concat(st==='h656'?F.markerGeo(m,656.3):st==='na589'?F.markerGeo(m,589.0):st==='mw'?F.markerGeo(m,null):[]),
   waves:(m,st)=>F.wavesGeo(m,st),photons:(m,st)=>['lamps','fade','each'].includes(st)?F.lampsGeo(m):[],flame:m=>F.flameGeo(m),scope:(m,st)=>st==='same'?[]:F.scopeGeo(m,st),
   levels:(m,st)=>F.ladderGeo(m,st),prints:(m,st)=>F.printsGeo(m,st)};
-const PARTS={emSpectrum:F.srcPartsGeo,levels:F.dropPartsGeo};
+const PARTS={emSpectrum:F.emPartsGeo,levels:F.dropPartsGeo};
 const PLAY={'stove:spill':'start','waves:pass':'two','photons:fade':'lamps','levels:drop32':'up','levels:drop42':'ask42'};
 /* every frame's state, read in a page */
 const COLLECT=()=>{const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none';
@@ -170,11 +170,11 @@ const DTEXT=()=>{const SUPS={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':
     V.ev.map((e,j)=>[e,j]).filter(([e])=>e[0]==='text'&&WORD_CHIPS.includes(e[2])).forEach(([e,j])=>{const f=V.ev.slice(0,j).reverse().find(q=>q[0]==='fill');chk(`the word chip "${e[2]}" --ink on --card2`,e[1]===C.ink&&f&&f[1]===C.card2)});
     if(F.NO_ANSWER[k]){const h=F.NO_ANSWER[k](m);chk('no answer on the stage (brief A2)',!h.length,h)}
     let rows;try{rows=GEO[v.sim](m,m.stage)}catch(e){rows=[['the geometry ('+e.message+')',false]]}nGeo+=rows.length;rows.filter(r=>!r[1]).forEach(r=>chk('geometry: '+r[0],false,r[2]));
-    /* the zoom parts of brief 01a (slides 6, 8 and 12: the sources; slide 17: the drops) */
+    /* the zoom parts of briefs 01a and 01b (slides 6, 8 and 12: the sources, the bar, the visible band, the marker; slide 17: the drops) */
     if(PARTS[v.sim]){let pr;try{pr=PARTS[v.sim](m,V.U,V.SW,V.SH)}catch(e){pr=[['the zoom parts ('+e.message+')',false]]}nParts+=pr.length;pr.forEach(r=>partRows.push({at:key,n:r[0],pass:!!r[1],i:r[2]}))}
     if(bad.length)instBad.push(key+': '+bad.join('; '))}
   { const pb=partRows.filter(r=>!r.pass),ats=[...new Set(partRows.map(r=>r.at.replace(/ frame \d+/,'')))];
-    ok(`the zoom parts of brief 01a on every placed instance that draws the sources (slides 6, 8 and 12) or a drop (slide 17), ${ats.length} instances, ${nParts} rows: each source's part its icon and label only, no two intersecting, none taking in another source's icon or label; on two rows 12 px or more (at 1920 × 1080) from a first-row label to the icon under it; no drop's part with another level's label within 30 px of its start line (${partRows.map(r=>r.at.replace(/^slide (\d+) frame (\d+) \(([^ ]+) ([^,]+),.*$/,'$1.$2 $4')+': '+r.n).join(' | ')})`,
+    ok(`the zoom parts of brief 01a on every placed instance that draws the sources (slides 6, 8 and 12) or a drop (slide 17), ${ats.length} instances, ${nParts} rows: each source's part its icon and label only, no two intersecting, none taking in another source's icon or label; on two rows 12 px or more (at 1920 × 1080) from a first-row label to the icon under it; (brief 01b) the bar's part every region name whole, the visible band's "visible light" whole, the marker's its pointer, label and region name whole, no crop of the three cutting a name, value label or caption; no drop's part with another level's label within 30 px of its start line (${partRows.map(r=>r.at.replace(/^slide (\d+) frame (\d+) \(([^ ]+) ([^,]+),.*$/,'$1.$2 $4')+': '+r.n).join(' | ')})`,
       nParts>0&&!pb.length&&[6,8,12,17].every(s=>partRows.some(r=>r.at.startsWith('slide '+s+' '))),pb) }
   ok(`every placed instance (${nInst}: slide, host, stage, room): scratch-check.js's assertions on its first frame (the layout audit's overlap rule, discs 60 px and 4 px from every label, no two discs overlapping, the words, the badge and caption of B5, no --ok or --bad, the word chips, no answer on the stages brief A2 lists, ${nGeo} geometry rows of plan section 4)`,!instBad.length,instBad);
   for(const [sim,stage,fn] of F.STAGES){const m=metas[sim+':'+stage];if(!m)continue;let o;try{o=fn(m)}catch(e){o=[sim+' '+stage+': the facts ('+e.message+')',false]}ok(`${m.__at}: ${o[0]}`,o[1],o[1]?undefined:o[2])}

@@ -11,7 +11,7 @@
 // cone inside, the loop in the flame above the cone, the grip outside, the air hole below); the spectroscope (one axis, the slit toward
 // the source, the cell between); the ladder (to scale, the gaps shrinking, arrows level to level and as long as their gaps, the
 // electron on its level); the fingerprints (every line at its wavelength, pairs as one mark, the mystery on mercury, the inset's 0.6 nm,
-// no 587.6 nm in the Sun); the zoom parts (brief 01a: the sources' parts apart, none taking in another source, 12 px from a first-row
+// no 587.6 nm in the Sun); the zoom parts (brief 01b: the bar's, the visible band's and the marker's parts hold their names whole, no crop of them cutting a name, value label or caption; brief 01a: the sources' parts apart, none taking in another source, 12 px from a first-row
 // label to the second-row icon under it; no drop's part with another level's label within 30 px of its start). Per stage: the painter's smallest label (36 px) and shape (60 px); a zoom sub-unit; the 12 px panel margin; no
 // canvas text cut at an edge; the layout fitting its room; no status badge in the DOM; 4 px from every disc to every label; no two
 // discs overlapping; no ellipsis, raw power of ten or ASCII arithmetic; the badge "Simulation only." only on flame; the captions per
@@ -46,7 +46,7 @@ const GEO={stove:(m,st)=>F.stoveGeo(m,st),fireworks:m=>F.fireGeo(m),
   emSpectrum:(m,st)=>st==='visible'?[]:F.emGeo(m).concat(st==='h656'?F.markerGeo(m,656.3):st==='na589'?F.markerGeo(m,589.0):st==='mw'?F.markerGeo(m,null):[]),
   waves:(m,st)=>F.wavesGeo(m,st),photons:(m,st)=>['lamps','fade','each'].includes(st)?F.lampsGeo(m):[],flame:m=>F.flameGeo(m),scope:(m,st)=>st==='same'?[]:F.scopeGeo(m,st),
   levels:(m,st)=>F.ladderGeo(m,st),prints:(m,st)=>F.printsGeo(m,st)};
-const PARTS={emSpectrum:F.srcPartsGeo,levels:F.dropPartsGeo};
+const PARTS={emSpectrum:F.emPartsGeo,levels:F.dropPartsGeo};
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
   const {browser,page,errors}=await L.open({reduced:true,init:INIT});await page.evaluate(F.PANEL24);
@@ -112,6 +112,8 @@ const PARTS={emSpectrum:F.srcPartsGeo,levels:F.dropPartsGeo};
   /* the contrast of texts, chips, the badge, lines, packets, waves and the light path: both themes */
   const CT={};const inkOn=f=>F.lumH(f)>.207?'#10201c':'#ffffff';
   const LINES=[...new Set([].concat(...Object.values(F.SPEC)).concat([589.3,578.05]))].sort((a,b)=>a-b);
+  /* brief 01b: the lamp icon's colours as drawn (meta()): its filament on the bulb's fixed fill, and the bulb's edge on the panel */
+  const BU=([].concat(...Object.values(metas).map(m=>m.sources||[])).find(s=>s.bulb)||{}).bulb||null;
   for(const th of ['light','dark']){const c=K[th]=K[th]||await tok(th),bd=(f,e,bg)=>Math.max(contrast(f,bg),contrast(e,bg));
     const T=CT[th]={'labels --ink on the panel':contrast(c.ink,c.panel),'captions and tick labels --muted on the panel':contrast(c.muted,c.panel),'word chips --ink on --card2':contrast(c.ink,c.card2),
       'count chips --e on their fill':contrast(c.e,c.chip_e),'the badge --muted on its fill':contrast(c.muted,c.tagfill),'the fireworks\' labels #eef0f6 on the sky':contrast('#eef0f6',F.SKY),'"?" on the strip':contrast(F.STRIP_INK,F.STRIP)};
@@ -119,9 +121,12 @@ const PARTS={emSpectrum:F.srcPartsGeo,levels:F.dropPartsGeo};
     ok(`${th} theme: canvas texts, chips, the badge and the labels on the sky and the strip 4.5:1 or more on their fills (lowest ${lo[0]} ${lo[1].toFixed(2)}:1)`,lo[1]>=4.5,T);
     const M=CT[th+' marks']={['"−" '+inkOn(c.an)+' on --an']:contrast(inkOn(c.an),c.an),'--an discs (fill or keyline) on the panel':bd(c.an,c.anEdge,c.panel),'the waves and the light path --accent on the panel':contrast(c.accent,c.panel),
       'the UV packet\'s dashed --ink keyline on the panel':contrast(c.ink,c.panel),'packets through their --ink keyline on the panel':Math.min(...[656.3,486.1,410.2,254].map(nm=>bd(F.wl(nm),c.ink,c.panel))),
-      'outlines, levels and arrows --ink on the panel':contrast(c.ink,c.panel),'the hydrogen tube --ink keyline on --h-glow':contrast(c.ink,c['h-glow'])};
+      'outlines, levels and arrows --ink on the panel':contrast(c.ink,c.panel),'the hydrogen tube --ink keyline on --h-glow':contrast(c.ink,c['h-glow']),
+      ...(BU?{['the lamp\'s filament '+BU.filament+' on the bulb fill '+BU.fill]:contrast(BU.filament,BU.fill),['the lamp bulb\'s edge (fill '+BU.fill+' or --ink keyline) on the panel']:bd(BU.fill,c.ink,c.panel)}:{'the lamp bulb (not in meta())':0})};
+    ok(`${th} theme: the lamp icon's filament ${BU?BU.filament:'(none)'} on the bulb's fixed fill ${BU?BU.fill:''} 3:1 or more (${BU?contrast(BU.filament,BU.fill).toFixed(2):'not in meta()'}:1), the bulb's edge on the panel 3:1 or more (${BU?bd(BU.fill,c.ink,c.panel).toFixed(2):''}:1) (brief 01b)`,
+      !!BU&&contrast(BU.filament,BU.fill)>=3&&bd(BU.fill,c.ink,c.panel)>=3,BU);
     const lm=Object.entries(M).sort((a,b)=>a[1]-b[1])[0];
-    ok(`${th} theme: "−" on --an, the electron, the waves, the light path, the packets and the UV keyline 3:1 or more (lowest ${lm[0]} ${lm[1].toFixed(2)}:1)`,lm[1]>=3,M)}
+    ok(`${th} theme: "−" on --an, the electron, the waves, the light path, the packets, the UV keyline and the lamp's filament and bulb edge 3:1 or more (lowest ${lm[0]} ${lm[1].toFixed(2)}:1)`,lm[1]>=3,M)}
   { const S=CT['strip lines']={};LINES.forEach(nm=>{S['bright '+nm+' nm '+F.wl(nm)+' through the keyline on the strip']=Math.max(contrast(F.wl(nm),F.STRIP),contrast(F.STRIP_KEY,F.STRIP));
       S['dark '+nm+' nm through its '+F.STRIP_INK+' keyline on the band '+F.wl(nm)]=Math.max(contrast('#000000',F.wl(nm)),contrast(F.STRIP_INK,F.wl(nm)))});
     /* the keylines as drawn: every bright line keyed #8d93a6, every dark line #eef0f6 (from meta(), every strip of every stage) */

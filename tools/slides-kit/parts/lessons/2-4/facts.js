@@ -202,6 +202,25 @@ function dropPartsGeo(m,U,SW,SH){const D=U.filter(u=>/^the drop from n = \d$/.te
     seen.push(`${n}: ${held.length?held.map(l=>'"n = '+l.n+'" '+l.dy+' px').join(', '):'no level label'}`)});
   return [[`each drop's zoom part holds its energy label and its arrow, and no other level's label within 30 px (at 1920 × 1080) of its start line (${seen.join('; ')})`,!bad.length,bad]]}
 
+/* brief 01b: the bar's, the visible band's and the marker's zoom parts (emSpectrum, slides 6, 8 and 12). The bar's part holds every
+   region name box (a two-line name is one box); the visible band's holds the "visible light" box; the marker's holds the pointer, its
+   value label and the name box of the region it points into; and no crop of the three (rect and clip pad) meets a name, value-label or
+   caption box without holding it whole (the region names, the sources' labels, the arrows' labels, the marker's label, the caption) */
+function barPartsGeo(m,U,SW,SH){const P=['the bar','the visible band','the marker'].map(n=>({n,u:U.find(u=>u.label===n)})).filter(p=>p.u);if(!P.length)return [];
+  const RN=new Set(REGIONS),names=(m.labels||[]).filter(l=>RN.has(l.t)).map(l=>({t:l.t,b:zBox(l.box)}));
+  const T=names.concat((m.labels||[]).filter(l=>!RN.has(l.t)).map(l=>({t:l.t,b:zBox(l.box)})),(m.sources||[]).map(s=>({t:s.name,b:zBox(s.label)})),
+    m.marker&&m.marker.box?[{t:m.marker.label,b:zBox(m.marker.box)}]:[],m.captionBox?[{t:m.caption,b:zBox(m.captionBox)}]:[]);
+  const out=[];
+  P.forEach(({n,u})=>{const r=zRect(u),c=zCrop(u,SW,SH),bad=[];
+    const need=n==='the bar'?names:n==='the visible band'?names.filter(x=>x.t==='visible light'):m.marker?names.filter(x=>x.t===REGIONS[m.marker.region]).concat([{t:m.marker.label,b:zBox(m.marker.box)},{t:'the pointer',b:zBox(m.marker.ptr)}]):[];
+    if(n==='the bar'&&names.length!==7)bad.push(names.length+' region names in meta()');
+    if(n==='the marker'&&!m.marker)bad.push('no marker in meta()');
+    need.forEach(x=>{if(!zIn(x.b,r))bad.push(`"${x.t}" not inside the part`)});
+    T.forEach(x=>{if(zMeet(x.b,c,.5)&&!zIn(x.b,c))bad.push(`the crop cuts "${x.t}"`)});
+    out.push([`${n}'s zoom part holds ${n==='the bar'?'the seven region names':n==='the visible band'?'"visible light"':'the pointer, "'+(m.marker?m.marker.label:'')+'" and "'+(m.marker?REGIONS[m.marker.region]:'')+'"'} whole, and its crop (${[c.x0,c.y0,c.x1,c.y1].map(Math.round).join(' ')}) cuts no name, value label or caption`,!bad.length,bad])});
+  return out}
+const emPartsGeo=(m,U,SW,SH)=>srcPartsGeo(m,U,SW,SH).concat(barPartsGeo(m,U,SW,SH));
+
 /* ---------- per-stage facts (plan section 4 and brief A2) ---------- */
 const STAGES=[];
 const S=(sim,stage,fn)=>STAGES.push([sim,stage,fn]);
@@ -357,5 +376,5 @@ const CHECKS=[['s06','s-r1','B'],['s06s','s-s1','C'],['s07','s-r3','A'],['s08','
 const PN=[['s04-q1',1,'B'],['s04-q2',0,'C'],['s04-q3',3,'A']];
 module.exports={tableWork,dropWork,C,H,SPEC,SPECR,SALTS,saltOf,E1,En,wl,TABLE,DROPT,FIRE,SKY,UVC,FALSE,BURNER,CORE,STRIP,STRIP_INK,STRIP_KEY,fOf,EofNm,dE,sci3,sup,runs,E_RED,E_BG,E_VIO,E_UV,RED,BG,VIO,UV,NA,tab,
   BADGE,ILL,NOSCALE,WAVECAP,SIMPL,SUNCAP,REGIONS,SOURCES,PK_RED,r1,r2,eq,has,hasRe,hits,lumH,contrast,PANEL24,inPoly,sepA,marksOf,stripLines,
-  stoveGeo,fireGeo,emGeo,markerGeo,wavesGeo,lampsGeo,flameGeo,scopeGeo,ladderGeo,printsGeo,srcPartsGeo,dropPartsGeo,STAGES,NO_ANSWER,WORDS,LAYOUT,
+  stoveGeo,fireGeo,emGeo,markerGeo,wavesGeo,lampsGeo,flameGeo,scopeGeo,ladderGeo,printsGeo,srcPartsGeo,dropPartsGeo,barPartsGeo,emPartsGeo,STAGES,NO_ANSWER,WORDS,LAYOUT,
   GLOSS,OBJ,ITEMS,AG,item,WE,WEQ,fig3,deckNums,CHECKS,PN};
