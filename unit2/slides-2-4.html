@@ -1782,10 +1782,10 @@ D.sim('emSpectrum',(host)=>mkSim(host,{stages:EM_ST,dur:DUR(EM_ST,{},700),
       fade(g,late(p.mk),()=>{tri(g,xm,top+Y.mkTip,1,ink,13,22);g.line(xm,top+Y.mkTip+20,xm,top+Y.mkStem,ink,6);mb=say(g,M.label,x0+Lo.mkX[1],top+Y.mkLab,36,{align:'center'})});
       /* the marker's zoom part: the pointer, its value label and the name of the region it points into, whole (brief 01b) */
       const nR=NB[M.reg]||null;
-      /* a marker part over the bar's middle widens to the bar's outline (enclose); its left 12 px beyond the bar keeps it apart from
+      /* a marker part over the bar's middle widens to the bar's outline (enclose); its left 8 px beyond the bar (inside the panel's border) keeps it apart from
          the visible band's part, which widens the same way (apart() would grow one of two parts with the same corner and cut a name) */
       const mx0=Math.min(mb?mb.x0:xm,xm-14,nR?nR.x0:xm),mx1=Math.max(mb?mb.x1:xm,xm+14,nR?nR.x1:xm),mid=x0+Wb/2;
-      if(mb){B.push(mb);pend({x0:mx0<mid&&mx1>mid?Math.min(mx0,x0-12):mx0,y0:nR?Math.min(nR.y0,yBar):yBar,x1:Math.max(mb.x1,xm+14,nR?nR.x1:mb.x1),y1:mb.y1},[mb,nR],'the marker')}
+      if(mb){B.push(mb);pend({x0:mx0<mid&&mx1>mid?Math.min(mx0,x0-8):mx0,y0:nR?Math.min(nR.y0,yBar):yBar,x1:Math.max(mb.x1,xm+14,nR?nR.x1:mb.x1),y1:mb.y1},[mb,nR],'the marker')}
       if(p.mk>.5)f.marker={label:uni(M.label),x:r1(xm),region:M.reg,nm:M.nm||null,regionSpan:[r1(xb(M.reg)),r1(xb(M.reg+1))],box:bx(mb),ptr:[r1(xm-13),r1(top+Y.mkTip),r1(xm+13),r1(top+Y.mkStem)]}}
     if(Lo.trends)fade(g,late(p.tr),()=>{const LW=Math.max(...TRENDS.map(t=>lineW(g,t[0],36)));TRENDS.forEach(([a,b],j)=>{const y=yTr+30+j*TR,l=say(g,a,x0,y,36,{align:'left'}),ch=wchip(g,b,x0+LW+28,y,{align:'left'});
       B.push(l,ch);X.unit(uni2(l,ch),'the '+a+' row');if(p.tr>.5)f.trends.push({label:a,chip:b,box:bx(uni2(l,ch))})})});
