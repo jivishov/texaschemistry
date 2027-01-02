@@ -1,7 +1,8 @@
 turn: orchestrator
-step: merge (2.4): step 02 done and accepted (review `reviews/02-final-2-4.md`); final suite 23 of 23; deck 14287729dc7c2e90bd70fa172a34b346; FINAL.md written; merging into main as the teacher's reply allows
-waiting_for: nothing (the merge into main is in progress)
-resume: if stopped, fetch main; if main moved, merge it into the branch (registry entries once each, log both sides, status and ASSIGNMENT ours), rebuild every deck, then `git merge --no-ff` into main and record the merge here and in FINAL.md
+step: done (deck 2.4 merged into main on 2027-01-02 as merge commit bb99acec, a --no-ff merge of branch commit 7d347b4a on main f919d9a9; deck md5 14287729dc7c2e90bd70fa172a34b346; final suite 23 of 23 in both themes with the full zoom matrix and the strict flags; all 37 registered decks rebuild byte-identical; changed after the gate: slide 6 f2's repeated band zoom part dropped, slide 2's pot zoomed whole, the Slides links, README lines, handoff-2-4.md)
+waiting_for: nothing (workshop 2.4 is merged)
+
+**MERGED, 2027-01-02:** merge commit **bb99acec** on main (parents: main f919d9a9, branch 7d347b4a). Deck 2.4 md5 **14287729dc7c2e90bd70fa172a34b346**. Final suite 23 of 23 (`--theme both --matrix --strict-gaps --small-screens-warn`, 2,675.4 s; matrix 12 cells a theme, 0 fails, 0 warnings; small screen, waived by the teacher's rule: none); review 02 accepts the step. All 37 registered decks rebuild byte-identical on the merged tree; registry 37 entries, each once. After the gate the deck changed twice, with no word and no pixel at rest changed: slide 6 f2's visible band zoom part dropped (the teacher's call 6), and slide 2 f0 and f1's "the pot" zoom part holds the whole pot (the crop probe's finding). Also after the gate: the Slides links and "2.4" in unit.json, the README lines, `docs/handoff-2-4.md` (its two contrast figures corrected in round 02a), FINAL.md. Artifacts in history at 314419c1. Open items in `workshop/FINAL.md`.
 
 ## Workshop 2.4 (Light and the quantized atom)
 

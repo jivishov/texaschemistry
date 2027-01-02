@@ -29,8 +29,11 @@
     needed.
   - Review 01 missed the two-row name crops on slides 8 and 12. Review 01a caught them, and round 01b fixed them.
 
-**Status:** ready to merge. Deck md5 **`14287729dc7c2e90bd70fa172a34b346`**. Final suite 23 of 23 in both themes, with the full
-zoom matrix and the strict flags. Review 02 accepts step 02.
+**Status:** merged into `main` on 2027-01-02 as merge commit **`bb99acec`**. It was a `--no-ff` merge of branch commit
+`7d347b4a` on top of main `f919d9a9`, which had not moved since the branch merged it at `362c9c2c`.
+- Deck md5 `14287729dc7c2e90bd70fa172a34b346`.
+- Final suite 23 of 23 in both themes, with the full zoom matrix and the strict flags. Review 02 accepts step 02.
+- All 37 registered decks rebuild byte-identical on the merged tree, and the registry has 37 entries, each once.
 
 The teacher's reply to the gate, 2027-01-02 01:52 UTC:
 
@@ -203,3 +206,11 @@ Before merging, fetch main and merge it into the branch:
 
 Then rebuild every registered deck and confirm each md5. Merge with `--no-ff`, push, and record the merge commit at the top of
 `workshop/status.md` and here. If main moved meanwhile, repeat from the fetch.
+
+What was done, 2027-01-02:
+1. **Fetch:** main was still `f919d9a9`, already merged into the branch at `362c9c2c`, so no second merge of main was needed.
+2. **Merge prep:** `workshop/artifacts/` removed (`5053447c`; in history at `314419c1`), and `unit2/old-slides/README.md` lists 2.4 as
+   rebuilt (`7d347b4a`).
+3. **Rebuild on the merged tree:** `build.py --all` gives 37 decks and a clean tree. The 36 others are byte-identical to main
+   `f919d9a9`, and 2.4 is `14287729`. The registry has 37 entries, each once; main's 36 are unchanged.
+4. **Merge into main:** `git merge --no-ff` gave **`bb99acec`**, pushed. Its tree equals the branch's (`7d347b4a`).
