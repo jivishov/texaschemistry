@@ -1,5 +1,12 @@
 # Unit 9 deck 9.2: handoff
 
+**State at the final step (brief 02), 2 January 2027:** accepted by the teacher at the gate with no change to the deck: md5
+`e152c9434d4b2a4bbfcbed21643897fe`, 330,270 bytes (after fix round 01a). Final suite `suite.py 9 2 --theme both --matrix
+--strict-gaps --small-screens-warn`: **23 of 23 pass** (walk at rest 175 of 175 in each theme, 0 at the 6 s ceiling; zoom 631 states a
+theme, bare text measured in 2,276 re-flowed states, 0 out; layout overlap 0 in both themes; xcheck 121 of 121; chem 141, and 141 run
+alone in the dark theme); the zoom matrix 12 cells × 219 = 2,628 states a theme, 0 fails, 0 gap warnings, so no small-screen finding to
+waive ("Final suites", below). The 37 other registered decks rebuild byte-identical (`workshop/artifacts/02/`).
+
 **State at step 01 (brief 01), 26 December 2026:** built and audited in the light theme with the zoom matrix off, as brief 01 asks
 (the dark theme and the matrix are step 02's). Deck md5 and size, the suite summary and the 35 other decks' md5s are in
 `workshop/reports/01-deck-9-2.md`.
@@ -126,6 +133,9 @@ redraws every placed frame to prove it).
   `--muted`.
 - **Fixed strokes on fixed fills** (01a): the strike line across the old label `#3b2f1a` (the label's own ink) on `#efe3c2`; the pointer
   ring on the brown glass `#ffffff`. Carbon and nitrogen a little lighter in the dark theme (`#717a85`, `#4a7bdd`).
+- **The Unit 9 shades for carbon and nitrogen** (the teacher's reply at the gate, 2 January 2027): 9.2's dark-theme carbon `#717a85`
+  and nitrogen `#4a7bdd` (light `#5b6470`, `#3d6fd6`) are the Unit 9 shades for 9.3 to 9.5. Deck 9.1 uses `#5b6470` and `#3d6fd6` in
+  both themes: a possible later fix, the teacher's to decide (9.1 stays as it is).
 - **The legend's six entries** (slide 5): 9.1's four word for word ("acid (gives H⁺)", "base (takes H⁺)", "H⁺ on the move", "atom (color
   = which element)"), then "neither acid nor base" (a `--metal` tile with a − socket) and "piece a rule adds" (an `--accent`-edged tile
   "-ic").
@@ -223,15 +233,17 @@ and the missions Name it, Write the formula, Name the base, 4 matrix rows, 12 ch
 
 ## The bench
 
-`python3 build.py 9 2 --scratch --out <scratch>/scratch92.html` builds 45 slides (44 stages; `shelf diff` in two rooms) in the rooms
-the deck gives them: the hook with its band; the launch with its band; a wide slide's picture over its band, b10 (one caption row) for
-the word tiles and b11 (one caption row and one model-caption row) for the rest; slide 13's picture over the review table; slide 19's
-left column. `DECK=… OUT=… node parts/lessons/9-2/scratch-check.js` makes 539 assertions (530 at step 01; fix round 01a adds the badges on the six stages that draw them, the clip check of hcl/names and the stroke table in each theme): floors in every room, every stage's `meta()`
-against `facts.js` (an independent recomputation from the page's `LIVE`, `ANIONS` and `HYDROXIDES`), the rules' outputs against the
-page's tables, forbidden canvas words, 14-word sentences, the anion labels clear of their − marks, contrast in both themes,
-reduced-motion snapshots, and under the paused clock every move at rest at 150 ms, moving by half its time, at rest by its time plus
-0.3 s, the acetic pass's least gap and speed, the overlap check at four moments of each move, and a press during a move. The sheets
-(light and dark, made from the final parts) and the bench suite's summaries are in `workshop/artifacts/01/bench/`; fix round 01a's bench output is in `workshop/artifacts/01a/`.
+`python3 build.py 9 2 --scratch --out <scratch>/scratch92.html` builds 45 slides (44 stages; `shelf diff` in two rooms) in the rooms the
+deck gives them: the hook with its band; the launch with its band; a wide slide's picture over its band, b10 (one caption row) for the
+word tiles and b11 (one caption row and one model-caption row) for the rest; slide 13's picture over the review table; slide 19's left
+column. `DECK=… OUT=… node parts/lessons/9-2/scratch-check.js` makes 539 assertions (530 at step 01; fix round 01a adds the badges on
+the six stages that draw them, the clip check of hcl/names and the stroke table in each theme): floors in every room, every stage's
+`meta()` against `facts.js` (an independent recomputation from the page's `LIVE`, `ANIONS` and `HYDROXIDES`), the rules' outputs against
+the page's tables, forbidden canvas words, 14-word sentences, the anion labels clear of their − marks, contrast in both themes,
+reduced-motion snapshots, and under the paused clock every move at rest at 150 ms, moving by half its time, at rest by its time plus 0.3
+s, the acetic pass's least gap and speed, the overlap check at four moments of each move, and a press during a move. The sheets (light
+and dark, made from the final parts) and the bench suite's summaries are in `workshop/artifacts/01/bench/`; fix round 01a's bench output
+is in `workshop/artifacts/01a/`.
 
 ## Known limitations
 
@@ -242,13 +254,42 @@ reduced-motion snapshots, and under the paused clock every move at rest at 150 m
 
 ## For 9.3 to 9.5
 
-Copy, never import: the sphere block with `TURN9` and `place3()`, `touchBadge()` and `badgeFit()` (badges that touch their ion; `snugBadge()` is no longer used for badges), `fixU()` with the fixed-clip `unitsOf()`, `placeChip()`, the close-up
-search (`placeIn`), the charge tiles (`ionTile`, `tileGeo`), the word tiles (`wtile`, `swapState`), the motion rules (`mover`,
-`keyedSim`), `fontKey`-keyed layout caches with chem.js's clear-and-redraw check, the panel probe (`PANEL92`), the textscan
-(`workshop/artifacts/01/textscan.js`). Keep the color code above; 9.4's beakers may use the `--metal` whole molecule of "For 9.2 to
-9.5" (9.2 kept CPK, judgment call 4).
+Copy, never import: the sphere block with `TURN9` and `place3()` (with 9.2's `CPK_DARK`: the Unit 9 dark-theme carbon and nitrogen),
+`touchBadge()` and `badgeFit()` (badges that touch their ion; `snugBadge()` is no longer used for badges), `fixU()` with the
+fixed-clip `unitsOf()` (deck 10.1's clip rule), `placeChip()`, the close-up search (`placeIn`), the charge tiles (`ionTile`,
+`tileGeo`), the word tiles (`wtile`, `swapState`), the motion rules (`mover`, `keyedSim`), `fontKey`-keyed layout caches with
+chem.js's clear-and-redraw check, the panel probe (`PANEL92`), the textscan (`workshop/artifacts/01/textscan.js`). Keep the color
+code above, with 9.2's dark-theme carbon and nitrogen; 9.4's beakers may use the `--metal` whole molecule of "For 9.2 to 9.5" (9.2
+kept CPK, judgment call 4).
+
+## Final suites (step 02)
+
+`python3 tools/slides-kit/suite.py 9 2 --theme both --matrix --strict-gaps --small-screens-warn` passes **23 of 23** (2,391.5 s) on the
+deck md5 e152c9434d4b2a4bbfcbed21643897fe, the deck the teacher accepted (its summary is `workshop/artifacts/02/suite-final.txt`):
+- **walk:** 175 of 175 frames at rest in each theme (the longest 2026 ms light, 2015 ms dark, both at s15f4, the acetic pass), 0 at the
+  6 s ceiling, max empty 29% (s6f5);
+- **back:** 175 forward, 175 back, in each theme; fonts, keys (48 checks), readability, print (26 slides, 175 frame lines, 16 PDF pages),
+  render3d, extras PASS;
+- **chem:** 141 assertions, 44 stages placed, 25 animated entries (the suite's run, light); run alone in the dark theme
+  (`node parts/lessons/9-2/chem.js dark`) also 141 of 141;
+- **timing:** period 1 45.25 min, period 2 46.5 min; supgap 176 symbol and charge pairs;
+- **zoom:** 631 states in each theme (re-flow 416, transform 215), min fill 62%, 18 Back tests, bare text 0 out of 2,276 re-flowed
+  states;
+- **zoom matrix:** 12 cells × 219 states = 2,628 states in each theme, 0 fails and 0 gap warnings in every cell: projector (1920 × 1080
+  at ×1, ×1.25, ×1.5) 657 states, laptop (1366 × 768 and 1536 × 864, each at three zooms) 1,314, tablet (1024 × 768 at three zooms)
+  657;
+- **click:** 11 graded checks, 3 Predict-now questions, 55 assertions;
+- **layout:** 175 frames in each theme, 28 option lists (15 stacked, 13 in a row), 0 overlaps on 3,382 boxes, 0 clipped, no baseline;
+- **xcheck:** 121 of 121 (the unit9 form).
+
+No small-screen finding, so nothing is waived under the teacher's rule; no laptop or projector finding, so the deck did not change after
+the gate. The bench (539 of 539, the bench suite light 6 of 6 and dark 2 of 2), the text scan (ONEWORD 0, SUPHIT 0) and deck 10.1's
+crop probe (12 edge states in each theme, every one a ground line or a joining object) ran in fix round 01a on this md5 and stand
+(`workshop/artifacts/01a/`). The audits, the shared parts and `suite.py` did not change between that round and this run.
 
 ## For the kit's owner
+
+The teacher's reply at the gate: note only; no audit or test file changes.
 
 - `audits/zoom.js` treats a card as one unit: a table inside a `.card` is never split into rows. A lesson that wants each row of a
   table to zoom must hold the table outside any card (9.2's table covers are `.tcol`); worth a line in KIT.md.
