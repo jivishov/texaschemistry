@@ -1,0 +1,91 @@
+Deck 2.4, step 02: contrast of the final deck (WCAG ratio; text 4.5:1, shapes and strokes 3:1 against their background or through an
+outline that reaches it). Both themes.
+
+Sources
+- DOM text: <scratch>/contrast.js over every visible text box of all 139 frames, each theme (26 colour pairs a theme; every text 34 px or
+  more). Full list below. Run on the final deck (step 02 item 6's pot fix adds a path that draws nothing; no DOM or colour change).
+- Canvas: scratch-check.js on the bench (light and dark), rows "contrast light/dark", "marks", "strip lines", "reported".
+
+[shared kit] marks a row the lesson does not set: the shared runtime's opacity 0.40 for stepped-back wrong options after an answer, and
+the shared Unit 2 legend (2.1's, copied word for word) on slide 5.
+
+== Summary, lowest per kind
+| What | Light | Dark |
+|---|---|---|
+| slide text, lowest of the lesson's own colours (--muted on its card) | 5.90 (#4b5c57 on #dcefe3, s17f9 option) | 6.96 (#a9bab3 on #163029, s23f4 bank word) |
+| body text --ink, lowest | 11.60 | 12.16 |
+| --accent text (tags, "I can", routine labels), lowest | 6.98 | 7.09 |
+| check feedback right (--ok) | 6.17 | 8.60 |
+| legend symbols "+", "−", "g", "#" | 5.47 / 6.79 / 6.23 / 7.01 | 7.97 / 8.81 / 10.39 / 8.38 |
+| [shared kit] legend "O" white on #e3332a | 4.40 | 4.40 |
+| [shared kit] stepped-back wrong options (opacity 0.40) | 1.85, 2.27, 3.49 | 2.44, 2.47, 3.41 |
+| canvas labels --ink / --muted on the panel | 13.80 / 7.02 | 14.38 / 8.23 |
+| word chips / count chips / badge | 12.65 / 5.60 / 6.13 | 14.25 / 5.48 / 6.30 |
+| fireworks labels on the sky / "?" on the strip | 16.96 / 17.21 | 16.96 / 17.21 |
+| marks: "−" on --an / --an discs / waves and light path | 6.79 / 11.15 / 8.13 | 8.08 / 7.99 / 8.38 |
+| UV packet keyline / packets' keyline / outlines, levels, arrows | 13.80 / 13.80 / 13.80 | 14.38 / 14.38 / 14.38 |
+| hydrogen tube keyline on --h-glow | 9.34 | 5.32 |
+| lamp filament on the bulb / bulb edge on the panel (01b) | 12.28 / 13.80 | 12.28 / 14.71 |
+| spectral lines through their keyline (20 wavelengths, bright and dark) | lowest 4.81 (dark line 706.5 nm on the band's red) | the same (fixed colours) |
+
+Reported, not gated (fills with an outline that reaches the background, or colour names shown with a label):
+- UV false colour #8a7fd6 on the light panel 3.42; the UV lamp's dashed --ink keyline on its own fill 2.97 in dark (13.46 against the panel).
+- The burner's pale blue #9cc8ff on the light panel 1.72 as a fill (its 2 px outline, 35 % toward black, about 3.9); the stove's cores #3d7bff 3.80.
+- Fireworks on the sky: strontium 5.06, barium 13.26, sodium 9.60, copper 6.06.
+- Wrong options after a reveal are left out of the gate (opacity 0.40 of the shared runtime), as in 2.2 and 2.3.
+
+== DOM text, every colour pair (lowest ratio, smallest size, first frame)
+== light: 26 text color pairs over 139 frames; lowest 1.85 : 1 (#afb8b4 on #f1f5f2 (opacity 0.40, a stepped-back element), s17f9 "2.30 × 10")
+  1.85  #afb8b4 on #f1f5f2 (opacity 0.40, a stepped-back element)  min 34 px  s17f9 p10 "2.30 × 10"   [shared kit]
+  2.27  #9ba6a4 on #f1f5f2 (opacity 0.40, a stepped-back element)  min 34 px  s6f4 SPAN "Microwaves in an oven"   [shared kit]
+  3.49  #758280 on #1b302e (opacity 0.40, a stepped-back element)  min 34 px  s6f4 B "A"   [shared kit]
+  4.40  #ffffff on #e3332a  min 34 px  s5f5 i-atom "O"   [shared kit]
+  5.47  #ffffff on #c0391b  min 34 px  s5f5 i-cat "+"
+  5.90  #4b5c57 on #dcefe3  min 34 px  s17f9 p10 "4.34 × 10"
+  6.03  #4b5c57 on #e3f0e8  min 34 px  s23f4 term "photon"
+  6.17  #1f6e4f on #ffffff  min 34 px  s6f2 ans blk on "B. Radio waves have the longes"
+  6.17  #ffffff on #1f6e4f  min 34 px  s6f4 B "C"
+  6.23  #ffffff on #835811  min 34 px  s5f5 i-g "g"
+  6.43  #4b5c57 on #f1f5f2  min 34 px  s5f0 chip lbl pchip "period 1"
+  6.79  #ffffff on #2b55b8  min 34 px  s5f5 i-an "−"
+  6.94  #4b5c57 on #fcfdfc  min 34 px  s5f5 lcap lbl "Atom colors show the element, "
+  6.98  #0b5951 on #e3f0e8  min 44 px  s19f1 lbl "Think · 30 s"
+  7.01  #ffffff on #7a2fc0  min 34 px  s5f5 i-n "#"
+  7.08  #4b5c57 on #ffffff  min 34 px  s1f0 SPAN "next step"
+  7.45  #0b5951 on #f1f5f2  min 34 px  s5f0 B "2.4.1"
+  8.04  #0b5951 on #fcfdfc  min 34 px  s24f0 tag "I can"
+  8.20  #0b5951 on #ffffff  min 34 px  s1f0 tag "Driving question"
+  8.20  #ffffff on #0b5951  min 34 px  s19f1 now "Think"
+ 11.60  #1b302e on #dcefe3  min 34 px  s6f4 SPAN "Sound from a speaker"
+ 11.86  #1b302e on #e3f0e8  min 34 px  s3f2 term "the fuel"
+ 12.65  #1b302e on #f1f5f2  min 34 px  s4f0 SPAN "No. Only what we can see is li"
+ 13.65  #1b302e on #fcfdfc  min 34 px  s1f0 H2 "Light and the quantized atom"
+ 13.65  #fcfdfc on #1b302e  min 34 px  s4f0 B "A"
+ 13.92  #1b302e on #ffffff  min 34 px  s1f0 P "How does the light from an ele"
+== dark: 26 text color pairs over 139 frames; lowest 2.44 : 1 (#515e5a on #16211e (opacity 0.40, a stepped-back element), s17f9 "2.30 × 10")
+  2.44  #515e5a on #16211e (opacity 0.40, a stepped-back element)  min 34 px  s17f9 p10 "2.30 × 10"   [shared kit]
+  2.47  #929a97 on #e8f0ec (opacity 0.40, a stepped-back element)  min 34 px  s6f4 B "A"   [shared kit]
+  3.41  #6a7470 on #16211e (opacity 0.40, a stepped-back element)  min 34 px  s6f4 SPAN "Microwaves in an oven"   [shared kit]
+  4.40  #ffffff on #e3332a  min 34 px  s5f5 i-atom "O"   [shared kit]
+  6.96  #a9bab3 on #163029  min 34 px  s23f4 term "photon"
+  6.98  #a9bab3 on #163026  min 34 px  s17f9 p10 "4.34 × 10"
+  7.09  #73c7b4 on #163029  min 44 px  s19f1 lbl "Think · 30 s"
+  7.70  #a9bab3 on #1a2623  min 34 px  s1f0 SPAN "next step"
+  7.85  #73c7b4 on #1a2623  min 34 px  s1f0 tag "Driving question"
+  7.97  #0d1614 on #ff8a6c  min 34 px  s5f5 i-cat "+"
+  8.16  #a9bab3 on #16211e  min 34 px  s5f0 chip lbl pchip "period 1"
+  8.31  #73c7b4 on #16211e  min 34 px  s5f0 B "2.4.1"
+  8.33  #06231f on #73c7b4  min 34 px  s19f1 now "Think"
+  8.38  #0d1614 on #cc99ff  min 34 px  s5f5 i-n "#"
+  8.60  #7fd1a6 on #1a2623  min 34 px  s6f2 ans blk on "B. Radio waves have the longes"
+  8.75  #a9bab3 on #111a18  min 34 px  s5f5 lcap lbl "Atom colors show the element, "
+  8.81  #0d1614 on #8fb3ff  min 34 px  s5f5 i-an "−"
+  8.91  #73c7b4 on #111a18  min 34 px  s24f0 tag "I can"
+  9.13  #06231f on #7fd1a6  min 34 px  s6f4 B "C"
+ 10.39  #0d1614 on #e6bd6c  min 34 px  s5f5 i-g "g"
+ 12.16  #e8f0ec on #163029  min 34 px  s3f2 term "the fuel"
+ 12.19  #e8f0ec on #163026  min 34 px  s6f4 SPAN "Sound from a speaker"
+ 13.46  #e8f0ec on #1a2623  min 34 px  s1f0 P "How does the light from an ele"
+ 14.25  #e8f0ec on #16211e  min 34 px  s4f0 SPAN "No. Only what we can see is li"
+ 15.28  #e8f0ec on #111a18  min 34 px  s1f0 H2 "Light and the quantized atom"
+ 15.28  #111a18 on #e8f0ec  min 34 px  s4f0 B "A"
