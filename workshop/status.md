@@ -1,6 +1,7 @@
-turn: orchestrator
-step: 01b (2.4): fix round 01a accepted (`reviews/01a-fix-2-4.md`); fix round 01b running (brief `briefs/01b-fix-2-4.md`: the bar, visible band and marker zoom parts keep the region names whole; the dark lamp icon's filament)
-waiting_for: the implementer's 01b report; then the orchestrator's check and the teacher gate
+turn: teacher
+step: teacher gate (2.4): deck built and accepted by the orchestrator's review (`reviews/01b-fix-2-4.md`); GATE MESSAGE below
+waiting_for: the managing session's reply (the teacher's word on the final step, then on the merge into main)
+resume: on the reply, run step 02 as the GATE MESSAGE's open items say; merge into main only when a reply says so
 
 ## Workshop 2.4 (Light and the quantized atom)
 
@@ -20,3 +21,44 @@ waiting_for: the implementer's 01b report; then the orchestrator's check and the
 - **01a, 2026-12-26 06:35 UTC:** paused by the teacher; the stopped implementer's work committed as WIP aa669858.
 - **01a, 2027-01-01 23:30 UTC:** resumed on the teacher's word. Main f919d9a9 (decks 1.2, 3.3, 10.1, the 3.2 change, the 8.1 title fix) merged in at 362c9c2c: registry 37 entries once each, log both sides, status and ASSIGNMENT this workshop's; `build.py --all` 36 other decks byte-identical to main (`artifacts/00/md5-main-f919d9a9.txt`). A new implementer verified the round (`briefs/01a-resume-2-4.md`): no part changed; deck 6fb654a66b892cd72e3755740d83239c; bench 1082 of 1082; light suite 17 of 17; dark run 4 of 4 (fadd3b25). The self-reminder (send_later) the managing session asked for was refused by auto mode; none is set.
 - **01a, 2027-01-02:** review `reviews/01a-fix-2-4.md`: the three fixes accepted; two more found (slides 8 and 12's bar, visible band and marker zoom parts cut the region names; the dark lamp icon's filament at 1.02:1). Fix round 01b started (`briefs/01b-fix-2-4.md`).
+- **01b, 2027-01-02:** the implementer's round (bf6f05df, cbc4a0e3, 922442bd, 9e0b1b3c): deck a6f5d064be487f596aa0c47b09d76058; bench 1097 of 1097; light suite 17 of 17; dark run 4 of 4; 36 other decks equal to main. Review `reviews/01b-fix-2-4.md` (5122af70): both fixes accepted, nothing found for another round. Teacher gate.
+
+## GATE MESSAGE
+
+**Deck 2.4, Light and the quantized atom: built and accepted by my own review. It waits for the teacher's word before the final step. Nothing is merged or pushed to main.**
+
+- **Branch:** `claude/workshop-unit2-2-4` (pushed). Main f919d9a9 (decks 1.2, 3.3 and 10.1, the 3.2 change, the 8.1 title fix) is merged in at 362c9c2c. The deck as accepted is at 9e0b1b3c (the deck has not changed since cbc4a0e3); review 01b is 5122af70; the commit that adds this message comes after it.
+- **Deck:** `unit2/slides-2-4.html`, md5 `a6f5d064be487f596aa0c47b09d76058`, 348,267 bytes.
+  - 25 slides, 139 frames, two periods (the blueprint's lesson map): slides 1 to 12, 36.75 min; slides 13 to 25, 43.75 min.
+  - 13 checks on 11 slides. Answer letters B, C, A, C, B, A, C (period 1) and B, C, A, B, C, A (period 2). Predict now B, C, A. Three written checkpoints and a CER exit ticket (answers B, C, A with reasons).
+  - Nine animations, 45 stages: stove, fireworks, emSpectrum, waves, photons, flame, scope, levels, prints. Five plays of 1 s: the stove's spill, the waves' pass, the photons' fade, the drops 3 → 2 and 4 → 2.
+  - Each drawing was checked at full size for physical sense: the stove (flame ring past the pot's bottom, grate, pot), the bursts, the spectrum bar and its sources, the two waves, the photon beams and packets, the lamps and the dye card, the burner with its wire loop in the flame, the spectroscope row (bulb, slit, tube, grating, eye), the hydrogen ladder and its drops, and every strip.
+  - The last slide points to the three missions and to "Next lesson: Arranging electrons". Slide 1 picks up 2.3's thread, "Light and the quantized atom".
+- **Checks passed:**
+  - Bench (`scratch-check.js`): 1097 of 1097, with geometry rows for every drawing, for the zoom parts of the spectrum and of the drops, and the lamp's contrast in both themes.
+  - Light suite with `--strict-gaps --small-screens-warn`, matrix off: 17 of 17. Walk at rest 139 of 139; back; fonts; keys (48); readability; print (18 PDF pages); render3d; extras; chem 94 of 94; timing; supgap (74 pairs); zoom 663 states, lowest fill 62%; click (13 graded checks, 3 Predict-now questions, 64 assertions); layout 0 overlaps, 0 clipped text; xcheck 107 of 107; contact and zoom sheets.
+  - Dark run (walk, zoom, layout, contact): 4 of 4.
+  - `build.py --all` on 9e0b1b3c: 37 decks; the 36 others are byte-identical to main (`workshop/artifacts/00/md5-main-f919d9a9.txt`); tree clean.
+  - Every number on screen recomputed by hand in review 01 (c = 3.00 × 10⁸ m/s, h = 6.626 × 10⁻³⁴ J·s), including the wrong options' slips and the 5 → 2 drop (434 nm); the drop energies on slide 17's zooms (3.03, 4.09, 4.58, 4.84 × 10⁻¹⁹ J) again in review 01a.
+  - Drawings against their data: the ladder's gaps in proportion to the level energies (104 : 142 : 158 : 167 against 1.89 : 2.55 : 2.86 : 3.02 eV); every strip line at its wavelength.
+  - By eye after the fix rounds: every zoom part of the spectrum (sources, bar, visible band, marker) on slides 6, 8 and 12, the drops on slide 17, and the dark lamp at full size. The at-rest light frames are pixel-identical to 01a's but for one invisible anti-aliased row on slide 13 f1.
+  - Small screen, waived by the teacher's rule: none (no warning in any zoom cell).
+- **Sheets to look at** (in `workshop/artifacts/01/`):
+  - The deck: `contact-light-1.jpg` to `-3.jpg` and `contact-dark-1.jpg` to `-3.jpg`.
+  - The zoom sheets: `zoom-light-1.jpg` to `-3.jpg`.
+  - The run sheet: `runsheet-2-4.pdf`.
+  - The bench: `bench/bench-1-stove.jpg` to `bench/bench-9-prints.jpg`.
+  - Reviews: `workshop/reviews/00-plan-2-4.md`, `01-bench-2-4.md`, `01-deck-2-4.md`, `01a-fix-2-4.md` and `01b-fix-2-4.md`. Plan: `workshop/plan/2-4.md` revision 2, judgment calls in section 6. Report: `workshop/reports/01-deck-2-4.md`. Lesson sheet: `workshop/lessons/2-4.md`.
+- **Judgment calls for the teacher (say if any is wrong):**
+  1. The plan's calls 1 to 15 (section 6): two periods and 25 slides; the driving question as printed; the hook "Salt in the flame"; the targets in the reading's wording; 13 checks on 11 slides and their letters; the Unit 2 color code; two orientations (the EM spectrum with long wavelengths on the left, the line strips with 380 nm on the left, as in the reading); a hand spectroscope and a "Simplified" absorption set-up; slide 7's two waves at 2 : 1; the ladder to scale above a break; the size exceptions; the simulation and illustration badges; honest minutes; the reading's measured lines.
+  2. No final period on slides 12, 24 and 25 (deviation 20, for the readability audit) and no "600" tick on the Sun strip (deviation 29).
+  3. Stacked answer options (28 of 32 option lists), accepted in review 01.
+  4. Dark theme: the stepped-back wrong options at 2.44, 2.47 and 3.41:1 and the Unit 2 legend's white "O" at 4.40:1 come from the shared kit's opacity and colors; not changed, since parts/shared is not this workshop's to edit.
+  5. Slide 17's zoom of the n = 3 drop shows the left column's "n = 6" and "n = 4" above its unlabelled start line; it still reads as the drop from n = 3, so it stays.
+  6. The visible band's zoom is as wide as the bar (the kit's crop takes in the bar's outline). On slide 6 f2 it repeats the bar's zoom, one extra stop. A lesson-only fix is to drop that part there; say if you want it.
+  7. The merge of main f919d9a9: status.md and ASSIGNMENT.md this workshop's, log.md both sides, registry.json every entry once (37).
+- **Open items:**
+  - Step 02, on the teacher's word: the dark theme and the matrix (`--theme both --matrix`); the README lines; `tools/slides-kit/docs/handoff-2-4.md`; `"2.4": "slides-2-4.html"` in `mockups/ui2/units/2/unit.json` with the Slides links on; the blueprint's numbers if any changed.
+  - Then the merge, only on a reply that says so: main merged into the branch again (every workshop's registry entries exactly once, README, blueprint and log lines, lesson sheets, unit.json entries), every registered deck rebuilt and its md5 confirmed, then `--no-ff` into main.
+  - Cosmetic, left: slide 2 f3's widow "from?" (review 01).
+  - For information: slide 13 f1's one-level pixel difference between runs (invisible; cause not found; the deck's text there did not change). The implementer's one empty heredoc in a Bash command (ran nothing). No self-reminder is set: auto mode refused the send_later the managing session asked for.
