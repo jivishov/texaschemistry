@@ -1,6 +1,25 @@
-turn: teacher
-step: gate (9.2): deck accepted by own review (01 and 01a); GATE MESSAGE below
-waiting_for: the teacher's reply (nothing is merged or pushed to main until it says so)
+turn: implementer
+step: 02 (9.2): the final step (final suite both themes with the matrix, handoff, README); then review, FINAL.md and the merge into main
+waiting_for: workshop/reports/02-final-9-2.md
+
+## The teacher's reply (2027-01-02, relayed by the session that started this workshop)
+
+The teacher told that session "Go with your recommendations"; its recommendations, accepted:
+- Accept. No changes to the deck (md5 e152c9434d4b2a4bbfcbed21643897fe). Judgment calls 1 to 11 stand, including the recolored
+  charge tiles, the chlorine family in the notes only, and 9.2's lighter dark-theme carbon and nitrogen.
+1. Open item 1 (missions f-5 and f-6, per- and hypo-): listed under "Open questions", so nothing changes.
+2. Open item 2: deck 9.1 stays as it is; handoff-9-2.md records 9.2's shades as the Unit 9 shades for 9.3 to 9.5 and notes 9.1's
+   darker shades as a possible later fix, for the teacher to decide.
+3. Open item 3: note only; no audit or test file changes; the three faults stay in handoff-9-2.md under a heading for the kit's owner.
+4. Unit 9's blueprint stays without deck lines.
+5. Slides links on (unit9/index.html, unit9/lesson-9-2.html) and "9.2": "slides-9-2.html" in mockups/ui2/units/9/unit.json: done, a7cfe4e.
+6. Merge into main after the final step without another gate, if the final suite passes and the orchestrator's review accepts the step:
+   merge main into the branch first, rebuild every deck and confirm each md5, send the parent session "9.2 ready to merge" and wait up
+   to 30 minutes for its go-ahead, then merge with --no-ff and push; after the merge, record it here and in FINAL.md, push, and send the
+   parent session the merge commit and deck md5.
+- Final step: dark theme and the full zoom matrix, final suite with --theme both --matrix --strict-gaps --small-screens-warn; a
+  phone-size or tablet-size finding is listed as "small screen, waived by the teacher's rule"; a laptop or projector finding is fixed,
+  words unchanged where possible, and recorded in FINAL.md. Then README, handoff-9-2.md, FINAL.md.
 
 ## GATE MESSAGE
 
@@ -68,4 +87,6 @@ Deck 9.2, Naming acids and bases (Unit 9, Lesson 9.2, TEKS C.12(A)).
   - The limit stopped the implementer at about 19:53 UTC with the fixes built; resumed 23:42 UTC on the parent session's word; its files on disk checkpointed (6c9001d). Report 01a (2a18f70; deck e152c943): light suite 17 of 17, dark walk, contact and chem, bench 539 of 539, crop probe 12 edge states (all ground lines or joining objects), 31 strokes at 3 : 1 or more.
   - Review 01a (`reviews/01a-fix-9-2.md`): accepted. My own checks: build --all (9.2 reproduces; 36 decks byte-identical to main), text scan 0/0/0, slides 7, 9, 12, 15 and 18 by eye in both themes.
 - **Gate, 2026-12-27:** GATE MESSAGE above; main still f919d9a.
+- **Merge 3, 2027-01-02:** main 1afa0de (deck 2.4) merged at 403a2fd. Conflicts: log.md (every line of both sides), ASSIGNMENT.md and status.md (this branch's); registry.json merged cleanly (38 entries, each once). `build.py --all`: the 37 decks on main byte-identical to main's files; 9.2 unchanged (e152c943). Reference md5s: `workshop/artifacts/00/md5-main-1afa0de.txt` (2.4 14287729 new).
+- **02, 2027-01-02:** Slides links on and "9.2" in the Unit 9 slides map (a7cfe4e, teacher's reply item 5); brief `briefs/02-final-9-2.md`; the same implementer resumed.
 - **Merge 2, 2026-12-26 (18:50 UTC):** main f919d9a (deck 10.1, the Unit 10 blueprint) merged at 5872ba0. Conflicts: registry.json (main's 36 entries and 9.2's, each once, 9.2 last), README.md (the gen_scratch row names 9.2 and 10.1), log.md (every line of both sides kept), ASSIGNMENT.md and status.md (this branch's). `build.py --all`: the 36 decks on main byte-identical to main's committed files; 9.2 unchanged. Reference md5s: `workshop/artifacts/00/md5-main-f919d9a.txt` (10.1 3632f210 new).
